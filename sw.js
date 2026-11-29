@@ -1,11 +1,11 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v10";
+const CACHE = "samdung-olbaek-v11";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
-  "./assets/css/app.css", "./assets/css/refresh.css?v=20261129-10",
-  "./assets/css/app.css?v=20261129-10",
-  "./assets/js/data.js?v=20261129-10", "./assets/js/quiz.js?v=20261129-10", "./assets/js/tutor.js?v=20261129-10", "./assets/js/app.js?v=20261129-10", "./assets/og-share.png?v=2",
+  "./assets/css/app.css", "./assets/css/refresh.css?v=20261129-11",
+  "./assets/css/app.css?v=20261129-11",
+  "./assets/js/data.js?v=20261129-11", "./assets/js/quiz.js?v=20261129-11", "./assets/js/tutor.js?v=20261129-11", "./assets/js/app.js?v=20261129-11", "./assets/og-share.png?v=2",
   "./assets/images/study-mascots-v1.png", "./assets/images/study-icon-v1.png"
 ];
 self.addEventListener("install", event => {

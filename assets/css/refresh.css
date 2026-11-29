@@ -399,6 +399,7 @@
 @media (prefers-reduced-motion: reduce) {
   .study-mascot { animation: none !important; transition: none !important; }
 }
+/* ==========================================================
    단원 카드 · 토탈 진도 · 오답 노트 · AI 교사 (2026-11-29 개편)
    ========================================================== */
 /* 단원 카드 (3단 버튼) */
