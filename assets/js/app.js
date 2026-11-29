@@ -140,26 +140,37 @@
   function pctOf(done, total) { return total ? Math.round((done / total) * 100) : 0; }
   function wrongsOf(uid) { return (store.wrong || []).filter((w) => w.uid === uid && w.child === child().id && !w.resolved); }
 
-  /* 단원 → A4 교재(요약) 연결: 같은 학년 자료가 있으면 그대로, 없으면 단원 학습지 */
-  const UNIT_PRINT = {
-    "elem:e3:수학:1": "math3_mul", "elem:e3:수학:2": "math3_mul",
-    "elem:e4:수학:3": "math4_frac", "elem:e5:수학:0": "math5_div", "elem:e6:수학:2": "math6_ratio",
-    "mid:m1:수학:1": "math_m1_int", "mid:m2:수학:3": "math_m2_linear",
-    "elem:e6:국어:1": "kor_m1_pos", "mid:m1:국어:2": "kor_m1_pos",
-    "elem:e3:영어:0": "eng_elem_gram", "mid:m1:영어:0": "eng_m1_tense",
-    "elem:e5:과학:2": "sci5_solution", "elem:e4:사회:0": "soc4_region"
-  };
+  /* 단원 → A4 교재(요약) 연결: 단원 내용에 맞는 자료만 연결하고, 없으면 단원 학습지 */
+  const MAT_RULES = [
+    [/(약수|배수|최대공약수|최소공배수|약분|통분)/, "math5_div"],
+    [/(곱셈|나눗셈|곱셈구구)/, "math3_mul"],
+    [/(분수의 덧셈|분모가 같은|대분수)/, "math4_frac"],
+    [/(비와 비율|비율|백분율|비례식)/, "math6_ratio"],
+    [/(정수와 유리수|소인수분해)/, "math_m1_int"],
+    [/(일차함수|기울기)/, "math_m2_linear"],
+    [/(품사|문장 성분)/, "kor_m1_pos"],
+    [/(맞춤법|띄어쓰기|받아쓰기|높임말)/, "kor3_spell"],
+    [/(용해|용액)/, "sci5_solution"],
+    [/(지역의 생활|지역 문제|우리 고장|중심지)/, "soc4_region"],
+    [/(be동사|일반동사)/, "eng_elem_gram"],
+    [/(시제|현재진행|과거|미래)/, "eng_m1_tense"],
+    [/(독후|그림책|영어책)/, "eng_bookreport"],
+    [/(자음|모음| 글자|글자 만들)/, "kids_hangul"],
+    [/(수 세기|1~10|숫자)/, "kids_count"],
+    [/(선긋기|따라 그리기|크레파스|종이접기|자연물)/, "kids_trace"]
+  ];
   function materialOf(u) {
-    if (UNIT_PRINT[u.uid]) return { type: "print", id: UNIT_PRINT[u.uid] };
-    const c = COURSES[u.courseId];
-    const s = (c.subjectsByGrade ? c.subjectsByGrade[u.gid] : c.subjects)[u.si];
-    if (s && s.print) {
-      const p = PRINTS.find((x) => x.id === s.print);
-      if (p) {
-        const kidsOk = u.courseId === "kids" && (/유치/.test(p.grade) || /유아/.test(p.grade));
-        const engOk = /영어/.test(u.sname) && ((u.courseId === "elem" && p.grade === "초등") || (u.courseId === "kids" && /유아/.test(p.grade)));
-        if (kidsOk || engOk) return { type: "print", id: p.id };
-      }
+    const text = `${u.name} ${u.key}`;
+    for (let i = 0; i < MAT_RULES.length; i++) {
+      const [re, pid] = MAT_RULES[i];
+      if (!re.test(text)) continue;
+      const p = PRINTS.find((x) => x.id === pid);
+      if (!p) continue;
+      const sameSubject = p.subject === u.sname || (u.courseId === "kids" && /유치/.test(p.subject));
+      if (!sameSubject) continue;
+      const gs = gradeShort(u.courseId, u.gname);
+      const gradeOk = p.grade === gs || p.grade === "초등" || /유아/.test(p.grade);
+      if (gradeOk) return { type: "print", id: pid };
     }
     return { type: "sheet" };
   }
