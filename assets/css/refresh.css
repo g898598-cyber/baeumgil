@@ -584,3 +584,7 @@
   .child-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; overflow: visible; margin: 0 0 2px; padding: 2px 0 4px; -webkit-mask-image: none; mask-image: none; }
   .child { width: auto; }
 }
+
+/* 최종 다듬기 3: AI 교사 패널 높이·하단 여백 */
+.tutor-panel { height: min(78vh, 640px); }
+.tutor-foot { padding: 4px 12px calc(12px + env(safe-area-inset-bottom)); }
