@@ -1,5 +1,5 @@
 /* ==========================================================
-   배움길 — 앱 로직
+   삼둥올백 — 앱 로직
    ========================================================== */
 (function () {
   "use strict";
@@ -110,7 +110,7 @@
     return `<div class="topbar">
       <div class="brand-row">
         <div>
-          <div class="brand-mark">배움길<span class="dot"></span></div>
+          <div class="brand-mark">삼둥올백<span class="dot"></span></div>
           <div class="brand-sub">무료 강의 · 레벨테스트 · 영어책</div>
         </div>
         <img class="brand-trio" src="assets/images/trio.png" alt="삼둥이 캐릭터" />
@@ -505,7 +505,7 @@
         </div>
       </div>
       <div class="section">
-        <div class="notice"><div><b>자체 진단입니다</b><br>이 테스트는 배움길이 자체 제작한 학습용 진단이며, 공인 성적이 아닙니다. EBS English 레벨테스트(외부 기준)와 함께 보면 더 정확합니다.</div></div>
+        <div class="notice"><div><b>자체 진단입니다</b><br>이 테스트는 삼둥올백이 자체 제작한 학습용 진단이며, 공인 성적이 아닙니다. EBS English 레벨테스트(외부 기준)와 함께 보면 더 정확합니다.</div></div>
       </div>
       <div class="section">
         <div class="sec-head"><div class="sec-title" style="font-size:16px">외부 공식 레벨테스트</div></div>
@@ -877,7 +877,7 @@
 
   function sheetHeadHTML(p) {
     return `<div class="doc-head">
-      <div class="doc-kicker">배움길 · ${esc(p.subject)} ${esc(p.grade)} · A4 세로</div>
+      <div class="doc-kicker">삼둥올백 · ${esc(p.subject)} ${esc(p.grade)} · A4 세로</div>
       <div class="doc-title">${esc(p.title)}</div>
       <div class="doc-sub">${esc(p.sub)}</div>
       <div class="doc-name-line"><span>이름</span><span>날짜</span></div>
@@ -922,7 +922,7 @@
 
     const N = pages.length;
     root.innerHTML = pages.map((h, i) => `<section class="print-sheet doc">${h}
-      <div class="doc-foot"><span>배움길 · ${esc(p.subject === p.grade ? p.grade : p.subject + " " + p.grade)} 무료 학습자료</span><span>확인 ${CHECKED} · ${i + 1}/${N}쪽</span></div>
+      <div class="doc-foot"><span>삼둥올백 · ${esc(p.subject === p.grade ? p.grade : p.subject + " " + p.grade)} 무료 학습자료</span><span>확인 ${CHECKED} · ${i + 1}/${N}쪽</span></div>
     </section>`).join("");
     return N;
   }

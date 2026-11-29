@@ -1,5 +1,5 @@
-/* 배움길 서비스 워커 — 앱 껍데기를 저장해 두어 오프라인에서도 열립니다. */
-const CACHE = "baeumgil-v1";
+/* 삼둥올백 서비스 워커 — 앱 껍데기를 저장해 두어 오프라인에서도 열립니다. */
+const CACHE = "samdung-olbaek-v2";
 const ASSETS = [
   "./",
   "./index.html",
