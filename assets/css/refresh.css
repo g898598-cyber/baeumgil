@@ -577,3 +577,10 @@
 .tutor-fab { width: 54px; height: 54px; border-radius: 18px; bottom: calc(78px + env(safe-area-inset-bottom)); font-size: 9.5px; }
 .tf-ico { font-size: 18px; }
 @media (min-width: 500px) { .tutor-fab { left: calc(50% + 240px - 66px); } }
+
+/* 최종 다듬기 2: 단원 버튼 정렬 · 자녀 선택 4칸 */
+@media (max-width: 480px) {
+  .unit-card2 .unit-acts { padding-left: 34px; }
+  .child-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; overflow: visible; margin: 0 0 2px; padding: 2px 0 4px; -webkit-mask-image: none; mask-image: none; }
+  .child { width: auto; }
+}
