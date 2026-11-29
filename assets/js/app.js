@@ -41,7 +41,9 @@
       { id: "jon", name: "존", grade: "초6", color: "#0B8A76" }
     ],
     activeChild: "seol",
-    fav: [], read: [], done: [], tt: [], tests: {}, childRecords: {}
+    fav: [], read: [], done: [], tt: [], tests: {}, childRecords: {},
+    doneLog: {}, wrong: [], quizLog: [], printLog: [],
+    streak: { last: "", count: 0, best: 0 }
   });
   let store = DEFAULT_STORE();
 
@@ -57,6 +59,10 @@
         store.childRecords = { [store.activeChild]: { read: store.read || [], done: store.done || [], tests: store.tests || {} } };
         save();
       }
+      ["fav", "read", "done", "tt", "wrong", "quizLog", "printLog"].forEach((k) => { if (!Array.isArray(store[k])) store[k] = []; });
+      if (!store.tests || typeof store.tests !== "object") store.tests = {};
+      if (!store.doneLog || typeof store.doneLog !== "object") store.doneLog = {};
+      if (!store.streak || typeof store.streak !== "object") store.streak = { last: "", count: 0, best: 0 };
     } catch (e) { /* 저장소를 못 쓰는 환경이면 기본값으로 동작 */ }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
@@ -132,7 +138,7 @@
   function isDone(u) { return records().done.indexOf(u.uid) >= 0; }
   function doneCount(list) { return list.reduce((n, u) => n + (isDone(u) ? 1 : 0), 0); }
   function pctOf(done, total) { return total ? Math.round((done / total) * 100) : 0; }
-  function wrongsOf(uid) { return store.wrong.filter((w) => w.uid === uid && w.child === child().id && !w.resolved); }
+  function wrongsOf(uid) { return (store.wrong || []).filter((w) => w.uid === uid && w.child === child().id && !w.resolved); }
 
   /* 단원 → A4 교재(요약) 연결: 같은 학년 자료가 있으면 그대로, 없으면 단원 학습지 */
   const UNIT_PRINT = {
@@ -201,10 +207,10 @@
   function childCourseGrade(k) {
     const g = String(k.grade || "");
     if (/유치/.test(g)) return ["kids", "k"];
-    const n = (g.match(/[1-3]/) || ["1"])[0];
+    const n = (g.match(/[1-6]/) || ["1"])[0];
     if (/초/.test(g)) return ["elem", "e" + n];
-    if (/중/.test(g)) return ["mid", "m" + n];
-    if (/고/.test(g)) return ["high", "h" + n];
+    if (/중/.test(g)) return ["mid", "m" + (n > 3 ? "1" : n)];
+    if (/고/.test(g)) return ["high", "h" + (n > 3 ? "1" : n)];
     return ["elem", "e6"];
   }
   function recommendUnit() {
@@ -1154,7 +1160,7 @@
     const subjColors = { "국어": "#2B5CE6", "수학": "#0B8A76", "영어": "#B4345F", "과학": "#5A46C0", "사회": "#9A6206", "독서": "#D9532A", "기타": "#5C6E83" };
     const today = todayStr();
     const streak = streakCount();
-    const myWrongs = store.wrong.filter((w) => w.child === c.id && !w.resolved);
+    const myWrongs = (store.wrong || []).filter((w) => w.child === c.id && !w.resolved);
 
     /* 전체(모든 과정) 누적 진도 */
     const allDone = doneCount(ALL_UNITS);
@@ -1574,7 +1580,7 @@
   }
 
   function viewWrongRun() {
-    const pool = store.wrong.filter((w) => w.child === child().id && !w.resolved);
+    const pool = (store.wrong || []).filter((w) => w.child === child().id && !w.resolved);
     if (!wq) wq = { items: pool.slice(0, 10), i: 0, picks: [], revealed: false, done: false, ok: 0 };
     if (!wq.items.length) {
       return {
@@ -1976,7 +1982,7 @@
     const [cid, gid] = childCourseGrade(c);
     const list = unitsOf(cid, gid);
     const dn = doneCount(list);
-    const wrongs = store.wrong.filter((w) => w.child === c.id && !w.resolved);
+    const wrongs = (store.wrong || []).filter((w) => w.child === c.id && !w.resolved);
     const wm = {};
     wrongs.forEach((w) => { if (w.uid) wm[w.uid] = (wm[w.uid] || 0) + 1; });
     const weak = Object.keys(wm)
