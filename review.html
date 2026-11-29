@@ -1,67 +1,14 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><title>QA</title>
 <style>
-body{margin:0;background:#DDE3EC;font:12px/1.45 sans-serif;padding:8px}
-table{border-collapse:collapse;background:#fff;font-size:11px}
-td,th{border:1px solid #bbb;padding:2px 5px;white-space:nowrap}
-.bad{background:#ffd5d5;font-weight:700}
-.ok{color:#0a6b4f}
-iframe{border:0;background:#fff;display:block}
-.row{display:flex;gap:8px;align-items:flex-start}
+body{margin:0;background:#DDE3EC;font:12px/1.45 sans-serif;padding:6px}
+.row{display:flex;gap:6px;align-items:flex-start}
 figure{margin:0}figcaption{font-weight:700;padding:2px 0}
+iframe{border:0;background:#fff;display:block}
 </style></head><body>
-<div id="head">검사 중…</div>
-<table id="tbl"></table>
-<div class="row" style="margin-top:10px">
-  <figure><figcaption>390×700 내 공부방</figcaption><iframe data-src="./index.html?a=1#/studyroom" width="390" height="700"></iframe></figure>
-  <figure><figcaption>390×700 단원 화면</figcaption><iframe data-src="./index.html?a=2#/course/elem/e6/0" width="390" height="700"></iframe></figure>
-  <figure><figcaption>390×844 단원 허브</figcaption><iframe data-src="./index.html?a=3#/unit/elem/e6/0/2" width="390" height="844"></iframe></figure>
-  <figure><figcaption>390×700 홈</figcaption><iframe data-src="./index.html?a=4#/home" width="390" height="700"></iframe></figure>
+<div class="row">
+  <figure><figcaption>① 홈 390×700</figcaption><iframe src="./index.html?a=401#/home" width="390" height="700"></iframe></figure>
+  <figure><figcaption>② 단원 화면 390×700</figcaption><iframe src="./index.html?a=402#/course/elem/e6/0" width="390" height="700"></iframe></figure>
+  <figure><figcaption>③ 내 공부방 390×700</figcaption><iframe src="./index.html?a=403#/studyroom" width="390" height="700"></iframe></figure>
+  <figure><figcaption>④ 단원 허브 390×844</figcaption><iframe src="./index.html?a=404#/unit/elem/e6/1/3" width="390" height="844"></iframe></figure>
 </div>
-<iframe id="probe" style="width:390px;height:700px;position:absolute;left:-9999px" title="probe"></iframe>
-<script>
-const routes = [
- "#/home","#/course/kids","#/course/elem","#/course/mid","#/course/high",
- "#/course/elem/e1","#/course/elem/e6","#/course/elem/e6/0","#/course/elem/e6/1","#/course/elem/e6/2","#/course/elem/e6/3","#/course/elem/e6/4","#/course/elem/e6/5",
- "#/course/kids/k/0","#/course/kids/k/2","#/course/mid/m1/1","#/course/mid/m3/2","#/course/high/h1/1","#/course/high/h3/3",
- "#/unit/elem/e6/0/2","#/unit/elem/e6/1/3","#/unit/kids/k/2/0","#/unit/mid/m1/1/1","#/unit/high/h1/1/0",
- "#/quiz/elem/e6/0/2","#/quiz/elem/e6/4/1","#/quiz/kids/k/2/1","#/quiz/mid/m1/1/1","#/quiz/high/h1/1/0",
- "#/sheet/elem/e6/1/3","#/sheet/high/h3/2/1",
- "#/studyroom","#/wrong/run","#/leveltest","#/leveltest/low","#/leveltest/result/low",
- "#/library","#/library?cat=story","#/print","#/print/math6_ratio","#/print/math6_ratio/preview",
- "#/track/공교육","#/track/홈스쿨","#/track/검정고시","#/track/무료강의","#/track/교육정보","#/search?q=수학"
-];
-const probe = document.getElementById('probe');
-const tbl = document.getElementById('tbl');
-function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
-async function run(){
-  const rows = [];
-  for (const r of routes) {
-    await new Promise(res => { probe.onload = res; probe.src = './index.html?qa=' + encodeURIComponent(r.replace(/[#/?]/g,'_')) + r; });
-    await sleep(220);
-    let rec = { r, len:0, over:false, bad:false, why:'' };
-    try {
-      const d = probe.contentDocument, w = probe.contentWindow;
-      const app = d.getElementById('app');
-      const main = d.querySelector('main');
-      const txt = main ? main.innerText : '';
-      rec.len = txt.length;
-      rec.over = d.documentElement.scrollWidth > w.innerWidth + 1;
-      const hasUndef = txt.indexOf('undefined') >= 0 || txt.indexOf('NaN') >= 0;
-      const tooWide = [...d.querySelectorAll('main *')].some(el => {
-        const cs = w.getComputedStyle(el);
-        if (cs.overflow !== 'visible' || cs.position === 'fixed') return false;
-        return el.scrollWidth > el.clientWidth + 6 && el.clientWidth > 0 && el.children.length === 0;
-      });
-      rec.why = [!app || !app.children.length ? '빈화면' : '', rec.len < 40 ? '내용적음' : '', hasUndef ? 'undefined/NaN' : '', rec.over ? '가로넘침' : '', tooWide ? '글자넘침' : ''].filter(Boolean).join(',');
-      rec.bad = !!rec.why;
-    } catch (e) { rec.bad = true; rec.why = '접근오류'; }
-    rows.push(rec);
-    tbl.innerHTML = '<tr><th>route</th><th>글자수</th><th>결과</th></tr>' + rows.map(x=>`<tr class="${x.bad?'bad':'ok'}"><td>${x.r}</td><td>${x.len}</td><td>${x.bad?x.why:'OK'}</td></tr>`).join('');
-  }
-  const bad = rows.filter(x=>x.bad);
-  document.getElementById('head').textContent = `검사 ${rows.length}개 · 실패 ${bad.length}개 ` + (bad.length ? bad.map(b=>b.r+'('+b.why+')').join(' / ') : '— 전부 통과');
-}
-document.querySelectorAll('iframe[data-src]').forEach(f => { f.src = f.dataset.src; });
-run();
-</script>
 </body></html>
