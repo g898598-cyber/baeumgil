@@ -402,8 +402,12 @@
    단원 카드 · 토탈 진도 · 오답 노트 · AI 교사 (2026-11-29 개편)
    ========================================================== */
 /* 단원 카드 (3단 버튼) */
-.unit-card2 { align-items: flex-start; padding: 10px 10px 11px; gap: 8px; }
+.unit-card2 { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 10px 11px 11px; }
+.uc-row { display: flex; align-items: flex-start; gap: 8px; }
+.uc-row .unit-main { flex: 1; min-width: 0; }
+.unit-card2 .unit-acts { margin-top: 8px; }
 .unit-card2 .done-dot { flex: none; margin-top: 2px; }
+.unit-acts .u-act { flex: 0 0 auto; }
 .unit-card2.is-done { border-color: #C6EDDD; background: #FBFFFD; }
 .unit-main { flex: 1; min-width: 0; }
 .unit-head { display: flex; align-items: flex-start; gap: 6px; }

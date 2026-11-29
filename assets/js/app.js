@@ -490,22 +490,24 @@
       const wc = wrongsOf(uid).length;
       const hasQuiz = !!quizItemsOf(u);
       return `<div class="unit unit-card2 ${done ? "is-done" : ""}">
-        <span class="unit-no">${i + 1}</span>
-        <div class="unit-main">
-          <a class="unit-head" href="#/unit/${c.id}/${gid}/${si}/${i}">
-            <div>
-              <span class="unit-name">${esc(name)}</span>
-              <span class="unit-key">${esc(key)}</span>
-            </div>
-            ${wc ? `<span class="u-flag">오답 ${wc}</span>` : ""}
-          </a>
-          <div class="unit-acts">
-            <a class="u-act mat" href="${materialHref(u)}">📖 교재·요약</a>
-            <a class="u-act lec" href="#/unit/${c.id}/${gid}/${si}/${i}" data-act="lec" data-href="#/unit/${c.id}/${gid}/${si}/${i}">▶ 강의 영상</a>
-            ${hasQuiz ? `<a class="u-act qz" href="#/quiz/${c.id}/${gid}/${si}/${i}">✏️ 3문항</a>` : `<a class="u-act note" href="#/unit/${c.id}/${gid}/${si}/${i}">✏️ 단원 정리</a>`}
+        <div class="uc-row">
+          <span class="unit-no">${i + 1}</span>
+          <div class="unit-main">
+            <a class="unit-head" href="#/unit/${c.id}/${gid}/${si}/${i}">
+              <div>
+                <span class="unit-name">${esc(name)}</span>
+                <span class="unit-key">${esc(key)}</span>
+              </div>
+              ${wc ? `<span class="u-flag">오답 ${wc}</span>` : ""}
+            </a>
           </div>
+          <button class="done-dot ${done ? "on" : ""}" data-act="done" data-uid="${esc(uid)}" aria-label="완료 체크">${ICONS.check}</button>
         </div>
-        <button class="done-dot ${done ? "on" : ""}" data-act="done" data-uid="${esc(uid)}" aria-label="완료 체크">${ICONS.check}</button>
+        <div class="unit-acts">
+          <a class="u-act mat" href="${materialHref(u)}">📖 교재·요약</a>
+          <a class="u-act lec" href="#/unit/${c.id}/${gid}/${si}/${i}" data-act="lec" data-href="#/unit/${c.id}/${gid}/${si}/${i}">▶ 강의 영상</a>
+          ${hasQuiz ? `<a class="u-act qz" href="#/quiz/${c.id}/${gid}/${si}/${i}">✏️ 3문항</a>` : `<a class="u-act note" href="#/unit/${c.id}/${gid}/${si}/${i}">✏️ 단원 정리</a>`}
+        </div>
       </div>`;
     }).join("");
 
