@@ -877,7 +877,7 @@
 
   function sheetHeadHTML(p) {
     return `<div class="doc-head">
-      <div class="doc-kicker">삼둥올백 · ${esc(p.subject)} ${esc(p.grade)} · A4 세로</div>
+      <div class="doc-kicker">삼둥올백 · ${esc(p.subject === p.grade ? p.grade : p.subject + " " + p.grade)} · A4 세로</div>
       <div class="doc-title">${esc(p.title)}</div>
       <div class="doc-sub">${esc(p.sub)}</div>
       <div class="doc-name-line"><span>이름</span><span>날짜</span></div>
