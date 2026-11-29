@@ -1,13 +1,12 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v4";
+const CACHE = "samdung-olbaek-v5";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
-  "./assets/css/app.css", "./assets/css/refresh.css?v=20261129-4",
-  "./assets/css/app.css?v=20261129-4",
-  "./assets/js/data.js?v=20261129-4", "./assets/js/app.js?v=20261129-4",
-  "./assets/images/trio.png", "./assets/images/icon-192.png",
-  "./assets/images/icon-512.png", "./assets/images/icon-maskable.png"
+  "./assets/css/app.css", "./assets/css/refresh.css?v=20261129-5",
+  "./assets/css/app.css?v=20261129-5",
+  "./assets/js/data.js?v=20261129-5", "./assets/js/app.js?v=20261129-5",
+  "./assets/images/study-mascots-v1.png", "./assets/images/study-icon-v1.png"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

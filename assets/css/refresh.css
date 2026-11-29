@@ -291,3 +291,111 @@
 }
 
 @media print { .skip-link { display: none !important; } }
+
+/* 공부 장면 8종: 같은 삼둥이, 화면의 역할에 맞는 소품과 표정 */
+.study-mascot {
+  display: inline-block;
+  width: var(--mascot-size, 108px);
+  aspect-ratio: 1;
+  flex: none;
+  background-image: url("../images/study-mascots-v1.png");
+  background-size: 400% 200%;
+  background-repeat: no-repeat;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.mascot-together { background-position: 0 0; }
+.mascot-think { background-position: 33.333333% 0; }
+.mascot-read { background-position: 66.666667% 0; }
+.mascot-write { background-position: 100% 0; }
+.mascot-listen { background-position: 0 100%; }
+.mascot-celebrate { background-position: 33.333333% 100%; }
+.mascot-explore { background-position: 66.666667% 100%; }
+.mascot-plan { background-position: 100% 100%; }
+
+@media screen {
+  .welcome-banner { gap: 6px; padding: 18px; }
+  .welcome-banner > div { flex: 1; min-width: 0; }
+  .welcome-banner h1 { font-size: 20px; line-height: 1.4; letter-spacing: -.8px; }
+  .welcome-kicker { font-size: 11px; }
+  .welcome-banner p { font-size: 13px; }
+  .welcome-mascot { --mascot-size: 108px; align-self: center; }
+  .quick-mascot { --mascot-size: 44px; margin: -6px 0 -2px; }
+  .quick-btn { gap: 5px; padding-top: 13px; padding-bottom: 10px; }
+  .summary-message { display: flex; align-items: center; gap: 8px; }
+  .summary-mascot { --mascot-size: 76px; }
+  .summary-message > span:last-child { flex: 1; }
+  .illustrated-hero { display: grid; grid-template-columns: minmax(0, 1fr) 102px; align-items: center; column-gap: 10px; }
+  .illustrated-hero .hero-copy { min-width: 0; }
+  .illustrated-hero .hero-mascot { --mascot-size: 102px; justify-self: end; }
+  .illustrated-hero .hero-acts, .illustrated-hero .hero-badges { grid-column: 1 / -1; }
+  .illustrated-hero .hero-acts { margin-top: 10px; }
+  .intro-mascot { --mascot-size: 96px; }
+  .question-banner { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 8px; margin-bottom: 4px; }
+  .question-mascot { --mascot-size: 68px; margin: -12px 0 -4px; }
+  .question-banner .q-area { align-self: center; }
+  .result-heading { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .result-heading .score-ring { margin: 0; flex: none; }
+  .result-mascot { --mascot-size: 120px; }
+  .empty-mascot { --mascot-size: 108px; margin-bottom: 6px; }
+  .empty .study-mascot + p { margin-top: 0; }
+}
+
+@media screen and (min-width: 700px) {
+  .welcome-banner { padding: 18px 32px; gap: 28px; }
+  .welcome-banner h1 { font-size: 36px; }
+  .welcome-banner p { font-size: 16px; }
+  .welcome-kicker { font-size: 14px; }
+  .welcome-mascot { --mascot-size: 186px; }
+  .quick-mascot { --mascot-size: 64px; grid-row: 1 / 3; margin: 0; }
+  .quick-btn { grid-template-columns: 64px 1fr; column-gap: 15px; padding: 12px 22px; }
+  .illustrated-hero { grid-template-columns: minmax(0, 1fr) 134px; padding: 18px 26px; }
+  .illustrated-hero .hero-mascot { --mascot-size: 134px; }
+  .intro-mascot { --mascot-size: 124px; }
+  .question-mascot { --mascot-size: 82px; }
+  .result-mascot { --mascot-size: 145px; }
+}
+
+@media screen and (max-width: 359px) {
+  .welcome-mascot { --mascot-size: 88px; }
+  .welcome-banner { padding: 16px; }
+  .welcome-banner h1 { font-size: 19px; }
+  .welcome-banner p { font-size: 12px; }
+  .illustrated-hero { grid-template-columns: minmax(0, 1fr) 84px; gap: 6px; padding: 16px; }
+  .illustrated-hero .hero-mascot { --mascot-size: 84px; }
+  .intro-mascot { --mascot-size: 80px; }
+  .result-mascot { --mascot-size: 102px; }
+}
+
+@media print { .study-mascot { display: none !important; } }
+
+/* 짧은 인사와 성취 반응: 학습 중 계속 움직이지 않습니다. */
+@keyframes study-greet {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-4px) rotate(-2deg); }
+  65% { transform: translateY(-2px) rotate(2deg); }
+}
+@keyframes study-cheer {
+  0%, 100% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(1px) scale(1.025,.98); }
+  55% { transform: translateY(-9px) scale(.99,1.02); }
+}
+@keyframes study-listen {
+  0%, 100% { transform: rotate(0); }
+  35% { transform: rotate(-4deg); }
+  70% { transform: rotate(4deg); }
+}
+@media screen {
+  .study-mascot { transform-origin: 50% 85%; }
+  .welcome-mascot, .hero-mascot, .intro-mascot { animation: study-greet 1.8s ease-in-out 2; }
+  .quick-mascot { animation: study-greet 1.1s ease-out 1; }
+  .quick-btn:nth-child(2) .quick-mascot { animation-delay: .15s; }
+  .quick-btn:nth-child(3) .quick-mascot { animation-delay: .3s; }
+  .quick-btn:hover .quick-mascot, .quick-btn:focus-visible .quick-mascot { animation: study-greet .8s ease-in-out 2; }
+  .result-mascot { animation: study-cheer .8s ease-in-out 3; }
+  .card:has(.tts-btn.is-play) .question-mascot { animation: study-listen .6s ease-in-out 2; }
+  .mascot-motion-off .study-mascot { animation: none !important; transition: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-mascot { animation: none !important; transition: none !important; }
+}
