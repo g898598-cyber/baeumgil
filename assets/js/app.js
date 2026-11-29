@@ -155,9 +155,10 @@
     const s = (c.subjectsByGrade ? c.subjectsByGrade[u.gid] : c.subjects)[u.si];
     if (s && s.print) {
       const p = PRINTS.find((x) => x.id === s.print);
-      const gs = gradeShort(u.courseId, u.gname);
-      if (p && (p.grade === gs || (p.grade === "초등" && u.courseId === "elem") || (/유아/.test(p.grade) && u.courseId === "kids"))) {
-        return { type: "print", id: p.id };
+      if (p) {
+        const kidsOk = u.courseId === "kids" && (/유치/.test(p.grade) || /유아/.test(p.grade));
+        const engOk = /영어/.test(u.sname) && ((u.courseId === "elem" && p.grade === "초등") || (u.courseId === "kids" && /유아/.test(p.grade)));
+        if (kidsOk || engOk) return { type: "print", id: p.id };
       }
     }
     return { type: "sheet" };
@@ -500,7 +501,7 @@
           </a>
           <div class="unit-acts">
             <a class="u-act mat" href="${materialHref(u)}">📖 교재·요약</a>
-            <a class="u-act lec" href="#/unit/${c.id}/${gid}/${si}/${i}#lec">▶ 강의 영상</a>
+            <a class="u-act lec" href="#/unit/${c.id}/${gid}/${si}/${i}" data-act="lec" data-href="#/unit/${c.id}/${gid}/${si}/${i}">▶ 강의 영상</a>
             ${hasQuiz ? `<a class="u-act qz" href="#/quiz/${c.id}/${gid}/${si}/${i}">✏️ 3문항</a>` : `<a class="u-act note" href="#/unit/${c.id}/${gid}/${si}/${i}">✏️ 단원 정리</a>`}
           </div>
         </div>
@@ -1517,7 +1518,7 @@
         </div>
         ${rv ? `<div class="feedback ${pick === a ? "ok" : "no"}">
           <b>${pick === a ? "정답이에요!" : "아쉬워요, 정답은 " + ["①", "②", "③", "④"][a] + "번"}</b>
-          ${esc(items[qz.i][3] || u.tip)}
+          ${esc(items[qz.i][3] || ("정답은 " + ["①", "②", "③", "④"][a] + "번 " + choices[a] + "입니다."))}
         </div>
         <div class="mt14"><button class="btn primary" data-act="qn">${qz.i === items.length - 1 ? "결과 보기" : "다음 문제"} ${ICONS.chev}</button></div>` : ""}
       </div>
@@ -1807,6 +1808,13 @@
     if (act === "prog-open") { dash.open = dash.open === t.dataset.key ? "" : t.dataset.key; render(); return; }
     if (act === "wrong-del") {
       store.wrong = store.wrong.filter((w) => w.id !== t.dataset.id); save(); render(); toast("오답을 정리했어요"); return;
+    }
+    if (act === "lec") {
+      e.preventDefault();
+      const h = t.dataset.href;
+      const jump = () => { const box = el("lec-anchor"); if (box) box.scrollIntoView({ behavior: "smooth", block: "start" }); };
+      if (location.hash === h) jump(); else { go(h); setTimeout(jump, 140); }
+      return;
     }
     if (act === "scroll-lec") {
       e.preventDefault();
