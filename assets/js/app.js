@@ -125,7 +125,7 @@
         <a class="header-study" href="#/studyroom">${ICONS.user}<span>내 공부방</span></a>
       </div>
       <nav class="desktop-nav" aria-label="주요 메뉴">
-        ${[["홈","home"],["무료강의","track/무료강의"],["레벨테스트","leveltest"],["영어책","library"],["A4 출력자료","print"],["내 공부방","studyroom"]].map(([n,h])=>`<a href="#/${h}" ${((route.name === h.split("/")[0]) && (h !== "track/무료강의" || decodeURIComponent(route.parts[0] || "") === "무료강의"))?'aria-current="page"':''}>${n}</a>`).join("")}
+        ${[["홈","home"],["무료강의","track/무료강의"],["레벨테스트","leveltest"],["영어책","library"],["출력자료","print"],["내 공부방","studyroom"]].map(([n,h])=>`<a href="#/${h}" ${((route.name === h.split("/")[0]) && (h !== "track/무료강의" || decodeURIComponent(route.parts[0] || "") === "무료강의"))?'aria-current="page"':''}>${n}</a>`).join("")}
       </nav>
       ${opts.plain ? `<div class="page-toolbar"><button class="back-btn" data-act="back" aria-label="이전 화면">${ICONS.back}<span>뒤로</span></button><strong>${esc(opts.title || "")}</strong>${opts.right || `<button class="icon-btn" data-act="focus-search" aria-label="자료 검색">${ICONS.search}</button>`}</div>` : ""}
       ${!opts.plain || opts.search ? searchHTML(opts.q || "") : ""}
@@ -213,7 +213,7 @@
         <div class="quick-grid">
           <a class="quick-btn" href="#/leveltest"><span class="q-ico">${ICONS.chart}</span><span class="q-name">레벨테스트</span><span class="q-sub">영어 15문항</span></a>
           <a class="quick-btn" href="#/library"><span class="q-ico">${ICONS.book}</span><span class="q-name">영어책</span><span class="q-sub">수준별 읽기</span></a>
-          <a class="quick-btn" href="#/print"><span class="q-ico">${ICONS.print}</span><span class="q-name">A4 출력자료</span><span class="q-sub">요점·활동지 ${PRINTS.length}종</span></a>
+          <a class="quick-btn" href="#/print"><span class="q-ico">${ICONS.print}</span><span class="q-name">출력자료</span><span class="q-sub">요점·활동지 ${PRINTS.length}종</span></a>
         </div>
       </section>
 
@@ -230,7 +230,7 @@
 
       <section class="section" aria-labelledby="lecture-title"><div class="sec-head"><div><h2 class="sec-title" id="lecture-title">학년별 무료강의</h2><p class="sec-desc">공식 강의로 기초부터 차근차근</p></div><a class="sec-more" href="#/track/무료강의">모두 보기</a></div><div class="resource-grid">${featured.map(resCard).join("")}</div></section>
 
-      <section class="section" aria-labelledby="print-title"><div class="sec-head"><div><h2 class="sec-title" id="print-title">한 장으로 정리하는 오늘</h2><p class="sec-desc">A4 세로 · 흑백 인쇄 · 정답 별도</p></div><a class="sec-more" href="#/print">자료실 열기</a></div><div class="print-grid">${["math6_ratio","kor_m1_pos","eng_bookreport"].map(id=>printItem(PRINTS.find(p=>p.id===id))).join("")}</div></section>
+      <section class="section" aria-labelledby="print-title"><div class="sec-head"><div><h2 class="sec-title" id="print-title">한 장으로 정리하는 오늘</h2><p class="sec-desc">세로 · 흑백 인쇄 · 정답 별도</p></div><a class="sec-more" href="#/print">자료실 열기</a></div><div class="print-grid">${["math6_ratio","kor_m1_pos","eng_bookreport"].map(id=>printItem(PRINTS.find(p=>p.id===id))).join("")}</div></section>
       <footer class="site-footer"><b>삼둥올백</b><span>배움의 기회가 모든 아이에게.</span><button class="text-btn" data-act="install">홈 화면에 추가하는 방법</button><small>학습 기록은 현재 기기에 저장됩니다. 외부 자료는 제공 기관에서 열립니다.</small></footer>
     </div>`;
     return { header: headerHTML({}), body, section: "home" };
@@ -332,7 +332,7 @@
         body: `
           <div class="card">
             <div class="card-title">학교 수업 그대로 따라가기</div>
-            <div class="card-desc">학년과 과목을 고르면 단원별 핵심과 무료 강의, A4 요점정리로 이어집니다. 학교 진도표와 함께 쓰면 좋습니다.</div>
+            <div class="card-desc">학년과 과목을 고르면 단원별 핵심과 무료 강의, 요점정리로 이어집니다. 학교 진도표와 함께 쓰면 좋습니다.</div>
           </div>
           <div class="section">
             <div class="sec-head"><div class="sec-title" style="font-size:16px">학년별로 바로 가기</div></div>
@@ -624,7 +624,7 @@
           <span style="flex:1"><span class="book-title" style="display:block">${esc(b.title)}</span>
           <span class="book-meta" style="display:block">${esc(b.level)}</span></span></a>`).join("")}
         ${pr ? `<a class="print-item mt10" href="#/print/${pr.id}" style="text-decoration:none">
-          <span class="print-thumb">A4<br>${esc(pr.grade)}</span>
+          <span class="print-thumb">${esc(pr.grade)}</span>
           <span style="flex:1"><span class="print-title" style="display:block">${esc(pr.title)}</span>
           <span class="print-meta" style="display:block">${esc(pr.sub)} · 인쇄 가능</span></span></a>` : ""}
         ${ress.map(resCard).join("")}
@@ -706,18 +706,18 @@
     const query = route.q.get("q") || "";
     const list = PRINTS.filter(p => (!cur || (cur === "eng" ? p.subject === "영어" : p.stage === cur)) && (!subject || p.subject === subject) && matchesQuery(`${p.title} ${p.sub} ${p.subject} ${p.grade}`, query));
     const href = (stage, subj) => "#/print?" + new URLSearchParams({ ...(stage?{stage}:{}), ...(subj?{subject:subj}:{}), ...(query?{q:query}:{}) }).toString();
-    const body = `<div class="course-hero t-mid"><span class="eyebrow">한 장으로 쌓는 실력</span><h1>A4 출력자료실</h1><p>요점은 또렷하게, 인쇄는 간편하게.</p><div class="badges"><span class="badge need">A4 세로</span><span class="badge need">흑백 인쇄</span><span class="badge need">학생용·정답 분리</span></div></div>
+    const body = `<div class="course-hero t-mid"><span class="eyebrow">한 장으로 쌓는 실력</span><h1>출력자료실</h1><p>요점은 또렷하게, 인쇄는 간편하게.</p><div class="badges"><span class="badge need">세로</span><span class="badge need">흑백 인쇄</span><span class="badge need">학생용·정답 분리</span></div></div>
       <div class="filter-panel"><div class="chip-row" aria-label="학습 단계">${[["전체",""],["유치","kids"],["초등","elem"],["중등","mid"],["고등","high"]].map(([n,v])=>`<a class="chip ${v===cur?"is-on":""}" href="${href(v,subject)}" ${v===cur?'aria-current="true"':''}>${n}</a>`).join("")}</div>
       <div class="chip-row subject-filters" aria-label="과목">${["","국어","수학","영어","사회","과학"].map(v=>`<a class="chip ${v===subject?"is-on":""}" href="${href(cur,v)}" ${v===subject?'aria-current="true"':''}>${v||"전체 과목"}</a>`).join("")}</div>
       ${searchHTML(query,"print-search")}</div><div class="list-count">${list.length}개 자료${query?` · ‘${esc(query)}’ 검색`:""}</div>
       <div class="print-grid">${list.length?list.map(printItem).join(""):`<div class="empty card"><p>선택한 조건의 자료는 아직 준비 중이에요.</p><a class="mini-btn pri mt10" href="#/print">전체 자료 보기</a></div>`}</div>
-      <div class="section"><div class="notice"><div><b>PDF·인쇄 안내</b><br>자료를 고른 뒤 미리보기를 확인하세요. 용지는 A4, 배율은 100%, 브라우저 머리글·바닥글은 해제해 주세요. PDF 저장은 인쇄 화면에서 선택합니다.</div></div></div>`;
-    return { header: headerHTML({ plain: true, title: "A4 출력자료실" }), body, section: "print" };
+      <div class="section"><div class="notice"><div><b>PDF·인쇄 안내</b><br>자료를 고른 뒤 미리보기를 확인하세요. 용지는 , 배율은 100%, 브라우저 머리글·바닥글은 해제해 주세요. PDF 저장은 인쇄 화면에서 선택합니다.</div></div></div>`;
+    return { header: headerHTML({ plain: true, title: "출력자료실" }), body, section: "print" };
   }
 
   function printItem(p) {
     return `<a class="print-item" href="#/print/${p.id}" style="text-decoration:none">
-      <span class="print-thumb" style="border-color:${p.tone}55">A4<br><b style="font-size:11px">${esc(p.grade)}</b></span>
+      <span class="print-thumb" style="border-color:${p.tone}55"><b style="font-size:11px">${esc(p.grade)}</b></span>
       <span style="flex:1;min-width:0">
         <span class="print-title" style="display:block">${esc(p.title)}</span>
         <span class="print-meta" style="display:block">${esc(p.sub)}</span>
@@ -739,7 +739,7 @@
         <div class="card" style="display:flex;align-items:center;gap:10px">
           <div style="flex:1">
             <div class="card-title" style="font-size:15px">${esc(p.title)}</div>
-            <div class="card-desc">A4 세로 · 총 <span id="pgCount">1</span>쪽 · 여백 14mm</div>
+            <div class="card-desc">세로 · 총 <span id="pgCount">1</span>쪽 · 여백 14mm</div>
           </div>
           <span class="badge free">미리보기</span>
         </div>
@@ -757,7 +757,7 @@
         const cnt = el("pgCount"); if (cnt) cnt.textContent = String(sheets.length);
         fitSheets();
       }, 0);
-      return { header: headerHTML({ plain: true, title: "A4 미리보기" }), body, tab: false };
+      return { header: headerHTML({ plain: true, title: "미리보기" }), body, tab: false };
     }
 
     const body = `
@@ -769,7 +769,7 @@
         <div class="card-title mt6" style="font-size:19px">${esc(p.title)}</div>
         <div class="card-desc">${esc(p.sub)}</div>
         <div class="doc-name-line" style="display:flex;gap:12px;margin-top:10px;font-size:11.5px;color:#5C6E83;font-weight:700">
-          <span>A4 210×297mm</span><span>흑백 인쇄 가능</span><span>확인 ${CHECKED}</span>
+          <span>210×297mm</span><span>흑백 인쇄 가능</span><span>확인 ${CHECKED}</span>
         </div>
       </div>
       ${p.sections.some(s=>s.t === "answer") ? `<label class="answer-toggle"><input type="checkbox" data-act="toggle-answers" ${includeAnswers?"checked":""} /> 정답·해설도 별도 쪽으로 인쇄</label>` : ""}
@@ -814,7 +814,7 @@
     return "";
   }
 
-  /* ---------------- A4 인쇄 문서 만들기 ---------------- */
+  /* ---------------- 인쇄 문서 만들기 ---------------- */
   function docBlockHTML(s) {
     const H = (t) => `<h2>${esc(t)}</h2>`;
     switch (s.t) {
@@ -857,7 +857,7 @@
 
   function sheetHeadHTML(p) {
     return `<div class="doc-head">
-      <div class="doc-kicker">삼둥올백 · ${esc(p.subject === p.grade ? p.grade : p.subject + " " + p.grade)} · A4 세로</div>
+      <div class="doc-kicker">삼둥올백 · ${esc(p.subject === p.grade ? p.grade : p.subject + " " + p.grade)} · 세로</div>
       <div class="doc-title">${esc(p.title)}</div>
       <div class="doc-sub">${esc(p.sub)}</div>
       <div class="doc-name-line"><span>이름</span><span>날짜</span></div>
@@ -875,7 +875,7 @@
     document.body.appendChild(meas);
     const pages = [];
     function paginate(sections, answer) {
-      const head = sheetHeadHTML(p).replace("A4 세로", answer ? "정답·해설" : "학생용 · A4 세로");
+      const head = sheetHeadHTML(p).replace("세로", answer ? "정답·해설" : "학생용 · 세로");
       let page = document.createElement("div");
       meas.appendChild(page);
       page.innerHTML = head;
@@ -1021,7 +1021,7 @@
     });
     RESOURCES.forEach((r) => idx.push({ type: /강의|영어/.test(r.cat) ? "무료강의" : "교육정보", title: r.title, sub: r.org, key: r.desc, href: r.url, ext: true }));
     BOOKS.forEach((b) => idx.push({ type: "영어책", title: b.title, sub: b.level, key: b.desc, href: `#/library?cat=${b.cat}` }));
-    PRINTS.forEach((p) => idx.push({ type: "출력자료", title: p.title, sub: `${p.subject} ${p.grade}`, key: `${p.sub} 요점정리 A4 인쇄 출력 활동지`, href: `#/print/${p.id}` }));
+    PRINTS.forEach((p) => idx.push({ type: "출력자료", title: p.title, sub: `${p.subject} ${p.grade}`, key: `${p.sub} 요점정리 인쇄 출력 활동지`, href: `#/print/${p.id}` }));
     return idx;
   }
   const INDEX = buildIndex();
