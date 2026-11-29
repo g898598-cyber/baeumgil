@@ -571,3 +571,9 @@
 .tutor-keyrow button { height: 38px; padding: 0 12px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 800; }
 .tutor-foot { padding: 2px 12px calc(10px + env(safe-area-inset-bottom)); font-size: 10.5px; font-weight: 700; color: var(--sub); background: #fff; text-align: center; }
 .tutor-foot button { font-size: 10.5px; font-weight: 900; color: var(--primary); text-decoration: underline; }
+
+/* 최종 다듬기: 브랜드 줄바꿈 방지 · AI 교사 버튼 크기 축소 */
+.brand-mark { white-space: nowrap; }
+.tutor-fab { width: 54px; height: 54px; border-radius: 18px; bottom: calc(78px + env(safe-area-inset-bottom)); font-size: 9.5px; }
+.tf-ico { font-size: 18px; }
+@media (min-width: 500px) { .tutor-fab { left: calc(50% + 240px - 66px); } }
