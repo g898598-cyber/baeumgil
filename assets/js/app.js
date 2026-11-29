@@ -69,6 +69,165 @@
   }
   const isFav = (key) => store.fav.some((f) => f.key === key && f.child === child().id);
 
+  /* ---------------- 날짜 · 연속 학습 ---------------- */
+  function shiftDay(s, by) {
+    const d = new Date(s + "T00:00:00");
+    d.setDate(d.getDate() + by);
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+  function touchStudy() {
+    const t = todayStr();
+    if (!store.streak || !store.streak.last) store.streak = { last: "", count: 0, best: 0 };
+    if (store.streak.last === t) return;
+    store.streak.count = store.streak.last === shiftDay(t, -1) ? (store.streak.count || 0) + 1 : 1;
+    store.streak.last = t;
+    store.streak.best = Math.max(store.streak.best || 0, store.streak.count);
+    save();
+  }
+  function streakCount() {
+    if (!store.streak || !store.streak.last) return 0;
+    const t = todayStr();
+    if (store.streak.last === t || store.streak.last === shiftDay(t, -1)) return store.streak.count || 0;
+    return 0;
+  }
+  function todayDoneCount() {
+    const t = todayStr();
+    return Object.keys(store.doneLog || {}).filter((k) => store.doneLog[k] === t).length;
+  }
+
+  /* ---------------- 단원 색인 · 학습자료 연결 ---------------- */
+  function gradeShort(courseId, gname) {
+    if (courseId === "kids") return "유치";
+    const n = (String(gname).match(/\d/) || ["1"])[0];
+    return (courseId === "elem" ? "초" : courseId === "mid" ? "중" : "고") + n;
+  }
+
+  const ALL_UNITS = (() => {
+    const out = [];
+    Object.values(COURSES).forEach((c) => {
+      (c.grades || []).forEach((g) => {
+        const subs = c.subjectsByGrade ? (c.subjectsByGrade[g.id] || []) : c.subjects;
+        subs.forEach((s, si) => {
+          s.units.forEach(([name, key], ui) => {
+            out.push({
+              uid: `${c.id}:${g.id}:${s.name}:${ui}`, courseId: c.id, courseName: c.name,
+              gid: g.id, gname: g.name, si, ui, sname: s.name, name, key, tip: s.tip,
+              color: s.color, bg: s.bg, icon: s.icon
+            });
+          });
+        });
+      });
+    });
+    return out;
+  })();
+  const UNIT_BY_UID = {};
+  ALL_UNITS.forEach((u) => { UNIT_BY_UID[u.uid] = u; });
+  function unitRef(courseId, gid, si, ui) {
+    return ALL_UNITS.find((u) => u.courseId === courseId && u.gid === gid && Number(u.si) === Number(si) && Number(u.ui) === Number(ui)) || null;
+  }
+  function unitsOf(courseId, gid) {
+    return ALL_UNITS.filter((u) => u.courseId === courseId && (gid == null || u.gid === gid));
+  }
+  function isDone(u) { return records().done.indexOf(u.uid) >= 0; }
+  function doneCount(list) { return list.reduce((n, u) => n + (isDone(u) ? 1 : 0), 0); }
+  function pctOf(done, total) { return total ? Math.round((done / total) * 100) : 0; }
+  function wrongsOf(uid) { return store.wrong.filter((w) => w.uid === uid && w.child === child().id && !w.resolved); }
+
+  /* 단원 → A4 교재(요약) 연결: 같은 학년 자료가 있으면 그대로, 없으면 단원 학습지 */
+  const UNIT_PRINT = {
+    "elem:e3:수학:1": "math3_mul", "elem:e3:수학:2": "math3_mul",
+    "elem:e4:수학:3": "math4_frac", "elem:e5:수학:0": "math5_div", "elem:e6:수학:2": "math6_ratio",
+    "mid:m1:수학:1": "math_m1_int", "mid:m2:수학:3": "math_m2_linear",
+    "elem:e6:국어:1": "kor_m1_pos", "mid:m1:국어:2": "kor_m1_pos",
+    "elem:e3:영어:0": "eng_elem_gram", "mid:m1:영어:0": "eng_m1_tense",
+    "elem:e5:과학:2": "sci5_solution", "elem:e4:사회:0": "soc4_region"
+  };
+  function materialOf(u) {
+    if (UNIT_PRINT[u.uid]) return { type: "print", id: UNIT_PRINT[u.uid] };
+    const c = COURSES[u.courseId];
+    const s = (c.subjectsByGrade ? c.subjectsByGrade[u.gid] : c.subjects)[u.si];
+    if (s && s.print) {
+      const p = PRINTS.find((x) => x.id === s.print);
+      const gs = gradeShort(u.courseId, u.gname);
+      if (p && (p.grade === gs || (p.grade === "초등" && u.courseId === "elem") || (/유아/.test(p.grade) && u.courseId === "kids"))) {
+        return { type: "print", id: p.id };
+      }
+    }
+    return { type: "sheet" };
+  }
+  function materialHref(u) {
+    const m = materialOf(u);
+    return m.type === "print" ? `#/print/${m.id}` : `#/sheet/${u.courseId}/${u.gid}/${u.si}/${u.ui}`;
+  }
+  function quizItemsOf(u) {
+    const bank = typeof UNIT_QUIZ !== "undefined" ? UNIT_QUIZ[`${u.courseId}:${u.gid}:${u.sname}`] : null;
+    return bank && bank[u.ui] && bank[u.ui].length ? bank[u.ui] : null;
+  }
+
+  /* 강의·블로그: 실제 확인한 공식 채널 검색 링크만 사용 */
+  const CHANNELS = {
+    ebsE: { name: "EBS Learning", url: "https://www.youtube.com/@EBSLearning" },
+    ebsi: { name: "EBSi", url: "https://www.youtube.com/@EBSi" },
+    ebse: { name: "EBS English", url: "https://www.youtube.com/@ebse" },
+    ebskids: { name: "EBS 키즈", url: "https://www.youtube.com/@ebskids" },
+    khan: { name: "칸아카데미 한국어", url: "https://www.youtube.com/@khanacademykorean" },
+    kkaebong: { name: "깨봉수학", url: "https://www.youtube.com/@Kkaebong" },
+    oliver: { name: "올리버쌤", url: "https://www.youtube.com/@oliverssam" }
+  };
+  function chSearch(ch, q) { return `${ch}/search?query=${encodeURIComponent(q)}`; }
+  function lectureSources(u) {
+    const q = `${u.gname === "유치" ? "유아" : u.gname} ${u.sname} ${u.name}`.replace(/\s+/g, " ").trim();
+    const list = [];
+    const c = COURSES[u.courseId];
+    const s = (c.subjectsByGrade ? c.subjectsByGrade[u.gid] : c.subjects)[u.si];
+    const official = s && s.res ? RESOURCES.find((r) => r.id === s.res) : null;
+    if (official) list.push({ tag: "공식", label: official.title, sub: official.free, url: official.url });
+    if (u.courseId === "kids") list.push({ tag: "유튜브", label: "EBS 키즈에서 보기", sub: "공식 무료 영상", url: chSearch(CHANNELS.ebskids.url, q) });
+    else if (u.courseId === "high") list.push({ tag: "유튜브", label: "EBSi 강의 검색", sub: "수능·내신 공식 강의", url: chSearch(CHANNELS.ebsi.url, q) });
+    else list.push({ tag: "유튜브", label: `EBS ${u.courseId === "mid" ? "중학" : "초등"} 강의 검색`, sub: `${u.gname} ${u.sname}`, url: chSearch(CHANNELS.ebsE.url, q) });
+    if (/영어/.test(u.sname)) list.push({ tag: "유튜브", label: "EBS English 검색", sub: "수준별 영어 강의", url: chSearch(CHANNELS.ebse.url, q) });
+    if (u.sname === "수학") {
+      list.push({ tag: "유튜브", label: "칸아카데미 한국어", sub: "개념을 그림으로", url: chSearch(CHANNELS.khan.url, q) });
+      list.push({ tag: "유튜브", label: "깨봉수학", sub: "원리로 이해하는 수학", url: chSearch(CHANNELS.kkaebong.url, q) });
+    }
+    if (/영어/.test(u.sname) && u.courseId !== "kids") list.push({ tag: "유튜브", label: "올리버쌤 영어", sub: "회화·표현", url: chSearch(CHANNELS.oliver.url, q) });
+    list.push({
+      tag: "블로그", label: "개념 정리 글 찾기", sub: "네이버 블로그 검색",
+      url: `https://search.naver.com/search.naver?where=blog&query=${encodeURIComponent(`${u.sname} ${u.name} 개념 정리`)}`
+    });
+    return list;
+  }
+  function childCourseGrade(k) {
+    const g = String(k.grade || "");
+    if (/유치/.test(g)) return ["kids", "k"];
+    const n = (g.match(/[1-3]/) || ["1"])[0];
+    if (/초/.test(g)) return ["elem", "e" + n];
+    if (/중/.test(g)) return ["mid", "m" + n];
+    if (/고/.test(g)) return ["high", "h" + n];
+    return ["elem", "e6"];
+  }
+  function recommendUnit() {
+    const [cid, gid] = dash.course && dash.gid ? [dash.course, dash.gid] : childCourseGrade(child());
+    const list = unitsOf(cid, gid);
+    if (!list.length) return null;
+    const undone = list.filter((u) => !isDone(u));
+    if (!undone.length) return list[0];
+    const seed = Math.floor(Date.now() / 864e5) % undone.length;
+    return undone[seed];
+  }
+  function badgeFor(done, total) {
+    const pct = pctOf(done, total);
+    if (!done) return { label: "시작 전", tone: "#5C6E83", bg: "#F1F4FA" };
+    if (pct >= 100) return { label: "완주", tone: "#8A4B00", bg: "#FFF1E2" };
+    if (pct >= 75) return { label: "우등", tone: "#0A6B4F", bg: "#E4F6EE" };
+    if (pct >= 50) return { label: "성장", tone: "#21409A", bg: "#EAF0FF" };
+    if (pct >= 25) return { label: "새싹", tone: "#513C9A", bg: "#F2ECFB" };
+    return { label: "첫걸음", tone: "#9C3A16", bg: "#FDEDE6" };
+  }
+  let dash = { course: null, gid: null, open: "" };
+
+
   /* ---------------- 토스트 ---------------- */
   let toastTimer = null;
   function toast(msg) {
@@ -82,7 +241,9 @@
 
   /* ---------------- 라우팅 ---------------- */
   let route = { name: "home", parts: [] };
-  let lt = null; // 레벨테스트 세션
+  let lt = null;
+  let qz = null; // 단원 3문항 퀴즈 세션
+  let wq = null; // 오답 다시 풀기 세션 // 레벨테스트 세션
   let currentPrint = null;
   let includeAnswers = true;
   let installPrompt = null;
@@ -155,7 +316,8 @@
     return `${header}
       <main id="main-content" class="main" tabindex="-1">${body}</main>
       ${extra}
-      ${tab ? tabbarHTML(section) : ""}`;
+      ${tab ? tabbarHTML(section) : ""}
+      ${tab ? `<button class="tutor-fab" data-act="tutor-open" aria-label="AI 교사 열기"><span class="tf-ico">🎓</span><span class="tf-txt">AI 교사</span></button>` : ""}`;
   }
 
   function resCard(r) {
@@ -202,10 +364,30 @@
   function viewHome() {
     const featured = ["ebs-primary", "ebs-mid", "ebsi"].map(id => RESOURCES.find(r => r.id === id));
     const r = records();
+    const rec = recommendUnit();
     const body = `<div class="home-page">
       <section class="welcome-banner" aria-labelledby="welcome-title">
         <div><span class="welcome-kicker">유치부터 고등까지, 무료 학습</span><h1 id="welcome-title">매일 조금씩,<br class="mobile-break"> 배움은 더 단단하게.</h1><p>강의부터 진단, 한 장 정리까지 한곳에서.</p></div>
         ${mascotHTML("together", "welcome-mascot")}
+      </section>
+
+      <section class="section" aria-label="오늘의 학습">
+        <a class="streak-strip" href="#/studyroom">
+          <span class="ss-fire">🔥</span>
+          <span class="ss-body"><b>${streakCount() ? streakCount() + "일 연속 학습 중" : "오늘부터 연속 학습 시작"}</b><small>${todayDoneCount() ? `오늘 ${todayDoneCount()}단원 완료 · ` : ""}진도·오답은 내 공부방에 모입니다</small></span>
+          <span class="ss-go">내 공부방 ${ICONS.chev}</span>
+        </a>
+        ${rec ? `<div class="rec-card mt10">
+          <div class="rec-top">
+            <span class="rec-chip" style="background:${rec.bg};color:${rec.color}">${esc(rec.sname)}</span>
+            <span class="rec-meta">오늘의 추천 · ${esc(rec.gname)} · ${esc(rec.key)}</span>
+          </div>
+          <div class="rec-title">${esc(rec.name)}</div>
+          <div class="rec-acts">
+            <a class="btn primary" href="#/unit/${rec.courseId}/${rec.gid}/${rec.si}/${rec.ui}">3단으로 공부하기</a>
+            ${quizItemsOf(rec) ? `<a class="btn" href="#/quiz/${rec.courseId}/${rec.gid}/${rec.si}/${rec.ui}">✏️ 3문항</a>` : ""}
+          </div>
+        </div>` : ""}
       </section>
 
       <section class="section stage-section" aria-labelledby="stage-title">
@@ -255,7 +437,7 @@
     if (subjIdx != null) {
       const s = subjects[Number(subjIdx)];
       if (!s) return viewCourse(courseId, gid);
-      return viewSubject(c, gid, gname, s);
+      return viewSubject(c, gid, gname, s, Number(subjIdx));
     }
 
     const hero = `<div class="course-hero ${c.tone} illustrated-hero">
@@ -293,32 +475,44 @@
     };
   }
 
-  function viewSubject(c, gid, gname, s) {
+  function viewSubject(c, gid, gname, s, si) {
     const units = s.units.map(([name, key], i) => {
       const uid = `${c.id}:${gid}:${s.name}:${i}`;
+      const u = unitRef(c.id, gid, si, i) || { uid, courseId: c.id, gid, gname, si, ui: i, sname: s.name, name, key, color: s.color };
       const done = records().done.includes(uid);
-      return `<div class="unit">
+      const wc = wrongsOf(uid).length;
+      const hasQuiz = !!quizItemsOf(u);
+      return `<div class="unit unit-card2 ${done ? "is-done" : ""}">
         <span class="unit-no">${i + 1}</span>
-        <span style="flex:1;min-width:0">
-          <span class="unit-name" style="display:block">${esc(name)}</span>
-          <span class="unit-key" style="display:block">${esc(key)}</span>
-        </span>
-        <span class="unit-right">
-          <button class="done-dot ${done ? "on" : ""}" data-act="done" data-uid="${esc(uid)}" aria-label="완료 체크">${ICONS.check}</button>
-        </span>
+        <div class="unit-main">
+          <a class="unit-head" href="#/unit/${c.id}/${gid}/${si}/${i}">
+            <div>
+              <span class="unit-name">${esc(name)}</span>
+              <span class="unit-key">${esc(key)}</span>
+            </div>
+            ${wc ? `<span class="u-flag">오답 ${wc}</span>` : ""}
+          </a>
+          <div class="unit-acts">
+            <a class="u-act mat" href="${materialHref(u)}">📖 교재·요약</a>
+            <a class="u-act lec" href="#/unit/${c.id}/${gid}/${si}/${i}#lec">▶ 강의 영상</a>
+            ${hasQuiz ? `<a class="u-act qz" href="#/quiz/${c.id}/${gid}/${si}/${i}">✏️ 3문항</a>` : `<a class="u-act note" href="#/unit/${c.id}/${gid}/${si}/${i}">✏️ 단원 정리</a>`}
+          </div>
+        </div>
+        <button class="done-dot ${done ? "on" : ""}" data-act="done" data-uid="${esc(uid)}" aria-label="완료 체크">${ICONS.check}</button>
       </div>`;
     }).join("");
 
     const print = s.print ? PRINTS.find((p) => p.id === s.print) : null;
     const res = s.res ? RESOURCES.find((r) => r.id === s.res) : null;
+    const totalDone = doneCount(unitsOf(c.id, gid).filter((x) => x.sname === s.name));
 
     const body = `
       <div class="course-hero ${c.tone}">
         <h1>${esc(s.name)}</h1>
-        <p>${esc(gname)} · ${s.units.length}개 단원</p>
+        <p>${esc(gname)} · ${s.units.length}개 단원 · 완료 ${totalDone}/${s.units.length}</p>
         <div class="hero-acts">
-          ${print ? `<a class="hero-act" href="#/print/${print.id}">${ICONS.print} 요점정리 보기</a>` : ""}
-          ${res ? `<a class="hero-act" href="${esc(res.url)}" target="_blank" rel="noopener">${ICONS.ext} 무료 강의</a>` : ""}
+          ${res ? `<a class="hero-act" href="${esc(res.url)}" target="_blank" rel="noopener">${ICONS.ext} 공식 사이트</a>` : ""}
+          <a class="hero-act" href="#/studyroom">${ICONS.chart} 내 공부방 진도</a>
         </div>
       </div>
       <div class="card is-flat" style="background:#F8FAFE">
@@ -326,8 +520,7 @@
         <div class="card-desc">${esc(s.tip)}</div>
       </div>
       <div class="section" style="margin-top:12px">${units}</div>
-      ${res ? `<div class="section"><div class="sec-head"><div class="sec-title" style="font-size:16px">이 과목 무료 강의</div></div>${resCard(res)}</div>` : ""}
-      <div class="section"><div class="notice"><div><b>완료 체크</b><br>단원 오른쪽 동그라미를 누르면 '내 공부방'에 완료 기록이 저장됩니다.</div></div></div>
+      <div class="section"><div class="notice"><div><b>단원별로 바로 공부하세요</b><br>단원마다 <b>📖 교재·요약 · ▶ 강의 영상 · ✏️ 3문항 확인 퀴즈</b>가 붙어 있습니다. 동그라미를 누르면 ‘내 공부방’ 진도와 연결됩니다.</div></div></div>
     `;
     return { header: headerHTML({ plain: true, title: `${s.name} · ${gname}` }), body, section: "home" };
   }
@@ -563,7 +756,23 @@
     });
     const ok = qs.reduce((n, q, i) => n + (lt.picks[i] === q.a ? 1 : 0), 0);
     const score = Math.round((ok / qs.length) * 100);
-    records().tests[lt.level] = { score, ok, total: qs.length, per, at: todayStr() };
+
+    // 틀린 문항을 오답 노트에 저장
+    const L = LEVELS.find((l) => l.id === lt.level) || { name: lt.level };
+    const wrongs = [];
+    qs.forEach((q, i) => {
+      if (lt.picks[i] === q.a) return;
+      const area = AREAS.find((a) => a.id === q.area) || { name: q.area };
+      wrongs.push({
+        id: "w" + Date.now() + "-" + i, child: child().id, at: todayStr(), src: "level",
+        level: lt.level, levelName: L.name, sname: area.name, unitName: L.name + " · " + area.name,
+        q: q.q, choices: q.choices, a: q.a, pick: lt.picks[i], ex: q.ex, passage: q.passage || "", resolved: false
+      });
+    });
+    if (wrongs.length) store.wrong = store.wrong.concat(wrongs).slice(-80);
+
+    records().tests[lt.level] = { score, ok, total: qs.length, per, at: todayStr(), wrong: wrongs.length };
+    touchStudy();
     save();
     lt.done = true;
   }
@@ -743,6 +952,12 @@
     if (!currentPrint || currentPrint.id !== p.id) includeAnswers = true;
     currentPrint = p;
     buildPrintRoot(p);
+    const tday = todayStr();
+    if (!store.printLog.some((x) => x.id === p.id && x.at === tday)) {
+      store.printLog.unshift({ id: p.id, title: p.title, at: tday });
+      store.printLog = store.printLog.slice(0, 20);
+      save();
+    }
 
     if (preview) {
       const body = `
@@ -923,13 +1138,60 @@
   /* ---------------- 내 공부방 ---------------- */
   function viewStudyRoom() {
     const c = child();
+    const [cid, gid] = childCourseGrade(c);
+    if (!dash.course) { dash.course = cid; dash.gid = gid; }
+    const D = { course: dash.course || cid, gid: dash.gid || gid };
+    const course = COURSES[D.course] || COURSES.elem;
+    const grades = course.grades || [];
+    const curGid = grades.some((g) => g.id === D.gid) ? D.gid : (grades[0] || {}).id;
+    D.gid = curGid;
+
     const favs = store.fav.filter((f) => f.child === c.id);
     const reads = records().read.map((id) => BOOKS.find((b) => b.id === id)).filter(Boolean);
-    const doneList = records().done;
     const tt = store.tt.filter((t) => t.child === c.id);
     const test = records().tests;
     const days = ["월", "화", "수", "목", "금", "토", "일"];
     const subjColors = { "국어": "#2B5CE6", "수학": "#0B8A76", "영어": "#B4345F", "과학": "#5A46C0", "사회": "#9A6206", "독서": "#D9532A", "기타": "#5C6E83" };
+    const today = todayStr();
+    const streak = streakCount();
+    const myWrongs = store.wrong.filter((w) => w.child === c.id && !w.resolved);
+
+    /* 전체(모든 과정) 누적 진도 */
+    const allDone = doneCount(ALL_UNITS);
+    const allPct = pctOf(allDone, ALL_UNITS.length);
+
+    /* 선택한 과정·학년의 과목별 진도 */
+    const gradeUnits = unitsOf(D.course, curGid);
+    const gradeDone = doneCount(gradeUnits);
+    const gradePct = pctOf(gradeDone, gradeUnits.length);
+    const subjectRows = [];
+    const subjNames = [];
+    gradeUnits.forEach((u) => { if (subjNames.indexOf(u.sname) < 0) subjNames.push(u.sname); });
+    subjNames.forEach((sn) => {
+      const list = gradeUnits.filter((u) => u.sname === sn);
+      const dn = doneCount(list);
+      const b = badgeFor(dn, list.length);
+      subjectRows.push({ name: sn, list, done: dn, total: list.length, pct: pctOf(dn, list.length), badge: b, color: list[0].color });
+    });
+    subjectRows.sort((a, b) => b.total - a.total);
+    const topBadges = subjectRows.filter((s) => s.done > 0).sort((a, b) => b.pct - a.pct).slice(0, 3);
+
+    /* 취약 단원 */
+    const weakMap = {};
+    myWrongs.forEach((w) => { if (!w.uid) return; weakMap[w.uid] = (weakMap[w.uid] || 0) + 1; });
+    const weak = Object.keys(weakMap)
+      .map((uid) => ({ uid, count: weakMap[uid], u: UNIT_BY_UID[uid] }))
+      .filter((x) => x.u).sort((a, b) => b.count - a.count).slice(0, 3);
+
+    /* 오늘의 추천 단원 */
+    const rec = recommendUnit();
+
+    /* 오늘 요약 */
+    const todayDoneUids = Object.keys(store.doneLog).filter((k) => store.doneLog[k] === today);
+    const todayQuiz = store.quizLog.filter((q) => q.at === today && q.child === c.id);
+    const todayQuizOk = todayQuiz.reduce((n, q) => n + q.ok, 0);
+    const todayQuizTotal = todayQuiz.reduce((n, q) => n + q.total, 0);
+    const prints = store.printLog.slice(0, 5);
 
     const week = `<div class="week">
       ${days.map((d, i) => `<div class="wday ${i === 6 ? "sun" : ""}">${d}</div>`).join("")}
@@ -944,10 +1206,14 @@
     </div>`;
 
     const body = `
-      <div class="course-hero t-high illustrated-hero">
-        <div class="hero-copy"><h1>${esc(c.name)}의 공부방</h1>
-        <p>${esc(c.grade)} · 찜 ${favs.length} · 읽은 책 ${reads.length} · 완료 ${doneList.length}</p></div>
-        ${mascotHTML("plan", "hero-mascot")}
+      <div class="course-hero t-high" style="background:linear-gradient(140deg,#F2EEFD,#E5DDFA);color:#43308F">
+        <div class="uh-crumb">내 공부방 · ${esc(c.grade)}</div>
+        <h1>${esc(c.name)}의 공부방</h1>
+        <p>${streak ? `🔥 ${streak}일 연속 학습 중` : "오늘 한 단원부터 시작해 볼까요?"} · 찜 ${favs.length} · 완료 ${allDone}단원</p>
+        <div class="hero-acts">
+          <a class="hero-act" href="#/leveltest">${ICONS.chart} 레벨테스트</a>
+          ${topBadges.length ? topBadges.map((s) => `<span class="hero-act" style="background:${s.badge.bg};color:${s.badge.tone}">${esc(s.name)} ${esc(s.badge.label)}</span>`).join("") : `<span class="hero-act">오늘 첫 배지에 도전</span>`}
+        </div>
       </div>
 
       <div class="child-row">
@@ -961,18 +1227,111 @@
 
       <div class="section">
         <div class="stat-grid">
-          <div class="stat"><div class="v">${doneList.length}</div><div class="l">완료 단원</div></div>
-          <div class="stat"><div class="v">${reads.length}</div><div class="l">읽은 책</div></div>
-          <div class="stat"><div class="v">${tt.length}</div><div class="l">주간 계획</div></div>
+          <div class="stat"><div class="v">${allPct}<small>%</small></div><div class="l">전체 진도</div></div>
+          <div class="stat"><div class="v">${myWrongs.length}</div><div class="l">남은 오답</div></div>
+          <div class="stat"><div class="v">${streak}<small>일</small></div><div class="l">연속 학습</div></div>
+        </div>
+      </div>
+
+      ${rec ? `<div class="section">
+        <div class="sec-head"><div><div class="sec-title">오늘의 추천 학습</div><div class="sec-desc">딱 10분, 이 단원부터</div></div></div>
+        <div class="rec-card">
+          <div class="rec-top">
+            <span class="rec-chip" style="background:${rec.bg};color:${rec.color}">${esc(rec.sname)}</span>
+            <span class="rec-meta">${esc(rec.gname)} · ${esc(rec.courseName)}</span>
+          </div>
+          <div class="rec-title">${esc(rec.name)}</div>
+          <div class="rec-desc">${esc(rec.key)}</div>
+          <div class="rec-acts">
+            <a class="btn primary" href="#/unit/${rec.courseId}/${rec.gid}/${rec.si}/${rec.ui}">3단으로 공부하기</a>
+            ${quizItemsOf(rec) ? `<a class="btn" href="#/quiz/${rec.courseId}/${rec.gid}/${rec.si}/${rec.ui}">✏️ 3문항</a>` : ""}
+          </div>
+        </div>
+      </div>` : ""}
+
+      <div class="section">
+        <div class="sec-head">
+          <div><div class="sec-title">오답 노트</div><div class="sec-desc">틀린 문제는 자동으로 모입니다 · ${myWrongs.length}건</div></div>
+          ${myWrongs.length ? `<a class="sec-more" href="#/wrong/run">다시 풀기 ${ICONS.chev}</a>` : ""}
+        </div>
+        ${weak.length ? `<div class="weak-box">
+          <div class="weak-head">${ICONS.star} 취약 단원</div>
+          ${weak.map((w) => `<a class="weak-row" href="#/unit/${w.u.courseId}/${w.u.gid}/${w.u.si}/${w.u.ui}">
+            <span class="weak-name">${esc(w.u.sname)} · ${esc(w.u.name)}</span>
+            <span class="weak-n">오답 ${w.count}</span>
+            <span class="weak-go">다시 복습 ${ICONS.chev}</span></a>`).join("")}
+        </div>` : ""}
+        ${myWrongs.length ? `<div class="card">
+          ${myWrongs.slice(0, 6).map((w) => `<div class="wrong-row">
+            <div class="wrong-top">
+              <span class="wrong-tag">${w.src === "level" ? "레벨테스트" : esc(w.sname || "단원")}</span>
+              <span class="wrong-date">${esc(w.at || "")}</span>
+              <button class="wrong-del" data-act="wrong-del" data-id="${esc(w.id)}" aria-label="오답 삭제">${ICONS.trash}</button>
+            </div>
+            <div class="wrong-q">${esc(w.q)}</div>
+            <div class="wrong-a">정답 <b>${esc(Array.isArray(w.choices) && w.choices[w.a] != null ? w.choices[w.a] : String(w.a + 1) + "번")}</b>${w.pick != null && Array.isArray(w.choices) && w.choices[w.pick] ? ` · 내 답 <s>${esc(w.choices[w.pick])}</s>` : ""}</div>
+            ${w.ex ? `<div class="wrong-ex">${esc(w.ex)}</div>` : ""}
+          </div>`).join("")}
+          ${myWrongs.length > 6 ? `<div class="hint mt6">최근 6건만 보여 줍니다. ‘다시 풀기’로 한 번에 복습해 보세요.</div>` : ""}
+        </div>` : `<div class="empty"><img src="assets/images/trio.png" alt="" /><p>아직 오답이 없어요.<br>단원 카드의 ‘✏️ 3문항’을 풀면 틀린 문제가 여기에 쌓입니다.</p></div>`}
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><div><div class="sec-title">토탈 학습 진도</div><div class="sec-desc">과목별 완료 단원 · 눌러서 단원 체크</div></div></div>
+        <div class="prog-hero">
+          <div class="prog-head"><span>${esc(course.name)} ${esc((grades.find((g) => g.id === curGid) || {}).name || "")}</span><b>${gradePct}%</b></div>
+          <div class="prog-bar"><i style="width:${Math.max(2, gradePct)}%"></i></div>
+          <div class="prog-foot">완료 <b>${gradeDone}</b> / ${gradeUnits.length}단원 · 전체 누적 ${allDone}/${ALL_UNITS.length}단원 (${allPct}%)</div>
+        </div>
+        <div class="chip-row" style="margin-top:10px">
+          ${Object.values(COURSES).map((cc) => `<button class="chip prog-chip ${cc.id === D.course ? "is-on" : ""}" data-act="prog-course" data-cid="${cc.id}">${cc.name}</button>`).join("")}
+        </div>
+        ${grades.length > 1 ? `<div class="chip-row" style="margin-top:6px">
+          ${grades.map((g) => `<button class="chip prog-chip ${g.id === curGid ? "is-on" : ""}" data-act="prog-grade" data-gid="${g.id}">${g.name}</button>`).join("")}
+        </div>` : ""}
+        <div class="mt10">
+          ${subjectRows.map((s) => `<div class="prog-sub">
+            <button class="prog-sub-head" data-act="prog-open" data-key="${esc(s.name)}">
+              <span class="prog-dot" style="background:${s.color}"></span>
+              <span class="prog-name">${esc(s.name)}</span>
+              <span class="prog-badge" style="background:${s.badge.bg};color:${s.badge.tone}">${esc(s.badge.label)}</span>
+              <span class="prog-val">${s.done}/${s.total}</span>
+              <span class="prog-chev ${dash.open === s.name ? "up" : ""}">${ICONS.chev}</span>
+            </button>
+            <div class="prog-bar sm"><i style="width:${Math.max(s.done ? 3 : 0, s.pct)}%;background:${s.color}"></i></div>
+            ${dash.open === s.name ? `<div class="prog-units">
+              ${s.list.map((u) => `<button class="prog-unit ${isDone(u) ? "on" : ""}" data-act="done" data-uid="${esc(u.uid)}" data-rerender="1">
+                <span class="pu-tick">${isDone(u) ? ICONS.check : ""}</span>
+                <span class="pu-name">${esc(u.name)}</span>
+              </button>`).join("")}
+            </div>` : ""}
+          </div>`).join("") || `<div class="card is-flat"><div class="card-desc">이 과정은 아직 단원이 없습니다.</div></div>`}
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><div><div class="sec-title">오늘의 학습 요약</div><div class="sec-desc">${today} · 자동 기록</div></div></div>
+        <div class="card">
+          <div class="task"><span class="tick ${todayDoneUids.length ? "on" : ""}">${ICONS.check}</span><span class="tx"><b>완료한 단원 ${todayDoneUids.length}개</b><small>${todayDoneUids.slice(0, 3).map((k) => (UNIT_BY_UID[k] ? UNIT_BY_UID[k].name : "")).filter(Boolean).join(" · ") || "아직 없음 — 오늘의 추천 단원으로 시작"}</small></span></div>
+          <div class="task"><span class="tick ${todayQuiz.length ? "on" : ""}">${ICONS.check}</span><span class="tx"><b>확인 퀴즈 ${todayQuiz.length}회 · ${todayQuizOk}/${todayQuizTotal} 정답</b><small>${todayQuiz.slice(0, 2).map((q) => q.title).join(" · ") || "퀴즈 기록 없음"}</small></span></div>
+          <div class="task"><span class="tick ${streak ? "on" : ""}">${ICONS.check}</span><span class="tx"><b>연속 학습 ${streak}일</b><small>최고 기록 ${store.streak.best || 0}일</small></span></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="font-size:15px">${ICONS.print} 출력 이력</div>
+          ${prints.length ? prints.map((p) => `<div class="task">
+            <span class="tick on">${ICONS.check}</span>
+            <span class="tx"><b>${esc(p.title)}</b><small>${esc(p.at)}</small></span>
+            <a class="mini-btn" href="#/print/${esc(p.id)}">열기</a></div>`).join("")
+            : `<div class="card-desc">아직 출력한 자료가 없어요. 단원의 ‘📖 교재·요약’에서 A4로 인쇄할 수 있습니다.</div>`}
         </div>
       </div>
 
       ${Object.keys(test).length ? `<div class="section">
-        <div class="sec-head"><div class="sec-title" style="font-size:16px">최근 레벨테스트</div><a class="sec-more" href="#/leveltest">다시 보기</a></div>
+        <div class="sec-head"><div class="sec-title" style="font-size:16px">최근 레벨테스트</div><a class="sec-more" href="#/leveltest">다시 ${ICONS.chev}</a></div>
         <div class="card">
           ${Object.entries(test).map(([lid, r]) => {
             const L = LEVELS.find((x) => x.id === lid);
-            return `<div class="task"><span class="tick on">${ICONS.check}</span><span class="tx"><b>${esc(L ? L.name : lid)} · ${r.score}점</b><small>${r.ok}/${r.total} 정답 · ${esc(r.at)}</small></span></div>`;
+            return `<div class="task"><span class="tick on">${ICONS.check}</span><span class="tx"><b>${esc(L ? L.name : lid)} · ${r.score}점</b><small>${r.ok}/${r.total} 정답 · ${esc(r.at)}${r.wrong ? " · 오답 " + r.wrong + "건 저장" : ""}</small></span></div>`;
           }).join("")}
         </div>
       </div>` : ""}
@@ -991,7 +1350,7 @@
           <button class="mini-btn" data-act="unfav" data-key="${esc(f.key)}" aria-label="찜 해제" style="padding:0;width:34px;justify-content:center;color:#D9532A">${ICONS.heartOn}</button>
           <span class="tx"><b>${esc(f.title)}</b><small>${esc(f.sub)}</small></span>
           <a class="mini-btn" href="${esc(f.href)}">열기</a></div>`).join("")
-          : `<div class="empty">${mascotHTML("read", "empty-mascot")}<p>아직 찜한 자료가 없어요.<br>자료 카드의 ♡를 누르면 여기에 모입니다.</p></div>`}
+          : `<div class="empty"><img src="assets/images/trio.png" alt="" /><p>아직 찜한 자료가 없어요.<br>자료 카드의 ♡를 누르면 여기에 모입니다.</p></div>`}
       </div>
 
       <div class="section">
@@ -1003,13 +1362,273 @@
       </div>
 
       <div class="section">
-        <div class="notice"><div><b>저장 안내</b><br>찜·완료·시간표는 이 휴대폰에 저장됩니다(로그인 불필요). 브라우저 데이터를 지우면 함께 사라집니다.</div></div>
+        <div class="notice"><div><b>저장 안내</b><br>진도·오답·시간표·연속 학습일은 이 휴대폰(브라우저 저장소)에 저장됩니다. 브라우저 데이터를 지우면 함께 사라집니다.</div></div>
       </div>
     `;
     return { header: headerHTML({ plain: true, title: "내 공부방" }), body, section: "studyroom" };
   }
 
-  /* ---------------- 검색 ---------------- */
+  /* ---------------- 단원 허브 · 3문항 퀴즈 · 학습지 ---------------- */
+  function viewUnitHub(courseId, gid, si, ui) {
+    const u = unitRef(courseId, gid, si, ui);
+    if (!u) return viewHome();
+    const done = isDone(u);
+    const items = quizItemsOf(u);
+    const wrongs = wrongsOf(u.uid);
+    const lec = lectureSources(u);
+
+    const body = `
+      <div class="course-hero" style="background:linear-gradient(140deg,${u.bg},#FFFFFF);color:${u.color};border-color:${u.color}22">
+        <div class="uh-crumb">${esc(u.courseName)} · ${esc(u.gname)} · ${esc(u.sname)}</div>
+        <h1>${esc(u.name)}</h1>
+        <p>${esc(u.key)}</p>
+        <div class="hero-acts">
+          <button class="hero-act" data-act="done" data-uid="${esc(u.uid)}" data-rerender="1">${done ? ICONS.check + " 완료됨" : "완료 체크"}</button>
+          <a class="hero-act" href="#/studyroom">${ICONS.chart} 내 진도</a>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:10px">
+        <div class="sec-head"><div><div class="sec-title">3단 원스톱 학습</div><div class="sec-desc">개념 → 강의 → 확인 순서로 10분</div></div></div>
+        <a class="step-card" href="${materialHref(u)}">
+          <span class="step-no">1</span>
+          <span class="step-body"><b>📖 핵심 교재·요약</b><small>${materialOf(u).type === "print" ? "A4 요점정리 인쇄·미리보기" : "이 단원 학습지 A4로 인쇄"}</small></span>
+          <span class="subj-go">${ICONS.chev}</span>
+        </a>
+        <a class="step-card" href="#lec-anchor" data-act="scroll-lec">
+          <span class="step-no">2</span>
+          <span class="step-body"><b>▶ 강의 영상</b><small>EBS·칸아카데미·깨봉·올리버쌤 무료 강의</small></span>
+          <span class="subj-go">${ICONS.chev}</span>
+        </a>
+        ${items
+          ? `<a class="step-card" href="#/quiz/${u.courseId}/${u.gid}/${u.si}/${u.ui}">
+          <span class="step-no">3</span>
+          <span class="step-body"><b>✏️ 3문항 확인 퀴즈</b><small>틀린 문항은 오답 노트에 자동 저장</small></span>
+          <span class="subj-go">${ICONS.chev}</span></a>`
+          : `<div class="step-card is-off"><span class="step-no">3</span><span class="step-body"><b>✏️ 확인 퀴즈</b><small>이 단원 퀴즈는 준비 중이에요. 학습지의 연습 문제를 먼저 풀어 보세요.</small></span></div>`}
+      </div>
+
+      <div class="card">
+        <div class="card-title">${ICONS.pencil} 학습 포인트</div>
+        <div class="card-desc">${esc(u.tip)}</div>
+        <div class="badges">
+          <span class="badge ${done ? "free" : "need"}">${done ? "완료한 단원" : "아직 안 한 단원"}</span>
+          ${wrongs.length ? `<span class="badge new">오답 ${wrongs.length}건</span>` : `<span class="badge check">오답 없음</span>`}
+        </div>
+      </div>
+
+      <div class="section" id="lec-anchor">
+        <div class="sec-head"><div><div class="sec-title" style="font-size:16px">강의 · 개념 정리 모음</div><div class="sec-desc">공식 사이트와 공개 채널만 연결했습니다</div></div></div>
+        ${lec.map((l) => `<a class="lec-row" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
+          <span class="lec-tag">${esc(l.tag)}</span>
+          <span class="lec-body"><b>${esc(l.label)}</b><small>${esc(l.sub)}</small></span>
+          <span class="lec-ext">${ICONS.ext}</span>
+        </a>`).join("")}
+      </div>
+
+      ${wrongs.length ? `<div class="section">
+        <div class="sec-head"><div class="sec-title" style="font-size:16px">이 단원 오답 ${wrongs.length}건</div><a class="sec-more" href="#/wrong/run">다시 풀기 ${ICONS.chev}</a></div>
+        ${wrongs.slice(0, 3).map((w) => `<div class="unit"><span class="unit-no">?</span><span style="flex:1;min-width:0"><span class="unit-name" style="display:block">${esc(w.q)}</span><span class="unit-key" style="display:block">정답: ${esc(Array.isArray(w.choices) ? w.choices[w.a] : String(w.a))}</span></span></div>`).join("")}
+      </div>` : ""}
+    `;
+    return { header: headerHTML({ plain: true, title: u.name }), body, section: "home" };
+  }
+
+  function unitSheetObject(u) {
+    return {
+      id: "sheet:" + u.uid, subject: u.sname, stage: u.courseId, grade: u.gname, tone: u.color,
+      title: `${u.name} 학습지`, sub: `${u.gname} ${u.sname} · ${u.key}`,
+      sections: [
+        { t: "guide", title: "학습 목표", items: [u.key, u.tip] },
+        { t: "memo-lines", title: "오늘 배운 것 3가지" },
+        { t: "write", title: "한 줄 요약", count: 2 },
+        { t: "memo-lines", title: "틀린 문제 · 다시 풀기" }
+      ]
+    };
+  }
+
+  function viewUnitSheet(courseId, gid, si, ui) {
+    const u = unitRef(courseId, gid, si, ui);
+    if (!u) return viewPrintList();
+    const p = unitSheetObject(u);
+    currentPrint = p;
+    buildPrintRoot(p);
+    const body = `
+      <div class="card" style="display:flex;align-items:center;gap:10px">
+        <div style="flex:1;min-width:0">
+          <div class="card-title" style="font-size:15px">${esc(p.title)}</div>
+          <div class="card-desc">A4 세로 · 총 <span id="pgCount">1</span>쪽 · 여백 14mm</div>
+        </div>
+        <span class="badge free">무료</span>
+      </div>
+      <div class="doc-wrap" id="docWrap"></div>
+      <div class="action-bar" style="margin:0">
+        <a class="btn" href="#/unit/${u.courseId}/${u.gid}/${u.si}/${u.ui}">단원으로</a>
+        <button class="btn" data-act="pdf">${ICONS.print} PDF 저장</button>
+        <button class="btn dark" data-act="print">인쇄</button>
+      </div>
+    `;
+    setTimeout(() => {
+      const wrap = el("docWrap");
+      if (!wrap) return;
+      const sheets = $$(".print-sheet", el("printRoot"));
+      wrap.innerHTML = sheets.map((s) => `<div class="sheet-scale"><div class="sheet-inner doc">${s.innerHTML}</div></div>`).join("");
+      const cnt = el("pgCount"); if (cnt) cnt.textContent = String(sheets.length);
+      fitSheets();
+    }, 0);
+    return { header: headerHTML({ plain: true, title: "단원 학습지" }), body, tab: false };
+  }
+
+  function viewUnitQuiz(courseId, gid, si, ui) {
+    const u = unitRef(courseId, gid, si, ui);
+    if (!u) return viewHome();
+    const items = quizItemsOf(u);
+    if (!items) return viewUnitHub(courseId, gid, si, ui);
+    if (!qz || qz.key !== u.uid || qz.done) qz = { key: u.uid, i: 0, picks: [], revealed: false, done: false };
+    if (qz.i >= items.length) { finishUnitQuiz(u); return viewQuizResult(courseId, gid, si, ui); }
+    const [q, choices, a] = items[qz.i];
+    const pick = qz.picks[qz.i];
+    const rv = qz.revealed;
+    const pct = Math.round((qz.i / items.length) * 100);
+    const body = `
+      <div class="lt-top">
+        <button class="back-btn" data-act="quiz-quit" style="min-height:32px;padding:0 4px 0 0">${ICONS.back}</button>
+        <div class="lt-bar"><i style="width:${Math.max(6, pct)}%"></i></div>
+        <div class="lt-count">${qz.i + 1} / ${items.length}</div>
+      </div>
+      <div class="quiz-crumb">${esc(u.sname)} · ${esc(u.gname)} · ${esc(u.name)}</div>
+      <div class="card">
+        <span class="q-area">단원 확인 ${qz.i + 1}번</span>
+        <div class="q-text">${esc(q)}</div>
+        <div class="choices">
+          ${choices.map((c, i) => {
+            let cls = "";
+            if (rv) { if (i === a) cls = "is-right"; else if (i === pick) cls = "is-wrong"; }
+            else if (i === pick) cls = "is-pick";
+            return `<button class="choice ${cls}" data-act="qa" data-i="${i}" ${rv ? "disabled" : ""}>
+              <span class="no">${["①", "②", "③", "④"][i]}</span><span>${esc(c)}</span></button>`;
+          }).join("")}
+        </div>
+        ${rv ? `<div class="feedback ${pick === a ? "ok" : "no"}">
+          <b>${pick === a ? "정답이에요!" : "아쉬워요, 정답은 " + ["①", "②", "③", "④"][a] + "번"}</b>
+          ${esc(items[qz.i][3] || u.tip)}
+        </div>
+        <div class="mt14"><button class="btn primary" data-act="qn">${qz.i === items.length - 1 ? "결과 보기" : "다음 문제"} ${ICONS.chev}</button></div>` : ""}
+      </div>
+      <div class="section"><div class="hint" style="text-align:center">틀린 문항은 ‘내 공부방 → 오답 노트’에 자동으로 저장됩니다.</div></div>
+    `;
+    return { header: headerHTML({ plain: true, title: "3문항 확인 퀴즈" }), body, section: "home" };
+  }
+
+  function finishUnitQuiz(u) {
+    if (!qz || qz.done) return;
+    const items = quizItemsOf(u) || [];
+    let ok = 0;
+    const wrong = [];
+    items.forEach(([q, choices, a, ex], i) => {
+      if (qz.picks[i] === a) ok++;
+      else wrong.push({
+        id: "w" + Date.now() + "-" + i, child: child().id, at: todayStr(), src: "unit",
+        uid: u.uid, courseId: u.courseId, gid: u.gid, si: u.si, ui: u.ui,
+        unitName: u.name, sname: u.sname, gname: u.gname, courseName: u.courseName,
+        q, choices, a, pick: qz.picks[i], ex: ex || u.tip, resolved: false
+      });
+    });
+    if (wrong.length) store.wrong = store.wrong.concat(wrong).slice(-80);
+    store.quizLog.unshift({ at: todayStr(), uid: u.uid, title: `${u.sname} · ${u.name}`, ok, total: items.length, child: child().id });
+    store.quizLog = store.quizLog.slice(0, 40);
+    qz.done = true; qz.score = ok; qz.total = items.length;
+    touchStudy(); save();
+  }
+
+  function viewQuizResult(courseId, gid, si, ui) {
+    const u = unitRef(courseId, gid, si, ui);
+    if (!u) return viewHome();
+    const total = qz.total || 3;
+    const ok = qz.score || 0;
+    const pct = pctOf(ok, total);
+    const tone = pct >= 100 ? "#0B8A76" : pct >= 34 ? "#2B5CE6" : "#D9532A";
+    const next = unitRef(u.courseId, u.gid, u.si, u.ui + 1);
+    const body = `
+      <div class="result-hero">
+        <div class="score-ring" style="background:conic-gradient(${tone} ${pct * 3.6}deg, #E8EEF7 0deg)">
+          <div class="inner"><div style="text-align:center"><div class="num">${ok}<small>/${total}</small></div><div class="cap">정답</div></div></div>
+        </div>
+        <div class="band" style="background:${tone}1a;color:${tone}">${pct === 100 ? "완벽해요!" : pct >= 67 ? "아주 좋아요!" : "한 번 더 보면 좋아요"}</div>
+        <div class="band-note">${esc(u.sname)} · ${esc(u.name)}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">${ICONS.check} 다음 할 일</div>
+        <div class="card-desc">${total - ok ? `틀린 ${total - ok}문항은 오답 노트에 저장했습니다. 3일 안에 다시 풀면 훨씬 오래 기억합니다.` : "모든 문항을 맞혔어요. 다음 단원으로 넘어가도 좋아요."}</div>
+        <div class="badges"><span class="badge free">연속 학습 ${streakCount()}일</span><span class="badge check">${total - ok}문항 오답 저장</span></div>
+      </div>
+      <div class="section" style="display:grid;gap:8px">
+        <a class="btn primary" href="#/studyroom">오답 노트 확인하기</a>
+        <div style="display:flex;gap:8px">
+          <a class="btn" href="#/unit/${u.courseId}/${u.gid}/${u.si}/${u.ui}">이 단원 다시</a>
+          ${next ? `<a class="btn" href="#/quiz/${next.courseId}/${next.gid}/${next.si}/${next.ui}">다음 단원 ${ICONS.chev}</a>` : `<a class="btn" href="#/course/${u.courseId}/${u.gid}/${u.si}">목록으로</a>`}
+        </div>
+      </div>
+    `;
+    return { header: headerHTML({ plain: true, title: "퀴즈 결과" }), body, section: "home" };
+  }
+
+  function viewWrongRun() {
+    const pool = store.wrong.filter((w) => w.child === child().id && !w.resolved);
+    if (!wq) wq = { items: pool.slice(0, 10), i: 0, picks: [], revealed: false, done: false, ok: 0 };
+    if (!wq.items.length) {
+      return {
+        header: headerHTML({ plain: true, title: "오답 다시 풀기" }),
+        body: `<div class="empty"><img src="assets/images/trio.png" alt="" /><p>지금 다시 풀 오답이 없어요.<br>단원 확인 퀴즈를 풀면 자동으로 모입니다.</p></div>`,
+        section: "studyroom"
+      };
+    }
+    const it = wq.items[wq.i];
+    if (!it) {
+      const body = `
+        <div class="result-hero">
+          <div class="score-ring" style="background:conic-gradient(#0B8A76 ${pctOf(wq.ok, wq.items.length) * 3.6}deg, #E8EEF7 0deg)">
+            <div class="inner"><div style="text-align:center"><div class="num">${wq.ok}<small>/${wq.items.length}</small></div><div class="cap">정답</div></div></div>
+          </div>
+          <div class="band" style="background:#E4F6EE;color:#0A6B4F">다시 풀기 완료!</div>
+          <div class="band-note">맞힌 문항은 오답 노트에서 ‘해결’로 바뀌었습니다.</div>
+        </div>
+        <div class="section" style="display:grid;gap:8px">
+          <a class="btn primary" href="#/studyroom">내 공부방으로</a>
+        </div>`;
+      return { header: headerHTML({ plain: true, title: "오답 다시 풀기" }), body, section: "studyroom" };
+    }
+    const pick = wq.picks[wq.i];
+    const rv = wq.revealed;
+    const body = `
+      <div class="lt-top">
+        <button class="back-btn" data-act="wq-quit" style="min-height:32px;padding:0 4px 0 0">${ICONS.back}</button>
+        <div class="lt-bar"><i style="width:${Math.max(6, Math.round((wq.i / wq.items.length) * 100))}%"></i></div>
+        <div class="lt-count">${wq.i + 1} / ${wq.items.length}</div>
+      </div>
+      <div class="quiz-crumb">${esc(it.sname || "")} · ${esc(it.unitName || "오답")}</div>
+      <div class="card">
+        <span class="q-area">오답 다시 풀기</span>
+        ${it.passage ? `<div class="q-passage"><span class="ps-label">READING</span>${esc(it.passage)}</div>` : ""}
+        <div class="q-text">${esc(it.q)}</div>
+        <div class="choices">
+          ${(it.choices || []).map((c, i) => {
+            let cls = "";
+            if (rv) { if (i === it.a) cls = "is-right"; else if (i === pick) cls = "is-wrong"; }
+            else if (i === pick) cls = "is-pick";
+            return `<button class="choice ${cls}" data-act="wa" data-i="${i}" ${rv ? "disabled" : ""}>
+              <span class="no">${["①", "②", "③", "④"][i]}</span><span>${esc(c)}</span></button>`;
+          }).join("")}
+        </div>
+        ${rv ? `<div class="feedback ${pick === it.a ? "ok" : "no"}">
+          <b>${pick === it.a ? "정답! 이제 기억할 거예요" : "정답은 " + ["①", "②", "③", "④"][it.a] + "번"}</b>${esc(it.ex || "")}
+        </div>
+        <div class="mt14"><button class="btn primary" data-act="wn">${wq.i === wq.items.length - 1 ? "결과 보기" : "다음"} ${ICONS.chev}</button></div>` : ""}
+      </div>`;
+    return { header: headerHTML({ plain: true, title: "오답 다시 풀기" }), body, section: "studyroom" };
+  }
+
+    /* ---------------- 검색 ---------------- */
   function buildIndex() {
     const idx = [];
     Object.values(COURSES).forEach((c) => {
@@ -1084,6 +1703,7 @@
     route = route.name ? route : parseHash();
     const { name, parts, q } = route;
     let v;
+    if (name === "wrong" && lastRoute !== "wrong" && wq && wq.i >= wq.items.length) wq = null;
     switch (name) {
       case "course": v = viewCourse(parts[0], parts[1], parts[2]); break;
       case "track": v = viewTrack(decodeURIComponent(parts[0] || "공교육")); break;
@@ -1094,6 +1714,10 @@
         break;
       case "library": v = viewLibrary(q.get("cat")); break;
       case "print": v = viewPrintDetail(parts[0], parts[1] === "preview") || viewPrintList(); break;
+      case "unit": v = viewUnitHub(parts[0], parts[1], parts[2], parts[3]); break;
+      case "quiz": v = viewUnitQuiz(parts[0], parts[1], parts[2], parts[3]); break;
+      case "sheet": v = viewUnitSheet(parts[0], parts[1], parts[2], parts[3]); break;
+      case "wrong": v = viewWrongRun(); break;
       case "studyroom": v = viewStudyRoom(); break;
       case "search": v = viewSearch(q.get("q") || ""); break;
       default: v = viewHome();
@@ -1104,7 +1728,9 @@
     el("app").className = store.mascotMotion === false ? "mascot-motion-off" : "";
     window.scrollTo(0, 0);
     if (name === "print" && parts[1] === "preview") setTimeout(fitSheets, 30);
+    lastRoute = name;
   }
+  let lastRoute = "";
 
   /* ---------------- 이벤트 ---------------- */
   document.addEventListener("click", (e) => {
@@ -1136,8 +1762,58 @@
     if (act === "done") {
       const uid = t.dataset.uid;
       const i = records().done.indexOf(uid);
-      if (i >= 0) records().done.splice(i, 1); else records().done.push(uid);
-      save(); t.classList.toggle("on"); toast(i >= 0 ? "완료 취소" : "완료로 저장했어요");
+      if (i >= 0) { records().done.splice(i, 1); delete store.doneLog[uid]; }
+      else { records().done.push(uid); store.doneLog[uid] = todayStr(); touchStudy(); }
+      save();
+      toast(i >= 0 ? "완료 취소" : `완료로 저장했어요 · 연속 ${streakCount()}일`);
+      if (t.dataset.rerender) render(); else t.classList.toggle("on");
+      return;
+    }
+
+    if (act === "qa") {
+      if (!qz || qz.revealed) return;
+      qz.picks[qz.i] = Number(t.dataset.i); qz.revealed = true; render(); return;
+    }
+    if (act === "qn") { if (!qz) return; qz.i++; qz.revealed = false; render(); return; }
+    if (act === "quiz-quit") {
+      openConfirm("퀴즈를 그만둘까요?", "지금까지 답한 내용은 저장되지 않습니다.", () => { qz = null; go("#/home"); });
+      return;
+    }
+    if (act === "wa") { if (!wq || wq.revealed) return; wq.picks[wq.i] = Number(t.dataset.i); wq.revealed = true; render(); return; }
+    if (act === "wn") {
+      if (!wq) return;
+      const it = wq.items[wq.i];
+      if (it && wq.picks[wq.i] === it.a) {
+        wq.ok++;
+        const rec = store.wrong.find((w) => w.id === it.id);
+        if (rec) rec.resolved = true;
+        save();
+      }
+      wq.i++; wq.revealed = false; render(); return;
+    }
+    if (act === "wq-quit") { wq = null; go("#/studyroom"); return; }
+    if (act === "prog-course") {
+      dash.course = t.dataset.cid;
+      const c2 = COURSES[dash.course];
+      dash.gid = (c2.grades[0] || {}).id; dash.open = ""; render(); return;
+    }
+    if (act === "prog-grade") { dash.gid = t.dataset.gid; dash.open = ""; render(); return; }
+    if (act === "prog-open") { dash.open = dash.open === t.dataset.key ? "" : t.dataset.key; render(); return; }
+    if (act === "wrong-del") {
+      store.wrong = store.wrong.filter((w) => w.id !== t.dataset.id); save(); render(); toast("오답을 정리했어요"); return;
+    }
+    if (act === "scroll-lec") {
+      e.preventDefault();
+      const box = el("lec-anchor");
+      if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (act === "tutor-open") { openTutor(); return; }
+    if (act === "tutor-close") { closeTutor(); return; }
+    if (act === "tutor-chip") { tutorSend(t.dataset.q || ""); return; }
+    if (act === "tutor-key") {
+      const row = el("tutorKeyRow");
+      if (row) row.hidden = !row.hidden;
       return;
     }
 
@@ -1204,6 +1880,15 @@
   });
 
   document.addEventListener("submit", (e) => {
+    const tf = e.target.closest("#tutorForm");
+    if (tf) {
+      e.preventDefault();
+      const inp = el("tutorInput");
+      const txt = inp ? inp.value : "";
+      if (inp) inp.value = "";
+      tutorSend(txt);
+      return;
+    }
     const f = e.target.closest('[data-act="search-form"], [data-act="print-search"]');
     if (!f) return;
     e.preventDefault();
@@ -1282,6 +1967,146 @@
   }
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+  /* ---------------- AI 교사 패널 ---------------- */
+  let tutorMsgs = [];
+
+  function tutorCtx() {
+    const c = child();
+    const [cid, gid] = childCourseGrade(c);
+    const list = unitsOf(cid, gid);
+    const dn = doneCount(list);
+    const wrongs = store.wrong.filter((w) => w.child === c.id && !w.resolved);
+    const wm = {};
+    wrongs.forEach((w) => { if (w.uid) wm[w.uid] = (wm[w.uid] || 0) + 1; });
+    const weak = Object.keys(wm)
+      .map((uid) => ({ uid, count: wm[uid], u: UNIT_BY_UID[uid] }))
+      .filter((x) => x.u).sort((a, b) => b.count - a.count)
+      .map((x) => ({ name: x.u.name, subject: x.u.sname, count: x.count }));
+    const subs = [];
+    list.forEach((u) => {
+      let s = subs.find((x) => x.name === u.sname);
+      if (!s) { s = { name: u.sname, done: 0, total: 0 }; subs.push(s); }
+      s.total++; if (isDone(u)) s.done++;
+    });
+    const lvl = Object.keys(records().tests)
+      .map((k) => ({ k, r: records().tests[k] }))
+      .sort((a, b) => String(b.r.at || "").localeCompare(String(a.r.at || "")))[0];
+    const rec = recommendUnit();
+    return {
+      name: c.name, grade: c.grade,
+      pct: pctOf(dn, list.length), done: dn, total: list.length,
+      wrongCount: wrongs.length, streak: streakCount(), weak, subjects: subs,
+      recommend: rec ? { name: rec.name, subject: rec.sname } : null,
+      lastTest: lvl ? { score: lvl.r.score, at: lvl.r.at } : null
+    };
+  }
+
+  function openTutor() {
+    if ($(".tutor-backdrop")) return;
+    const bd = document.createElement("div");
+    bd.className = "tutor-backdrop";
+    bd.innerHTML = `<div class="tutor-panel" role="dialog" aria-label="AI 교사 삼둥쌤">
+      <div class="tutor-head">
+        <span class="tutor-av">🎓</span>
+        <div class="tutor-ht"><b>AI 교사 삼둥쌤</b><small>학습 상담 · 첨삭 · 진도 코칭</small></div>
+        <button class="tutor-x" data-act="tutor-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="tutor-log" id="tutorLog"></div>
+      <div class="tutor-chips" id="tutorChips"></div>
+      <form class="tutor-form" id="tutorForm" autocomplete="off">
+        <input id="tutorInput" type="text" placeholder="궁금한 것이나 글을 적어 주세요" aria-label="AI 교사에게 보낼 내용" />
+        <button type="submit">보내기</button>
+      </form>
+      <div class="tutor-keyrow" id="tutorKeyRow" hidden>
+        <select id="tutorProv" aria-label="AI 제공자"><option value="openai">OpenAI</option><option value="gemini">Gemini</option></select>
+        <input id="tutorKey" type="password" placeholder="API 키 (선택)" aria-label="API 키" />
+        <button type="button" id="tutorKeySave">저장</button>
+      </div>
+      <div class="tutor-foot">로그인·API 키 없이 바로 동작합니다 · <button type="button" data-act="tutor-key">고급 설정</button></div>
+    </div>`;
+    bd.addEventListener("click", (ev) => { if (ev.target === bd) closeTutor(); });
+    document.body.appendChild(bd);
+
+    const log = el("tutorLog");
+    log.innerHTML = tutorMsgs.length
+      ? tutorMsgs.map((m) => `<div class="tmsg ${m.role}">${m.html}</div>`).join("")
+      : "";
+    if (!tutorMsgs.length) tutorBot(TUTOR.greeting(tutorCtx()));
+    renderTutorChips();
+
+    try {
+      const k = localStorage.getItem("baeumgil.tutor.key") || "";
+      const p = localStorage.getItem("baeumgil.tutor.prov") || "openai";
+      if (el("tutorKey")) el("tutorKey").value = k;
+      if (el("tutorProv")) el("tutorProv").value = p;
+    } catch (err) {}
+    if (el("tutorKeySave")) {
+      el("tutorKeySave").addEventListener("click", () => {
+        try {
+          localStorage.setItem("baeumgil.tutor.key", (el("tutorKey").value || "").trim());
+          localStorage.setItem("baeumgil.tutor.prov", el("tutorProv").value || "openai");
+          toast("저장했어요. 이제 더 자세한 첨삭을 시도합니다");
+        } catch (err) { toast("이 브라우저에서는 저장할 수 없어요"); }
+      });
+    }
+    setTimeout(() => { const i = el("tutorInput"); if (i) i.focus({ preventScroll: true }); }, 80);
+  }
+
+  function closeTutor() { const b = $(".tutor-backdrop"); if (b) b.remove(); }
+
+  function tutorBot(html) {
+    tutorMsgs.push({ role: "bot", html });
+    if (tutorMsgs.length > 40) tutorMsgs = tutorMsgs.slice(-40);
+    const log = el("tutorLog");
+    if (!log) return;
+    const d = document.createElement("div");
+    d.className = "tmsg bot";
+    d.innerHTML = html;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function tutorMe(html) {
+    tutorMsgs.push({ role: "me", html });
+    if (tutorMsgs.length > 40) tutorMsgs = tutorMsgs.slice(-40);
+    const log = el("tutorLog");
+    if (!log) return;
+    const d = document.createElement("div");
+    d.className = "tmsg me";
+    d.innerHTML = html;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function renderTutorChips() {
+    const box = el("tutorChips");
+    if (!box) return;
+    const chips = TUTOR.suggest(tutorCtx());
+    box.innerHTML = chips.map((t) => `<button type="button" class="tchip" data-act="tutor-chip" data-q="${esc(t)}">${esc(t)}</button>`).join("");
+  }
+
+  function tutorSend(text) {
+    const v = String(text || "").trim();
+    if (!v) return;
+    tutorMe(esc(v));
+    const ctx = tutorCtx();
+    let r;
+    try { r = TUTOR.review(v, ctx); } catch (err) { r = { kind: "hello", html: "잠시 길을 잃었어요. 다시 한 번 말해 줄래요?" }; }
+    tutorBot(r.html);
+    renderTutorChips();
+    let key = "";
+    let prov = "openai";
+    try { key = localStorage.getItem("baeumgil.tutor.key") || ""; prov = localStorage.getItem("baeumgil.tutor.prov") || "openai"; } catch (err) {}
+    if (key && (r.kind === "english" || r.kind === "korean")) {
+      tutorBot("<i>심화 첨삭을 준비하고 있어요…</i>");
+      TUTOR.deep(v, ctx, key, prov).then((txt) => {
+        const log = el("tutorLog");
+        if (log && log.lastElementChild && /준비하고 있어요/.test(log.lastElementChild.innerHTML)) log.lastElementChild.remove();
+        if (txt) tutorBot("<b>AI 심화 첨삭</b><br>" + esc(txt).replace(/\n/g, "<br>"));
+      });
+    }
+  }
 
   /* ---------------- 시작 ---------------- */
   load();
