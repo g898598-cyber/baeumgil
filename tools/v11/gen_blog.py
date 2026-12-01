@@ -19,28 +19,69 @@ OUT = os.path.normpath(OUT)
 os.makedirs(OUT, exist_ok=True)
 E = html.escape
 
+CSS = """<style>
+.sol{max-width:760px;margin:0 auto;color:#17203A;font-family:Pretendard,'Apple SD Gothic Neo',sans-serif}
+.sol .uh{font-size:17px;margin:22px 0 2px}
+.sol .uk{color:#4B5674;font-size:13px;margin:0 0 4px}
+.sol .ic{background:#fff;border:1px solid #E3E8F4;border-radius:14px;margin:8px 0;overflow:hidden}
+.sol .ih{padding:9px 12px;display:flex;align-items:center;gap:8px}
+.sol .no{width:24px;height:24px;border-radius:50%;color:#fff;font-size:12px;font-weight:900;display:inline-block;text-align:center;line-height:24px}
+.sol .ih b{font-size:15px;color:#1B2440}
+.sol .row{display:flex;gap:6px;padding:9px 12px 4px;flex-wrap:wrap}
+.sol .b{flex:1;min-width:150px;background:#FAFBFE;border:1px solid #E8EDF8;border-radius:9px;padding:7px 9px}
+.sol .lb{font-size:10px;font-weight:800}
+.sol .tx{font-size:12.5px;line-height:1.6;color:#2A3350}
+.sol .kw span{font-size:10px;font-weight:800;background:#fff;border-radius:99px;padding:1px 7px;margin:0 3px 3px 0;display:inline-block}
+.sol .eg{margin:0 12px}
+.sol .eg .b{background:#F4F9FF;border-color:#D8E6FB;color:#1E3A66;font-size:12px;line-height:1.6}
+.sol .tip{margin:5px 12px 10px;font-size:11px;color:#6B520E;background:#FFFBEE;border-left:3px solid #F2C94C;padding:5px 8px}
+.sol .go{color:#2B5CE6;font-weight:800;font-size:12.5px}
+.sol .c1 .ih{background:#EAF2FF}.sol .c1 .no{background:#3B6FE8}.sol .c1 .lb,.sol .c1 .kw span{color:#3B6FE8}.sol .c1 .kw span{border:1px solid #3B6FE8}
+.sol .c2 .ih{background:#E6F7F0}.sol .c2 .no{background:#12A07F}.sol .c2 .lb,.sol .c2 .kw span{color:#12A07F}.sol .c2 .kw span{border:1px solid #12A07F}
+.sol .c3 .ih{background:#FFF1E6}.sol .c3 .no{background:#D9642A}.sol .c3 .lb,.sol .c3 .kw span{color:#D9642A}.sol .c3 .kw span{border:1px solid #D9642A}
+.sol .c4 .ih{background:#F3ECFF}.sol .c4 .no{background:#8A5CE8}.sol .c4 .lb,.sol .c4 .kw span{color:#8A5CE8}.sol .c4 .kw span{border:1px solid #8A5CE8}
+.sol .c5 .ih{background:#FFECF2}.sol .c5 .no{background:#D34D7A}.sol .c5 .lb,.sol .c5 .kw span{color:#D34D7A}.sol .c5 .kw span{border:1px solid #D34D7A}
+.sol mark{background:linear-gradient(transparent 45%,#FFE27A 45%);font-weight:800}
+</style>"""
+STOP = set("그리고 또는 때문에 그래서 하지만 것을 것이 수 있다 한다 합니다 입니다 하는 되는 위해 대한 있는 없는 처럼 보다 때 및 등 이 가 은 는 을 를 의 에 와 과 로 으로 한 된".split())
+
+def keywords(text, extra):
+    out = []
+    for w in (extra + " " + text).replace(",", " ").replace(".", " ").split():
+        w = "".join(ch for ch in w if ch.isalnum())
+        if len(w) > 1 and w not in STOP and w not in out:
+            out.append(w)
+    return out[:4]
+
 def unit_html(g, si, sem, ui, u):
     uid = "%s-%d-%d-%d" % (g["id"], si, sem - 1, ui)
-    link = APP + "#/v/unit/" + uid
-    cs = u["c"]
-    lis = "".join(
-        '<li style="margin:3px 0"><b>%s</b> — %s%s</li>' % (
-            E(c[0]), E(c[1] or c[0]),
-            (' <span style="color:#5B6B8C">(예: %s)</span>' % E(c[2])) if c[2] else "")
-        for c in cs)
-    return (
-        '<h4 style="font-size:16px;margin:16px 0 4px">%d. %s</h4>'
-        '<p style="margin:0 0 4px;color:#4B5674;font-size:14px">%s</p>'
-        '<ul style="margin:4px 0 6px;padding-left:20px;font-size:14px;line-height:1.65">%s</ul>'
-        '<p style="margin:0 0 14px"><a href="%s" style="color:#2B5CE6;font-weight:700;font-size:13px">▶ 앱에서 이 단원 교재 · 개념정리 · 문제 20×3 풀기</a></p>'
-        % (ui + 1, E(u["t"]), E(u["k"]), lis, link)
-    )
+    link = APP + "#/v/unit/" + uid + "/note"
+    cards = []
+    for i, c in enumerate(u["c"]):
+        name, desc, ex = c[0], c[1] or c[0], c[2] or ""
+        kws = keywords(desc, name)
+        role = E(desc)
+        for k in kws[:2]:
+            role = role.replace(E(k), '<mark>%s</mark>' % E(k), 1)
+        tip = "이 단원의 중심 개념이에요. 뜻과 예를 함께 외우세요." if i == 0 else "뜻만 외우면 문제에서 헷갈립니다. 예를 하나 꼭 붙여 두세요."
+        cards.append(
+            '<section class="ic c%d"><div class="ih"><span class="no">%d</span><b>%s</b></div>'
+            '<div class="row"><div class="b"><div class="lb">▍뜻</div><div class="tx">%s</div></div>'
+            '<div class="b"><div class="lb">▍핵심 낱말</div><div class="kw">%s</div></div></div>'
+            '%s<div class="tip">★ %s</div></section>'
+            % (i % 5 + 1, i + 1, E(name), role,
+               "".join('<span>%s</span>' % E(k) for k in kws),
+               ('<div class="eg"><div class="b"><b>▍예</b> %s</div></div>' % E(ex)) if ex else "", tip))
+    return ('<h3 class="uh">%d. %s</h3><p class="uk">%s</p>%s'
+            '<p style="margin:2px 0 16px"><a class="go" href="%s">▶ 앱에서 이 단원 개념정리·교재·문제 20×3 보기</a></p>'
+            % (ui + 1, E(u["t"]), E(u["k"]), "".join(cards), link))
 
 def grade_html(g):
     n_units = sum(len(s["sems"][0]) + len(s["sems"][1]) for s in g["subs"])
     out = []
+    out.append(CSS)
     out.append(
-        '<div style="font-family:Pretendard,\'Apple SD Gothic Neo\',sans-serif;max-width:760px;margin:0 auto;color:#17203A">'
+        '<div class="sol">'
         '<p style="font-size:15px;line-height:1.8">%s 과정 <b>전 과목 · 1·2학기 · %d개 단원</b>을 한 글에 정리했습니다. '
         '단원마다 <b>교재 1장 · 개념정리 1장 · 문제 20×3(기본·유형·심화)</b>이 앱에 들어 있고, '
         '아래 링크를 누르면 그 단원으로 바로 갑니다. 출력해서 붙여도 되게 핵심만 담았습니다.</p>'
@@ -73,13 +114,13 @@ def main():
         body = grade_html(g)
         fn = os.path.join(OUT, g["id"] + ".html")
         open(fn, "w", encoding="utf-8").write(body)
-        title = "%s 전 과목 단원 교재·개념정리 총정리 (%d개 단원)" % (g["full"], sum(len(s["sems"][0]) + len(s["sems"][1]) for s in g["subs"]))
+        title = "%s 전 과목 개념정리 인포그래픽 한 장 (%d단원)" % (g["full"], sum(len(s["sems"][0]) + len(s["sems"][1]) for s in g["subs"]))
         labels = ["개념정리", "교재", {"kids": "유치", "elem": "초등", "mid": "중등", "high": "고등"}[g["course"]]]
         posts.append({"gid": g["id"], "title": title, "labels": labels, "file": fn, "size": len(body)})
     # 목차 글
     idx = ['<div style="font-family:Pretendard,sans-serif;max-width:760px;margin:0 auto;color:#17203A">'
            '<p style="font-size:15px;line-height:1.8">삼둥올백의 <b>전 학년 · 전 과목 · 전 단원</b> 교재와 개념정리를 모은 목차입니다. '
-           '학년을 누르면 그 학년의 모든 단원(1·2학기)이 한 글에 나옵니다.</p><ul style="font-size:15px;line-height:2">']
+           '학년을 누르면 그 학년의 모든 단원(1·2학기)이 <b>인포그래픽 개념정리 카드</b>로 한 글에 나옵니다.</p><ul style="font-size:15px;line-height:2">']
     for p in posts:
         idx.append('<li><a href="%s" style="color:#2B5CE6">%s</a></li>' % (APP, E(p["title"])))
     idx.append('</ul><p style="font-size:13px;color:#7A849E">※ 모든 단원은 앱에서 교재 1장 · 개념정리 1장 · 문제 20×3(기본·유형·심화)로 열립니다.</p></div>')

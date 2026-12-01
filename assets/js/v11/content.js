@@ -131,30 +131,62 @@
      개념정리 (한 장 인포그래픽)
      ========================================================== */
   const TONES = ["#2B5CE6", "#0B8A76", "#C2410C", "#7C3AED", "#B4345F"];
+  const PASTELS = ["#EAF2FF", "#E6F7F0", "#FFF1E6", "#F3ECFF", "#FFECF2"];
+  const ACCENTS = ["#3B6FE8", "#12A07F", "#D9642A", "#8A5CE8", "#D34D7A"];
+  const STOPS = new Set(["그리고", "또는", "때문에", "그래서", "하지만", "것을", "것이", "수", "있다", "한다", "합니다", "입니다", "하는", "되는", "위해", "대한", "있는", "없는", "처럼", "보다", "때", "및", "등", "이", "가", "은", "는", "을", "를", "의", "에", "와", "과", "로", "으로", "한", "된", "된"]);
+  function keywordsOf(text, extra) {
+    const out = [];
+    const push = (w) => {
+      w = String(w || "").replace(/[^가-힣A-Za-z0-9]/g, "");
+      if (w.length < 2 || STOPS.has(w) || out.includes(w)) return;
+      out.push(w);
+    };
+    String(extra || "").split(/[\s·,]+/).forEach(push);
+    String(text || "").split(/[\s,.;:!?()\[\]{}'"“”‘’~·]+/).forEach(push);
+    return out.slice(0, 5);
+  }
+  function highlight(text, words) {
+    let out = esc(text || "");
+    (words || []).slice(0, 2).forEach((w) => {
+      if (!w || w.length < 2) return;
+      const t = esc(w);
+      if (out.indexOf(t) >= 0 && out.indexOf("<mark") < 0) out = out.replace(t, `<mark class="hl">${t}</mark>`);
+    });
+    return out;
+  }
   function note(u) {
     const cs = u.c || [];
-    /* 수학 단원은 설명 속 '예'가 지시문인 경우가 있어, 실제 계산 예제로 바꿔 줍니다. */
     let mathEx = [];
     if (u.m && window.OLV11M && window.OLV11M[u.m]) {
-      try { mathEx = genMath(u, 1, 4); } catch (e) { mathEx = []; }
+      try { mathEx = genMath(u, 1, 6); } catch (e) { mathEx = []; }
     }
     const cards = cs.map((c, i) => {
-      let ex = c[2] || "";
-      if (mathEx.length) {
-        const key = String(c[0]).replace(/[\s·]/g, "");
-        const toks = [];
-        for (let k = 0; k < key.length - 1; k++) toks.push(key.slice(k, k + 2));
-        const hit = mathEx.find((it) => toks.some((t) => t.length >= 2 && it.q.indexOf(t) >= 0));
-        if (hit && /(해요|구해요|계산해요|확인해요|만들어요|나타내요|찾아요|말해요)\.?$/.test(ex)) {
-          ex = `${hit.q} → ${hit.ch[hit.a]}`;
-        }
-      }
+      const [name, desc, ex] = [c[0], c[1] || c[0], c[2] || ""];
+      const key = String(name).replace(/[\s·]/g, "");
+      const toks = [];
+      for (let k = 0; k < key.length - 1; k++) toks.push(key.slice(k, k + 2));
+      const hit = mathEx.find((it) => toks.some((t) => t.length >= 2 && it.q.indexOf(t) >= 0));
       const act = /(해요|하세요|보세요|말해|구해|찾아|써 보|읽어 보)\s*\.?$/.test(ex);
-      return { no: i + 1, t: c[0], d: c[1] || "", ex, act, color: TONES[i % TONES.length] };
+      const chips = keywordsOf(desc, name);
+      const role = desc;
+      const use = act ? ex : (u.k || "");
+      const egs = [];
+      if (hit) egs.push(`${hit.q} → ${hit.ch[hit.a]}`);
+      else if (ex && !act) egs.push(ex);
+      else if (ex && act) egs.push("직접 해 보기: " + ex);
+      if (!egs.length) egs.push(`${name}${josa(name).eul} ${u.t} 단원에서 찾아 설명해 보세요.`);
+      const tip = hit ? `계산 순서를 말로 설명하면 시험에서 덜 틀려요. (${hit.ch[hit.a]})`
+        : (i === 0 ? "이 단원의 중심 개념이에요. 뜻과 예를 함께 외우세요."
+          : i === 1 ? "뜻만 외우면 문제에서 헷갈립니다. 예를 하나 꼭 붙여 두세요."
+            : "‘옳지 않은 것’ 문제로 자주 나옵니다. 다른 개념과 구분해 보세요.");
+      return {
+        no: i + 1, t: name, role, use, egs, chips, tip, act,
+        color: ACCENTS[i % ACCENTS.length], bg: PASTELS[i % PASTELS.length],
+        roleHtml: highlight(role, chips)
+      };
     });
-    const table = { head: ["개념", "한 줄 뜻", "예시"], rows: cards.map((c) => [c.t, short(c.d || c.t), short(c.ex || "-")]) };
+    const table = { head: ["개념", "한 줄 뜻", "예시"], rows: cards.map((c) => [c.t, short(c.role), short(c.egs[0] || "-")]) };
     const flow = cs.map((c, i) => `${i + 1}. ${c[0]}`);
-    const points = cs.map((c) => `${c[0]} — ${short(c[1] || c[0])}`);
     const exam = cs.map((c, i) => i === 0
       ? `‘${c[0]}’의 뜻을 한 문장으로 쓰는 문제`
       : i === 1 ? `‘${c[0]}’에 해당하는 예를 고르는 문제`
@@ -167,7 +199,8 @@
     return {
       title: u.t, sub: `${u.gn} ${u.sname} · ${u.sem}학기 ${u.no}단원`,
       keywords: cs.map((c) => c[0]),
-      cards, table, flow, points, exam, blanks,
+      cards, table, flow, exam, blanks,
+      lead: u.k, tip: u.tip || "뜻 → 예 → 문제 순서로 10분이면 충분합니다.",
       memo: cs.map((c) => c[0]).join(" → ")
     };
   }

@@ -1,0 +1,642 @@
+/* ==========================================================
+   삼둥올백 v12 — 도서관 (12갈래 · 3열 책장 · 상세 줄거리 · 읽기 편의)
+   ========================================================== */
+(function () {
+  "use strict";
+  const O = (window.OLLIB = window.OLLIB || {});
+  const CH = window.OLV11CHAR;
+  const esc = O.esc;
+
+  /* ---------------- 갈래 ---------------- */
+  O.CATS = [
+    { id: "classic", n: "고전", ic: "🏛", d: "천 년을 건너온 이야기", c: "#8C5A2B" },
+    { id: "world", n: "세계 명작", ic: "🌍", d: "세계가 함께 읽은 소설", c: "#2C3E63" },
+    { id: "create", n: "창작", ic: "✏️", d: "삼둥이를 위해 새로 쓴 이야기", c: "#EF7A63" },
+    { id: "fairy", n: "동화", ic: "🧚", d: "잠들기 전 한 장", c: "#7C5BA8" },
+    { id: "hero", n: "위인전", ic: "🎖", d: "삶으로 가르친 사람들", c: "#B4674A" },
+    { id: "korean", n: "한국 문학", ic: "🇰🇷", d: "우리말로 빚은 이야기", c: "#3E5B43" },
+    { id: "history", n: "역사", ic: "🏺", d: "시간 속의 사건과 사람", c: "#7A8450" },
+    { id: "science", n: "과학", ic: "🔬", d: "세상이 움직이는 원리", c: "#2F6D6A" },
+    { id: "human", n: "인문·철학", ic: "💭", d: "어떻게 살 것인가", c: "#5E7186" },
+    { id: "essay", n: "시·수필", ic: "🖋", d: "마음을 옮겨 적은 글", c: "#C77B87" },
+    { id: "english", n: "영어 원서", ic: "🔤", d: "원문과 함께 읽는 책", c: "#3B3F72" },
+    { id: "school", n: "교과 필독서", ic: "📘", d: "수업과 이어지는 책", c: "#C9A227" }
+  ];
+  O.BANDS = [
+    { id: "all", n: "전체" }, { id: "toddler", n: "유아" }, { id: "e12", n: "초1~2" },
+    { id: "e34", n: "초3~4" }, { id: "e56", n: "초5~6" }, { id: "mid", n: "중등" }, { id: "high", n: "고등" }
+  ];
+  O.BOOKS = O.BOOKS || [];
+  O.byId = function (id) { return O.BOOKS.find((b) => b.id === id); };
+  O.addBooks = function (list) {
+    list.forEach((b) => {
+      b.g = b.g || ["e34"];
+      b.words = b.words || [];
+      b.quiz = b.quiz || [];
+      b.plot = b.plot || [];
+      O.BOOKS.push(b);
+    });
+  };
+  O.countOf = function (cat) { return O.BOOKS.filter((b) => b.cat === cat).length; };
+  O.bandName = function (id) { const x = O.BANDS.find((b) => b.id === id); return x ? x.n : ""; };
+
+  /* ---------------- 보관함 (localStorage) ---------------- */
+  const KEY = "olbaek.v12.lib";
+  const DEF = { fav: [], shelf: [], marks: {}, recent: [], log: [], font: 17, rate: 0.95 };
+  let S = load();
+  function load() {
+    try { return Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(localStorage.getItem(KEY) || "{}")); }
+    catch (e) { return JSON.parse(JSON.stringify(DEF)); }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  const has = (arr, id) => arr.indexOf(id) >= 0;
+  function toggle(arr, id) { const i = arr.indexOf(id); if (i >= 0) arr.splice(i, 1); else arr.unshift(id); }
+  function shelfOf(id) { return S.shelf.find((x) => x.id === id); }
+  function touch(id) {
+    S.recent = S.recent.filter((x) => x.id !== id);
+    S.recent.unshift({ id: id, at: Date.now() });
+    S.recent = S.recent.slice(0, 12);
+    save();
+  }
+  function markOf(id) { return S.marks[id] || null; }
+  function day() { const d = new Date(); return d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0"); }
+
+  /* ---------------- TTS ---------------- */
+  let speaking = null;
+  function stopSpeak() {
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
+    try { if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop(); } catch (e) { }
+    speaking = null;
+    const b = document.querySelector('[data-lib="tts"]'); if (b) b.classList.remove("on");
+  }
+  function speak(text, btn) {
+    stopSpeak();
+    if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
+      try { window.AndroidTTS.speak(text, "ko-KR"); speaking = btn; if (btn) btn.classList.add("on"); return true; } catch (e) { }
+    }
+    if (!("speechSynthesis" in window)) return false;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ko-KR"; u.rate = Number(S.rate) || 0.95; u.pitch = 1;
+    const ko = (window.speechSynthesis.getVoices() || []).find((v) => /ko[-_]KR/i.test(v.lang));
+    if (ko) u.voice = ko;
+    u.onend = () => { speaking = null; if (btn) btn.classList.remove("on"); };
+    u.onerror = () => { speaking = null; if (btn) btn.classList.remove("on"); };
+    window.speechSynthesis.speak(u);
+    speaking = btn; if (btn) btn.classList.add("on");
+    return true;
+  }
+  O.speak = speak;
+
+  /* ---------------- 뼈대 ---------------- */
+  function shell(html, opts) {
+    if (window.OLV11 && window.OLV11.shell) return window.OLV11.shell(html, opts);
+    const host = document.getElementById("app");
+    host.className = "v11-host";
+    host.innerHTML = `<div class="v11"><main class="v11-main">${html}</main></div>`;
+    window.scrollTo(0, 0);
+    return true;
+  }
+  function go(h) { window.location.hash = h; }
+
+  function head(title, sub) {
+    return `<div class="lib-pagehead">
+      <a class="lib-back" href="#/v/library" aria-label="도서관으로">‹</a>
+      <div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ""}</div>
+    </div>`;
+  }
+
+  function coverCard(b, opts) {
+    const o = opts || {};
+    const fav = has(S.fav, b.id);
+    const mk = markOf(b.id);
+    return `<a class="lib-bcard ${o.cls || ""}" href="#/v/book/${b.id}">
+      <span class="lib-cv">${O.cover(b)}
+        ${fav ? '<i class="lib-heart" aria-label="즐겨찾기">♥</i>' : ""}
+        ${mk ? '<i class="lib-mark" aria-label="책갈피">🔖</i>' : ""}
+        ${o.progress != null ? `<i class="lib-pg">${o.progress}%</i>` : ""}
+      </span>
+      <b>${esc(b.title)}</b>
+      <small>${esc(shortAuthor(b.author))}</small>
+    </a>`;
+  }
+  function shortAuthor(a) { return String(a || "").replace(/\s*지음$/, "").split(/[·,]/)[0].trim(); }
+
+  function grid(list, opts) {
+    return `<div class="lib-grid3">${list.map((b) => coverCard(b, opts && opts(b))).join("")}</div>`;
+  }
+
+  /* ---------------- 도서관 메인 ---------------- */
+  function paintLibrary(q) {
+    const band = (q && q.get("g")) || "all";
+    const list = O.BOOKS;
+    const total = list.length;
+    const rec = recommend(6);
+    return shell(`
+      <section class="lib-hero">
+        <div class="lib-hero-tx">
+          <small>삼둥 도서관</small>
+          <h1>오늘은 어떤 책을<br>펼쳐 볼까요?</h1>
+          <p>${O.CATS.length}갈래 · ${total}권 · 줄거리·삽화·문제까지</p>
+        </div>
+        <div class="lib-hero-ch"><span class="study-mascot mascot-read"></span></div>
+      </section>
+
+      <form class="lib-search" data-lib="search-form" role="search">
+        <span aria-hidden="true">🔍</span>
+        <input type="search" data-lib="q" name="q" placeholder="책 제목이나 작가를 검색해 보세요" autocomplete="off" aria-label="책 검색">
+        <button type="submit">검색</button>
+      </form>
+
+      <div class="lib-bands" role="group" aria-label="학년별 분류">
+        ${O.BANDS.map((x) => `<button class="${band === x.id ? "on" : ""}" data-lib="band" data-g="${x.id}">${x.n}</button>`).join("")}
+      </div>
+
+      <section class="lib-sec">
+        <div class="lib-h"><h2>갈래로 찾기</h2><small>12갈래</small></div>
+        <div class="lib-cats">
+          ${O.CATS.map((c) => `<a class="lib-cat" href="#/v/library?cat=${c.id}${band !== "all" ? "&g=" + band : ""}" style="--cc:${c.c}">
+            <i>${c.ic}</i><b>${c.n}</b><small>${O.countOf(c.id)}권</small></a>`).join("")}
+        </div>
+      </section>
+
+      <section class="lib-sec">
+        <div class="lib-h"><h2>추천 도서</h2><small>오늘의 ${rec.length}권</small></div>
+        ${grid(rec)}
+      </section>
+
+      ${S.recent.length ? `<section class="lib-sec">
+        <div class="lib-h"><h2>최근 읽은 책</h2><a href="#/v/library/log">기록 전체</a></div>
+        <div class="lib-rail">
+          ${S.recent.slice(0, 8).map((r) => { const b = O.byId(r.id); return b ? coverCard(b, { cls: "rail" }) : ""; }).join("")}
+        </div>
+      </section>` : ""}
+
+      <section class="lib-sec">
+        <div class="lib-h"><h2>나의 책장</h2><a href="#/v/library/shelf">전체 보기</a></div>
+        ${S.shelf.length ? grid(S.shelf.slice(0, 6).map((x) => O.byId(x.id)).filter(Boolean)) :
+        `<div class="lib-empty">
+          <b>아직 책장이 비어 있어요</b>
+          <p>마음에 드는 책을 담아 두면<br>다음에 바로 이어서 읽을 수 있어요.</p>
+          <a class="lib-btn" href="#/v/library?cat=classic">고전부터 둘러보기</a>
+        </div>`}
+      </section>
+
+      <section class="lib-sec lib-quick">
+        <a href="#/v/library/log"><b>📝 독서 기록</b><small>${S.log.length}편</small></a>
+        <a href="#/v/library/shelf"><b>📚 내 책장</b><small>${S.shelf.length}권</small></a>
+        <a href="#/v/library/fav"><b>♥ 즐겨찾기</b><small>${S.fav.length}권</small></a>
+      </section>
+
+      <p class="lib-note">모든 책의 줄거리·삽화·표지는 삼둥올백이 직접 쓴 창작물이며, 원작이 퍼블릭 도메인(저작재산권 만료)인 작품만 수록했습니다. 책마다 저작권 상태와 출처를 상세 화면에 적어 두었습니다.</p>
+    `, { tab: "home", back: true, title: "도서관" });
+  }
+
+  /* 오늘의 추천: 날짜에 따라 갈래를 돌아가며 고름 */
+  function recommend(n) {
+    if (!O.BOOKS.length) return [];
+    const d = new Date();
+    const seed = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
+    const out = [], used = {};
+    for (let i = 0; out.length < n && i < 80; i++) {
+      const c = O.CATS[(seed + i * 5) % O.CATS.length];
+      const pool = O.BOOKS.filter((b) => b.cat === c.id && !used[b.id]);
+      if (!pool.length) continue;
+      const pick = pool[(seed + i * 3) % pool.length];
+      used[pick.id] = 1; out.push(pick);
+    }
+    return out.slice(0, n);
+  }
+
+  /* ---------------- 갈래 화면 ---------------- */
+  function paintCat(q) {
+    const catId = q.get("cat");
+    const cat = O.CATS.find((c) => c.id === catId);
+    if (!cat) return paintLibrary(q);
+    const band = q.get("g") || "all";
+    let list = O.BOOKS.filter((b) => b.cat === cat.id);
+    if (band !== "all") list = list.filter((b) => b.g.indexOf(band) >= 0);
+    return shell(`
+      ${head(cat.n, cat.d + " · " + list.length + "권")}
+      <div class="lib-bands sticky">
+        ${O.BANDS.map((x) => `<button class="${band === x.id ? "on" : ""}" data-lib="band" data-g="${x.id}" data-cat="${cat.id}">${x.n}</button>`).join("")}
+      </div>
+      ${list.length ? grid(list) : `<div class="lib-empty"><b>이 학년에 맞는 책이 아직 없어요</b><p>다른 학년을 골라 보세요.</p></div>`}
+      <p class="lib-note">표지 아래 제목과 작가를 눌러도 같은 책으로 들어갑니다. 표지를 누르면 줄거리 화면으로 바로 갑니다.</p>
+    `, { tab: "home", back: true, title: cat.n });
+  }
+
+  /* ---------------- 검색 ---------------- */
+  function paintSearch(q) {
+    const term = (q.get("q") || "").trim();
+    const band = q.get("g") || "all";
+    const k = term.toLowerCase().replace(/\s+/g, "");
+    let list = !k ? [] : O.BOOKS.filter((b) => {
+      const hay = (b.title + " " + b.author.replace(/\s*지음$/, "") + " " + (b.orig || "") + " " + (b.tags || []).join(" ") + " " + (b.words || []).map((w) => w.w).join(" ")).toLowerCase().replace(/\s+/g, "");
+      return hay.indexOf(k) >= 0;
+    });
+    if (band !== "all") list = list.filter((b) => b.g.indexOf(band) >= 0);
+    return shell(`
+      ${head("검색", term ? `"${term}" 결과 ${list.length}권` : "제목 · 작가 · 주제어로 찾기")}
+      <form class="lib-search" data-lib="search-form" role="search">
+        <span aria-hidden="true">🔍</span>
+        <input type="search" data-lib="q" name="q" value="${esc(term)}" placeholder="책 제목이나 작가" aria-label="책 검색">
+        <button type="submit">검색</button>
+      </form>
+      <div class="lib-bands">
+        ${O.BANDS.map((x) => `<button class="${band === x.id ? "on" : ""}" data-lib="band" data-g="${x.id}" data-q="${esc(term)}">${x.n}</button>`).join("")}
+      </div>
+      ${list.length ? grid(list) : `<div class="lib-empty"><b>${term ? "찾는 책이 없어요" : "책 제목이나 작가를 적어 주세요"}</b>
+        <p>${term ? "작가 이름의 한 글자만 적어도 찾아 드려요.<br>예: 세르반, 안데르센, 허균" : "예: 돈키호테, 이순신, 광합성, 제인 에어"}</p></div>`}
+    `, { tab: "home", back: true, title: "검색" });
+  }
+
+  /* ---------------- 책장 · 즐겨찾기 · 기록 ---------------- */
+  function paintShelf() {
+    const list = S.shelf.map((x) => ({ b: O.byId(x.id), x: x })).filter((o) => o.b);
+    return shell(`
+      ${head("나의 책장", list.length + "권")}
+      ${list.length ? `<div class="lib-grid3">${list.map(({ b, x }) => {
+      const pct = Math.round(((Math.min(markOf(b.id) ? markOf(b.id).i + 1 : 0, b.plot.length)) / Math.max(1, b.plot.length)) * 100);
+      return coverCard(b, { progress: x.st === "done" ? 100 : pct });
+    }).join("")}</div>` : `<div class="lib-empty"><b>책장이 비어 있어요</b><p>책 상세 화면에서 <b>책장에 담기</b>를 누르면<br>여기에 모입니다.</p><a class="lib-btn" href="#/v/library">도서관으로</a></div>`}
+      <p class="lib-note">표지의 %는 읽은 위치(사건 기준)입니다. 100%가 되면 완독으로 표시됩니다.</p>
+    `, { tab: "home", back: true, title: "나의 책장" });
+  }
+
+  function paintFav() {
+    const list = S.fav.map((id) => O.byId(id)).filter(Boolean);
+    return shell(`
+      ${head("즐겨찾기", list.length + "권")}
+      ${list.length ? grid(list) : `<div class="lib-empty"><b>아직 즐겨찾기한 책이 없어요</b><p>책 상세 화면의 ♥ 를 누르면 모입니다.</p><a class="lib-btn" href="#/v/library">도서관으로</a></div>`}
+    `, { tab: "home", back: true, title: "즐겨찾기" });
+  }
+
+  function paintLog() {
+    const logs = S.log.slice().sort((a, b) => (a.at < b.at ? 1 : -1));
+    return shell(`
+      ${head("독서 기록", logs.length + "편의 기록")}
+      ${logs.length ? `<div class="lib-logs">${logs.map((l) => {
+      const b = O.byId(l.id); if (!b) return "";
+      const stars = "★★★★★".slice(0, l.rating || 0) + "☆☆☆☆☆".slice(0, 5 - (l.rating || 0));
+      return `<a class="lib-log" href="#/v/book/${b.id}">
+        <span class="cv">${O.cover(b)}</span>
+        <div><b>${esc(b.title)}</b><small>${esc(l.at)} · ${stars}</small><p>${esc(l.note || "한 줄 소감을 남겨 보세요.")}</p></div></a>`;
+    }).join("")}</div>` : `<div class="lib-empty"><b>아직 기록이 없어요</b><p>책을 다 읽고 한 줄 소감을 남기면<br>여기에 쌓입니다.</p><a class="lib-btn" href="#/v/library">책 고르기</a></div>`}
+    `, { tab: "home", back: true, title: "독서 기록" });
+  }
+
+  /* ---------------- 상세 ---------------- */
+  function paintDetail(id) {
+    const b = O.byId(id);
+    if (!b) return paintLibrary();
+    touch(id);
+    const cat = O.CATS.find((c) => c.id === b.cat);
+    const fav = has(S.fav, id), onShelf = !!shelfOf(id);
+    const mk = markOf(id);
+    const gradeTxt = (b.g || []).map(O.bandName).filter(Boolean).join(" · ");
+    return shell(`
+      <div class="lib-detail">
+        <div class="lib-dhead">
+          <a class="lib-dcv" href="#/v/book/${b.id}/read">${O.cover(b)}</a>
+          <div class="lib-dinfo">
+            <a class="lib-crumb" href="#/v/library?cat=${b.cat}">${cat ? cat.n : "도서관"}</a>
+            <h1>${esc(b.title)}</h1>
+            <p class="au">${esc(b.author)}</p>
+            <p class="meta">${esc(b.era)}</p>
+            <div class="lib-badges"><span>${esc(gradeTxt)}</span>${b.pages ? `<span>${b.pages}</span>` : ""}</div>
+            <div class="lib-dacts">
+              <a class="lib-btn primary" href="#/v/book/${b.id}/read${mk ? "?i=" + mk.i : ""}">${mk ? "이어 읽기" : "읽기 시작"}</a>
+              <button class="lib-btn" data-lib="shelf" data-id="${b.id}">${onShelf ? "책장에 있음" : "책장에 담기"}</button>
+              <button class="lib-icon ${fav ? "on" : ""}" data-lib="fav" data-id="${b.id}" aria-label="즐겨찾기">${fav ? "♥" : "♡"}</button>
+            </div>
+          </div>
+        </div>
+
+        <figure class="lib-figure">
+          ${O.art(b)}
+          <figcaption>${esc((b.art && b.art.cap) || "작품의 대표 장면")}</figcaption>
+        </figure>
+
+        <section class="lib-sec">
+          <div class="lib-h"><h2>시대적 배경</h2></div>
+          <p class="lib-p">${esc(b.eraNote)}</p>
+        </section>
+
+        <section class="lib-sec">
+          <div class="lib-h"><h2>주요 등장인물</h2><small>${b.chars.length}명</small></div>
+          <ul class="lib-chars">${b.chars.map((c) => `<li><b>${esc(c.n)}</b><span>${esc(c.d)}</span></li>`).join("")}</ul>
+        </section>
+
+        <section class="lib-sec">
+          <div class="lib-h"><h2>줄거리</h2><a href="#/v/book/${b.id}/read">읽기 화면</a></div>
+          <div class="lib-plot">${b.plot.map((e, i) => `<article id="ev${i}">
+            <h3><i>${i + 1}</i>${esc(e.h)}</h3>
+            ${String(e.p).split("\n").map((x) => `<p>${esc(x)}</p>`).join("")}
+          </article>`).join("")}</div>
+          <div class="lib-endnote">— 줄거리 끝 —</div>
+        </section>
+
+        <section class="lib-sec">
+          <div class="lib-h"><h2>주제와 교훈</h2></div>
+          <div class="lib-theme"><p>${esc(b.theme.sum)}</p>
+            <ul>${b.theme.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        </section>
+
+        <section class="lib-sec">
+          <div class="lib-h"><h2>핵심 어휘</h2><small>${b.words.length}개</small></div>
+          <ul class="lib-words">${b.words.map((w) => `<li><b>${esc(w.w)}</b><span>${esc(w.m)}</span></li>`).join("")}</ul>
+        </section>
+
+        <section class="lib-sec">
+          <div class="lib-h"><h2>독서 확인 문제</h2><small>5문항</small></div>
+          ${quizHTML(b)}
+        </section>
+
+        <section class="lib-sec">
+          <div class="lib-h"><h2>독후감 작성 도움말</h2></div>
+          <div class="lib-essay">
+            <p>${esc(b.essay.tip)}</p>
+            <ol>${b.essay.q.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+            <a class="lib-btn" href="#/v/book/${b.id}/print">줄거리 · 학습지 인쇄</a>
+          </div>
+        </section>
+
+        <section class="lib-sec">
+          <div class="lib-h"><h2>저작권 · 출처</h2></div>
+          <div class="lib-src">
+            <p><b>원작</b> ${esc(b.orig)}</p>
+            <p><b>저작권</b> ${esc(b.pd)}</p>
+            <p><b>수록 방식</b> ${esc(b.src)}</p>
+          </div>
+        </section>
+      </div>
+    `, { tab: "home", back: true, title: b.title });
+  }
+
+  /* ---------------- 문제 ---------------- */
+  let QZ = {};
+  function quizHTML(b) {
+    const qz = QZ[b.id] || { picks: [] };
+    const done = qz.picks.filter((p) => p != null).length;
+    const right = qz.picks.filter((p, i) => p === b.quiz[i].a).length;
+    return `<div class="lib-quiz" data-b="${b.id}">
+      <div class="lib-qzbar"><span>푼 문항 <b>${done}</b>/5</span><span>맞힌 문항 <b>${right}</b></span>
+        ${done === 5 ? `<button class="lib-mini" data-lib="quiz-retry" data-id="${b.id}">다시 풀기</button>` : ""}</div>
+      ${b.quiz.map((q, i) => {
+      const pick = qz.picks[i];
+      return `<div class="lib-q ${pick != null ? "done" : ""}">
+          <p class="q"><i>${i + 1}</i>${esc(q.q)}</p>
+          <div class="lib-opts">${q.ch.map((c, j) => `<button class="${pick != null ? (j === q.a ? "right" : j === pick ? "wrong" : "") : ""}" data-lib="quiz" data-id="${b.id}" data-i="${i}" data-j="${j}" ${pick != null ? "disabled" : ""}>${esc(c)}</button>`).join("")}</div>
+          ${pick != null ? `<p class="ex">${pick === q.a ? "⭕ 정답입니다. " : "❌ 정답은 " + (q.a + 1) + "번. "}${esc(q.e)}</p>` : ""}
+        </div>`;
+    }).join("")}
+    </div>`;
+  }
+  O.quizState = function (id) { return QZ[id]; };
+
+  /* ---------------- 읽기 화면 ---------------- */
+  function paintReader(id, q) {
+    const b = O.byId(id);
+    if (!b) return paintLibrary();
+    const total = b.plot.length;
+    let i = Number(q.get("i"));
+    if (isNaN(i)) { const mk = markOf(id); i = mk ? mk.i : 0; }
+    i = Math.min(Math.max(0, i), total - 1);
+    touch(id);
+    const sh = shelfOf(id);
+    if (!sh) { S.shelf.unshift({ id: id, st: "reading", at: day() }); save(); }
+    S.marks[id] = { i: i, at: Date.now() };
+    save();
+    const e = b.plot[i];
+    const pct = Math.round(((i + 1) / total) * 100);
+    const text = b.title + ". " + e.h + ". " + e.p;
+    return shell(`
+      <div class="lib-reader" style="--rf:${S.font}px">
+        <div class="lib-rtop">
+          <a class="lib-back" href="#/v/book/${b.id}" aria-label="상세로">‹</a>
+          <div class="lib-rtitle"><b>${esc(b.title)}</b><small>${esc(e.h)}</small></div>
+          <div class="lib-rfont">
+            <button data-lib="font" data-d="-1" aria-label="글씨 작게">A−</button>
+            <button data-lib="font" data-d="1" aria-label="글씨 크게">A＋</button>
+          </div>
+        </div>
+        <div class="lib-prog"><i style="width:${pct}%"></i><span>${i + 1} / ${total} · ${pct}%</span></div>
+        <article class="lib-page">
+          <h2>${esc(e.h)}</h2>
+          ${String(e.p).split("\n").map((x) => `<p>${esc(x)}</p>`).join("")}
+        </article>
+        <div class="lib-rtools">
+          <button class="lib-btn" data-lib="tts" data-t="${esc(text)}">🔊 읽어 주기</button>
+          <button class="lib-btn" data-lib="stop">■ 멈춤</button>
+          <button class="lib-btn" data-lib="mark" data-id="${b.id}" data-i="${i}">🔖 책갈피</button>
+        </div>
+        <div class="lib-rnav">
+          <a class="lib-btn ${i === 0 ? "off" : ""}" ${i === 0 ? "" : `href="#/v/book/${b.id}/read?i=${i - 1}"`} data-lib="prev" data-id="${b.id}" data-i="${i - 1}">‹ 이전</a>
+          ${i === total - 1 ? `<button class="lib-btn primary" data-lib="finish" data-id="${b.id}">다 읽었어요</button>`
+        : `<a class="lib-btn primary" href="#/v/book/${b.id}/read?i=${i + 1}">다음 ›</a>`}
+        </div>
+        <p class="lib-note">읽던 자리는 자동으로 저장됩니다. ${markOf(b.id) ? "책갈피: " + (markOf(b.id).i + 1) + "번째 사건" : ""}</p>
+      </div>
+    `, { tab: "home", back: true, title: b.title });
+  }
+
+  /* ---------------- 인쇄 미리보기 ---------------- */
+  function paintPrint(id) {
+    const b = O.byId(id);
+    if (!b) return paintLibrary();
+    const host = document.getElementById("app");
+    host.className = "v11-host lib-print-host";
+    host.innerHTML = `
+      <div class="lib-print-bar">
+        <a href="#/v/book/${b.id}">‹ 돌아가기</a>
+        <b>${esc(b.title)} 학습지</b>
+        <button data-lib="print">인쇄 · PDF</button>
+      </div>
+      <div class="lib-sheets">
+        <div class="lib-sheet">
+          <div class="sh-head"><span class="sh-k">삼둥 도서관 · 줄거리 학습지</span><h1>${esc(b.title)}</h1>
+            <p>${esc(b.author)} · ${esc(b.era)} · ${esc((b.g || []).map(O.bandName).join("·"))}</p>
+            <p class="who">이름: ______________  날짜: ______________</p></div>
+          <div class="sh-body">
+            <h2>줄거리</h2>
+            ${b.plot.map((e, i) => `<div class="sh-ev"><h3>${i + 1}. ${esc(e.h)}</h3><p>${esc(e.p)}</p></div>`).join("")}
+            <h2>주제와 교훈</h2><p>${esc(b.theme.sum)}</p>
+            <ul>${b.theme.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          </div>
+          <div class="sh-foot">삼둥올백 · g898598-cyber.github.io/baeumgil</div>
+        </div>
+        <div class="lib-sheet">
+          <div class="sh-head"><span class="sh-k">삼둥 도서관 · 독서 학습지</span><h1>${esc(b.title)}</h1>
+            <p>${esc(b.author)} · ${esc(b.era)}</p>
+            <p class="who">이름: ______________  날짜: ______________</p></div>
+          <div class="sh-body">
+            <h2>독서 확인 문제</h2>
+            ${b.quiz.map((q, i) => `<div class="sh-q"><p><b>${i + 1}.</b> ${esc(q.q)}</p>
+              <div class="sh-opts">${q.ch.map((c, j) => `<span>${["①", "②", "③", "④"][j]} ${esc(c)}</span>`).join("")}</div>
+              <p class="sh-line">답: ______</p></div>`).join("")}
+            <h2>핵심 어휘</h2>
+            <table class="sh-word">${b.words.map((w) => `<tr><th>${esc(w.w)}</th><td>${esc(w.m)}</td></tr>`).join("")}</table>
+            <h2>독후감</h2>
+            <ol class="sh-essay">${b.essay.q.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+            <div class="sh-lines">${Array(8).fill('<span class="ln"></span>').join("")}</div>
+          </div>
+          <div class="sh-foot">삼둥올백 · 인쇄용 학습지</div>
+        </div>
+      </div>`;
+    window.scrollTo(0, 0);
+    return true;
+  }
+
+  function doPrint() {
+    const sheets = document.querySelector(".lib-sheets");
+    if (!sheets) return;
+    let root = document.getElementById("printRoot");
+    if (!root) { root = document.createElement("div"); root.id = "printRoot"; document.body.appendChild(root); }
+    root.innerHTML = `<div class="lib-print-doc">${sheets.innerHTML}</div>`;
+    root.className = "lib-print-on";
+    setTimeout(() => { window.print(); }, 120);
+  }
+
+  /* ---------------- 라우팅 ---------------- */
+  O.render = function (parts, q) {
+    const a = parts[1];
+    if (a === "library") {
+      const sub = parts[2];
+      if (sub === "shelf") return paintShelf();
+      if (sub === "fav") return paintFav();
+      if (sub === "log") return paintLog();
+      if (sub === "search") return paintSearch(q);
+      if (q.get("cat")) return paintCat(q);
+      if (q.get("q")) return paintSearch(q);
+      return paintLibrary(q);
+    }
+    if (a === "book" && parts[2]) {
+      const mode = parts[3];
+      if (mode === "read") return paintReader(parts[2], q);
+      if (mode === "print") return paintPrint(parts[2]);
+      return paintDetail(parts[2]);
+    }
+    return false;
+  };
+
+  /* ---------------- 이벤트 ---------------- */
+  document.addEventListener("click", function (e) {
+    const t = e.target.closest("[data-lib]");
+    if (!t) return;
+    const act = t.dataset.lib;
+    if (act === "band") {
+      e.preventDefault();
+      const g = t.dataset.g;
+      let h;
+      if (t.dataset.q != null) h = "#/v/library/search?q=" + encodeURIComponent(t.dataset.q) + (g === "all" ? "" : "&g=" + g);
+      else if (t.dataset.cat) h = "#/v/library?cat=" + t.dataset.cat + (g === "all" ? "" : "&g=" + g);
+      else h = "#/v/library" + (g === "all" ? "" : "?g=" + g);
+      go(h); return;
+    }
+    if (act === "fav") {
+      e.preventDefault();
+      toggle(S.fav, t.dataset.id); save(); render();
+      if (window.OLV11 && OLV11.toast) OLV11.toast(has(S.fav, t.dataset.id) ? "즐겨찾기에 담았어요" : "즐겨찾기에서 뺐어요");
+      return;
+    }
+    if (act === "shelf") {
+      e.preventDefault();
+      if (shelfOf(t.dataset.id)) { S.shelf = S.shelf.filter((x) => x.id !== t.dataset.id); }
+      else S.shelf.unshift({ id: t.dataset.id, st: "reading", at: day() });
+      save(); render(); return;
+    }
+    if (act === "quiz") {
+      e.preventDefault();
+      const id = t.dataset.id, i = Number(t.dataset.i), j = Number(t.dataset.j);
+      const b = O.byId(id); if (!b) return;
+      QZ[id] = QZ[id] || { picks: [] };
+      if (QZ[id].picks[i] != null) return;
+      QZ[id].picks[i] = j;
+      const right = QZ[id].picks.filter((p, k) => p === b.quiz[k].a).length;
+      if (QZ[id].picks.filter((p) => p != null).length === 5) {
+        S.log.unshift({ id: id, at: day(), rating: Math.max(1, Math.round(right / 5 * 5)), note: "독서 확인 문제 " + right + "/5" });
+        save();
+      }
+      render(); return;
+    }
+    if (act === "quiz-retry") { e.preventDefault(); delete QZ[t.dataset.id]; render(); return; }
+    if (act === "font") {
+      e.preventDefault();
+      S.font = Math.min(26, Math.max(14, Number(S.font) + Number(t.dataset.d))); save();
+      const r = document.querySelector(".lib-reader"); if (r) r.style.setProperty("--rf", S.font + "px");
+      document.querySelectorAll("[data-lib='font']").forEach((b) => b.classList.toggle("on", false));
+      render(); return;
+    }
+    if (act === "tts") { e.preventDefault(); speak(t.dataset.t, t); return; }
+    if (act === "stop") { e.preventDefault(); stopSpeak(); return; }
+    if (act === "mark") {
+      e.preventDefault();
+      const id = t.dataset.id, i = Number(t.dataset.i);
+      S.marks[id] = { i: i, at: Date.now() };
+      if (!shelfOf(id)) S.shelf.unshift({ id: id, st: "reading", at: day() });
+      save(); render(); return;
+    }
+    if (act === "finish") {
+      e.preventDefault();
+      const id = t.dataset.id;
+      const sh = shelfOf(id);
+      if (sh) sh.st = "done"; else S.shelf.unshift({ id: id, st: "done", at: day() });
+      S.marks[id] = { i: O.byId(id).plot.length - 1, at: Date.now() };
+      save();
+      go("#/v/book/" + id + "/done"); return;
+    }
+    if (act === "log-save") {
+      e.preventDefault();
+      const id = t.dataset.id;
+      const note = (document.querySelector("[data-lib='lognote']") || {}).value || "";
+      const rating = Number((document.querySelector("[data-lib='lograte']") || {}).value || 5);
+      S.log.unshift({ id: id, at: day(), rating: rating, note: note.trim() });
+      save(); go("#/v/library/log"); return;
+    }
+    if (act === "print") { e.preventDefault(); doPrint(); return; }
+  });
+
+  document.addEventListener("submit", function (e) {
+    const f = e.target.closest("[data-lib='search-form']");
+    if (!f) return;
+    e.preventDefault();
+    const input = f.querySelector("[data-lib='q']");
+    const v = (input ? input.value : "").trim();
+    go("#/v/library/search?q=" + encodeURIComponent(v));
+  });
+
+  /* 완독 화면 */
+  const paintDone = function (id) {
+    const b = O.byId(id); if (!b) return paintLibrary();
+    return shell(`
+      <div class="lib-done">
+        <div class="lib-done-ch">${CH ? CH.svg("trio", 96, "wow") : "🎉"}</div>
+        <h1>끝까지 읽었어요!</h1>
+        <p><b>${esc(b.title)}</b>의 줄거리를 모두 읽었습니다.<br>한 줄 소감을 남겨 볼까요?</p>
+        <div class="lib-logform">
+          <label>별점
+            <select data-lib="lograte">${[5, 4, 3, 2, 1].map((n) => `<option value="${n}">${"★".repeat(n)}${"☆".repeat(5 - n)}</option>`).join("")}</select>
+          </label>
+          <textarea data-lib="lognote" rows="3" placeholder="가장 기억에 남는 장면과 깨달은 점을 적어 보세요."></textarea>
+          <button class="lib-btn primary" data-lib="log-save" data-id="${b.id}">독서 기록에 남기기</button>
+          <a class="lib-btn" href="#/v/book/${b.id}">책 정보로</a>
+        </div>
+      </div>
+    `, { tab: "home", back: true, title: "완독" });
+  };
+  const _render = O.render;
+  O.render = function (parts, q) {
+    if (parts[1] === "book" && parts[3] === "done") return paintDone(parts[2]);
+    return _render(parts, q);
+  };
+
+  /* 다시 그리기 */
+  function render() {
+    if (window.OLV11 && window.OLV11.rerender) { window.OLV11.rerender(); return; }
+    if (window.OLRender) { window.OLRender(); return; }
+    const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+    const [p, qs] = h.split("?");
+    O.render(["v"].concat(p.split("/").filter(Boolean)), new URLSearchParams(qs || ""));
+  }
+  O.rerender = render;
+})();

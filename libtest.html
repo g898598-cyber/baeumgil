@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>도서관 미리보기</title>
+  <link rel="stylesheet" href="assets/css/app.css" />
+  <link rel="stylesheet" href="assets/css/refresh.css" />
+  <link rel="stylesheet" href="assets/css/design.css" />
+  <link rel="stylesheet" href="assets/css/upgrade.css" />
+  <link rel="stylesheet" href="assets/css/v11.css" />
+  <link rel="stylesheet" href="assets/css/library.css" />
+</head>
+<body>
+  <div id="app"></div>
+  <div id="printRoot"></div>
+  <script src="assets/js/v11/characters.js"></script>
+  <script src="assets/js/v11/library/covers.js"></script>
+  <script src="assets/js/v11/library/ui.js"></script>
+  <script src="assets/js/v11/library/data/classic.js"></script>
+  <script src="assets/js/v11/library/data/world.js"></script>
+  <script src="assets/js/v11/library/data/create.js"></script>
+  <script src="assets/js/v11/library/data/fairy.js"></script>
+  <script src="assets/js/v11/library/data/hero.js"></script>
+  <script src="assets/js/v11/library/data/korean.js"></script>
+  <script src="assets/js/v11/library/data/history.js"></script>
+  <script src="assets/js/v11/library/data/science.js"></script>
+  <script src="assets/js/v11/library/data/human.js"></script>
+  <script src="assets/js/v11/library/data/essay.js"></script>
+  <script src="assets/js/v11/library/data/english.js"></script>
+  <script src="assets/js/v11/library/data/school.js"></script>
+  <script>
+    function draw() {
+      const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+      const [path, qs] = h.split("?");
+      const parts = path.split("/").filter(Boolean);
+      const q = new URLSearchParams(qs || "");
+      if (!parts.length) parts.push("v", "library");
+      OLLIB.render(parts, q);
+    }
+    window.addEventListener("hashchange", draw);
+    draw();
+  </script>
+</body>
+</html>

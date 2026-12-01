@@ -11,6 +11,13 @@
   const $ = (sel) => document.querySelector(sel);
 
   /* ---------------- 상태 ---------------- */
+  /* 안드로이드 WebView(앱)에서는 상태바가 화면을 덮으므로 상단 여백을 따로 확보합니다. */
+  try {
+    const ua = navigator.userAgent || "";
+    const cap = !!window.Capacitor || /Capacitor/i.test(ua) || /; wv\)/.test(ua) || /Version\/4\.0/.test(ua);
+    if (cap) document.body.classList.add("v11-inapp");
+  } catch (e) { }
+
   const DEF = { role: "guest", name: "", grade: "e6", sem: 1, kids: [], active: 0, seen: {}, game: {}, recent: [] };
   let S = load();
   function load() {
@@ -350,21 +357,40 @@
 
   function noteHTML(u) {
     const n = C.note(u);
-    return `<div class="v11-note-head"><small>한눈에 개념정리</small><h2>${esc(n.title)}</h2>
-      <div class="v11-kws">${n.keywords.map((k) => `<span># ${esc(k)}</span>`).join("")}</div></div>
-      <div class="v11-ncards">
-        ${n.cards.map((c) => `<div class="v11-ncard" style="--c:${c.color}">
-          <div class="hd"><span class="no">${c.no}</span><h3>${esc(c.t)}</h3></div>
-          <p>${esc(c.d)}</p>
-          ${c.ex ? `<div class="eg">${c.act ? "활동" : "예"}) ${esc(c.ex)}</div>` : ""}
-        </div>`).join("")}
+    return `<div class="v11-info">
+      <div class="info-hd">
+        <div class="ih-row">
+          <div style="flex:1;min-width:0">
+            <div class="ih-kicker">한 장으로 정리한 개념정리</div>
+            <h2>${esc(n.title)}</h2>
+            <div class="ih-sub">${esc(n.lead)}</div>
+          </div>
+          <div class="ih-char">${CH.svg("seol", 58, "happy")}</div>
+        </div>
+        <div class="ih-tip"><b>TIP</b>${esc(n.tip)}</div>
+        <div class="ih-kws">${n.keywords.map((k) => `<span># ${esc(k)}</span>`).join("")}</div>
       </div>
-      <table class="v11-mini-table"><tr>${n.table.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>
-        ${n.table.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>
-      <div class="v11-sec">
-        <div class="v11-h"><h2>이 순서로 이해하기</h2></div>
-        <div class="v11-flow">${n.flow.map((f) => `<span>${esc(f)}</span>`).join("")}</div>
+
+      <div class="info-cards">
+        ${n.cards.map((c) => `<section class="icard" style="--c:${c.color};--bg:${c.bg}">
+          <div class="ic-h"><span class="ic-no">${c.no}</span><h3>${esc(c.t)}</h3></div>
+          <div class="ic-chips">${c.chips.map((x) => `<span>${esc(x)}</span>`).join("")}</div>
+          <div class="ic-grid">
+            <div class="ic-box"><b>뜻</b><p>${c.roleHtml}</p></div>
+            <div class="ic-box keys"><b>핵심 낱말</b><div class="kw">${c.chips.map((x) => `<span>${esc(x)}</span>`).join("")}</div>${c.use && c.act ? `<p class="use">${esc(c.use)}</p>` : ""}</div>
+            <div class="ic-box eg"><b>예</b><ul>${c.egs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+          </div>
+          <div class="ic-tip">★ ${esc(c.tip)}</div>
+        </section>`).join("")}
       </div>
+
+      <div class="info-sum"><b>한 줄 요약</b><span>${esc(n.memo)}</span></div>
+
+      <div class="info-actions">
+        <button class="v11-btn primary" data-v="print">🖨 개념정리 인쇄 · PDF</button>
+        <a class="v11-btn" href="https://samdungolbaek.blogspot.com/" target="_blank" rel="noopener">✍️ 블로그 개념정리 글</a>
+      </div>
+
       <div class="v11-sec">
         <div class="v11-h"><h2>시험에는 이렇게 나와요</h2></div>
         <div class="v11-card" style="padding:9px 11px">
@@ -375,11 +401,16 @@
         <div class="v11-h"><h2>빈칸 채우기</h2><small>눌러서 정답</small></div>
         ${n.blanks.map((b) => `<details class="v11-blank"><summary>${esc(b.q)}</summary><div>정답 · <b>${esc(b.a)}</b></div></details>`).join("")}
       </div>
-      <div class="v11-memo"><b>5초 암기</b><br>${esc(n.memo)}</div>
+      <div class="v11-sec">
+        <div class="v11-h"><h2>한눈에 표</h2></div>
+        <table class="v11-mini-table"><tr>${n.table.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>
+          ${n.table.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>
+      </div>
       <div class="v11-power">
-        <button data-v="print">🖨 개념정리 인쇄</button>
+        <button data-v="print">🖨 인쇄</button>
         <button class="primary" data-v="go" data-href="#/v/unit/${u.id}/quiz">문제 풀기 ›</button>
-      </div>`;
+      </div>
+    </div>`;
   }
 
   /* ---------------- 문제 ---------------- */

@@ -412,3 +412,74 @@
 .tool-tile .tt-ico { font-size: 18px; }
 .course-btn { min-height: 84px; }
 .btn { min-height: 36px; }
+
+/* ========== 개념정리 인포그래픽 한 장 ========== */
+.v11-info {
+  border-radius: 16px; padding: 10px; background:
+    radial-gradient(circle at 100% 0%, #FFF4E0 0%, transparent 38%),
+    radial-gradient(circle at 0% 30%, #EAF2FF 0%, transparent 42%),
+    #FBFCFE;
+  border: 1px solid #E4E9F6;
+}
+.info-hd { position: relative; background: #fff; border-radius: 14px; padding: 12px 12px 11px; border: 1px solid #E1E7F7; box-shadow: 0 2px 8px rgba(30,50,110,.05); }
+.info-hd:before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; border-radius: 14px 14px 0 0; background: linear-gradient(90deg, #4B7BFF, #7FD8C4 55%, #FFC978); }
+.ih-row { display: flex; gap: 8px; align-items: flex-start; }
+.ih-kicker { font-size: 10px; font-weight: 900; color: #3B6FE8; letter-spacing: -0.01em; }
+.ih-kicker:before { content: "✎ "; }
+.info-hd h2 { margin: 2px 0 3px; font-size: 20px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.2;
+  background: linear-gradient(transparent 62%, #FFE27A 62%); display: inline; }
+.ih-sub { margin-top: 4px; font-size: 11.5px; color: #4B5674; font-weight: 600; }
+.ih-char { flex-shrink: 0; margin: -4px -2px 0 0; }
+.ih-tip { margin-top: 8px; background: #FFF8E4; border: 1px dashed #EBCB6E; border-radius: 9px; padding: 6px 9px; font-size: 11px; color: #6B520E; line-height: 1.45; }
+.ih-tip b { display: inline-block; background: #F2C94C; color: #4A3600; font-size: 9px; font-weight: 900; border-radius: 4px; padding: 1px 4px; margin-right: 5px; vertical-align: 1px; }
+.ih-kws { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.ih-kws span { font-size: 10px; font-weight: 800; color: #2B5CE6; background: #EDF3FF; border-radius: 6px; padding: 2px 7px; }
+
+.info-cards { display: flex; flex-direction: column; gap: 9px; margin-top: 9px; }
+.icard { position: relative; background: #fff; border-radius: 14px; border: 1px solid #E3E8F4; overflow: hidden; box-shadow: 0 1px 3px rgba(30,50,110,.04); }
+.icard:before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c); }
+.ic-h { display: flex; align-items: center; gap: 8px; padding: 9px 11px 7px 14px; background: var(--bg); }
+.ic-no { width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #fff; font-size: 12px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ic-h h3 { margin: 0; font-size: 14.5px; font-weight: 900; letter-spacing: -0.02em; color: #1B2440; }
+.ic-chips { display: flex; flex-wrap: wrap; gap: 3px; padding: 0 11px 7px 14px; background: var(--bg); }
+.ic-chips span { font-size: 9.5px; font-weight: 800; color: var(--c); background: #fff; border: 1px solid var(--c); border-radius: 99px; padding: 1px 7px; opacity: .9; }
+.ic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 9px 10px 4px 14px; }
+.ic-box { background: #FAFBFE; border: 1px solid #E8EDF8; border-radius: 9px; padding: 7px 8px; }
+.ic-box b { display: block; font-size: 9.5px; font-weight: 900; color: var(--c); margin-bottom: 2px; }
+.ic-box b:before { content: "▍"; }
+.ic-box p { margin: 0; font-size: 11.5px; line-height: 1.55; color: #2A3350; word-break: keep-all; }
+.ic-box.eg { grid-column: 1 / -1; background: #F4F9FF; border-color: #D8E6FB; }
+.ic-box.eg ul { margin: 0; padding-left: 13px; }
+.ic-box.eg li { font-size: 11.5px; line-height: 1.55; color: #1E3A66; margin: 2px 0; }
+.ic-box.eg li:before { content: ""; }
+.ic-tip { margin: 5px 10px 9px 14px; font-size: 10.5px; color: #6B520E; background: #FFFBEE; border-left: 3px solid #F2C94C; border-radius: 0 7px 7px 0; padding: 5px 8px; }
+mark.hl { background: linear-gradient(transparent 45%, #FFE27A 45%); color: inherit; padding: 0 1px; font-weight: 800; }
+
+.info-sum { margin-top: 9px; background: #101B3B; color: #fff; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+.info-sum b { font-size: 9.5px; color: #9FC0FF; letter-spacing: .06em; }
+.info-sum span { font-size: 12.5px; font-weight: 800; }
+.info-actions { display: flex; gap: 6px; margin-top: 9px; }
+.info-actions .v11-btn { flex: 1; height: 38px; font-size: 11.5px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* 인쇄: 인포그래픽을 A4 한 장으로 */
+@media print {
+  .v11-info { background: #fff; border: 0; padding: 0; }
+  .info-hd, .icard { box-shadow: none; }
+  .icard { break-inside: avoid; margin-bottom: 4mm; }
+  .info-actions, .v11-power, .v11-blank, .v11-sec .v11-card { display: none !important; }
+  .v11-info, .v11-info * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ========== 상단 상태바 safe area ========== */
+.v11-top {
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  padding-left: calc(12px + env(safe-area-inset-left, 0px));
+  padding-right: calc(12px + env(safe-area-inset-right, 0px));
+}
+body.v11-inapp .v11-top { padding-top: calc(30px + env(safe-area-inset-top, 0px)); }
+body.v11-inapp .topbar { padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important; }
+.topbar { padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
+.v11-tabs { padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+.ic-box.keys .kw { display: flex; flex-wrap: wrap; gap: 3px; }
+.ic-box.keys .kw span { font-size: 9.5px; font-weight: 800; color: var(--c); background: #fff; border: 1px solid var(--c); border-radius: 99px; padding: 1px 6px; }
+.ic-box.keys .use { margin-top: 5px; font-size: 10.5px; color: #4B5674; }
