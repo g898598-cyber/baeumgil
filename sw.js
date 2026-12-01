@@ -1,12 +1,18 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v17";
+const CACHE = "samdung-olbaek-v19";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
-  "./assets/css/app.css", "./assets/css/refresh.css?v=20261201-2", "./assets/css/app.css?v=20261201-2",
-  "./assets/css/design.css?v=20261201-2", "./assets/fonts/PretendardVariable.woff2",
-  "./assets/js/data.js?v=20261201-2", "./assets/js/quiz.js?v=20261201-2", "./assets/js/tutor.js?v=20261201-2", "./assets/js/app.js?v=20261201-2", "./assets/og-share.png?v=3",
-  "./assets/images/study-mascots-v1.png", "./assets/images/study-icon-v1.png"
+  "./assets/css/app.css", "./assets/css/refresh.css?v=20261201-5", "./assets/css/app.css?v=20261201-5",
+  "./assets/css/design.css?v=20261201-5",
+  "./assets/css/upgrade.css?v=20261201-5", "./assets/fonts/PretendardVariable.woff2",
+  "./assets/js/data.js?v=20261201-5", "./assets/js/quiz.js?v=20261201-5", "./assets/js/tutor.js?v=20261201-5", "./assets/js/app.js?v=20261201-5",
+  "./assets/js/media.js?v=20261201-5", "./assets/js/prints2.js?v=20261201-5",
+  "./assets/js/home.js?v=20261201-5", "./assets/js/english.js?v=20261201-5",
+  "./assets/js/learn.js?v=20261201-5", "./assets/js/roadmap.js?v=20261201-5", "./assets/js/exam.js?v=20261201-5", "./assets/og-share.png?v=3",
+  "./assets/images/study-mascots-v1.png", "./assets/images/study-icon-v1.png",
+  "./assets/images/bot-teacher.png", "./assets/images/bot-teacher-round.png",
+  "./assets/audio/bgm-07-snowfall.mp3"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

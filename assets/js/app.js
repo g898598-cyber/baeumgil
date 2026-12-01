@@ -370,7 +370,7 @@
       <main id="main-content" class="main" tabindex="-1">${body}</main>
       ${extra}
       ${tab ? tabbarHTML(section) : ""}
-      ${tab ? `<button class="tutor-fab" data-act="tutor-open" aria-label="AI 교사 열기"><span class="tf-ico">${ICONS.ai}</span><span class="tf-txt">AI 교사</span></button>` : ""}`;
+      ${tab ? `<button class="tutor-fab bot-fab" data-act="tutor-open" aria-label="봇교사 열기"><img src="assets/images/bot-teacher-round.png" alt="" /><span class="tf-txt">봇교사</span></button>` : ""}`;
   }
 
   function resCard(r) {
@@ -705,7 +705,9 @@
         <span class="subj-go">${ICONS.chev}</span>
       </button>`).join("");
 
+    const vids = (window.OLMedia && OLMedia.VIDEOS[courseId]) || [];
     const body = `${hero}${gradeTabs}${subjList}
+      ${vids.length ? `<div class="section"><div class="sec-head"><div><h2 class="sec-title">${esc(c.name)} 무료 강의</h2><p class="sec-desc">누르면 이 화면에서 바로 재생됩니다</p></div><a class="sec-more" href="#/track/무료강의">강의실</a></div>${OLMedia.videoGrid(vids.slice(0, 4))}</div>` : ""}
       <div class="section">
         <div class="notice"><div><b>단원 표기 안내</b><br>2022 개정 교육과정의 대표 단원을 학부모님이 보기 쉽게 정리했습니다. 학교 진도와 순서가 다를 수 있습니다.</div></div>
       </div>`;
@@ -878,6 +880,9 @@
       const list = all.filter(r => !stage || r.stage.includes(stage));
       const filters = [["전체",""],["유치","kids"],["초등","elem"],["중등","mid"],["고등","high"]].map(([n,v])=>`<a class="chip ${stage===v?"is-on":""}" href="#/track/${id}${v?"?stage="+v:""}" ${stage===v?'aria-current="true"':''}>${n}</a>`).join("");
       const body = `
+        ${id === "무료강의" && window.OLMedia ? `<div class="section" style="margin-top:4px"><div class="sec-head"><div><h2 class="sec-title">앱에서 바로 보는 무료 강의</h2><p class="sec-desc">누르면 이 화면에서 바로 재생됩니다 · 유치·초등·중등·고등</p></div></div>
+          ${[["kids","유치"],["elem","초등"],["mid","중등"],["high","고등"]].map(([k, n]) => `<div style="margin-bottom:10px"><div class="badge-lv" style="margin-bottom:6px">${n}</div>${OLMedia.videoGrid(OLMedia.VIDEOS[k].slice(0, 2))}</div>`).join("")}
+        </div>` : ""}
         <div class="card">
           <div class="card-title">${id === "무료강의" ? "수강료 무료로 확인된 곳" : "지역·공공 교육정보"}</div>
           <div class="card-desc">${id === "무료강의"
@@ -1190,6 +1195,7 @@
   }
 
   function viewPrintDetail(id, preview) {
+    try { id = decodeURIComponent(id); } catch (e) { }
     const p = PRINTS.find((x) => x.id === id);
     if (!p) return viewPrintList();
     if (!currentPrint || currentPrint.id !== p.id) includeAnswers = true;
@@ -1260,6 +1266,21 @@
     return { header: headerHTML({ plain: true, title: "출력자료" }), body, tab: false };
   }
 
+  const INFO_COLORS = ["#2F7FD4", "#E8873A", "#2F9E8A", "#D8A32B", "#E85D4A", "#6D4BC4", "#5EA23B", "#A3407C"];
+  function noColor(n) { return INFO_COLORS[(Number(n) - 1) % INFO_COLORS.length]; }
+  function paleColor(n) { const c = noColor(n); return c + "14"; }
+
+  /* 새 모듈이 만든 인쇄물을 자료실에 넣고 바로 미리보기·인쇄로 넘긴다 */
+  function printCustom(p) {
+    if (!p || !p.id) return;
+    const i = PRINTS.findIndex((x) => x.id === p.id);
+    if (i >= 0) PRINTS[i] = p; else PRINTS.push(p);
+    currentPrint = p; includeAnswers = true;
+    const href = "#/print/" + encodeURIComponent(p.id) + "/preview";
+    if (location.hash === href) render(); else go(href);
+    setTimeout(() => { try { buildPrintRoot(p); window.print(); } catch (e) {} }, 520);
+  }
+
   function secIcon(t) {
     return ({ concept: "개", formula: "식", memo: "암", example: "예", quiz: "문", answer: "답", table: "표", trace: "선", glyph: "글", write: "쓰", count: "수", draw: "그", words: "단", guide: "안", "memo-lines": "메" })[t] || "·";
   }
@@ -1318,6 +1339,29 @@
         return `<section>${H(s.title)}<div class="memo-lines"></div></section>`;
       case "guide":
         return `<section>${H(s.title)}<ul class="bul">${s.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></section>`;
+      case "infohero":
+        return `<div class="info-hero"><div class="ih-t">${esc(s.title)}</div><div class="ih-s">${esc(s.sub || "")}</div></div>`;
+      case "info":
+        return `<section>${H(s.title)}<div class="info-grid">${s.items.map((it) => `<div class="info-card" style="background:${paleColor(it.no)}">
+          <div class="ic-h"><span class="ic-no" style="background:${noColor(it.no)}">${it.no}</span>
+            <span class="ic-name">${esc(it.name)}</span><span class="ic-en">(${esc(it.en || "")})</span></div>
+          <div class="ic-d">${esc(it.desc)}</div><div class="ic-ex">${esc(it.ex || "")}</div></div>`).join("")}</div></section>`;
+      case "roles":
+        return `<section>${H(s.title)}${s.items.map((it) => `<div class="role-card">
+          <div class="role-top"><span class="role-no" style="background:${it.color || "#2F7FD4"}">${it.no}</span>
+            <span class="role-name">${esc(it.name)}</span><span class="role-verbs">: ${esc(it.verbs || "")}</span></div>
+          <div class="role-grid"><span class="role-k">역할</span><span class="role-v">${esc(it.role)}</span>
+            <span class="role-k">쓰임</span><span class="role-v">${esc(it.usage)}</span></div>
+          <div class="role-ex"><b>예문</b><br>${(it.ex || []).map((x) => esc(x)).join("<br>")}</div></div>`).join("")}</section>`;
+      case "html":
+        return s.html || "";
+      case "exam":
+        return `<section>${H(s.title)}<div class="exam-grid">${s.items.map((it) => `<div class="exam-item">
+          <div class="eq-q"><b>${it.no}.</b> ${esc(it.q)}</div>
+          <div class="eq-ch">${it.choices.map((c2, k) => `<span>${["①", "②", "③", "④", "⑤"][k] || ""} ${esc(c2)}</span>`).join("")}</div>
+          <div class="eq-box"></div></div>`).join("")}</div></section>`;
+      case "examans":
+        return `<section>${H(s.title)}<div class="exam-ans-grid">${s.items.map((it) => `<div><b>${it.no}.</b> ${esc(it.a)}${it.why ? " · " + esc(it.why) : ""}</div>`).join("")}</div></section>`;
       default:
         return "";
     }
@@ -1958,6 +2002,19 @@
         else v = viewLevelIntro();
         break;
       case "library": v = viewLibrary(q.get("cat")); break;
+      case "english":
+        if (!window.OLEnglish) { v = viewLibrary(q.get("cat")); break; }
+        if (parts[0] === "book") v = OLEnglish.viewBook(parts[1]);
+        else if (parts[0] === "study") v = OLEnglish.viewStudy(parts[1]);
+        else if (parts[0] === "phonics") v = OLEnglish.viewPhonics();
+        else if (parts[0] === "videos") v = OLEnglish.viewVideos(parts[1]);
+        else v = OLEnglish.view(parts[0]);
+        break;
+      case "hanja": v = window.OLLearn ? OLLearn.viewHanja(q) : viewHome(); break;
+      case "reading": v = window.OLLearn ? OLLearn.viewReading(q) : viewHome(); break;
+      case "books": v = window.OLLearn ? OLLearn.viewBooks(q) : viewHome(); break;
+      case "roadmap": v = window.OLRoadmap ? OLRoadmap.view(q) : viewHome(); break;
+      case "exam": v = window.OLExam ? OLExam.view(q) : viewHome(); break;
       case "print": v = viewPrintDetail(parts[0], parts[1] === "preview") || viewPrintList(); break;
       case "unit": v = viewUnitHub(parts[0], parts[1], parts[2], parts[3]); break;
       case "quiz": v = viewUnitQuiz(parts[0], parts[1], parts[2], parts[3]); break;
@@ -1965,7 +2022,7 @@
       case "wrong": v = viewWrongRun(); break;
       case "studyroom": v = viewStudyRoom(); break;
       case "search": v = viewSearch(q.get("q") || ""); break;
-      default: v = viewHome();
+      default: v = window.OLHome ? window.OLHome.view() : viewHome();
     }
     el("app").innerHTML = layout({
       header: v.header, body: v.body, tab: v.tab !== false, section: v.section
@@ -1986,6 +2043,8 @@
       return;
     }
     const act = t.dataset.act;
+    /* 새 모듈(영상·영어도서관·로드맵·한자·문제집)의 동작을 먼저 넘겨받는다 */
+    if (window.OLH && typeof window.OLH[act] === "function") { if (window.OLH[act](t, e) !== false) return; }
 
     if (act === "back") { const parent = route.name === "print" ? (route.parts[1] ? "#/print/" + route.parts[0] : "#/print") : route.name === "course" ? (route.parts.length > 1 ? "#/course/" + route.parts.slice(0,-1).join("/") : "#/home") : "#/home"; go(parent === location.hash ? "#/home" : parent); return; }
     if (act === "focus-search") { go("#/search?q="); setTimeout(() => { const i = el("q"); if (i) i.focus(); }, 60); return; }
@@ -2269,10 +2328,10 @@
     if ($(".tutor-backdrop")) return;
     const bd = document.createElement("div");
     bd.className = "tutor-backdrop";
-    bd.innerHTML = `<div class="tutor-panel" role="dialog" aria-label="AI 교사 삼둥쌤">
+    bd.innerHTML = `<div class="tutor-panel" role="dialog" aria-label="봇교사">
       <div class="tutor-head">
-        <span class="tutor-av">${ICONS.ai}</span>
-        <div class="tutor-ht"><b>AI 교사 삼둥쌤</b><small>학습 상담 · 첨삭 · 진도 코칭</small></div>
+        <span class="tutor-av bot-av"><img src="assets/images/bot-teacher.png" alt="삼둥이 봇교사" /></span>
+        <div class="tutor-ht"><b>봇교사</b><small>삼둥이 존이 로봇 선생님이 되었어요</small></div>
         <button class="tutor-x" data-act="tutor-close" aria-label="닫기">✕</button>
       </div>
       <div class="tutor-log" id="tutorLog"></div>
@@ -2378,10 +2437,27 @@
     }
   }
 
+  /* ---------------- 새 모듈에 넘겨주는 공용 도구 ---------------- */
+  window.OL = {
+    esc, ICONS, go, render, toast, speak, save,
+    get route() { return route; },
+    get store() { return store; },
+    get COURSES() { return COURSES; },
+    get RESOURCES() { return RESOURCES; },
+    get PRINTS() { return PRINTS; },
+    get BOOKS() { return BOOKS; },
+    get LIB_CATS() { return LIB_CATS; },
+    child, records, todayStr, streakCount, isDone, isFav, recommendUnit, quizItemsOf,
+    headerHTML, layout, mascotHTML, printItem, openSheet, printCustom,
+    rerenderPills: () => { }
+  };
+
   /* ---------------- 시작 ---------------- */
   load();
   route = parseHash();
-  render();
+  /* 이 파일 뒤에 로드되는 새 모듈(홈·영어도서관·로드맵 등)이 모두 준비된 뒤 첫 화면을 그린다 */
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
+  else setTimeout(render, 0);
 
   // PWA 서비스 워커
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
