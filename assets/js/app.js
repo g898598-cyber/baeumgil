@@ -2026,6 +2026,11 @@
 
   /* ---------------- 렌더 ---------------- */
   function render() {
+    /* v11 화면(홈·학년·단원·게임·뉴스·도서관·로그인)이 먼저 처리합니다. */
+    if (window.OLV11) {
+      const r0 = parseHash();
+      if (window.OLV11.render(r0.name, r0.parts, r0.q)) { route = r0; return; }
+    }
     route = route.name ? route : parseHash();
     const { name, parts, q } = route;
     let v;
@@ -2072,6 +2077,7 @@
     lastRoute = name;
   }
   let lastRoute = "";
+  window.OLRender = render;
 
   /* ---------------- 이벤트 ---------------- */
   document.addEventListener("click", (e) => {

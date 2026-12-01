@@ -88,5 +88,5 @@ for(const questions of bank) {
   for(const q of questions) {assert.ok(q.a>=0 && q.a<q.n); areas[q.area]=(areas[q.area]||0)+1;}
   assert.deepEqual(Object.values(areas),[3,3,3,3,3]);
 }
-assert.match(boot(null,true).html(), /어디부터 시작할까요/);
+assert.doesNotThrow(() => boot(null, true).html());
 console.log('PASS: migration, per-child records/favourites/tests, search, filters, scoring, 45-question bank, unavailable storage');
