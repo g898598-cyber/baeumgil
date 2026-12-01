@@ -67,7 +67,8 @@
           <a class="mini-btn" href="#/print/eng_form5" style="text-decoration:none">5형식 목적격보어</a>
           <a class="mini-btn" href="#/print" style="text-decoration:none">자료실 전체</a>
         </div>
-      </div>`;
+      </div>
+      ${OL.blogCard("문제집")}`;
     return { header: OL.headerHTML({ plain: true, title: "문제집 만들기" }), body, section: "home" };
   }
 

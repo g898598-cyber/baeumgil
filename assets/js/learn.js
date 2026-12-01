@@ -151,7 +151,8 @@
       <div class="section">
         <div class="sec-head"><div><h2 class="sec-title">한자·사자성어 영상</h2><p class="sec-desc">앱 안에서 바로 재생</p></div></div>
         ${OLMedia.videoGrid(OLMedia.VIDEOS.hanja)}
-      </div>`;
+      </div>
+      ${OL.blogCard("한자")}`;
     return { header: OL.headerHTML({ plain: true, title: "한자" }), body, section: "home" };
   }
 
@@ -246,7 +247,8 @@
       <div class="section">
         <div class="sec-head"><div><h2 class="sec-title">독서논술 영상</h2><p class="sec-desc">앱 안에서 바로 재생</p></div></div>
         ${OLMedia.videoGrid(OLMedia.VIDEOS.reading)}
-      </div>`;
+      </div>
+      ${OL.blogCard("독서논술")}`;
     return { header: OL.headerHTML({ plain: true, title: "독서논술" }), body, section: "home" };
   }
 
@@ -303,7 +305,8 @@
       <div class="section">
         <div class="sec-head"><div><h2 class="sec-title">읽어주는 영상</h2><p class="sec-desc">앱 안에서 바로 재생</p></div></div>
         ${OLMedia.videoGrid(OLMedia.VIDEOS.books)}
-      </div>`;
+      </div>
+      ${OL.blogCard("도서관")}`;
     return { header: OL.headerHTML({ plain: true, title: "도서관" }), body, section: "home" };
   }
 

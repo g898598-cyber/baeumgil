@@ -126,7 +126,10 @@
         }).join("")}</div>
       </section>
 
+      ${OL.blogCard("개념정리")}
+
       <footer class="site-footer"><b>삼둥올백</b><span>배움의 기회가 모든 아이에게.</span>
+        <a class="text-btn" href="https://samdungolbaek.blogspot.com/" target="_blank" rel="noopener">삼둥올백 블로그</a>
         <button class="text-btn" data-act="install">홈 화면에 추가하는 방법</button>
         <a class="text-btn" href="privacy.html">개인정보처리방침</a>
         <small>학습 기록은 현재 기기에 저장됩니다. 외부 자료는 제공 기관에서 열립니다.</small></footer>

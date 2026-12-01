@@ -365,6 +365,41 @@
       `<a href="${href}" ${section === k ? 'aria-current="true"' : ""}>${ICONS[ic]}<span>${n}</span></a>`).join("")}</nav>`;
   }
 
+  /* ---------------- 삼둥올백 블로그 연동 ----------------
+     samdungolbaek.blogspot.com 의 카테고리(라벨)와 발행된 개념정리 글로 바로 연결합니다. */
+  const BLOG = {
+    base: "https://samdungolbaek.blogspot.com",
+    label: (l) => `https://samdungolbaek.blogspot.com/search/label/${encodeURIComponent(l)}`
+  };
+  const BLOG_CARDS = {
+    한자:      { label: "한자",      title: "한자, 부수부터 시작하는 법", desc: "급수보다 부수가 먼저인 이유와 하루 3자 30일 루틴" },
+    독서논술:  { label: "독서논술",  title: "독후감 ‘네 칸’ 틀", desc: "주장-근거-사례-정리로 20분에 끝내는 독서록" },
+    도서관:    { label: "도서관",    title: "동네 도서관 100% 활용법", desc: "사서 선생님께 물어볼 세 가지와 아이 책 고르는 기준" },
+    영어도서관:{ label: "영어도서관",title: "영어책 5단계 고르기", desc: "파닉스부터 챕터북까지 아이 수준에 맞추는 법" },
+    개념정리:  { label: "개념정리",  title: "개념정리 글 모음", desc: "분수의 나눗셈·8품사·광합성처럼 시험에 나오는 개념" },
+    문제집:    { label: "문제집",    title: "문제집 고르는 법", desc: "교과서 출판사 확인부터 기본서·유형서 순서까지" },
+    로드맵:    { label: "로드맵",    title: "초1~고3 한 장 로드맵", desc: "학년마다 꼭 잡아야 할 것만 정리한 표" },
+    유치:      { label: "유치",      title: "6·7세 한글과 수, 이 순서로", desc: "하루 15분으로 한글·수 감각 잡는 법" },
+    초등:      { label: "초등",      title: "초등 공부 습관 만들기", desc: "숙제 검사 대신 시간표를 만드는 이유" },
+    중등:      { label: "중등",      title: "중1 첫 시험 준비 4주 계획", desc: "범위 정리부터 오답까지 과목별 순서" },
+    고등:      { label: "고등",      title: "고1 내신과 모의고사", desc: "둘을 같이 가져가는 평일·주말 루틴" }
+  };
+  function blogCard(where) {
+    const m = BLOG_CARDS[where] || BLOG_CARDS.개념정리;
+    return `<div class="section"><div style="border:1px solid #DDE7F3;background:linear-gradient(180deg,#F7FAFF,#FFFFFF);border-radius:16px;padding:14px 15px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span style="display:inline-block;padding:3px 8px;border-radius:999px;background:#EAF1FE;color:#1F4E8C;font-size:11.5px;font-weight:800">삼둥올백 블로그</span>
+        <span style="font-size:11.5px;color:#7A8B9A">엄마가 직접 정리한 학습 노트</span>
+      </div>
+      <div style="font-size:14.5px;font-weight:850;color:#16324A;line-height:1.4">${esc(m.title)}</div>
+      <div style="font-size:12.5px;color:#5A6B7B;line-height:1.6;margin-top:3px">${esc(m.desc)}</div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <a class="mini-btn pri" style="text-decoration:none" href="${BLOG.label(m.label)}" target="_blank" rel="noopener">${esc(where)} 자료 더 보기 ${ICONS.ext}</a>
+        <a class="mini-btn" style="text-decoration:none" href="${BLOG.base}/" target="_blank" rel="noopener">블로그 전체</a>
+      </div>
+    </div></div>`;
+  }
+
   function layout({ header, body, tab = true, section = "home", extra = "" }) {
     return `${header}
       <main id="main-content" class="main" tabindex="-1">${body}</main>
@@ -710,7 +745,8 @@
       ${vids.length ? `<div class="section"><div class="sec-head"><div><h2 class="sec-title">${esc(c.name)} 무료 강의</h2><p class="sec-desc">일반 강의는 이 화면에서, 유치·아동용 영상은 유튜브에서 열립니다</p></div><a class="sec-more" href="#/track/무료강의">강의실</a></div>${OLMedia.videoGrid(vids.slice(0, 4))}</div>` : ""}
       <div class="section">
         <div class="notice"><div><b>단원 표기 안내</b><br>2022 개정 교육과정의 대표 단원을 학부모님이 보기 쉽게 정리했습니다. 학교 진도와 순서가 다를 수 있습니다.</div></div>
-      </div>`;
+      </div>
+      ${blogCard(({ kids: "유치", elem: "초등", mid: "중등", high: "고등" })[courseId])}`;
 
     return {
       header: headerHTML({ plain: true, title: `${c.name} 과정` }),
@@ -1161,6 +1197,7 @@
         ${["ebse-fun", "oxford-owl", "storyline"].map((rid) => resCard(RESOURCES.find((r) => r.id === rid))).join("")}
       </div>
       <div class="section"><div class="notice"><div><b>Oxford Owl 이용 팁</b><br>무료 전자책은 회원가입(무료) 후 볼 수 있고, 태블릿·PC에서 보기 좋습니다. 휴대폰에서는 글자가 작을 수 있어요.</div></div></div>
+      ${blogCard("영어도서관")}
     `;
     return { header: headerHTML({ plain: true, title: "영어 도서관" }), body, section: "home" };
   }
@@ -1178,7 +1215,8 @@
       <div class="chip-row subject-filters" aria-label="과목">${["","국어","수학","영어","사회","과학"].map(v=>`<a class="chip ${v===subject?"is-on":""}" href="${href(cur,v)}" ${v===subject?'aria-current="true"':''}>${v||"전체 과목"}</a>`).join("")}</div>
       ${searchHTML(query,"print-search")}</div><div class="list-count">${list.length}개 자료${query?` · ‘${esc(query)}’ 검색`:""}</div>
       <div class="print-grid">${list.length?list.map(printItem).join(""):`<div class="empty card"><p>선택한 조건의 자료는 아직 준비 중이에요.</p><a class="mini-btn pri mt10" href="#/print">전체 자료 보기</a></div>`}</div>
-      <div class="section"><div class="notice"><div><b>PDF·인쇄 안내</b><br>자료를 고른 뒤 미리보기를 확인하세요. 용지는 , 배율은 100%, 브라우저 머리글·바닥글은 해제해 주세요. PDF 저장은 인쇄 화면에서 선택합니다.</div></div></div>`;
+      <div class="section"><div class="notice"><div><b>PDF·인쇄 안내</b><br>자료를 고른 뒤 미리보기를 확인하세요. 용지는 A4, 배율은 100%, 브라우저 머리글·바닥글은 해제해 주세요. PDF 저장은 인쇄 화면에서 선택합니다.</div></div></div>
+      ${blogCard("개념정리")}`;
     return { header: headerHTML({ plain: true, title: "출력자료실" }), body, section: "print" };
   }
 
@@ -2416,6 +2454,7 @@
     get LIB_CATS() { return LIB_CATS; },
     child, records, todayStr, streakCount, isDone, isFav, recommendUnit, quizItemsOf,
     headerHTML, layout, mascotHTML, printItem, openSheet, printCustom,
+    BLOG, blogCard,
     rerenderPills: () => { }
   };
 

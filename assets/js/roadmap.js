@@ -206,7 +206,8 @@
         <button class="rm-go" data-act="rm-go">로드맵 만들기</button>
       </div>
 
-      ${resultHTML(o)}`;
+      ${resultHTML(o)}
+      ${OL.blogCard("로드맵")}`;
     return { header: OL.headerHTML({ plain: true, title: "로드맵" }), body, section: "home" };
   }
 
