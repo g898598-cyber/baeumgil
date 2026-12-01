@@ -179,7 +179,7 @@
     const cat = (O.CATS || []).find((c) => c.id === b.cat);
     const series = cv.series || "삼둥 문고";
     const motifSize = cv.ms || 104;
-    const mx = 100 - motifSize / 2, my = 60 - motifSize / 2 + (cv.my || 0);
+    const mx = 100 - motifSize / 2, my = 52 - motifSize / 2 + (cv.my || 28);
     const ink = p.ink;
     const accent = cv.inkAc || ink;
     return `<svg class="lib-cover-svg" viewBox="0 0 200 300" role="img" aria-label="${esc(b.title)} 표지">
@@ -194,6 +194,8 @@
       <rect width="200" height="300" fill="url(#bg${uid})"/>
       <rect width="200" height="300" fill="url(#tx${uid})"/>
       <rect width="200" height="300" fill="${p.ac}" opacity=".06"/>
+      <rect x="0" y="0" width="9" height="300" fill="#000" opacity=".16"/>
+      <rect x="9" y="0" width="1.2" height="300" fill="${ink}" opacity=".22"/>
       <rect x="6.5" y="6.5" width="187" height="287" fill="none" stroke="${ink}" stroke-width=".8" opacity=".38"/>
       <rect x="10.5" y="10.5" width="179" height="279" fill="none" stroke="${ink}" stroke-width=".5" opacity=".18"/>
       <text x="100" y="30" text-anchor="middle" font-family="'Nanum Myeongjo','Noto Serif KR',serif" font-size="7" letter-spacing="3.4" fill="${ink}" opacity=".85">${esc(series)}</text>
@@ -295,6 +297,34 @@
     warm: { sky: "#F7E3C6", sun: "#FFD98E", water: "#C9A87C", water2: "#B08F63", land: "#8A6A46", hill: "#B08D63", dark: "#3E2C1E", night: "#2B1E15", art: "#C0503A", snow: "#FFF7E8", paper: "#FFFDF6" }
   };
 
+  /* ---------------- 장면 소품 (실루엣) ---------------- */
+  const FIG = {
+    windmill: (c) => `<g fill="${c}"><path d="M42 100 L48 46 H52 L58 100 Z"/><path d="M50 48 L50 8 H53 L53 48 Z"/><path d="M50 48 L86 62 L85 65 L50 52 Z"/><path d="M50 48 L14 62 L15 65 L50 52 Z"/><path d="M50 48 L64 14 L67 16 L53 50 Z"/><path d="M50 48 L36 14 L33 16 L47 50 Z"/><circle cx="50" cy="48" r="3.4"/></g>`,
+    ship: (c) => `<g fill="${c}"><path d="M12 82 H88 L78 98 H22 Z"/><path d="M48 82 V10 H51 V82 Z"/><path d="M51 14 L84 76 H51 Z"/><path d="M48 20 L22 76 H48 Z"/></g>`,
+    castle: (c) => `<g fill="${c}"><path d="M14 100 V46 H24 V36 H32 V46 H44 V28 H52 V36 H64 V46 H74 V36 H82 V46 H90 V100 Z"/><path d="M44 100 V74 A8 8 0 0 1 60 74 V100 Z" fill="#000" opacity=".25"/></g>`,
+    pine: (c) => `<g fill="${c}"><path d="M50 6 L74 42 H62 L82 70 H18 L38 42 H26 Z"/><path d="M47 70 H53 V100 H47 Z"/></g>`,
+    person: (c) => `<g fill="${c}"><circle cx="50" cy="18" r="11"/><path d="M34 32 H66 L72 66 H64 L60 100 H40 L36 66 H28 Z"/></g>`,
+    reader: (c) => `<g fill="${c}"><circle cx="50" cy="16" r="10"/><path d="M36 28 H64 L70 62 H62 L58 100 H42 L38 62 H30 Z"/><path d="M58 50 h30 v22 h-30 Z" opacity=".9"/><path d="M60 54 h26 v14 h-26 Z" fill="#fff" opacity=".55"/></g>`,
+    book: (c) => `<g fill="${c}"><path d="M50 24 C40 16 22 16 8 22 V88 C22 82 40 82 50 90 Z"/><path d="M50 24 C60 16 78 16 92 22 V88 C78 82 60 82 50 90 Z"/></g>`,
+    sword: (c) => `<g fill="${c}"><path d="M48 4 H52 L56 72 H44 Z"/><path d="M28 70 H72 V76 H28 Z"/><path d="M47 78 H53 V94 H47 Z"/><circle cx="50" cy="96" r="4"/></g>`,
+    horse: (c) => `<g fill="${c}"><path d="M18 92 H82 V98 H18 Z"/><path d="M28 92 V66 H44 V92 Z M56 92 V66 H72 V92 Z"/><path d="M26 66 C26 46 40 34 58 34 L74 24 L80 30 L68 44 C76 50 78 58 76 66 Z"/><path d="M40 34 L44 20 H48 L46 36 Z"/></g>`,
+    lantern: (c) => `<g fill="${c}"><path d="M50 0 V14" stroke="${c}" stroke-width="3"/><path d="M36 22 H64 L70 58 H30 Z"/><path d="M34 58 H66 V64 H34 Z"/><path d="M44 64 H56 L54 76 H46 Z"/></g>`,
+    torch: (c) => `<g fill="${c}"><path d="M46 40 H54 V100 H46 Z"/><path d="M50 40 C40 30 42 18 50 8 C58 18 60 30 50 40 Z"/></g>`,
+    rocket: (c) => `<g fill="${c}"><path d="M50 2 C64 16 70 34 70 52 V78 H30 V52 C30 34 36 16 50 2 Z"/><path d="M30 56 L14 76 V92 L30 84 Z"/><path d="M70 56 L86 76 V92 L70 84 Z"/><circle cx="50" cy="38" r="7" fill="#fff" opacity=".55"/></g>`,
+    telescope: (c) => `<g fill="${c}"><path d="M18 76 L74 30 L84 42 L28 88 Z"/><path d="M40 84 L52 96 M64 96 L40 62" stroke="${c}" stroke-width="5"/></g>`,
+    crown: (c) => `<g fill="${c}"><path d="M12 76 L20 32 L38 54 L50 22 L62 54 L80 32 L88 76 Z"/><path d="M12 82 H88 V90 H12 Z"/></g>`,
+    whale: (c) => `<g fill="${c}"><path d="M6 60 C10 40 32 30 56 30 C78 30 88 42 92 54 C82 70 64 78 44 76 C22 74 6 70 6 60 Z"/><path d="M92 52 C102 42 110 44 108 54 C106 64 98 66 92 60 Z"/></g>`,
+    train: (c) => `<g fill="${c}"><path d="M8 40 H64 V78 H8 Z"/><path d="M64 48 H84 V78 H64 Z"/><path d="M14 40 V20 H34 V40 Z"/><circle cx="22" cy="84" r="8"/><circle cx="44" cy="84" r="8"/><circle cx="74" cy="84" r="8"/></g>`,
+    gate: (c) => `<g fill="${c}"><path d="M10 100 V40 H90 V100 H74 V60 H26 V100 Z"/><path d="M4 40 L50 16 L96 40 V46 L50 24 L4 46 Z"/></g>`,
+    moon: (c) => `<g fill="${c}"><path d="M62 4 A34 34 0 1 0 62 72 A26 26 0 1 1 62 4 Z"/></g>`,
+    star: (c) => `<g fill="${c}"><path d="M50 4 L60 36 L94 38 L67 58 L76 92 L50 72 L24 92 L33 58 L6 38 L40 36 Z"/></g>`,
+    tower: (c) => `<g fill="${c}"><path d="M38 100 V24 H62 V100 Z"/><path d="M34 24 L50 4 L66 24 Z"/><path d="M42 40 h6 v10 h-6 Z M54 40 h6 v10 h-6 Z" fill="#fff" opacity=".35"/></g>`,
+    house: (c) => `<g fill="${c}"><path d="M14 100 V50 L50 24 L86 50 V100 Z"/><path d="M40 100 V74 H60 V100 Z" fill="#000" opacity=".25"/></g>`,
+    bird: (c) => `<g fill="${c}"><path d="M6 60 C20 44 32 44 44 58 C54 44 68 42 82 54 C70 52 62 56 56 64 C46 74 26 74 6 60 Z"/></g>`,
+    mountain: (c) => `<g fill="${c}"><path d="M-4 100 L48 18 L86 78 L108 46 L140 100 Z"/></g>`
+  };
+  function figure(name, c) { const f = FIG[name]; return f ? f(c) : ""; }
+
   function art(b) {
     const a = b.art || {};
     const p = SCENE_PAL[a.pal] || SCENE_PAL.day;
@@ -303,6 +333,7 @@
     return `<svg class="lib-art-svg" viewBox="0 0 320 180" role="img" aria-label="${esc(a.cap || b.title + " 삽화")}">
       <defs><clipPath id="cp${uid}"><rect width="320" height="180" rx="10"/></clipPath></defs>
       <g clip-path="url(#cp${uid})">${sc(p)}
+      ${(a.fig || []).map((f) => `<g transform="translate(${f.x || 160},${f.y || 176}) scale(${(f.s || 46) / 100}) translate(-50,-100)" opacity="${f.o != null ? f.o : 1}">${figure(f.t, f.c || p.dark)}</g>`).join("")}
       ${a.extra ? `<g transform="translate(0,0)">${a.extra}</g>` : ""}
       <rect width="320" height="180" fill="#000" opacity=".04"/></g>
     </svg>`;

@@ -483,3 +483,17 @@ body.v11-inapp .topbar { padding-top: calc(10px + env(safe-area-inset-top, 0px))
 .ic-box.keys .kw { display: flex; flex-wrap: wrap; gap: 3px; }
 .ic-box.keys .kw span { font-size: 9.5px; font-weight: 800; color: var(--c); background: #fff; border: 1px solid var(--c); border-radius: 99px; padding: 1px 6px; }
 .ic-box.keys .use { margin-top: 5px; font-size: 10.5px; color: #4B5674; }
+
+/* 공식 삼둥이 캐릭터 이미지 */
+.v11-kid { display: block; object-fit: contain; max-width: 100%; height: auto; }
+.v11-hero .chars .v11-kid { filter: drop-shadow(0 6px 12px rgba(30,50,110,.12)); }
+.v11-unit-hero .chars .v11-kid { filter: drop-shadow(0 4px 8px rgba(30,50,110,.1)); }
+.v11-qhead .q-char { flex-shrink: 0; margin-left: 2px; }
+.v11-qhead .q-char .v11-kid { width: 38px; }
+.ih-char .v11-kid { filter: drop-shadow(0 4px 8px rgba(30,50,110,.12)); }
+.v11-game-hero .chars .v11-kid { filter: drop-shadow(0 6px 14px rgba(0,0,0,.28)); }
+.v11-charpick .v11-kid { width: 44px; }
+.v11-battle .me .v11-kid { filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
+.sol img { max-width: 100%; }
+.v11-book .bh { position: relative; overflow: hidden; }
+.v11-book .bh-char { position: absolute; right: 6px; bottom: -6px; opacity: .98; }

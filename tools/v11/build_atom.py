@@ -7,14 +7,14 @@ from xml.sax.saxutils import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLOG = os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "work", "olbaek-v11", "blog"))
-OUT = "/workspace/downloads/blogger_import_v11.atom"
+OUT = "/workspace/downloads/blogger_import_v11_info.atom"
 BLOG_ID = "1146411455797847281"
 AUTHOR = "전상숙"
 
 posts = json.load(open(os.path.join(BLOG, "posts.json"), encoding="utf-8"))
 # 목차 글을 맨 앞에
 posts = [p for p in posts if p["gid"] != "index"]
-base = datetime.datetime(2026, 12, 2, 6, 20, tzinfo=datetime.timezone(datetime.timedelta(hours=9)))
+base = datetime.datetime(2026, 12, 2, 8, 45, tzinfo=datetime.timezone(datetime.timedelta(hours=9)))
 
 def pid(title):
     return str(int(hashlib.md5(title.encode("utf-8")).hexdigest(), 16))[:19]
@@ -22,7 +22,7 @@ def pid(title):
 entries = []
 for i, p in enumerate(posts):
     body = open(p["file"], encoding="utf-8").read()
-    dt = (base + datetime.timedelta(minutes=5 * i)).isoformat()
+    dt = (base + datetime.timedelta(minutes=4 * i)).isoformat()
     cats = "\n".join(
         "    <category scheme='http://www.blogger.com/atom/ns#' term='%s'/>" % escape(l)
         for l in p["labels"])

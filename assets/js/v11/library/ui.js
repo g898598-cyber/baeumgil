@@ -99,8 +99,8 @@
   function go(h) { window.location.hash = h; }
 
   function head(title, sub) {
-    return `<div class="lib-pagehead">
-      <a class="lib-back" href="#/v/library" aria-label="도서관으로">‹</a>
+    return `<div class="lb-pagehead">
+      <a class="lb-back" href="#/v/library" aria-label="도서관으로">‹</a>
       <div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ""}</div>
     </div>`;
   }
@@ -109,11 +109,11 @@
     const o = opts || {};
     const fav = has(S.fav, b.id);
     const mk = markOf(b.id);
-    return `<a class="lib-bcard ${o.cls || ""}" href="#/v/book/${b.id}">
-      <span class="lib-cv">${O.cover(b)}
-        ${fav ? '<i class="lib-heart" aria-label="즐겨찾기">♥</i>' : ""}
-        ${mk ? '<i class="lib-mark" aria-label="책갈피">🔖</i>' : ""}
-        ${o.progress != null ? `<i class="lib-pg">${o.progress}%</i>` : ""}
+    return `<a class="lb-bcard ${o.cls || ""}" href="#/v/book/${b.id}">
+      <span class="lb-cv">${O.cover(b)}
+        ${fav ? '<i class="lb-heart" aria-label="즐겨찾기">♥</i>' : ""}
+        ${mk ? '<i class="lb-mark" aria-label="책갈피">🔖</i>' : ""}
+        ${o.progress != null ? `<i class="lb-pg">${o.progress}%</i>` : ""}
       </span>
       <b>${esc(b.title)}</b>
       <small>${esc(shortAuthor(b.author))}</small>
@@ -122,7 +122,7 @@
   function shortAuthor(a) { return String(a || "").replace(/\s*지음$/, "").split(/[·,]/)[0].trim(); }
 
   function grid(list, opts) {
-    return `<div class="lib-grid3">${list.map((b) => coverCard(b, opts && opts(b))).join("")}</div>`;
+    return `<div class="lb-grid3">${list.map((b) => coverCard(b, opts && opts(b))).join("")}</div>`;
   }
 
   /* ---------------- 도서관 메인 ---------------- */
@@ -132,62 +132,63 @@
     const total = list.length;
     const rec = recommend(6);
     return shell(`
-      <section class="lib-hero">
-        <div class="lib-hero-tx">
+      <section class="lb-hero">
+        <div class="lb-hero-tx">
           <small>삼둥 도서관</small>
           <h1>오늘은 어떤 책을<br>펼쳐 볼까요?</h1>
           <p>${O.CATS.length}갈래 · ${total}권 · 줄거리·삽화·문제까지</p>
         </div>
-        <div class="lib-hero-ch"><span class="study-mascot mascot-read"></span></div>
+        <div class="lb-hero-ch"><img class="lb-ch" src="assets/images/lib/girl-study.png" alt="책을 펴 놓고 열공하는 삼둥이" width="86" height="88"></div>
       </section>
 
-      <form class="lib-search" data-lib="search-form" role="search">
+      <form class="lb-search" data-lib="search-form" role="search">
         <span aria-hidden="true">🔍</span>
         <input type="search" data-lib="q" name="q" placeholder="책 제목이나 작가를 검색해 보세요" autocomplete="off" aria-label="책 검색">
         <button type="submit">검색</button>
       </form>
 
-      <div class="lib-bands" role="group" aria-label="학년별 분류">
+      <div class="lb-bands" role="group" aria-label="학년별 분류">
         ${O.BANDS.map((x) => `<button class="${band === x.id ? "on" : ""}" data-lib="band" data-g="${x.id}">${x.n}</button>`).join("")}
       </div>
 
-      <section class="lib-sec">
-        <div class="lib-h"><h2>갈래로 찾기</h2><small>12갈래</small></div>
-        <div class="lib-cats">
-          ${O.CATS.map((c) => `<a class="lib-cat" href="#/v/library?cat=${c.id}${band !== "all" ? "&g=" + band : ""}" style="--cc:${c.c}">
+      <section class="lb-sec">
+        <div class="lb-h"><h2>갈래로 찾기</h2><small>12갈래</small></div>
+        <div class="lb-cats">
+          ${O.CATS.map((c) => `<a class="lb-cat" href="#/v/library?cat=${c.id}${band !== "all" ? "&g=" + band : ""}" style="--cc:${c.c}">
             <i>${c.ic}</i><b>${c.n}</b><small>${O.countOf(c.id)}권</small></a>`).join("")}
         </div>
       </section>
 
-      <section class="lib-sec">
-        <div class="lib-h"><h2>추천 도서</h2><small>오늘의 ${rec.length}권</small></div>
+      <section class="lb-sec">
+        <div class="lb-h"><h2>추천 도서</h2><small>오늘의 ${rec.length}권</small></div>
         ${grid(rec)}
       </section>
 
-      ${S.recent.length ? `<section class="lib-sec">
-        <div class="lib-h"><h2>최근 읽은 책</h2><a href="#/v/library/log">기록 전체</a></div>
-        <div class="lib-rail">
+      ${S.recent.length ? `<section class="lb-sec">
+        <div class="lb-h"><h2>최근 읽은 책</h2><a href="#/v/library/log">기록 전체</a></div>
+        <div class="lb-rail">
           ${S.recent.slice(0, 8).map((r) => { const b = O.byId(r.id); return b ? coverCard(b, { cls: "rail" }) : ""; }).join("")}
         </div>
       </section>` : ""}
 
-      <section class="lib-sec">
-        <div class="lib-h"><h2>나의 책장</h2><a href="#/v/library/shelf">전체 보기</a></div>
+      <section class="lb-sec">
+        <div class="lb-h"><h2>나의 책장</h2><a href="#/v/library/shelf">전체 보기</a></div>
         ${S.shelf.length ? grid(S.shelf.slice(0, 6).map((x) => O.byId(x.id)).filter(Boolean)) :
-        `<div class="lib-empty">
+        `<div class="lb-empty">
+          <img class="lb-ch sm" src="assets/images/lib/trio-cheer.png" alt="">
           <b>아직 책장이 비어 있어요</b>
           <p>마음에 드는 책을 담아 두면<br>다음에 바로 이어서 읽을 수 있어요.</p>
-          <a class="lib-btn" href="#/v/library?cat=classic">고전부터 둘러보기</a>
+          <a class="lb-btn" href="#/v/library?cat=classic">고전부터 둘러보기</a>
         </div>`}
       </section>
 
-      <section class="lib-sec lib-quick">
+      <section class="lb-sec lb-quick">
         <a href="#/v/library/log"><b>📝 독서 기록</b><small>${S.log.length}편</small></a>
         <a href="#/v/library/shelf"><b>📚 내 책장</b><small>${S.shelf.length}권</small></a>
         <a href="#/v/library/fav"><b>♥ 즐겨찾기</b><small>${S.fav.length}권</small></a>
       </section>
 
-      <p class="lib-note">모든 책의 줄거리·삽화·표지는 삼둥올백이 직접 쓴 창작물이며, 원작이 퍼블릭 도메인(저작재산권 만료)인 작품만 수록했습니다. 책마다 저작권 상태와 출처를 상세 화면에 적어 두었습니다.</p>
+      <p class="lb-note">모든 책의 줄거리·삽화·표지는 삼둥올백이 직접 쓴 창작물이며, 원작이 퍼블릭 도메인(저작재산권 만료)인 작품만 수록했습니다. 책마다 저작권 상태와 출처를 상세 화면에 적어 두었습니다.</p>
     `, { tab: "home", back: true, title: "도서관" });
   }
 
@@ -217,11 +218,11 @@
     if (band !== "all") list = list.filter((b) => b.g.indexOf(band) >= 0);
     return shell(`
       ${head(cat.n, cat.d + " · " + list.length + "권")}
-      <div class="lib-bands sticky">
+      <div class="lb-bands sticky">
         ${O.BANDS.map((x) => `<button class="${band === x.id ? "on" : ""}" data-lib="band" data-g="${x.id}" data-cat="${cat.id}">${x.n}</button>`).join("")}
       </div>
-      ${list.length ? grid(list) : `<div class="lib-empty"><b>이 학년에 맞는 책이 아직 없어요</b><p>다른 학년을 골라 보세요.</p></div>`}
-      <p class="lib-note">표지 아래 제목과 작가를 눌러도 같은 책으로 들어갑니다. 표지를 누르면 줄거리 화면으로 바로 갑니다.</p>
+      ${list.length ? grid(list) : `<div class="lb-empty"><b>이 학년에 맞는 책이 아직 없어요</b><p>다른 학년을 골라 보세요.</p></div>`}
+      <p class="lb-note">표지 아래 제목과 작가를 눌러도 같은 책으로 들어갑니다. 표지를 누르면 줄거리 화면으로 바로 갑니다.</p>
     `, { tab: "home", back: true, title: cat.n });
   }
 
@@ -237,15 +238,15 @@
     if (band !== "all") list = list.filter((b) => b.g.indexOf(band) >= 0);
     return shell(`
       ${head("검색", term ? `"${term}" 결과 ${list.length}권` : "제목 · 작가 · 주제어로 찾기")}
-      <form class="lib-search" data-lib="search-form" role="search">
+      <form class="lb-search" data-lib="search-form" role="search">
         <span aria-hidden="true">🔍</span>
         <input type="search" data-lib="q" name="q" value="${esc(term)}" placeholder="책 제목이나 작가" aria-label="책 검색">
         <button type="submit">검색</button>
       </form>
-      <div class="lib-bands">
+      <div class="lb-bands">
         ${O.BANDS.map((x) => `<button class="${band === x.id ? "on" : ""}" data-lib="band" data-g="${x.id}" data-q="${esc(term)}">${x.n}</button>`).join("")}
       </div>
-      ${list.length ? grid(list) : `<div class="lib-empty"><b>${term ? "찾는 책이 없어요" : "책 제목이나 작가를 적어 주세요"}</b>
+      ${list.length ? grid(list) : `<div class="lb-empty"><b>${term ? "찾는 책이 없어요" : "책 제목이나 작가를 적어 주세요"}</b>
         <p>${term ? "작가 이름의 한 글자만 적어도 찾아 드려요.<br>예: 세르반, 안데르센, 허균" : "예: 돈키호테, 이순신, 광합성, 제인 에어"}</p></div>`}
     `, { tab: "home", back: true, title: "검색" });
   }
@@ -255,11 +256,11 @@
     const list = S.shelf.map((x) => ({ b: O.byId(x.id), x: x })).filter((o) => o.b);
     return shell(`
       ${head("나의 책장", list.length + "권")}
-      ${list.length ? `<div class="lib-grid3">${list.map(({ b, x }) => {
+      ${list.length ? `<div class="lb-grid3">${list.map(({ b, x }) => {
       const pct = Math.round(((Math.min(markOf(b.id) ? markOf(b.id).i + 1 : 0, b.plot.length)) / Math.max(1, b.plot.length)) * 100);
       return coverCard(b, { progress: x.st === "done" ? 100 : pct });
-    }).join("")}</div>` : `<div class="lib-empty"><b>책장이 비어 있어요</b><p>책 상세 화면에서 <b>책장에 담기</b>를 누르면<br>여기에 모입니다.</p><a class="lib-btn" href="#/v/library">도서관으로</a></div>`}
-      <p class="lib-note">표지의 %는 읽은 위치(사건 기준)입니다. 100%가 되면 완독으로 표시됩니다.</p>
+    }).join("")}</div>` : `<div class="lb-empty"><img class="lb-ch sm" src="assets/images/lib/trio-cheer.png" alt=""><b>책장이 비어 있어요</b><p>책 상세 화면에서 <b>책장에 담기</b>를 누르면<br>여기에 모입니다.</p><a class="lb-btn" href="#/v/library">도서관으로</a></div>`}
+      <p class="lb-note">표지의 %는 읽은 위치(사건 기준)입니다. 100%가 되면 완독으로 표시됩니다.</p>
     `, { tab: "home", back: true, title: "나의 책장" });
   }
 
@@ -267,7 +268,7 @@
     const list = S.fav.map((id) => O.byId(id)).filter(Boolean);
     return shell(`
       ${head("즐겨찾기", list.length + "권")}
-      ${list.length ? grid(list) : `<div class="lib-empty"><b>아직 즐겨찾기한 책이 없어요</b><p>책 상세 화면의 ♥ 를 누르면 모입니다.</p><a class="lib-btn" href="#/v/library">도서관으로</a></div>`}
+      ${list.length ? grid(list) : `<div class="lb-empty"><img class="lb-ch sm" src="assets/images/lib/girl-love.png" alt=""><b>아직 즐겨찾기한 책이 없어요</b><p>책 상세 화면의 ♥ 를 누르면 모입니다.</p><a class="lb-btn" href="#/v/library">도서관으로</a></div>`}
     `, { tab: "home", back: true, title: "즐겨찾기" });
   }
 
@@ -275,13 +276,13 @@
     const logs = S.log.slice().sort((a, b) => (a.at < b.at ? 1 : -1));
     return shell(`
       ${head("독서 기록", logs.length + "편의 기록")}
-      ${logs.length ? `<div class="lib-logs">${logs.map((l) => {
+      ${logs.length ? `<div class="lb-logs">${logs.map((l) => {
       const b = O.byId(l.id); if (!b) return "";
       const stars = "★★★★★".slice(0, l.rating || 0) + "☆☆☆☆☆".slice(0, 5 - (l.rating || 0));
-      return `<a class="lib-log" href="#/v/book/${b.id}">
+      return `<a class="lb-log" href="#/v/book/${b.id}">
         <span class="cv">${O.cover(b)}</span>
         <div><b>${esc(b.title)}</b><small>${esc(l.at)} · ${stars}</small><p>${esc(l.note || "한 줄 소감을 남겨 보세요.")}</p></div></a>`;
-    }).join("")}</div>` : `<div class="lib-empty"><b>아직 기록이 없어요</b><p>책을 다 읽고 한 줄 소감을 남기면<br>여기에 쌓입니다.</p><a class="lib-btn" href="#/v/library">책 고르기</a></div>`}
+    }).join("")}</div>` : `<div class="lb-empty"><img class="lb-ch sm" src="assets/images/lib/girl-thanks.png" alt=""><b>아직 기록이 없어요</b><p>책을 다 읽고 한 줄 소감을 남기면<br>여기에 쌓입니다.</p><a class="lb-btn" href="#/v/library">책 고르기</a></div>`}
     `, { tab: "home", back: true, title: "독서 기록" });
   }
 
@@ -295,75 +296,76 @@
     const mk = markOf(id);
     const gradeTxt = (b.g || []).map(O.bandName).filter(Boolean).join(" · ");
     return shell(`
-      <div class="lib-detail">
-        <div class="lib-dhead">
-          <a class="lib-dcv" href="#/v/book/${b.id}/read">${O.cover(b)}</a>
-          <div class="lib-dinfo">
-            <a class="lib-crumb" href="#/v/library?cat=${b.cat}">${cat ? cat.n : "도서관"}</a>
+      <div class="lb-detail">
+        <div class="lb-dhead">
+          <a class="lb-dcv" href="#/v/book/${b.id}/read">${O.cover(b)}</a>
+          <div class="lb-dinfo">
+            <a class="lb-crumb" href="#/v/library?cat=${b.cat}">${cat ? cat.n : "도서관"}</a>
             <h1>${esc(b.title)}</h1>
             <p class="au">${esc(b.author)}</p>
             <p class="meta">${esc(b.era)}</p>
-            <div class="lib-badges"><span>${esc(gradeTxt)}</span>${b.pages ? `<span>${b.pages}</span>` : ""}</div>
-            <div class="lib-dacts">
-              <a class="lib-btn primary" href="#/v/book/${b.id}/read${mk ? "?i=" + mk.i : ""}">${mk ? "이어 읽기" : "읽기 시작"}</a>
-              <button class="lib-btn" data-lib="shelf" data-id="${b.id}">${onShelf ? "책장에 있음" : "책장에 담기"}</button>
-              <button class="lib-icon ${fav ? "on" : ""}" data-lib="fav" data-id="${b.id}" aria-label="즐겨찾기">${fav ? "♥" : "♡"}</button>
+            <div class="lb-badges"><span>${esc(gradeTxt)}</span>${b.pages ? `<span>${b.pages}</span>` : ""}</div>
+            <div class="lb-dacts">
+              <a class="lb-btn primary" href="#/v/book/${b.id}/read${mk ? "?i=" + mk.i : ""}">${mk ? "이어 읽기" : "읽기 시작"}</a>
+              <button class="lb-btn" data-lib="shelf" data-id="${b.id}">${onShelf ? "책장에 있음" : "책장에 담기"}</button>
+              <button class="lb-icon ${fav ? "on" : ""}" data-lib="fav" data-id="${b.id}" aria-label="즐겨찾기">${fav ? "♥" : "♡"}</button>
             </div>
           </div>
         </div>
 
-        <figure class="lib-figure">
+        <figure class="lb-figure">
           ${O.art(b)}
           <figcaption>${esc((b.art && b.art.cap) || "작품의 대표 장면")}</figcaption>
         </figure>
 
-        <section class="lib-sec">
-          <div class="lib-h"><h2>시대적 배경</h2></div>
-          <p class="lib-p">${esc(b.eraNote)}</p>
+        <section class="lb-sec">
+          <div class="lb-h"><h2>시대적 배경</h2></div>
+          <p class="lb-p">${esc(b.eraNote)}</p>
         </section>
 
-        <section class="lib-sec">
-          <div class="lib-h"><h2>주요 등장인물</h2><small>${b.chars.length}명</small></div>
-          <ul class="lib-chars">${b.chars.map((c) => `<li><b>${esc(c.n)}</b><span>${esc(c.d)}</span></li>`).join("")}</ul>
+        <section class="lb-sec">
+          <div class="lb-h"><h2>주요 등장인물</h2><small>${b.chars.length}명</small></div>
+          <ul class="lb-chars">${b.chars.map((c) => `<li><b>${esc(c.n)}</b><span>${esc(c.d)}</span></li>`).join("")}</ul>
         </section>
 
-        <section class="lib-sec">
-          <div class="lib-h"><h2>줄거리</h2><a href="#/v/book/${b.id}/read">읽기 화면</a></div>
-          <div class="lib-plot">${b.plot.map((e, i) => `<article id="ev${i}">
+        <section class="lb-sec">
+          <div class="lb-h"><h2>줄거리</h2><a href="#/v/book/${b.id}/read">읽기 화면</a></div>
+          <div class="lb-plot">${b.plot.map((e, i) => `<article id="ev${i}">
             <h3><i>${i + 1}</i>${esc(e.h)}</h3>
             ${String(e.p).split("\n").map((x) => `<p>${esc(x)}</p>`).join("")}
           </article>`).join("")}</div>
-          <div class="lib-endnote">— 줄거리 끝 —</div>
+          <div class="lb-endnote">— 줄거리 끝 —</div>
         </section>
 
-        <section class="lib-sec">
-          <div class="lib-h"><h2>주제와 교훈</h2></div>
-          <div class="lib-theme"><p>${esc(b.theme.sum)}</p>
+        <section class="lb-sec">
+          <div class="lb-h"><h2>주제와 교훈</h2></div>
+          <div class="lb-theme"><p>${esc(b.theme.sum)}</p>
             <ul>${b.theme.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
         </section>
 
-        <section class="lib-sec">
-          <div class="lib-h"><h2>핵심 어휘</h2><small>${b.words.length}개</small></div>
-          <ul class="lib-words">${b.words.map((w) => `<li><b>${esc(w.w)}</b><span>${esc(w.m)}</span></li>`).join("")}</ul>
+        <section class="lb-sec">
+          <div class="lb-h"><h2>핵심 어휘</h2><small>${b.words.length}개</small></div>
+          <ul class="lb-words">${b.words.map((w) => `<li><b>${esc(w.w)}</b><span>${esc(w.m)}</span></li>`).join("")}</ul>
         </section>
 
-        <section class="lib-sec">
-          <div class="lib-h"><h2>독서 확인 문제</h2><small>5문항</small></div>
+        <section class="lb-sec">
+          <div class="lb-h"><h2>독서 확인 문제</h2><small>5문항</small></div>
           ${quizHTML(b)}
         </section>
 
-        <section class="lib-sec">
-          <div class="lib-h"><h2>독후감 작성 도움말</h2></div>
-          <div class="lib-essay">
+        <section class="lb-sec">
+          <div class="lb-h"><h2>독후감 작성 도움말</h2></div>
+          <div class="lb-essay">
+            <img class="lb-ch xs" src="assets/images/lib/girl-idea.png" alt="">
             <p>${esc(b.essay.tip)}</p>
             <ol>${b.essay.q.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
-            <a class="lib-btn" href="#/v/book/${b.id}/print">줄거리 · 학습지 인쇄</a>
+            <a class="lb-btn" href="#/v/book/${b.id}/print">줄거리 · 학습지 인쇄</a>
           </div>
         </section>
 
-        <section class="lib-sec">
-          <div class="lib-h"><h2>저작권 · 출처</h2></div>
-          <div class="lib-src">
+        <section class="lb-sec">
+          <div class="lb-h"><h2>저작권 · 출처</h2></div>
+          <div class="lb-src">
             <p><b>원작</b> ${esc(b.orig)}</p>
             <p><b>저작권</b> ${esc(b.pd)}</p>
             <p><b>수록 방식</b> ${esc(b.src)}</p>
@@ -379,14 +381,14 @@
     const qz = QZ[b.id] || { picks: [] };
     const done = qz.picks.filter((p) => p != null).length;
     const right = qz.picks.filter((p, i) => p === b.quiz[i].a).length;
-    return `<div class="lib-quiz" data-b="${b.id}">
-      <div class="lib-qzbar"><span>푼 문항 <b>${done}</b>/5</span><span>맞힌 문항 <b>${right}</b></span>
-        ${done === 5 ? `<button class="lib-mini" data-lib="quiz-retry" data-id="${b.id}">다시 풀기</button>` : ""}</div>
+    return `<div class="lb-quiz" data-b="${b.id}">
+      <div class="lb-qzbar"><span>푼 문항 <b>${done}</b>/5</span><span>맞힌 문항 <b>${right}</b></span>
+        ${done === 5 ? `<button class="lb-mini" data-lib="quiz-retry" data-id="${b.id}">다시 풀기</button>` : ""}</div>
       ${b.quiz.map((q, i) => {
       const pick = qz.picks[i];
-      return `<div class="lib-q ${pick != null ? "done" : ""}">
+      return `<div class="lb-q ${pick != null ? "done" : ""}">
           <p class="q"><i>${i + 1}</i>${esc(q.q)}</p>
-          <div class="lib-opts">${q.ch.map((c, j) => `<button class="${pick != null ? (j === q.a ? "right" : j === pick ? "wrong" : "") : ""}" data-lib="quiz" data-id="${b.id}" data-i="${i}" data-j="${j}" ${pick != null ? "disabled" : ""}>${esc(c)}</button>`).join("")}</div>
+          <div class="lb-opts">${q.ch.map((c, j) => `<button class="${pick != null ? (j === q.a ? "right" : j === pick ? "wrong" : "") : ""}" data-lib="quiz" data-id="${b.id}" data-i="${i}" data-j="${j}" ${pick != null ? "disabled" : ""}>${esc(c)}</button>`).join("")}</div>
           ${pick != null ? `<p class="ex">${pick === q.a ? "⭕ 정답입니다. " : "❌ 정답은 " + (q.a + 1) + "번. "}${esc(q.e)}</p>` : ""}
         </div>`;
     }).join("")}
@@ -411,31 +413,31 @@
     const pct = Math.round(((i + 1) / total) * 100);
     const text = b.title + ". " + e.h + ". " + e.p;
     return shell(`
-      <div class="lib-reader" style="--rf:${S.font}px">
-        <div class="lib-rtop">
-          <a class="lib-back" href="#/v/book/${b.id}" aria-label="상세로">‹</a>
-          <div class="lib-rtitle"><b>${esc(b.title)}</b><small>${esc(e.h)}</small></div>
-          <div class="lib-rfont">
+      <div class="lb-reader" style="--rf:${S.font}px">
+        <div class="lb-rtop">
+          <a class="lb-back" href="#/v/book/${b.id}" aria-label="상세로">‹</a>
+          <div class="lb-rtitle"><b>${esc(b.title)}</b><small>${esc(e.h)}</small></div>
+          <div class="lb-rfont">
             <button data-lib="font" data-d="-1" aria-label="글씨 작게">A−</button>
             <button data-lib="font" data-d="1" aria-label="글씨 크게">A＋</button>
           </div>
         </div>
-        <div class="lib-prog"><i style="width:${pct}%"></i><span>${i + 1} / ${total} · ${pct}%</span></div>
-        <article class="lib-page">
+        <div class="lb-prog"><i style="width:${pct}%"></i><span>${i + 1} / ${total} · ${pct}%</span></div>
+        <article class="lb-page">
           <h2>${esc(e.h)}</h2>
           ${String(e.p).split("\n").map((x) => `<p>${esc(x)}</p>`).join("")}
         </article>
-        <div class="lib-rtools">
-          <button class="lib-btn" data-lib="tts" data-t="${esc(text)}">🔊 읽어 주기</button>
-          <button class="lib-btn" data-lib="stop">■ 멈춤</button>
-          <button class="lib-btn" data-lib="mark" data-id="${b.id}" data-i="${i}">🔖 책갈피</button>
+        <div class="lb-rtools">
+          <button class="lb-btn" data-lib="tts" data-t="${esc(text)}">🔊 읽어 주기</button>
+          <button class="lb-btn" data-lib="stop">■ 멈춤</button>
+          <button class="lb-btn" data-lib="mark" data-id="${b.id}" data-i="${i}">🔖 책갈피</button>
         </div>
-        <div class="lib-rnav">
-          <a class="lib-btn ${i === 0 ? "off" : ""}" ${i === 0 ? "" : `href="#/v/book/${b.id}/read?i=${i - 1}"`} data-lib="prev" data-id="${b.id}" data-i="${i - 1}">‹ 이전</a>
-          ${i === total - 1 ? `<button class="lib-btn primary" data-lib="finish" data-id="${b.id}">다 읽었어요</button>`
-        : `<a class="lib-btn primary" href="#/v/book/${b.id}/read?i=${i + 1}">다음 ›</a>`}
+        <div class="lb-rnav">
+          <a class="lb-btn ${i === 0 ? "off" : ""}" ${i === 0 ? "" : `href="#/v/book/${b.id}/read?i=${i - 1}"`} data-lib="prev" data-id="${b.id}" data-i="${i - 1}">‹ 이전</a>
+          ${i === total - 1 ? `<button class="lb-btn primary" data-lib="finish" data-id="${b.id}">다 읽었어요</button>`
+        : `<a class="lb-btn primary" href="#/v/book/${b.id}/read?i=${i + 1}">다음 ›</a>`}
         </div>
-        <p class="lib-note">읽던 자리는 자동으로 저장됩니다. ${markOf(b.id) ? "책갈피: " + (markOf(b.id).i + 1) + "번째 사건" : ""}</p>
+        <p class="lb-note">읽던 자리는 자동으로 저장됩니다. ${markOf(b.id) ? "책갈피: " + (markOf(b.id).i + 1) + "번째 사건" : ""}</p>
       </div>
     `, { tab: "home", back: true, title: b.title });
   }
@@ -445,15 +447,15 @@
     const b = O.byId(id);
     if (!b) return paintLibrary();
     const host = document.getElementById("app");
-    host.className = "v11-host lib-print-host";
+    host.className = "v11-host lb-print-host";
     host.innerHTML = `
-      <div class="lib-print-bar">
+      <div class="lb-print-bar">
         <a href="#/v/book/${b.id}">‹ 돌아가기</a>
         <b>${esc(b.title)} 학습지</b>
         <button data-lib="print">인쇄 · PDF</button>
       </div>
-      <div class="lib-sheets">
-        <div class="lib-sheet">
+      <div class="lb-sheets">
+        <div class="lb-sheet">
           <div class="sh-head"><span class="sh-k">삼둥 도서관 · 줄거리 학습지</span><h1>${esc(b.title)}</h1>
             <p>${esc(b.author)} · ${esc(b.era)} · ${esc((b.g || []).map(O.bandName).join("·"))}</p>
             <p class="who">이름: ______________  날짜: ______________</p></div>
@@ -465,7 +467,7 @@
           </div>
           <div class="sh-foot">삼둥올백 · g898598-cyber.github.io/baeumgil</div>
         </div>
-        <div class="lib-sheet">
+        <div class="lb-sheet">
           <div class="sh-head"><span class="sh-k">삼둥 도서관 · 독서 학습지</span><h1>${esc(b.title)}</h1>
             <p>${esc(b.author)} · ${esc(b.era)}</p>
             <p class="who">이름: ______________  날짜: ______________</p></div>
@@ -488,12 +490,12 @@
   }
 
   function doPrint() {
-    const sheets = document.querySelector(".lib-sheets");
+    const sheets = document.querySelector(".lb-sheets");
     if (!sheets) return;
     let root = document.getElementById("printRoot");
     if (!root) { root = document.createElement("div"); root.id = "printRoot"; document.body.appendChild(root); }
-    root.innerHTML = `<div class="lib-print-doc">${sheets.innerHTML}</div>`;
-    root.className = "lib-print-on";
+    root.innerHTML = `<div class="lb-print-doc">${sheets.innerHTML}</div>`;
+    root.className = "lb-print-on";
     setTimeout(() => { window.print(); }, 120);
   }
 
@@ -563,7 +565,7 @@
     if (act === "font") {
       e.preventDefault();
       S.font = Math.min(26, Math.max(14, Number(S.font) + Number(t.dataset.d))); save();
-      const r = document.querySelector(".lib-reader"); if (r) r.style.setProperty("--rf", S.font + "px");
+      const r = document.querySelector(".lb-reader"); if (r) r.style.setProperty("--rf", S.font + "px");
       document.querySelectorAll("[data-lib='font']").forEach((b) => b.classList.toggle("on", false));
       render(); return;
     }
@@ -609,17 +611,17 @@
   const paintDone = function (id) {
     const b = O.byId(id); if (!b) return paintLibrary();
     return shell(`
-      <div class="lib-done">
-        <div class="lib-done-ch">${CH ? CH.svg("trio", 96, "wow") : "🎉"}</div>
+      <div class="lb-done">
+        <div class="lb-done-ch"><img class="lb-ch lg" src="assets/images/lib/boy-best.png" alt="최고! 하고 엄지를 든 삼둥이" width="120"></div>
         <h1>끝까지 읽었어요!</h1>
         <p><b>${esc(b.title)}</b>의 줄거리를 모두 읽었습니다.<br>한 줄 소감을 남겨 볼까요?</p>
-        <div class="lib-logform">
+        <div class="lb-logform">
           <label>별점
             <select data-lib="lograte">${[5, 4, 3, 2, 1].map((n) => `<option value="${n}">${"★".repeat(n)}${"☆".repeat(5 - n)}</option>`).join("")}</select>
           </label>
           <textarea data-lib="lognote" rows="3" placeholder="가장 기억에 남는 장면과 깨달은 점을 적어 보세요."></textarea>
-          <button class="lib-btn primary" data-lib="log-save" data-id="${b.id}">독서 기록에 남기기</button>
-          <a class="lib-btn" href="#/v/book/${b.id}">책 정보로</a>
+          <button class="lb-btn primary" data-lib="log-save" data-id="${b.id}">독서 기록에 남기기</button>
+          <a class="lb-btn" href="#/v/book/${b.id}">책 정보로</a>
         </div>
       </div>
     `, { tab: "home", back: true, title: "완독" });
