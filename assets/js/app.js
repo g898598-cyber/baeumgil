@@ -29,7 +29,15 @@
     user: '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>',
     pencil: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5l3 3L8 19H5v-3z"/><path d="M14.5 6.5l3 3"/></svg>',
     star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M12 4l2.4 5 5.6.8-4 3.9 1 5.5L12 16.6 6.9 19.2l1-5.5-4-3.9 5.6-.8z"/></svg>',
-    trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'
+    trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+    grid: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>',
+    quiz: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h9"/><path d="M4 12h9"/><path d="M4 17.5h5"/><path d="M15.5 16.5l2.2 2.2 4-4.4"/></svg>',
+    ai: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.4 15.6l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>',
+    rotate: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.2V9h-4.8"/></svg>',
+    doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h7l4.5 4.5V21h-11.5z"/><path d="M13.5 3v4.5H18"/><path d="M9.5 12.5h5"/><path d="M9.5 16h5"/></svg>',
+    bookOpen: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.4 5.2 7.9 4.6 4 4.6v12.8c3.9 0 6.4.6 8 2 1.6-1.4 4.1-2 8-2V4.6c-3.9 0-6.4.6-8 2z"/><path d="M12 6.6v12.8"/></svg>',
+    exam: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8.5h8"/><path d="M8 12.5h8"/><path d="M8 16.5h4"/></svg>',
+    flame: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.6 3 2.3 4.2 3.7 6 1.2 1.5 1.8 3 1.8 4.9a5.5 5.5 0 0 1-11 0c0-2 .8-3.6 2.2-5.2.2 1.3.7 2.2 1.6 2.7 0-3 .6-5.6 1.7-8.4z"/></svg>'
   };
 
   /* ---------------- 저장소 ---------------- */
@@ -320,7 +328,7 @@
 
   function searchHTML(q = "", context = "search-form") {
     return `<form class="searchbox" data-act="${context}" role="search">
-      ${ICONS.search}<input id="q" name="q" type="search" inputmode="search" placeholder="과목, 단원, 무료강의를 찾아보세요" value="${esc(q)}" aria-label="학습 자료 검색" />
+      ${ICONS.search}<input id="q" name="q" type="search" inputmode="search" placeholder="학년, 과목, 문제, 무료 강의 검색" value="${esc(q)}" aria-label="학습 자료 검색" />
       <button class="go" type="submit">검색</button></form>`;
   }
 
@@ -336,7 +344,7 @@
       <div class="brand-row">
         <a class="brand-link" href="#/home" aria-label="삼둥올백 홈"><span class="brand-symbol" aria-hidden="true">${ICONS.book}</span><span class="brand-mark">삼둥올백</span></a>
         <span class="brand-tagline">배움이 쌓이는 곳</span>
-        <a class="header-study" href="#/studyroom">${ICONS.user}<span>내 공부방</span></a>
+        <a class="header-study" href="#/studyroom">${ICONS.user}<span>내 학습</span></a>
       </div>
       <nav class="desktop-nav" aria-label="주요 메뉴">
         ${[["홈","home"],["무료강의","track/무료강의"],["레벨테스트","leveltest"],["영어책","library"],["출력자료","print"],["내 공부방","studyroom"]].map(([n,h])=>`<a href="#/${h}" ${((route.name === h.split("/")[0]) && (h !== "track/무료강의" || decodeURIComponent(route.parts[0] || "") === "무료강의"))?'aria-current="page"':''}>${n}</a>`).join("")}
@@ -349,10 +357,9 @@
   function tabbarHTML(section) {
     const items = [
       ["home", "홈", "home", "#/home"],
-      ["lecture", "무료강의", "lecture", "#/track/무료강의"],
-      ["leveltest", "레벨테스트", "chart", "#/leveltest"],
-      ["print", "출력자료", "print", "#/print"],
-      ["studyroom", "공부방", "user", "#/studyroom"]
+      ["study", "공부", "bookOpen", "#/study"],
+      ["bank", "문제풀기", "quiz", "#/bank"],
+      ["studyroom", "나의 학습", "user", "#/studyroom"]
     ];
     return `<nav class="tabbar" aria-label="하단 메뉴">${items.map(([k, n, ic, href]) =>
       `<a href="${href}" ${section === k ? 'aria-current="true"' : ""}>${ICONS[ic]}<span>${n}</span></a>`).join("")}</nav>`;
@@ -363,7 +370,7 @@
       <main id="main-content" class="main" tabindex="-1">${body}</main>
       ${extra}
       ${tab ? tabbarHTML(section) : ""}
-      ${tab ? `<button class="tutor-fab" data-act="tutor-open" aria-label="AI 교사 열기"><span class="tf-ico">🎓</span><span class="tf-txt">AI 교사</span></button>` : ""}`;
+      ${tab ? `<button class="tutor-fab" data-act="tutor-open" aria-label="AI 교사 열기"><span class="tf-ico">${ICONS.ai}</span><span class="tf-txt">AI 교사</span></button>` : ""}`;
   }
 
   function resCard(r) {
@@ -407,68 +414,256 @@
 
   /* ---------------- 홈 ---------------- */
 
+  function weekLog() {
+    const base = new Date(); base.setHours(12, 0, 0, 0);
+    const idx = (base.getDay() + 6) % 7;
+    const monday = new Date(base); monday.setDate(base.getDate() - idx);
+    const labels = ["월", "화", "수", "목", "금", "토", "일"];
+    const out = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday); d.setDate(monday.getDate() + i);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const n = Object.keys(store.doneLog || {}).filter((k) => store.doneLog[k] === key).length;
+      out.push({ key, label: labels[i], n, today: key === todayStr() });
+    }
+    return out;
+  }
+
+  function gradeTiles() {
+    const rows = [
+      ["kids", "k", "유치", "4~7세 · 한글·수·놀이", "star"],
+      ["elem", "e1", "초등", "1~6학년 · 국·수·영", "pencil"],
+      ["mid", "m1", "중등", "1~3학년 · 내신 대비", "book"],
+      ["high", "h1", "고등", "1~3학년 · 수능·내신", "chart"]
+    ];
+    return rows.map(([k, g, name, sub, ic]) => `<a class="grade-tile g-${k}" href="#/course/${k}/${g}">
+      <span class="gt-ico">${ICONS[ic]}</span>
+      <span class="gt-txt"><b>${name}</b><small>${sub}</small></span></a>`).join("");
+  }
+
+  function toolTiles() {
+    const items = [
+      ["track/무료강의", "무료 강의", "lecture"],
+      ["#tutor", "AI 질문", "ai"],
+      ["bank", "문제은행", "quiz"],
+      ["leveltest", "레벨테스트", "chart"],
+      ["print", "요점정리", "doc"],
+      ["library", "영어도서관", "bookOpen"],
+      ["studyroom", "오답노트", "rotate"],
+      ["track/검정고시", "기출문제", "exam"]
+    ];
+    return items.map(([href, name, ic]) => {
+      if (href === "#tutor") return `<button class="tool-tile" data-act="tutor-open"><span class="tt-ico">${ICONS[ic]}</span><b>${name}</b></button>`;
+      return `<a class="tool-tile" href="#/${href}"><span class="tt-ico">${ICONS[ic]}</span><b>${name}</b></a>`;
+    }).join("");
+  }
+
   function viewHome() {
-    const featured = ["ebs-primary", "ebs-mid", "ebsi"].map(id => RESOURCES.find(r => r.id === id));
-    const r = records();
+    const featured = ["ebs-primary", "ebs-mid", "ebsi"].map((id) => RESOURCES.find((r) => r.id === id)).filter(Boolean);
+    const c = child();
     const rec = recommendUnit();
-    const body = `<div class="home-page">
-      <section class="welcome-banner" aria-labelledby="welcome-title">
-        <div><span class="welcome-kicker">유치부터 고등까지, 무료 학습</span><h1 id="welcome-title">매일 조금씩,<br class="mobile-break"> 배움은 더 단단하게.</h1><p>강의부터 진단, 한 장 정리까지 한곳에서.</p></div>
-        ${mascotHTML("together", "welcome-mascot")}
+    const streak = streakCount();
+    const today = todayStr();
+    const todayDone = todayDoneCount();
+    const todayQuiz = (store.quizLog || []).filter((q) => q.at === today && q.child === c.id);
+    const todayTest = Object.values(records().tests || {}).filter((t) => t && t.at === today).length;
+    const missions = [
+      { on: rec ? isDone(rec) : todayDone > 0, title: rec ? rec.name : "오늘의 추천 단원", sub: rec ? `${rec.gname} ${rec.sname} · 3단으로 공부` : "한 단원부터 시작해 보세요", href: rec ? `#/unit/${rec.courseId}/${rec.gid}/${rec.si}/${rec.ui}` : "#/study" },
+      { on: todayQuiz.length > 0, title: "확인 퀴즈 1회 풀기", sub: todayQuiz.length ? `오늘 ${todayQuiz.length}회 · ${todayQuiz.reduce((n, q) => n + q.ok, 0)}/${todayQuiz.reduce((n, q) => n + q.total, 0)} 정답` : "단원마다 3문항, 자동 채점", href: rec && quizItemsOf(rec) ? `#/quiz/${rec.courseId}/${rec.gid}/${rec.si}/${rec.ui}` : "#/bank" },
+      { on: todayTest > 0, title: "레벨테스트로 실력 확인", sub: todayTest ? "오늘 진단을 마쳤어요" : "영어 15문항 · 약 7분", href: "#/leveltest" }
+    ];
+    const mDone = missions.filter((m) => m.on).length;
+
+    const week = weekLog();
+    const weekTotal = week.reduce((n, d) => n + d.n, 0);
+    const maxN = Math.max(1, ...week.map((d) => d.n));
+    const [cid, gid] = childCourseGrade(c);
+    const gradeUnits = unitsOf(cid, gid);
+    const names = [];
+    gradeUnits.forEach((u) => { if (names.indexOf(u.sname) < 0) names.push(u.sname); });
+    const mastery = names.slice(0, 4).map((sn) => {
+      const list = gradeUnits.filter((u) => u.sname === sn);
+      const dn = doneCount(list);
+      return { name: sn, pct: pctOf(dn, list.length) };
+    });
+
+    const body = `<div class="home-v2">
+      <section class="hero-v2" aria-labelledby="hero-title">
+        <div class="hv-copy">
+          <span class="hv-kicker">대한민국 무료 공부의 시작</span>
+          <h1 id="hero-title">공부에 필요한 모든 것!</h1>
+          <p class="hv-sub">오늘도 한 걸음, 올백을 향해.</p>
+        </div>
+        <span class="hero-buddy" aria-hidden="true"></span>
       </section>
 
-      <section class="section" aria-label="오늘의 학습">
-        <a class="streak-strip" href="#/studyroom">
-          <span class="ss-fire">🔥</span>
-          <span class="ss-body"><b>${streakCount() ? streakCount() + "일 연속 학습 중" : "오늘부터 연속 학습 시작"}</b><small>${todayDoneCount() ? `오늘 ${todayDoneCount()}단원 완료 · ` : ""}진도·오답은 내 공부방에 모입니다</small></span>
-          <span class="ss-go">내 공부방 ${ICONS.chev}</span>
-        </a>
-        ${rec ? `<div class="rec-card mt10">
-          <div class="rec-top">
-            <span class="rec-chip" style="background:${rec.bg};color:${rec.color}">${esc(rec.sname)}</span>
-            <span class="rec-meta">오늘의 추천 · ${esc(rec.gname)} · ${esc(rec.key)}</span>
+      <div class="grade-grid">${gradeTiles()}</div>
+
+      <section class="section" aria-labelledby="tool-title">
+        <div class="sec-head"><h2 class="sec-title" id="tool-title">오늘 무엇을 공부할까?</h2><a class="sec-more" href="#/study">전체 보기</a></div>
+        <div class="tool-grid">${toolTiles()}</div>
+      </section>
+
+      <section class="section" aria-labelledby="mission-title">
+        <div class="sec-head"><h2 class="sec-title" id="mission-title">오늘의 공부</h2><span class="sec-desc">${esc(c.name)} · ${esc(c.grade)}</span></div>
+        <div class="mission">
+          <div class="mission-head">
+            <span class="mh-title">하루 세 가지</span>
+            ${streak ? `<span class="mh-streak">${streak}일 연속</span>` : ""}
+            <span class="mh-count">${mDone}/3</span>
           </div>
-          <div class="rec-title">${esc(rec.name)}</div>
-          <div class="rec-acts">
-            <a class="btn primary" href="#/unit/${rec.courseId}/${rec.gid}/${rec.si}/${rec.ui}">3단으로 공부하기</a>
-            ${quizItemsOf(rec) ? `<a class="btn" href="#/quiz/${rec.courseId}/${rec.gid}/${rec.si}/${rec.ui}">✏️ 3문항</a>` : ""}
-          </div>
-        </div>` : ""}
-      </section>
-
-      <section class="section stage-section" aria-labelledby="stage-title">
-        <div class="sec-head"><h2 class="sec-title" id="stage-title">어디부터 시작할까요?</h2><span class="sec-desc">나에게 맞는 과정 선택</span></div>
-        <div class="course-grid">${["kids","elem","mid","high"].map(k=>{
-          const c=COURSES[k];
-          return `<a class="course-btn ${c.tone}" href="#/course/${k}"><span class="c-ico">${ICONS[k==="kids"?"star":k==="elem"?"pencil":k==="mid"?"book":"chart"]}</span><span class="c-name">${c.name}</span><span class="c-desc">${esc(c.tagline)}</span><span class="c-count">${k==="kids"?"한글·수·놀이":k==="elem"?"1~6학년":"1~3학년"}</span></a>`;
-        }).join("")}</div>
-      </section>
-
-      <section class="section quick-section" aria-label="학습 도구">
-        <div class="quick-grid">
-          <a class="quick-btn" href="#/leveltest">${mascotHTML("think", "quick-mascot")}<span class="q-name">레벨테스트</span><span class="q-sub">영어 15문항</span></a>
-          <a class="quick-btn" href="#/library">${mascotHTML("read", "quick-mascot")}<span class="q-name">영어책</span><span class="q-sub">수준별 읽기</span></a>
-          <a class="quick-btn" href="#/print">${mascotHTML("write", "quick-mascot")}<span class="q-name">출력자료</span><span class="q-sub">요점·활동지 ${PRINTS.length}종</span></a>
+          <div class="mission-bar"><i style="width:${Math.round((mDone / 3) * 100)}%"></i></div>
+          ${missions.map((m) => `<a class="mission-task ${m.on ? "on" : ""}" href="${m.href}">
+            <span class="tick">${ICONS.check}</span>
+            <span class="mt-txt"><b>${esc(m.title)}</b><small>${esc(m.sub)}</small></span>
+            <span class="mt-go">${ICONS.chev}</span></a>`).join("")}
         </div>
       </section>
 
-      <div class="home-columns">
-        <section class="section" aria-labelledby="path-title"><div class="sec-head"><h2 class="sec-title" id="path-title">배우는 길은 다양하니까</h2></div>
-          <div class="path-grid">${[["공교육","학교 진도에 맞춰"],["대안학교","교과와 탐구를 함께"],["홈스쿨","우리 아이 속도대로"],["검정고시","기출부터 차근차근"]].map(([n,d])=>`<a class="path-card" href="#/track/${n}"><b>${n}</b><span>${d}</span></a>`).join("")}</div>
-          <a class="info-link" href="#/track/교육정보">${ICONS.book} 도서관·체험·공공 교육정보</a>
-        </section>
-        <section class="section study-summary" aria-labelledby="study-title"><div class="sec-head"><h2 class="sec-title" id="study-title">${esc(child().name)}의 배움 기록</h2><a class="sec-more" href="#/studyroom">공부방 열기</a></div>
-          <div class="summary-stats"><div><strong>${r.done.length}</strong><span>완료한 단원</span></div><div><strong>${r.read.length}</strong><span>읽은 책</span></div><div><strong>${store.fav.filter(f=>f.child===child().id).length}</strong><span>찜한 자료</span></div></div>
-          <p class="summary-message">${mascotHTML("plan", "summary-mascot")}<span>작은 성취도 기록하면,<br>내일의 힘이 됩니다.</span></p>
-        </section>
-      </div>
+      <section class="section" aria-labelledby="path-title">
+        <div class="sec-head"><div><h2 class="sec-title" id="path-title">배우는 길은 다양하니까</h2><p class="sec-desc">학교 밖에서도 이어지는 공부</p></div><a class="sec-more" href="#/track/교육정보">교육정보</a></div>
+        <div class="path-chips">
+          ${[["공교육", "book"], ["대안학교", "book"], ["홈스쿨", "home"], ["검정고시", "exam"]].map(([n, ic]) => `<a class="path-chip" href="#/track/${n}">${ICONS[ic]}<span>${n}</span></a>`).join("")}
+        </div>
+      </section>
 
-      <section class="section" aria-labelledby="lecture-title"><div class="sec-head"><div><h2 class="sec-title" id="lecture-title">학년별 무료강의</h2><p class="sec-desc">공식 강의로 기초부터 차근차근</p></div><a class="sec-more" href="#/track/무료강의">모두 보기</a></div><div class="resource-grid">${featured.map(resCard).join("")}</div></section>
+      <section class="section" aria-labelledby="week-title">
+        <div class="sec-head"><h2 class="sec-title" id="week-title">이번 주 학습</h2><a class="sec-more" href="#/studyroom">내 학습</a></div>
+        <div class="week-card">
+          <div class="week-top">
+            <span class="wk-num">${weekTotal}<small>단원</small></span>
+            <span class="wk-cap">이번 주 완료</span>
+            <a href="#/studyroom">자세히</a>
+          </div>
+          <div class="week-bars">
+            ${week.map((d) => `<div class="wb ${d.today ? "today" : ""} ${d.n ? "has" : ""}"><i style="height:${Math.max(6, Math.round((d.n / maxN) * 100))}%"></i><span>${d.label}</span></div>`).join("")}
+          </div>
+          ${mastery.length ? `<div class="mastery">
+            ${mastery.map((m) => `<div class="mastery-row"><span class="mr-n">${esc(m.name)}</span><span class="mr-bar"><i style="width:${Math.max(2, m.pct)}%"></i></span><span class="mr-v">${m.pct}%</span></div>`).join("")}
+          </div>` : ""}
+        </div>
+      </section>
 
-      <section class="section" aria-labelledby="print-title"><div class="sec-head"><div><h2 class="sec-title" id="print-title">한 장으로 정리하는 오늘</h2><p class="sec-desc">세로 · 흑백 인쇄 · 정답 별도</p></div><a class="sec-more" href="#/print">자료실 열기</a></div><div class="print-grid">${["math6_ratio","kor_m1_pos","eng_bookreport"].map(id=>printItem(PRINTS.find(p=>p.id===id))).join("")}</div></section>
-      <footer class="site-footer"><b>삼둥올백</b><span>배움의 기회가 모든 아이에게.</span><button class="text-btn" data-act="install">홈 화면에 추가하는 방법</button><a class="text-btn" href="privacy.html">개인정보처리방침</a><button class="text-btn" data-act="mascot-motion" aria-pressed="${store.mascotMotion !== false}">캐릭터 움직임 ${store.mascotMotion !== false ? "끄기" : "켜기"}</button><small>학습 기록은 현재 기기에 저장됩니다. 외부 자료는 제공 기관에서 열립니다.</small></footer>
+      <section class="section" aria-labelledby="lecture-title">
+        <div class="sec-head"><div><h2 class="sec-title" id="lecture-title">학년별 무료강의</h2><p class="sec-desc">공식 강의로 기초부터</p></div><a class="sec-more" href="#/track/무료강의">모두 보기</a></div>
+        <div class="resource-grid">${featured.map(resCard).join("")}</div>
+      </section>
+
+      <section class="section" aria-labelledby="print-mini-title">
+        <div class="sec-head"><div><h2 class="sec-title" id="print-mini-title">한 장으로 정리하는 오늘</h2><p class="sec-desc">A4 · 흑백 인쇄 · 정답 별도</p></div><a class="sec-more" href="#/print">자료실</a></div>
+        <div class="print-grid">${["math6_ratio", "kor_m1_pos", "eng_bookreport"].map((id) => printItem(PRINTS.find((p) => p.id === id))).filter(Boolean).join("")}</div>
+      </section>
+
+      <footer class="site-footer"><b>삼둥올백</b><span>배움의 기회가 모든 아이에게.</span><button class="text-btn" data-act="install">홈 화면에 추가하는 방법</button><a class="text-btn" href="privacy.html">개인정보처리방침</a><small>학습 기록은 현재 기기에 저장됩니다. 외부 자료는 제공 기관에서 열립니다.</small></footer>
     </div>`;
     return { header: headerHTML({}), body, section: "home" };
+  }
+
+  /* ---------------- 공부 탭 ---------------- */
+  function viewStudyHub() {
+    const rows = [
+      ["kids", "k", "유치", "4~7세 · 한글·수 개념·파닉스·그림책", "star"],
+      ["elem", "e1", "초등", "1~6학년 · 국어·수학·영어·통합교과", "pencil"],
+      ["mid", "m1", "중등", "1~3학년 · 내신·서술형·영문법·수학 심화", "book"],
+      ["high", "h1", "고등", "1~3학년 · 내신·수능·모의고사·진로", "chart"]
+    ];
+    const c = child();
+    const [cid, gid] = childCourseGrade(c);
+    const all = unitsOf(cid, gid);
+    const done = doneCount(all);
+    const body = `<div class="course-hero">
+      <div class="uh-crumb">학습 과정</div>
+      <h1>어디부터 공부할까요?</h1>
+      <p>학년을 고르면 과목별 단원, 무료 강의, A4 학습지, 확인 퀴즈가 이어집니다.</p>
+      <div class="hero-acts">
+        <a class="hero-act" href="#/leveltest">${ICONS.chart} 레벨테스트</a>
+        <a class="hero-act" href="#/track/무료강의">${ICONS.lecture} 무료강의</a>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><h2 class="sec-title">학습 과정</h2><span class="sec-desc">2022 개정 교육과정 기준</span></div>
+      <div class="hub-list">
+        ${rows.map(([k, g, name, sub, ic]) => `<a class="hub-item g-${k}" href="#/course/${k}/${g}">
+          <span class="hi-ico">${ICONS[ic]}</span>
+          <span class="hi-txt"><b>${name}</b><small>${esc(sub)}</small></span>
+          <span class="hi-go">${ICONS.chev}</span></a>`).join("")}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><div><h2 class="sec-title">${esc(c.name)}의 진도</h2><p class="sec-desc">${esc(c.grade)} · 완료 ${done}/${all.length}단원</p></div><a class="sec-more" href="#/studyroom">내 학습</a></div>
+      <div class="hub-links">
+        <a class="hub-link" href="#/leveltest">${ICONS.chart} 레벨테스트</a>
+        <a class="hub-link" href="#/library">${ICONS.bookOpen} 영어도서관</a>
+        <a class="hub-link" href="#/print">${ICONS.doc} 출력자료</a>
+        <a class="hub-link" href="#/bank">${ICONS.quiz} 문제은행</a>
+        <a class="hub-link" href="#/track/검정고시">${ICONS.exam} 검정고시</a>
+        <a class="hub-link" href="#/track/교육정보">${ICONS.book} 교육정보</a>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="notice"><b>단원 표기 안내</b><br>2022 개정 교육과정의 대표 단원을 학부모님이 보기 쉽게 정리했습니다. 학교 진도와 순서가 다를 수 있습니다. 외부 강의·자료는 제공 기관에서 열립니다.</div>
+    </div>`;
+    return { header: headerHTML({ plain: true, title: "공부" }), body, section: "study" };
+  }
+
+  /* ---------------- 문제풀기(문제은행) ---------------- */
+  let bank = { course: null, gid: null, open: "" };
+
+  function viewBank() {
+    const c = child();
+    const [cid, gid] = childCourseGrade(c);
+    if (!bank.course) { bank.course = cid; bank.gid = gid; }
+    const course = COURSES[bank.course] || COURSES.elem;
+    const grades = course.grades || [];
+    const curGid = grades.some((g) => g.id === bank.gid) ? bank.gid : (grades[0] || {}).id;
+    bank.gid = curGid;
+    const list = unitsOf(bank.course, curGid);
+    const names = [];
+    list.forEach((u) => { if (names.indexOf(u.sname) < 0) names.push(u.sname); });
+    const groups = names.map((sn) => {
+      const units = list.filter((u) => u.sname === sn);
+      const withQuiz = units.filter((u) => quizItemsOf(u));
+      return { name: sn, units: withQuiz, color: units[0].color, bg: units[0].bg, icon: units[0].icon, total: withQuiz.length };
+    }).filter((g) => g.total);
+    const totalQ = groups.reduce((n, g) => n + g.total * 3, 0);
+    const wrongs = (store.wrong || []).filter((w) => w.child === c.id && !w.resolved);
+    const gname = (grades.find((g) => g.id === curGid) || {}).name || "";
+
+    const body = `<div class="bank-hero">
+      <div class="bh-top"><b>문제은행</b><small>단원별 3문항 · 자동 채점</small></div>
+      <div class="bank-acts">
+        ${wrongs.length ? `<a class="btn primary" href="#/wrong/run">${ICONS.rotate} 틀린 문제 다시 풀기 ${wrongs.length}</a>` : `<span class="btn" style="color:#8b98ab;background:#f6f8fc">${ICONS.rotate} 틀린 문제 없음</span>`}
+        <a class="btn" href="#/leveltest">${ICONS.chart} 레벨테스트</a>
+      </div>
+      <div class="chip-row" style="margin-top:11px">
+        ${Object.values(COURSES).map((cc) => `<button class="chip ${cc.id === bank.course ? "is-on" : ""}" data-act="bank-course" data-cid="${cc.id}">${cc.name}</button>`).join("")}
+      </div>
+      ${grades.length > 1 ? `<div class="bank-grades">${grades.map((g) => `<button class="chip ${g.id === curGid ? "is-on" : ""}" data-act="bank-grade" data-gid="${g.id}">${g.name}</button>`).join("")}</div>` : ""}
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><div><h2 class="sec-title">${esc(course.name)} ${esc(gname)}</h2><p class="sec-desc">${groups.length}과목 · ${totalQ}문항</p></div></div>
+      ${groups.length ? groups.map((g) => `<div class="bank-subj ${bank.open === g.name ? "open" : ""}">
+        <button class="bank-subj-head" data-act="bank-open" data-key="${esc(g.name)}" aria-expanded="${bank.open === g.name}">
+          <span class="bs-ico" style="background:${g.bg};color:${g.color}">${esc(g.icon)}</span>
+          <b>${esc(g.name)}</b>
+          <span class="bs-n">${g.total}단원 · ${g.total * 3}문항</span>
+          <span class="bs-chev">${ICONS.chev}</span>
+        </button>
+        ${bank.open === g.name ? `<div class="bank-units">
+          ${g.units.map((u) => `<a class="bank-unit ${isDone(u) ? "done" : ""}" href="#/quiz/${u.courseId}/${u.gid}/${u.si}/${u.ui}">
+            <b>${esc(u.name)}</b><span class="bu-n">3문항</span><span class="bu-go">풀기</span></a>`).join("")}
+        </div>` : ""}
+      </div>`).join("") : `<div class="bank-subj"><div class="bank-empty">이 학년의 문제가 아직 없습니다.<br>다른 학년이나 과목을 골라 주세요.</div></div>`}
+    </div>
+
+    <div class="section">
+      <div class="notice"><b>채점은 기기에서</b><br>문항을 고르면 바로 채점되고 해설이 나옵니다. 틀린 문제는 오답 노트에 저장되어 ‘틀린 문제 다시 풀기’로 복습할 수 있습니다. 기록은 이 기기에만 저장됩니다.</div>
+    </div>`;
+    return { header: headerHTML({ plain: true, title: "문제풀기" }), body, section: "bank" };
   }
 
   /* ---------------- 과정 화면 ---------------- */
@@ -543,9 +738,9 @@
           <button class="done-dot ${done ? "on" : ""}" data-act="done" data-uid="${esc(uid)}" aria-label="완료 체크">${ICONS.check}</button>
         </div>
         <div class="unit-acts">
-          <a class="u-act mat" href="${materialHref(u)}">📖 교재·요약</a>
-          <a class="u-act lec" href="#/unit/${c.id}/${gid}/${si}/${i}" data-act="lec" data-href="#/unit/${c.id}/${gid}/${si}/${i}">▶ 강의 영상</a>
-          ${hasQuiz ? `<a class="u-act qz" href="#/quiz/${c.id}/${gid}/${si}/${i}">✏️ 3문항</a>` : `<a class="u-act note" href="#/unit/${c.id}/${gid}/${si}/${i}">✏️ 단원 정리</a>`}
+          <a class="u-act mat" href="${materialHref(u)}">교재·요약</a>
+          <a class="u-act lec" href="#/unit/${c.id}/${gid}/${si}/${i}" data-act="lec" data-href="#/unit/${c.id}/${gid}/${si}/${i}">강의 영상</a>
+          ${hasQuiz ? `<a class="u-act qz" href="#/quiz/${c.id}/${gid}/${si}/${i}">3문항</a>` : `<a class="u-act note" href="#/unit/${c.id}/${gid}/${si}/${i}">단원 정리</a>`}
         </div>
       </div>`;
     }).join("");
@@ -568,7 +763,7 @@
         <div class="card-desc">${esc(s.tip)}</div>
       </div>
       <div class="section" style="margin-top:12px">${units}</div>
-      <div class="section"><div class="notice"><div><b>단원별로 바로 공부하세요</b><br>단원마다 <b>📖 교재·요약 · ▶ 강의 영상 · ✏️ 3문항 확인 퀴즈</b>가 붙어 있습니다. 동그라미를 누르면 ‘내 공부방’ 진도와 연결됩니다.</div></div></div>
+      <div class="section"><div class="notice"><div><b>단원별로 바로 공부하세요</b><br>단원마다 <b>교재·요약 · 강의 영상 · 3문항 확인 퀴즈</b>가 붙어 있습니다. 동그라미를 누르면 ‘내 공부방’ 진도와 연결됩니다.</div></div></div>
     `;
     return { header: headerHTML({ plain: true, title: `${s.name} · ${gname}` }), body, section: "home" };
   }
@@ -704,10 +899,10 @@
   function viewLevelIntro() {
     const last = records().tests;
     const body = `
-      <div class="card" style="background:linear-gradient(150deg,#EEF4FF,#E2ECFF);border-color:#D6E3FF">
+      <div class="card lt-intro">
         <div style="display:flex;gap:10px;align-items:center">
           <div style="flex:1">
-            <div class="card-title" style="color:#1B3E9E">영어 레벨테스트</div>
+            <div class="card-title">영어 레벨테스트</div>
             <div class="card-desc">파닉스 · 어휘 · 문장 · 독해 · 듣기 5영역, 각 3문항. 듣기는 발음 재생 버튼으로 들을 수 있습니다.</div>
           </div>
           ${mascotHTML("think", "intro-mascot")}
@@ -773,11 +968,11 @@
               else if (i === pick) cls = "is-wrong";
             } else if (i === pick) cls = "is-pick";
             return `<button class="choice ${cls}" data-act="answer" data-i="${i}" ${revealed ? "disabled" : ""}>
-              <span class="no">${["①", "②", "③", "④"][i]}</span><span>${esc(c)}</span></button>`;
+              <span class="no">${i + 1}</span><span>${esc(c)}</span></button>`;
           }).join("")}
         </div>
         ${revealed ? `<div class="feedback ${pick === q.a ? "ok" : "no"}">
-          <b>${pick === q.a ? "정답이에요!" : "아쉬워요, 정답은 " + ["①", "②", "③", "④"][q.a] + "번"}</b>
+          <b>${pick === q.a ? "정답이에요!" : "아쉬워요, 정답은 " + (q.a + 1) + "번"}</b>
           ${esc(q.ex)}
         </div>
         <div class="mt14"><button class="btn primary" data-act="lt-next">${lt.i === qs.length - 1 ? "결과 보기" : "다음 문제"}</button></div>` : ""}
@@ -1257,7 +1452,7 @@
       <div class="course-hero t-high" style="background:linear-gradient(140deg,#F2EEFD,#E5DDFA);color:#43308F">
         <div class="uh-crumb">내 공부방 · ${esc(c.grade)}</div>
         <h1>${esc(c.name)}의 공부방</h1>
-        <p>${streak ? `🔥 ${streak}일 연속 학습 중` : "오늘 한 단원부터 시작해 볼까요?"} · 찜 ${favs.length} · 완료 ${allDone}단원</p>
+        <p>${streak ? `${streak}일 연속 학습 중` : "오늘 한 단원부터 시작해 볼까요?"} · 찜 ${favs.length} · 완료 ${allDone}단원</p>
         <div class="hero-acts">
           <a class="hero-act" href="#/leveltest">${ICONS.chart} 레벨테스트</a>
           ${topBadges.length ? topBadges.map((s) => `<span class="hero-act" style="background:${s.badge.bg};color:${s.badge.tone}">${esc(s.name)} ${esc(s.badge.label)}</span>`).join("") : `<span class="hero-act">오늘 첫 배지에 도전</span>`}
@@ -1292,7 +1487,7 @@
           <div class="rec-desc">${esc(rec.key)}</div>
           <div class="rec-acts">
             <a class="btn primary" href="#/unit/${rec.courseId}/${rec.gid}/${rec.si}/${rec.ui}">3단으로 공부하기</a>
-            ${quizItemsOf(rec) ? `<a class="btn" href="#/quiz/${rec.courseId}/${rec.gid}/${rec.si}/${rec.ui}">✏️ 3문항</a>` : ""}
+            ${quizItemsOf(rec) ? `<a class="btn" href="#/quiz/${rec.courseId}/${rec.gid}/${rec.si}/${rec.ui}">3문항</a>` : ""}
           </div>
         </div>
       </div>` : ""}
@@ -1321,7 +1516,7 @@
             ${w.ex ? `<div class="wrong-ex">${esc(w.ex)}</div>` : ""}
           </div>`).join("")}
           ${myWrongs.length > 6 ? `<div class="hint mt6">최근 6건만 보여 줍니다. ‘다시 풀기’로 한 번에 복습해 보세요.</div>` : ""}
-        </div>` : `<div class="empty"><img src="assets/images/trio.png" alt="" /><p>아직 오답이 없어요.<br>단원 카드의 ‘✏️ 3문항’을 풀면 틀린 문제가 여기에 쌓입니다.</p></div>`}
+        </div>` : `<div class="empty"><img src="assets/images/trio.png" alt="" /><p>아직 오답이 없어요.<br>단원 카드의 ‘3문항’을 풀면 틀린 문제가 여기에 쌓입니다.</p></div>`}
       </div>
 
       <div class="section">
@@ -1370,7 +1565,7 @@
             <span class="tick on">${ICONS.check}</span>
             <span class="tx"><b>${esc(p.title)}</b><small>${esc(p.at)}</small></span>
             <a class="mini-btn" href="#/print/${esc(p.id)}">열기</a></div>`).join("")
-            : `<div class="card-desc">아직 출력한 자료가 없어요. 단원의 ‘📖 교재·요약’에서 A4로 인쇄할 수 있습니다.</div>`}
+            : `<div class="card-desc">아직 출력한 자료가 없어요. 단원의 ‘교재·요약’에서 A4로 인쇄할 수 있습니다.</div>`}
         </div>
       </div>
 
@@ -1398,7 +1593,7 @@
           <button class="mini-btn" data-act="unfav" data-key="${esc(f.key)}" aria-label="찜 해제" style="padding:0;width:34px;justify-content:center;color:#D9532A">${ICONS.heartOn}</button>
           <span class="tx"><b>${esc(f.title)}</b><small>${esc(f.sub)}</small></span>
           <a class="mini-btn" href="${esc(f.href)}">열기</a></div>`).join("")
-          : `<div class="empty"><img src="assets/images/trio.png" alt="" /><p>아직 찜한 자료가 없어요.<br>자료 카드의 ♡를 누르면 여기에 모입니다.</p></div>`}
+          : `<div class="empty"><img src="assets/images/trio.png" alt="" /><p>아직 찜한 자료가 없어요.<br>자료의 ‘찜’ 버튼을 누르면 여기에 모입니다.</p></div>`}
       </div>
 
       <div class="section">
@@ -1440,20 +1635,20 @@
         <div class="sec-head"><div><div class="sec-title">3단 원스톱 학습</div><div class="sec-desc">개념 → 강의 → 확인 순서로 10분</div></div></div>
         <a class="step-card" href="${materialHref(u)}">
           <span class="step-no">1</span>
-          <span class="step-body"><b>📖 핵심 교재·요약</b><small>${materialOf(u).type === "print" ? "A4 요점정리 인쇄·미리보기" : "이 단원 학습지 A4로 인쇄"}</small></span>
+          <span class="step-body"><b>핵심 교재·요약</b><small>${materialOf(u).type === "print" ? "A4 요점정리 인쇄·미리보기" : "이 단원 학습지 A4로 인쇄"}</small></span>
           <span class="subj-go">${ICONS.chev}</span>
         </a>
         <a class="step-card" href="#lec-anchor" data-act="scroll-lec">
           <span class="step-no">2</span>
-          <span class="step-body"><b>▶ 강의 영상</b><small>EBS·칸아카데미·깨봉·올리버쌤 무료 강의</small></span>
+          <span class="step-body"><b>강의 영상</b><small>EBS·칸아카데미·깨봉·올리버쌤 무료 강의</small></span>
           <span class="subj-go">${ICONS.chev}</span>
         </a>
         ${items
           ? `<a class="step-card" href="#/quiz/${u.courseId}/${u.gid}/${u.si}/${u.ui}">
           <span class="step-no">3</span>
-          <span class="step-body"><b>✏️ 3문항 확인 퀴즈</b><small>틀린 문항은 오답 노트에 자동 저장</small></span>
+          <span class="step-body"><b>3문항 확인 퀴즈</b><small>틀린 문항은 오답 노트에 자동 저장</small></span>
           <span class="subj-go">${ICONS.chev}</span></a>`
-          : `<div class="step-card is-off"><span class="step-no">3</span><span class="step-body"><b>✏️ 확인 퀴즈</b><small>이 단원 퀴즈는 준비 중이에요. 학습지의 연습 문제를 먼저 풀어 보세요.</small></span></div>`}
+          : `<div class="step-card is-off"><span class="step-no">3</span><span class="step-body"><b>확인 퀴즈</b><small>이 단원 퀴즈는 준비 중이에요. 학습지의 연습 문제를 먼저 풀어 보세요.</small></span></div>`}
       </div>
 
       <div class="card">
@@ -1554,12 +1749,12 @@
             if (rv) { if (i === a) cls = "is-right"; else if (i === pick) cls = "is-wrong"; }
             else if (i === pick) cls = "is-pick";
             return `<button class="choice ${cls}" data-act="qa" data-i="${i}" ${rv ? "disabled" : ""}>
-              <span class="no">${["①", "②", "③", "④"][i]}</span><span>${esc(c)}</span></button>`;
+              <span class="no">${i + 1}</span><span>${esc(c)}</span></button>`;
           }).join("")}
         </div>
         ${rv ? `<div class="feedback ${pick === a ? "ok" : "no"}">
-          <b>${pick === a ? "정답이에요!" : "아쉬워요, 정답은 " + ["①", "②", "③", "④"][a] + "번"}</b>
-          ${esc(items[qz.i][3] || ("정답은 " + ["①", "②", "③", "④"][a] + "번 " + choices[a] + "입니다."))}
+          <b>${pick === a ? "정답이에요!" : "아쉬워요, 정답은 " + (a + 1) + "번"}</b>
+          ${esc(items[qz.i][3] || ("정답은 " + (a + 1) + "번 " + choices[a] + "입니다."))}
         </div>
         <div class="mt14"><button class="btn primary" data-act="qn">${qz.i === items.length - 1 ? "결과 보기" : "다음 문제"} ${ICONS.chev}</button></div>` : ""}
       </div>
@@ -1665,11 +1860,11 @@
             if (rv) { if (i === it.a) cls = "is-right"; else if (i === pick) cls = "is-wrong"; }
             else if (i === pick) cls = "is-pick";
             return `<button class="choice ${cls}" data-act="wa" data-i="${i}" ${rv ? "disabled" : ""}>
-              <span class="no">${["①", "②", "③", "④"][i]}</span><span>${esc(c)}</span></button>`;
+              <span class="no">${i + 1}</span><span>${esc(c)}</span></button>`;
           }).join("")}
         </div>
         ${rv ? `<div class="feedback ${pick === it.a ? "ok" : "no"}">
-          <b>${pick === it.a ? "정답! 이제 기억할 거예요" : "정답은 " + ["①", "②", "③", "④"][it.a] + "번"}</b>${esc(it.ex || "")}
+          <b>${pick === it.a ? "정답! 이제 기억할 거예요" : "정답은 " + (it.a + 1) + "번"}</b>${esc(it.ex || "")}
         </div>
         <div class="mt14"><button class="btn primary" data-act="wn">${wq.i === wq.items.length - 1 ? "결과 보기" : "다음"} ${ICONS.chev}</button></div>` : ""}
       </div>`;
@@ -1754,6 +1949,8 @@
     if (name === "wrong" && lastRoute !== "wrong" && wq && wq.i >= wq.items.length) wq = null;
     switch (name) {
       case "course": v = viewCourse(parts[0], parts[1], parts[2]); break;
+      case "study": v = viewStudyHub(); break;
+      case "bank": v = viewBank(); break;
       case "track": v = viewTrack(decodeURIComponent(parts[0] || "공교육")); break;
       case "leveltest":
         if (parts[0] === "result") v = viewLevelResult(parts[1] || Object.keys(records().tests)[0] || "low");
@@ -1864,6 +2061,9 @@
       return;
     }
     if (act === "tutor-open") { openTutor(); return; }
+    if (act === "bank-course") { bank.course = t.dataset.cid; bank.gid = null; bank.open = ""; render(); return; }
+    if (act === "bank-grade") { bank.gid = t.dataset.gid; bank.open = ""; render(); return; }
+    if (act === "bank-open") { bank.open = bank.open === t.dataset.key ? "" : t.dataset.key; render(); return; }
     if (act === "tutor-close") { closeTutor(); return; }
     if (act === "tutor-chip") { tutorSend(t.dataset.q || ""); return; }
     if (act === "tutor-key") {
@@ -2071,7 +2271,7 @@
     bd.className = "tutor-backdrop";
     bd.innerHTML = `<div class="tutor-panel" role="dialog" aria-label="AI 교사 삼둥쌤">
       <div class="tutor-head">
-        <span class="tutor-av">🎓</span>
+        <span class="tutor-av">${ICONS.ai}</span>
         <div class="tutor-ht"><b>AI 교사 삼둥쌤</b><small>학습 상담 · 첨삭 · 진도 코칭</small></div>
         <button class="tutor-x" data-act="tutor-close" aria-label="닫기">✕</button>
       </div>
