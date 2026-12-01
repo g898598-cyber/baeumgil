@@ -280,7 +280,35 @@
     location.hash = href;
   }
 
-  window.addEventListener("hashchange", () => { route = parseHash(); render(); });
+  /* 안드로이드 뒤로가기: 화면 이동은 해시 기록으로, 모달·AI 교사 패널은 별도 기록으로 닫는다.
+     - 화면: location.hash 가 쌓이므로 뒤로가기 = 이전 화면
+     - 모달: 열 때 history.pushState 로 기록을 하나 남겨, 뒤로가기가 앱 종료가 아니라 모달 닫기가 되게 한다. */
+  let modalDepth = 0;
+  let modalThen = null;
+  function anyModalOpen() { return !!$(".sheet-backdrop") || !!$(".tutor-backdrop"); }
+  function removeModalDOM() { const a = $(".sheet-backdrop"); if (a) a.remove(); const b = $(".tutor-backdrop"); if (b) b.remove(); }
+  function pushModalHistory() {
+    modalDepth += 1;
+    try { history.pushState({ olbaekModal: modalDepth }, "", location.hash || "#/home"); }
+    catch (e) { modalDepth -= 1; }
+  }
+
+  window.addEventListener("hashchange", () => {
+    // 모달이 열린 채 다른 화면으로 이동하면 모달은 닫고 새 화면을 그린다.
+    if (anyModalOpen()) { removeModalDOM(); modalDepth = 0; modalThen = null; }
+    route = parseHash(); render();
+  });
+
+  window.addEventListener("popstate", (e) => {
+    if (anyModalOpen()) {
+      modalDepth = Math.max(0, (e.state && e.state.olbaekModal) || 0);
+      removeModalDOM();
+      const after = modalThen; modalThen = null;
+      if (after) after();
+      return;
+    }
+    modalDepth = Math.max(0, (e.state && e.state.olbaekModal) || 0);
+  });
 
   /* ---------------- 공통 조각 ---------------- */
   const CHIPS = [
@@ -438,7 +466,7 @@
       <section class="section" aria-labelledby="lecture-title"><div class="sec-head"><div><h2 class="sec-title" id="lecture-title">학년별 무료강의</h2><p class="sec-desc">공식 강의로 기초부터 차근차근</p></div><a class="sec-more" href="#/track/무료강의">모두 보기</a></div><div class="resource-grid">${featured.map(resCard).join("")}</div></section>
 
       <section class="section" aria-labelledby="print-title"><div class="sec-head"><div><h2 class="sec-title" id="print-title">한 장으로 정리하는 오늘</h2><p class="sec-desc">세로 · 흑백 인쇄 · 정답 별도</p></div><a class="sec-more" href="#/print">자료실 열기</a></div><div class="print-grid">${["math6_ratio","kor_m1_pos","eng_bookreport"].map(id=>printItem(PRINTS.find(p=>p.id===id))).join("")}</div></section>
-      <footer class="site-footer"><b>삼둥올백</b><span>배움의 기회가 모든 아이에게.</span><button class="text-btn" data-act="install">홈 화면에 추가하는 방법</button><button class="text-btn" data-act="mascot-motion" aria-pressed="${store.mascotMotion !== false}">캐릭터 움직임 ${store.mascotMotion !== false ? "끄기" : "켜기"}</button><small>학습 기록은 현재 기기에 저장됩니다. 외부 자료는 제공 기관에서 열립니다.</small></footer>
+      <footer class="site-footer"><b>삼둥올백</b><span>배움의 기회가 모든 아이에게.</span><button class="text-btn" data-act="install">홈 화면에 추가하는 방법</button><a class="text-btn" href="privacy.html">개인정보처리방침</a><button class="text-btn" data-act="mascot-motion" aria-pressed="${store.mascotMotion !== false}">캐릭터 움직임 ${store.mascotMotion !== false ? "끄기" : "켜기"}</button><small>학습 기록은 현재 기기에 저장됩니다. 외부 자료는 제공 기관에서 열립니다.</small></footer>
     </div>`;
     return { header: headerHTML({}), body, section: "home" };
   }
@@ -1934,19 +1962,27 @@
 
   /* ---------------- 모달 ---------------- */
   function openSheet(html) {
-    closeModal();
+    const wasOpen = anyModalOpen();
+    removeModalDOM();
     const bd = document.createElement("div");
     bd.className = "sheet-backdrop";
     bd.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="안내" tabindex="-1"><div class="modal-grip"></div>${html}</div>`;
     bd.addEventListener("click", (e) => { if (e.target === bd) closeModal(); });
     document.body.appendChild(bd);
+    if (!wasOpen) pushModalHistory();
   }
-  function closeModal() { const b = $(".sheet-backdrop"); if (b) b.remove(); }
+  /* closeModal(after) — 뒤로가기 기록이 있으면 history.back() 으로 닫고, after 는 닫힌 뒤에 실행한다. */
+  function closeModal(after) {
+    if (!anyModalOpen()) { if (after) after(); return; }
+    if (modalDepth > 0) { modalThen = after || null; history.back(); return; }
+    removeModalDOM();
+    if (after) after();
+  }
 
   function openConfirm(title, desc, onOk) {
     openSheet(`<h3>${esc(title)}</h3><div class="m-sub">${esc(desc)}</div>
       <div class="modal-acts"><button class="btn" data-close="1">취소</button><button class="btn primary" id="okBtn">확인</button></div>`);
-    el("okBtn").addEventListener("click", () => { closeModal(); onOk(); });
+    el("okBtn").addEventListener("click", () => { closeModal(onOk); });
   }
 
   function openChildModal() {
@@ -2053,7 +2089,10 @@
       <div class="tutor-foot">로그인·API 키 없이 바로 동작합니다 · <button type="button" data-act="tutor-key">고급 설정</button></div>
     </div>`;
     bd.addEventListener("click", (ev) => { if (ev.target === bd) closeTutor(); });
+    const wasOpen = anyModalOpen();
+    removeModalDOM();
     document.body.appendChild(bd);
+    if (!wasOpen) pushModalHistory();
 
     const log = el("tutorLog");
     log.innerHTML = tutorMsgs.length
@@ -2080,7 +2119,11 @@
     setTimeout(() => { const i = el("tutorInput"); if (i) i.focus({ preventScroll: true }); }, 80);
   }
 
-  function closeTutor() { const b = $(".tutor-backdrop"); if (b) b.remove(); }
+  function closeTutor() {
+    if (!$(".tutor-backdrop")) return;
+    if (modalDepth > 0) { modalThen = null; history.back(); return; }
+    removeModalDOM();
+  }
 
   function tutorBot(html) {
     tutorMsgs.push({ role: "bot", html });
