@@ -515,10 +515,14 @@
     } else {
       C.units(g, setup.si).forEach((u) => C.problems(u, 2).forEach((it) => pool.push(Object.assign({ uid: u.id, unit: u.t }, it))));
     }
-    // 섞기
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    // 게임에는 보기가 짧은 문항을 우선 (390px 화면 가독성)
+    const maxLen = (it) => Math.max.apply(null, it.ch.map((c) => String(c).length));
+    pool.sort((a, b) => (maxLen(a) - maxLen(b)) || (Math.random() - 0.5));
+    const shortPool = pool.filter((x) => maxLen(x) <= 26);
+    const use = shortPool.length >= 10 ? shortPool : pool;
+    for (let i = use.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = use[i]; use[i] = use[j]; use[j] = t; }
     const seen = {}, out = [];
-    pool.forEach((x) => { if (!seen[x.q] && out.length < 10) { seen[x.q] = 1; out.push(x); } });
+    use.forEach((x) => { if (!seen[x.q] && out.length < 10) { seen[x.q] = 1; out.push(x); } });
     return out;
   }
 
