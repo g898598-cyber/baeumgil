@@ -1403,8 +1403,9 @@
       });
       pages.push(page.innerHTML);
     }
-    paginate(p.sections.filter(s => s.t !== "answer"), false);
-    const answers = p.sections.filter(s => s.t === "answer");
+    const isAns = (s) => s.t === "answer" || s.t === "examans";
+    paginate(p.sections.filter((s) => !isAns(s)), false);
+    const answers = p.sections.filter(isAns);
     if (includeAnswers && answers.length) paginate(answers, true);
     meas.remove();
     root.innerHTML = pages.map((html,i)=>`<section class="print-sheet doc">${html}<div class="doc-foot"><span>삼둥올백 · ${esc(p.subject === p.grade ? p.grade : p.subject+" "+p.grade)}</span><span>${i+1}/${pages.length}쪽</span></div></section>`).join("");
