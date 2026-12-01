@@ -2,7 +2,7 @@
    삼둥올백 — 봇교사 (규칙 기반 스마트 튜터)
    · 로그인·API 키 없이 100% 동작합니다.
    · 내 공부방(localStorage)의 실제 진도·오답·연속 학습일을 읽어 답합니다.
-   · 선택: OpenAI/Gemini API 키를 넣으면 더 자세한 첨삭을 시도합니다(실패하면 기본 엔진으로).
+   · 2026-12-01: 외부 AI 전송 기능을 없앴습니다. 어떤 경우에도 기기 밖으로 나가지 않습니다.
    ========================================================== */
 (function () {
   "use strict";
@@ -272,34 +272,8 @@
       if (st.recommend) chips.unshift(st.recommend.name + " 어떻게 공부해?");
       return chips.slice(0, 6);
     },
-    /* 선택: API 키가 있으면 더 자세한 첨삭 시도 (실패하면 null) */
-    async deep(text, ctx, key, provider) {
-      if (!key) return null;
-      const sys = "너는 한국 초·중·고 학생을 돕는 친절한 학습 튜터다. 학생 글을 짧고 구체적으로 첨삭하고, 잘한 점을 먼저 칭찬한 뒤 고칠 점을 2~3가지 예시와 함께 제시한다. 한국어로 답한다.";
-      const user = `학생 정보: ${JSON.stringify({ grade: ctx && ctx.grade, pct: ctx && ctx.pct, wrong: ctx && ctx.wrongCount })}\n학생 글:\n${text}`;
-      try {
-        if (provider === "gemini") {
-          const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(key);
-          const r = await fetch(url, {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ parts: [{ text: user }] }] })
-          });
-          if (!r.ok) return null;
-          const j = await r.json();
-          const cand = j && j.candidates && j.candidates[0];
-          const part = cand && cand.content && cand.content.parts && cand.content.parts[0];
-          return (part && part.text) || null;
-        }
-        const r = await fetch("https://api.openai.com/v1/chat/completions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-          body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 500 })
-        });
-        if (!r.ok) return null;
-        const j = await r.json();
-        const ch = j && j.choices && j.choices[0];
-        return (ch && ch.message && ch.message.content) || null;
-      } catch (e) { return null; }
-    }
+    /* 2026-12-01 · 외부 AI 전송 제거 — 개인정보처리방침·데이터 보안 신고와 100% 일치시키기 위해
+       OpenAI·Gemini 등 외부 API 로 글을 보내지 않습니다. 아래 함수는 호출되어도 아무것도 보내지 않습니다. */
+    async deep() { return null; }
   };
 })();

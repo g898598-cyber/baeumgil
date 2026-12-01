@@ -102,7 +102,7 @@
       ]
     },
     {
-      id: "g2_02", lv: "g2", title: "The Tiny Seed", lx: "380L", ar: "2.3",
+      id: "g2_02", lv: "g2", title: "Ben's Tiny Seed", lx: "380L", ar: "2.3",
       s: ["Ben plants a tiny seed in a pot.", "Every morning, he gives it a little water.", "He puts the pot near a sunny window.", "After several days, a green leaf appears.", "Ben feels proud of his little plant.", "He learns that growing things takes time."],
       ko: ["벤은 화분에 아주 작은 씨앗을 심어요.", "매일 아침 씨앗에 물을 조금 줘요.", "그는 화분을 햇빛이 드는 창가에 놓아요.", "며칠 후 초록색 잎이 나타나요.", "벤은 자신의 작은 식물이 자랑스러워요.", "그는 무언가를 키우는 데 시간이 필요하다는 것을 배워요."],
       w: [["seed", "씨앗"], ["sunny", "햇빛이 잘 드는"], ["appear", "나타나다"], ["proud", "자랑스러운"]],

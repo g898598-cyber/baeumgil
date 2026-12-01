@@ -148,6 +148,14 @@
     background: rgba(37,99,235,.92); color: #fff; font-size: 10px; font-weight: 800;
     padding: 2.5px 7px; border-radius: 999px;
   }
+  /* 아동용 영상은 앱에서 재생하지 않고 유튜브에서 봅니다(2026-12-01) */
+  .vp-ext {
+    position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+    background: rgba(255,255,255,.95); color: #1f2b45; font-size: 10.5px; font-weight: 900;
+    padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.25);
+  }
+  a.vid-poster { text-decoration: none; }
   .vid-meta { padding: 8px 10px 9px; }
   .vid-meta b { display: block; font-size: 12.8px; font-weight: 800; line-height: 1.35; letter-spacing: -.03em; color: var(--ink); }
   .vid-meta small { display: block; margin-top: 2px; font-size: 11px; color: var(--sub); }

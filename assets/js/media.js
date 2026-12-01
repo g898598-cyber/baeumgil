@@ -110,6 +110,15 @@
     ]
   };
 
+  /* 2026-12-01 · YouTube '아동용(Made for Kids)' 영상은 앱 안에 넣지 않고 유튜브에서 보기로 보냅니다.
+     아동용 콘텐츠를 앱·웹에 삽입하면 YouTube 규정상 사이트를 '아동 대상'으로 자체 지정해야 하는데,
+     이 앱은 만 13세 이상(학부모·학생) 대상이라 그 의무를 지지 않도록 임베드를 피합니다. */
+  const KID_SETS = ["phonics", "kids", "hanja", "books",
+                    "en_prek", "en_k", "en_g1", "en_g2", "en_g3", "en_g4", "en_g5", "en_g6"];
+  Object.keys(VIDEOS).forEach((k) => {
+    if (KID_SETS.indexOf(k) > -1) VIDEOS[k].forEach((v) => { v.kids = true; });
+  });
+
   /* 알파블록스: 원본 채널이 '다른 사이트에서 재생'을 막아 두어 앱 안 재생이 되지 않습니다.
      → 앱에서는 같은 순서의 파닉스 학습을 자체 카드로 하고, 원본은 유튜브로 안내합니다. */
   const ALPHABLOCKS = [
@@ -124,15 +133,22 @@
   const esc = OL.esc;
 
   function videoCard(v, extra = "") {
-    return `<div class="vid-card ${extra}" data-vid="${v.id}">
-      <button class="vid-poster" data-act="vid-play" data-vid="${esc(v.id)}" data-title="${esc(v.title)}" aria-label="${esc(v.title)} 영상 재생">
-        <span class="vp-thumb" style="background-image:url('https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg')"></span>
+    const thumb = `<span class="vp-thumb" style="background-image:url('https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg')"></span>
         <span class="vp-shade"></span>
         <span class="vp-play" aria-hidden="true">${ICON_PLAY}</span>
         ${v.dur ? `<span class="vp-dur">${esc(v.dur)}</span>` : ""}
-        ${v.tag ? `<span class="vp-tag">${esc(v.tag)}</span>` : ""}
-      </button>
-      <div class="vid-meta"><b>${esc(v.title)}</b><small>${esc(v.ch)}</small></div>
+        ${v.tag ? `<span class="vp-tag">${esc(v.tag)}</span>` : ""}`;
+    const poster = v.kids
+      ? `<a class="vid-poster" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(v.title)} — 유튜브에서 보기">
+        ${thumb}
+        <span class="vp-ext">유튜브에서 보기</span>
+      </a>`
+      : `<button class="vid-poster" data-act="vid-play" data-vid="${esc(v.id)}" data-title="${esc(v.title)}" aria-label="${esc(v.title)} 영상 재생">
+        ${thumb}
+      </button>`;
+    return `<div class="vid-card ${extra}" data-vid="${v.id}">
+      ${poster}
+      <div class="vid-meta"><b>${esc(v.title)}</b><small>${esc(v.ch)}${v.kids ? " · 유튜브 새 창" : ""}</small></div>
     </div>`;
   }
 
@@ -148,7 +164,7 @@
     const title = btn.dataset.title || "";
     if (!card || !id) return;
     card.classList.add("is-playing");
-    card.innerHTML = `<div class="vid-frame"><iframe src="https://www.youtube.com/embed/${esc(id)}?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="${esc(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>
+    card.innerHTML = `<div class="vid-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="${esc(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>
       <div class="vid-meta"><b>${esc(title)}</b><small>앱 안에서 재생 중 · 다른 영상을 누르면 이어서 바뀝니다</small></div>`;
     card.querySelector(".vid-frame iframe").addEventListener("load", () => card.classList.add("is-loaded"));
     const box = card.querySelector(".vid-frame");

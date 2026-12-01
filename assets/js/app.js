@@ -707,7 +707,7 @@
 
     const vids = (window.OLMedia && OLMedia.VIDEOS[courseId]) || [];
     const body = `${hero}${gradeTabs}${subjList}
-      ${vids.length ? `<div class="section"><div class="sec-head"><div><h2 class="sec-title">${esc(c.name)} 무료 강의</h2><p class="sec-desc">누르면 이 화면에서 바로 재생됩니다</p></div><a class="sec-more" href="#/track/무료강의">강의실</a></div>${OLMedia.videoGrid(vids.slice(0, 4))}</div>` : ""}
+      ${vids.length ? `<div class="section"><div class="sec-head"><div><h2 class="sec-title">${esc(c.name)} 무료 강의</h2><p class="sec-desc">일반 강의는 이 화면에서, 유치·아동용 영상은 유튜브에서 열립니다</p></div><a class="sec-more" href="#/track/무료강의">강의실</a></div>${OLMedia.videoGrid(vids.slice(0, 4))}</div>` : ""}
       <div class="section">
         <div class="notice"><div><b>단원 표기 안내</b><br>2022 개정 교육과정의 대표 단원을 학부모님이 보기 쉽게 정리했습니다. 학교 진도와 순서가 다를 수 있습니다.</div></div>
       </div>`;
@@ -880,7 +880,7 @@
       const list = all.filter(r => !stage || r.stage.includes(stage));
       const filters = [["전체",""],["유치","kids"],["초등","elem"],["중등","mid"],["고등","high"]].map(([n,v])=>`<a class="chip ${stage===v?"is-on":""}" href="#/track/${id}${v?"?stage="+v:""}" ${stage===v?'aria-current="true"':''}>${n}</a>`).join("");
       const body = `
-        ${id === "무료강의" && window.OLMedia ? `<div class="section" style="margin-top:4px"><div class="sec-head"><div><h2 class="sec-title">앱에서 바로 보는 무료 강의</h2><p class="sec-desc">누르면 이 화면에서 바로 재생됩니다 · 유치·초등·중등·고등</p></div></div>
+        ${id === "무료강의" && window.OLMedia ? `<div class="section" style="margin-top:4px"><div class="sec-head"><div><h2 class="sec-title">무료 강의 영상</h2><p class="sec-desc">유치·아동용 영상은 유튜브에서 열립니다 · 초등·중등·고등은 이 화면에서 재생</p></div></div>
           ${[["kids","유치"],["elem","초등"],["mid","중등"],["high","고등"]].map(([k, n]) => `<div style="margin-bottom:10px"><div class="badge-lv" style="margin-bottom:6px">${n}</div>${OLMedia.videoGrid(OLMedia.VIDEOS[k].slice(0, 2))}</div>`).join("")}
         </div>` : ""}
         <div class="card">
@@ -2126,11 +2126,6 @@
     if (act === "bank-open") { bank.open = bank.open === t.dataset.key ? "" : t.dataset.key; render(); return; }
     if (act === "tutor-close") { closeTutor(); return; }
     if (act === "tutor-chip") { tutorSend(t.dataset.q || ""); return; }
-    if (act === "tutor-key") {
-      const row = el("tutorKeyRow");
-      if (row) row.hidden = !row.hidden;
-      return;
-    }
 
     if (act === "read") {
       const bid = t.dataset.bid;
@@ -2341,12 +2336,7 @@
         <input id="tutorInput" type="text" placeholder="궁금한 것이나 글을 적어 주세요" aria-label="AI 교사에게 보낼 내용" />
         <button type="submit">보내기</button>
       </form>
-      <div class="tutor-keyrow" id="tutorKeyRow" hidden>
-        <select id="tutorProv" aria-label="AI 제공자"><option value="openai">OpenAI</option><option value="gemini">Gemini</option></select>
-        <input id="tutorKey" type="password" placeholder="API 키 (선택)" aria-label="API 키" />
-        <button type="button" id="tutorKeySave">저장</button>
-      </div>
-      <div class="tutor-foot">로그인·API 키 없이 바로 동작합니다 · <button type="button" data-act="tutor-key">고급 설정</button></div>
+      <div class="tutor-foot">로그인 없이, 기기 안에서만 답합니다 · 외부로 보내지 않습니다</div>
     </div>`;
     bd.addEventListener("click", (ev) => { if (ev.target === bd) closeTutor(); });
     const wasOpen = anyModalOpen();
@@ -2361,21 +2351,7 @@
     if (!tutorMsgs.length) tutorBot(TUTOR.greeting(tutorCtx()));
     renderTutorChips();
 
-    try {
-      const k = localStorage.getItem("baeumgil.tutor.key") || "";
-      const p = localStorage.getItem("baeumgil.tutor.prov") || "openai";
-      if (el("tutorKey")) el("tutorKey").value = k;
-      if (el("tutorProv")) el("tutorProv").value = p;
-    } catch (err) {}
-    if (el("tutorKeySave")) {
-      el("tutorKeySave").addEventListener("click", () => {
-        try {
-          localStorage.setItem("baeumgil.tutor.key", (el("tutorKey").value || "").trim());
-          localStorage.setItem("baeumgil.tutor.prov", el("tutorProv").value || "openai");
-          toast("저장했어요. 이제 더 자세한 첨삭을 시도합니다");
-        } catch (err) { toast("이 브라우저에서는 저장할 수 없어요"); }
-      });
-    }
+    /* 2026-12-01 · 외부 AI(OpenAI·Gemini) 키 입력 기능을 없앴습니다 — 완전 로컬 동작 */
     setTimeout(() => { const i = el("tutorInput"); if (i) i.focus({ preventScroll: true }); }, 80);
   }
 
@@ -2425,17 +2401,7 @@
     try { r = TUTOR.review(v, ctx); } catch (err) { r = { kind: "hello", html: "잠시 길을 잃었어요. 다시 한 번 말해 줄래요?" }; }
     tutorBot(r.html);
     renderTutorChips();
-    let key = "";
-    let prov = "openai";
-    try { key = localStorage.getItem("baeumgil.tutor.key") || ""; prov = localStorage.getItem("baeumgil.tutor.prov") || "openai"; } catch (err) {}
-    if (key && (r.kind === "english" || r.kind === "korean")) {
-      tutorBot("<i>심화 첨삭을 준비하고 있어요…</i>");
-      TUTOR.deep(v, ctx, key, prov).then((txt) => {
-        const log = el("tutorLog");
-        if (log && log.lastElementChild && /준비하고 있어요/.test(log.lastElementChild.innerHTML)) log.lastElementChild.remove();
-        if (txt) tutorBot("<b>AI 심화 첨삭</b><br>" + esc(txt).replace(/\n/g, "<br>"));
-      });
-    }
+    /* 2026-12-01 · 외부 AI 전송 없음 — 첨삭은 위의 로컬 엔진 결과만 보여 줍니다 */
   }
 
   /* ---------------- 새 모듈에 넘겨주는 공용 도구 ---------------- */
