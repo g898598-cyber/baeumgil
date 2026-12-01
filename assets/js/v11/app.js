@@ -300,6 +300,8 @@
         <div class="v11-src">
           ${srcFor(u).map((x) => `<a class="${x.hi ? "hi" : ""}" href="${x.url}" target="_blank" rel="noopener"><b>${x.tag}</b>${esc(x.t)}</a>`).join("")}
         </div>
+        <a class="v11-blogbtn" href="https://samdungolbaek.blogspot.com/" target="_blank" rel="noopener">
+          <span>✍️</span><div><b>삼둥올백 블로그 — ${esc(u.t)} 개념정리 글</b><small>같은 내용을 긴 글로 읽고 인쇄할 수 있어요</small></div><i>›</i></a>
       </div>`;
     return shell(body, { tab: "grade", back: true, title: u.t });
   }
