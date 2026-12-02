@@ -191,7 +191,7 @@
 
       <div class="rm-form">
         <div class="field"><label for="rmName">학생 이름</label>
-          <input id="rmName" type="text" placeholder="예: 설" value="${esc(m.name)}" /></div>
+          <input id="rmName" type="text" placeholder="예: 우리 아이" value="${esc(m.name)}" /></div>
         <div class="field"><label for="rmGrade">학년</label>
           <select id="rmGrade">${GRADES.map(([l]) => `<option value="${l}" ${l === m.grade ? "selected" : ""}>${l}</option>`).join("")}</select></div>
         <div class="field"><label for="rmTrack">목표 대학 · 진로</label>

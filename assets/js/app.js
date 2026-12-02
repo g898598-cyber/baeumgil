@@ -44,16 +44,44 @@
   const KEY = "baeumgil.v1";
   const DEFAULT_STORE = () => ({
     children: [
-      { id: "seol", name: "설", grade: "초6", color: "#D9532A" },
-      { id: "yul", name: "율", grade: "초6", color: "#2B5CE6" },
-      { id: "jon", name: "존", grade: "초6", color: "#0B8A76" }
+      { id: "one", name: "첫째", grade: "초6", color: "#D9532A" },
+      { id: "two", name: "둘째", grade: "초6", color: "#2B5CE6" },
+      { id: "three", name: "셋째", grade: "초6", color: "#0B8A76" }
     ],
-    activeChild: "seol",
+    activeChild: "one",
     fav: [], read: [], done: [], tt: [], tests: {}, childRecords: {},
     doneLog: {}, wrong: [], quizLog: [], printLog: [],
     streak: { last: "", count: 0, best: 0 }
   });
   let store = DEFAULT_STORE();
+
+  /* 예전 저장값의 자녀 id·이름을 일반 호칭(첫째·둘째·셋째)으로 옮깁니다. 가족 실명은 남기지 않습니다. */
+  const FIRSTS = ["첫째", "둘째", "셋째", "넷째", "다섯째"];
+  const KID_NAME = /^(\uAE40)?(\uBBFC)?(\uC124|\uC728|\uACB0|\uC874)$/;
+  function safeKidName(name, i) {
+    const n = String(name || "").trim();
+    if (KID_NAME.test(n)) return FIRSTS[i] || "우리 아이";
+    return name;
+  }
+  function migrateNames(st) {
+    try {
+      const ids = {};
+      st.children = (st.children || []).map((c, i) => {
+        const id = /^(one|two|three)$/.test(c.id) ? c.id : (["one", "two", "three"][i] || "c" + i);
+        ids[c.id] = id;
+        return Object.assign({}, c, { id, name: safeKidName(c.name, i) });
+      });
+      if (ids[st.activeChild]) st.activeChild = ids[st.activeChild];
+      if (st.childRecords && typeof st.childRecords === "object") {
+        const out = {};
+        Object.keys(st.childRecords).forEach((k) => { out[ids[k] || k] = st.childRecords[k]; });
+        st.childRecords = out;
+      }
+      st.fav = (st.fav || []).map((f) => (ids[f.child] ? Object.assign({}, f, { child: ids[f.child] }) : f));
+      st.tt = (st.tt || []).map((t) => (ids[t.child] ? Object.assign({}, t, { child: ids[t.child] }) : t));
+      return st;
+    } catch (e) { return st; }
+  }
 
   function load() {
     try {
@@ -62,6 +90,9 @@
       const p = JSON.parse(raw);
       store = Object.assign(DEFAULT_STORE(), p);
       if (!store.children || !store.children.length) store.children = DEFAULT_STORE().children;
+      const before = JSON.stringify((p.children || []).map((c) => [c.id, c.name]));
+      store = migrateNames(store);
+      if (JSON.stringify(store.children.map((c) => [c.id, c.name])) !== before) save();
       if (!store.children.some((c) => c.id === store.activeChild)) store.activeChild = store.children[0].id;
       if (!p.childRecords) {
         store.childRecords = { [store.activeChild]: { read: store.read || [], done: store.done || [], tests: store.tests || {} } };
@@ -2286,7 +2317,7 @@
 
   function openChildModal() {
     openSheet(`<h3>자녀 추가</h3><div class="m-sub">이름과 학년을 적으면 공부방이 하나 더 생깁니다.</div>
-      <div class="field"><label>이름</label><input id="cName" placeholder="예: 설" maxlength="10" /></div>
+      <div class="field"><label>이름</label><input id="cName" placeholder="예: 첫째" maxlength="10" /></div>
       <div class="field"><label>학년</label>
         <select id="cGrade">
           ${["유치", "초1", "초2", "초3", "초4", "초5", "초6", "중1", "중2", "중3", "고1", "고2", "고3"].map((g) => `<option ${g === "초6" ? "selected" : ""}>${g}</option>`).join("")}
@@ -2371,7 +2402,7 @@
     bd.innerHTML = `<div class="tutor-panel" role="dialog" aria-label="봇교사">
       <div class="tutor-head">
         <span class="tutor-av bot-av"><img src="assets/images/bot-teacher.png" alt="삼둥이 봇교사" /></span>
-        <div class="tutor-ht"><b>봇교사</b><small>삼둥이 존이 로봇 선생님이 되었어요</small></div>
+        <div class="tutor-ht"><b>봇교사</b><small>삼둥이 봇교사가 로봇 선생님이 되었어요</small></div>
         <button class="tutor-x" data-act="tutor-close" aria-label="닫기">✕</button>
       </div>
       <div class="tutor-log" id="tutorLog"></div>

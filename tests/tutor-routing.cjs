@@ -7,7 +7,7 @@ new Function("window", src)(g.window);
 const T = g.window.TUTOR;
 
 const ctx = {
-  name: "설", grade: "초6", pct: 41, done: 12, total: 29, wrongCount: 3, streak: 4,
+  name: "첫째", grade: "초6", pct: 41, done: 12, total: 29, wrongCount: 3, streak: 4,
   weak: [{ name: "분수의 나눗셈", subject: "수학", count: 2 }],
   subjects: [{ name: "수학", done: 5, total: 12 }, { name: "국어", done: 4, total: 9 }],
   recommend: { name: "소수의 나눗셈", subject: "수학" },

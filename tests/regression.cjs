@@ -48,21 +48,21 @@ function boot(seed, unavailable = false) {
   };
 }
 
-const app = boot({activeChild:'yul', read:['b1'], done:['legacy-unit'], tests:{}, fav:[], tt:[]});
-assert.deepEqual(app.saved().childRecords.yul.read, ['b1'], 'old records migrate to the active child');
-app.click('pick-child', {cid:'seol'});
+const app = boot({activeChild:'two', read:['b1'], done:['legacy-unit'], tests:{}, fav:[], tt:[]});
+assert.deepEqual(app.saved().childRecords.two.read, ['b1'], 'old records migrate to the active child');
+app.click('pick-child', {cid:'one'});
 app.click('read', {bid:'b2'});
 app.click('done', {uid:'new-unit'});
 app.click('fav-add', {key:'book:b2',title:'Book',sub:'Phonics',href:'#/library'});
-assert.deepEqual(app.saved().childRecords.yul.read, ['b1']);
-assert.deepEqual(app.saved().childRecords.seol.read, ['b2']);
-assert.deepEqual(app.saved().childRecords.yul.done, ['legacy-unit']);
-assert.deepEqual(app.saved().childRecords.seol.done, ['new-unit']);
-app.click('pick-child', {cid:'yul'});
+assert.deepEqual(app.saved().childRecords.two.read, ['b1']);
+assert.deepEqual(app.saved().childRecords.one.read, ['b2']);
+assert.deepEqual(app.saved().childRecords.two.done, ['legacy-unit']);
+assert.deepEqual(app.saved().childRecords.one.done, ['new-unit']);
+app.click('pick-child', {cid:'two'});
 app.click('fav-add', {key:'book:b2',title:'Book',sub:'Phonics',href:'#/library'});
 assert.equal(app.saved().fav.length, 2, 'each child can save the same resource');
 app.click('unfav', {key:'book:b2'});
-assert.equal(app.saved().fav[0].child, 'seol', 'unfavourite does not affect another child');
+assert.equal(app.saved().fav[0].child, 'one', 'unfavourite does not affect another child');
 
 app.navigate('#/search?q='+encodeURIComponent('초6 수학'));
 assert.match(app.html(), /aria-label="학습 자료 검색"/);
@@ -75,11 +75,11 @@ assert.doesNotMatch(app.html(), /res-title">EBS 초등/);
 app.navigate('#/leveltest/low');
 const answers = vm.runInContext('QUESTIONS.low.map(q=>q.a)', app.context);
 for(const a of answers) {app.click('answer',{i:String(a)}); app.click('lt-next');}
-assert.equal(app.saved().childRecords.yul.tests.low.score, 100);
+assert.equal(app.saved().childRecords.two.tests.low.score, 100);
 assert.match(app.html(), /다음 학습 포인트/);
 assert.doesNotMatch(app.html(), /보충 포인트/);
-app.click('pick-child',{cid:'seol'});
-assert.equal(app.saved().childRecords.seol.tests.low, undefined);
+app.click('pick-child',{cid:'one'});
+assert.equal(app.saved().childRecords.one.tests.low, undefined);
 
 const bank = vm.runInContext('Object.values(QUESTIONS).map(qs=>qs.map(q=>({area:q.area,a:q.a,n:q.choices.length})))', app.context);
 for(const questions of bank) {

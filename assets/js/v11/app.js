@@ -19,12 +19,27 @@
   } catch (e) { }
 
   const DEF = { role: "guest", name: "", grade: "e6", sem: 1, kids: [], active: 0, seen: {}, game: {}, recent: [] };
+  const CHAR_IDS = ["him", "baram", "samdung"];
+  const FIRSTS = ["첫째", "둘째", "셋째", "넷째", "다섯째"];
+  /* 기기에 남아 있는 가족 실명은 일반 호칭으로 바꿉니다. (유니코드 값으로 검사해 이름 글자를 코드에 두지 않습니다) */
+  const KID_NAME = /^(\uAE40)?(\uBBFC)?(\uC124|\uC728|\uACB0|\uC874)$/;
+  function safeKidName(name, i) {
+    const n = String(name || "").trim();
+    if (KID_NAME.test(n)) return FIRSTS[i] || "우리 아이";
+    return name;
+  }
   let S = load();
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
       if (!raw) return JSON.parse(JSON.stringify(DEF));
-      return Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(raw));
+      const out = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(raw));
+      if (out.game && out.game.char && CHAR_IDS.indexOf(out.game.char) < 0) out.game.char = "baram";
+      if (Array.isArray(out.kids)) out.kids = out.kids.map((k, i) => Object.assign({}, k, { name: safeKidName(k.name, i) }));
+      if (JSON.stringify(out) !== JSON.stringify(Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(raw)))) {
+        try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) { }
+      }
+      return out;
     } catch (e) { return JSON.parse(JSON.stringify(DEF)); }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
@@ -195,7 +210,7 @@
       ${rec ? `<div class="v11-sec">
         <div class="v11-h"><h2>오늘의 추천 단원</h2><small>${sem}학기</small></div>
         <div class="v11-card v11-today">
-          ${CH.pose("seol_good", 46)}
+          ${CH.pose("him_good", 46)}
           <div class="t"><b>${esc(rec.t)}</b><small>${esc(rec.sname)} · ${esc(rec.k)}</small></div>
           <button class="go" data-v="unit-open" data-id="${rec.id}">공부하기</button>
         </div>
@@ -250,7 +265,7 @@
       <div class="v11-row" style="justify-content:space-between;margin-bottom:6px">
         <div><b style="font-size:16px">${esc(g.n)} 과정</b>
           <div class="v11-muted">${esc(s ? s.name : "")} · ${esc(sems)}학기 · ${list.length}단원</div></div>
-        ${CH.pose("seol_study", 42)}
+        ${CH.pose("him_study", 42)}
       </div>
       <div class="v11-sems">
         <button class="v11-sem ${sems === 1 ? "on" : ""}" data-v="sem" data-g="${g.id}" data-s="${si2}" data-n="1">1학기</button>
@@ -299,7 +314,7 @@
           <span class="v11-pill mint">개념정리 1장</span>
           <span class="v11-pill gold">문제 20×3</span>
         </div>
-        <div class="chars">${CH.pose("seol_aha", 62)}</div>
+        <div class="chars">${CH.pose("him_aha", 62)}</div>
       </section>
       <div class="v11-tabs2">
         <a href="#/v/unit/${u.id}/text" class="${t === "text" ? "on" : ""}">교재</a>
@@ -338,7 +353,7 @@
     return `<div class="v11-book">
       <div class="bh"><small>${esc(u.gn)} ${esc(u.sname)} · ${u.sem}학기</small>
         <h2>${esc(b.title)}</h2><p>${esc(b.sub)}</p>
-        <div class="bh-char">${CH.pose("seol_study", 64)}</div></div>
+        <div class="bh-char">${CH.pose("him_study", 64)}</div></div>
       <div class="bb">
         ${b.sections.map((s) => `
           <div class="v11-sec-h"><span class="n">${s.no}</span><h3>${esc(s.h)}</h3></div>
@@ -371,7 +386,7 @@
             <h2>${esc(n.title)}</h2>
             <div class="ih-sub">${esc(n.lead)}</div>
           </div>
-          <div class="ih-char">${CH.pose("seol_idea", 58)}</div>
+          <div class="ih-char">${CH.pose("him_idea", 58)}</div>
         </div>
         <div class="ih-tip"><b>TIP</b>${esc(n.tip)}</div>
         <div class="ih-kws">${n.keywords.map((k) => `<span># ${esc(k)}</span>`).join("")}</div>
@@ -452,7 +467,7 @@
       <div class="v11-qhead">
         <span class="cnt">${z.i + 1} / ${z.items.length}</span>
         <div class="bar"><i style="width:${Math.max(4, pct)}%"></i></div>
-        <span class="q-char">${CH.pose(rv ? (picked === it.a ? "yul_best" : "seol_cheer") : "seol_what", 38)}</span>
+        <span class="q-char">${CH.pose(rv ? (picked === it.a ? "baram_best" : "him_cheer") : "him_what", 38)}</span>
       </div>
       <div class="v11-card">
         <div class="v11-q">${esc(it.q)}</div>
@@ -498,7 +513,7 @@
     if (G && G.state === "result") return gameResult();
     const g = me().grade;
     const subs = C.subjects(g);
-    const sel = (G && G.setup) || { si: 0, unit: "all", char: (S.game && S.game.char) || "yul" };
+    const sel = (G && G.setup) || { si: 0, unit: "all", char: (S.game && S.game.char) || "baram" };
     G = { setup: sel, state: "setup" };
     const units = C.units(g, sel.si);
     const ranks = rankData();
@@ -506,7 +521,7 @@
       <section class="v11-game-hero">
         <h2>학습게임 · 삼둥 배틀</h2>
         <p>${esc(gname(g))} 문제를 맞히며 보스를 물리쳐요</p>
-        <div class="chars">${CH.pose(sel.char === "seol" ? "seol_cheer" : sel.char === "yul" ? "yul_best" : "trio_cheer", 84)}</div>
+        <div class="chars">${CH.pose(sel.char === "him" ? "him_cheer" : sel.char === "baram" ? "baram_best" : "trio_cheer", 84)}</div>
       </section>
 
       <div class="v11-sec">
@@ -522,8 +537,8 @@
       <div class="v11-sec">
         <div class="v11-h"><h2>캐릭터 선택</h2></div>
         <div class="v11-charpick">
-          ${[["seol", "설", "힘"], ["yul", "율", "속도"], ["gyeol", "삼둥", "콤보"]].map(([id, n, st]) =>
-      `<button class="${sel.char === id ? "on" : ""}" data-v="g-char" data-c="${id}">${CH.pose(id === "seol" ? "seol_cheer" : id === "yul" ? "yul_best" : "trio_cheer", 44)}<b>${n}</b><small>${st}</small></button>`).join("")}
+          ${[["him", "힘", "공격"], ["baram", "바람", "속도"], ["samdung", "삼둥", "콤보"]].map(([id, n, st]) =>
+      `<button class="${sel.char === id ? "on" : ""}" data-v="g-char" data-c="${id}">${CH.pose(id === "him" ? "him_cheer" : id === "baram" ? "baram_best" : "trio_cheer", 44)}<b>${n}</b><small>${st}</small></button>`).join("")}
         </div>
       </div>
 
@@ -566,7 +581,7 @@
   }
 
   function startGame() {
-    const setup = (G && G.setup) || { si: 0, unit: "all", char: "yul" };
+    const setup = (G && G.setup) || { si: 0, unit: "all", char: "baram" };
     const qs = gameQuestions(setup);
     if (!qs.length) return;
     S.game = S.game || {};
@@ -612,7 +627,7 @@
         <div class="stage"><span>STAGE ${G.i + 1} / 10 ${G.i === 9 ? "· BOSS" : ""}</span><span>콤보 ${G.combo}</span></div>
         <div class="v11-hp enemy"><span class="lbl">적</span><div class="track"><i style="width:${G.ehp}%"></i></div><span style="font-size:10px">${G.ehp}</span></div>
         <div class="v11-field">
-          <div class="me">${CH.pose(G.setup.char === "seol" ? (G.revealed ? (G.picked === it.a ? "seol_best" : "seol_cry") : "seol_cheer") : G.setup.char === "yul" ? (G.revealed ? (G.picked === it.a ? "yul_best" : "yul_wow") : "yul_best") : "trio_cheer", 74)}</div>
+          <div class="me">${CH.pose(G.setup.char === "him" ? (G.revealed ? (G.picked === it.a ? "him_best" : "him_cry") : "him_cheer") : G.setup.char === "baram" ? (G.revealed ? (G.picked === it.a ? "baram_best" : "baram_wow") : "baram_best") : "trio_cheer", 74)}</div>
           ${G.combo >= 2 ? `<div class="v11-combo">${G.combo} COMBO!</div>` : ""}
           <div class="foe" style="font-size:${G.i === 9 ? 62 : 52}px;line-height:1">${foe}</div>
         </div>
@@ -643,7 +658,7 @@
     const myRank = ranks.findIndex((x) => x.me) + 1;
     const body = `
       <div class="v11-card v11-result">
-        ${CH.pose(r.correct >= 7 ? "yul_best" : "seol_cheer", 80)}
+        ${CH.pose(r.correct >= 7 ? "baram_best" : "him_cheer", 80)}
         <h2>${r.correct >= 9 ? "보스 격파!" : r.correct >= 6 ? "잘 싸웠어요!" : "한 번 더!"}</h2>
         <div class="sc">${r.score.toLocaleString()}점</div>
         <div class="v11-stat">
@@ -674,7 +689,7 @@
       <div class="v11-row" style="justify-content:space-between">
         <div><b style="font-size:16px">뉴스 · 핫이슈</b>
           <div class="v11-muted">${NEWS.checked} 확인 · ${tab === "news" ? "교육 뉴스" : "대회·학습 이벤트"}</div></div>
-        ${CH.pose("seol_oh", 40)}
+        ${CH.pose("him_oh", 40)}
       </div>
       <div class="v11-seg" style="margin:8px 0 10px">
         <button class="${tab === "news" ? "on" : ""}" data-v="news-tab" data-t="news">뉴스</button>
@@ -699,7 +714,7 @@
       <div class="v11-row" style="justify-content:space-between">
         <div><b style="font-size:16px">삼둥 도서관</b>
           <div class="v11-muted">앱에서 바로 읽는 창작 책 · 단계별 2권씩</div></div>
-        ${CH.pose("seol_love", 40)}
+        ${CH.pose("him_love", 40)}
       </div>
       <div class="v11-seg" style="margin:8px 0 10px">
         <button class="${lang === "ko" ? "on" : ""}" data-v="lib-lang" data-l="ko">한글책</button>
@@ -717,7 +732,7 @@
         </div>`;
     }).join("")}
       <div class="v11-sec"><div class="v11-card" style="display:flex;gap:9px;align-items:center">
-        ${CH.pose("seol_laugh", 44)}
+        ${CH.pose("him_laugh", 44)}
         <div style="flex:1"><b style="font-size:12.5px">읽은 뒤에는 독후 질문 3개</b>
           <div class="v11-muted">책마다 질문이 있어요. 말로 답해 보면 독서록이 쉬워집니다.</div></div>
       </div></div>`;
@@ -760,7 +775,7 @@
     const body = `
       <div class="v11-card">
         <div class="v11-profile">
-          <span class="av">${CH.pose(role === "teacher" ? "seol_study" : "seol_thanks", 44)}</span>
+          <span class="av">${CH.pose(role === "teacher" ? "him_study" : "him_thanks", 44)}</span>
           <div style="flex:1">
             <b>${role === "guest" ? "로그인하고 시작해요" : esc(S.name || who())}</b>
             <small>${role === "guest" ? "학부모·학생·교사로 나누어 쓸 수 있어요" : roleName(role) + " · " + gname(g) + " " + sem + "학기"}</small>
@@ -805,7 +820,7 @@
             <button class="v11-btn primary" style="height:34px;padding:0 10px;font-size:11.5px" data-v="kid-add">추가</button>
           </div>
           ${S.kids.map((k, i) => `<div class="v11-child ${i === S.active ? "on" : ""}" data-v="kid-pick" data-i="${i}">
-            <span>${CH.pose(i % 3 === 0 ? "seol_good" : i % 3 === 1 ? "yul_best" : "seol_love", 30)}</span>
+            <span>${CH.pose(i % 3 === 0 ? "him_good" : i % 3 === 1 ? "baram_best" : "him_love", 30)}</span>
             <div style="flex:1"><b>${esc(k.name)}</b><small>${gname(k.grade)} · ${k.sem}학기</small></div>
             <button class="del" data-v="kid-del" data-i="${i}" aria-label="삭제">✕</button>
           </div>`).join("") || `<div class="v11-muted" style="margin-top:6px">아직 등록한 자녀가 없어요.</div>`}
@@ -857,7 +872,7 @@
     return `<div class="v11-bot" id="v11Bot">
       <button class="v11-bot-btn" data-v="tutor" aria-label="봇교사 열기">${CH.bot(30)}<span>봇교사</span></button>
       <div class="v11-bot-panel" hidden>
-        <div class="v11-bot-head"><span class="v11-bot-av">${CH.pose("seol_aha", 24)}</span><b>봇교사</b><span>학년·단원·개념·인물까지</span><button data-v="tutor-close" aria-label="닫기">✕</button></div>
+        <div class="v11-bot-head"><span class="v11-bot-av">${CH.pose("him_aha", 24)}</span><b>봇교사</b><span>학년·단원·개념·인물까지</span><button data-v="tutor-close" aria-label="닫기">✕</button></div>
         <div class="v11-bot-log" id="v11BotLog"></div>
         <div class="v11-bot-chips">
           ${["중1 수학", "중1 1단원 핵심요약", "분수의 나눗셈", "광합성", "세종대왕", "내 진도 어때?"].map((x) => `<button data-v="tutor-q" data-q="${esc(x)}">${esc(x)}</button>`).join("")}
@@ -1085,8 +1100,8 @@
       } else { G.i++; G.revealed = false; G.picked = null; G.left = 15; tickTimer(); render(); }
       return;
     }
-    if (act === "g-again") { G = { setup: G && G.result ? G.setup : (G.setup || { si: 0, unit: "all", char: "yul" }), state: "setup" }; startGame(); return; }
-    if (act === "g-setup") { stopTimer(); G = { state: "setup", setup: (G && G.setup) || { si: 0, unit: "all", char: "yul" } }; render(); return; }
+    if (act === "g-again") { G = { setup: G && G.result ? G.setup : (G.setup || { si: 0, unit: "all", char: "baram" }), state: "setup" }; startGame(); return; }
+    if (act === "g-setup") { stopTimer(); G = { state: "setup", setup: (G && G.setup) || { si: 0, unit: "all", char: "baram" } }; render(); return; }
 
     /* 뉴스 */
     if (act === "news-tab") { G = G || {}; G.newsTab = t.dataset.t; render(); return; }
@@ -1150,7 +1165,7 @@
     const log = document.getElementById("v11BotLog");
     if (log && !log.dataset.init) {
       log.dataset.init = "1";
-      addBot(`<b>안녕하세요, 봇교사 존이에요!</b><br>학년·단원·개념은 물론 인물·역사·과학 상식까지 찾아 답해 드려요.<br>예: “중1의 1단원 핵심요약”, “중1 수학”, “광합성”, “세종대왕”`, false);
+      addBot(`<b>안녕하세요, 삼둥 봇교사예요!</b><br>학년·단원·개념은 물론 인물·역사·과학 상식까지 찾아 답해 드려요.<br>예: “중1의 1단원 핵심요약”, “중1 수학”, “광합성”, “세종대왕”`, false);
     }
     const i = document.getElementById("v11BotInput"); if (i) i.focus();
   }
