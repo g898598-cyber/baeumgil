@@ -19,7 +19,6 @@
     { id: "science", n: "과학", ic: "🔬", d: "세상이 움직이는 원리", c: "#2F6D6A" },
     { id: "human", n: "인문·철학", ic: "💭", d: "어떻게 살 것인가", c: "#5E7186" },
     { id: "essay", n: "시·수필", ic: "🖋", d: "마음을 옮겨 적은 글", c: "#C77B87" },
-    { id: "english", n: "영어 원서", ic: "🔤", d: "원문과 함께 읽는 책", c: "#3B3F72" },
     { id: "school", n: "교과 필독서", ic: "📘", d: "수업과 이어지는 책", c: "#C9A227" }
   ];
   O.BANDS = [
@@ -98,10 +97,10 @@
   }
   function go(h) { window.location.hash = h; }
 
-  function head(title, sub) {
-    return `<div class="lb-pagehead">
-      <a class="lb-back" href="#/v/library" aria-label="도서관으로">‹</a>
-      <div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ""}</div>
+  function subhead(sub, ch) {
+    return `<div class="lb-sub">
+      <p>${esc(sub)}</p>
+      ${ch ? `<img class="lb-ch" src="assets/images/lib/${ch}.png" alt="">` : ""}
     </div>`;
   }
 
@@ -152,12 +151,14 @@
       </div>
 
       <section class="lb-sec">
-        <div class="lb-h"><h2>갈래로 찾기</h2><small>12갈래</small></div>
+        <div class="lb-h"><h2>갈래로 찾기</h2><small>${O.CATS.length}갈래</small></div>
         <div class="lb-cats">
           ${O.CATS.map((c) => `<a class="lb-cat" href="#/v/library?cat=${c.id}${band !== "all" ? "&g=" + band : ""}" style="--cc:${c.c}">
             <i>${c.ic}</i><b>${c.n}</b><small>${O.countOf(c.id)}권</small></a>`).join("")}
         </div>
       </section>
+
+      ${band !== "all" ? bandSec(band, q.get("all") === "1") : ""}
 
       <section class="lb-sec">
         <div class="lb-h"><h2>추천 도서</h2><small>오늘의 ${rec.length}권</small></div>
@@ -192,6 +193,16 @@
     `, { tab: "home", back: true, title: "도서관" });
   }
 
+  function bandSec(band) {
+    const all = !!(arguments[1]);
+    const list = O.BOOKS.filter((b) => b.g.indexOf(band) >= 0);
+    return `<section class="lb-sec">
+      <div class="lb-h"><h2>${O.bandName(band)} 추천 책</h2><small>${list.length}권</small></div>
+      ${list.length ? grid(all ? list : list.slice(0, 9)) : `<div class="lb-empty"><b>이 학년에 맞는 책이 아직 없어요</b><p>다른 학년을 골라 보세요.</p></div>`}
+      ${!all && list.length > 9 ? `<a class="lb-more" href="#/v/library?g=${band}&all=1">전체 ${list.length}권 보기 ›</a>` : ""}
+    </section>`;
+  }
+
   /* 오늘의 추천: 날짜에 따라 갈래를 돌아가며 고름 */
   function recommend(n) {
     if (!O.BOOKS.length) return [];
@@ -217,7 +228,7 @@
     let list = O.BOOKS.filter((b) => b.cat === cat.id);
     if (band !== "all") list = list.filter((b) => b.g.indexOf(band) >= 0);
     return shell(`
-      ${head(cat.n, cat.d + " · " + list.length + "권")}
+      ${subhead(cat.d + " · " + list.length + "권", "girl-study")}
       <div class="lb-bands sticky">
         ${O.BANDS.map((x) => `<button class="${band === x.id ? "on" : ""}" data-lib="band" data-g="${x.id}" data-cat="${cat.id}">${x.n}</button>`).join("")}
       </div>
@@ -237,7 +248,7 @@
     });
     if (band !== "all") list = list.filter((b) => b.g.indexOf(band) >= 0);
     return shell(`
-      ${head("검색", term ? `"${term}" 결과 ${list.length}권` : "제목 · 작가 · 주제어로 찾기")}
+      ${subhead(term ? `"${term}" 결과 ${list.length}권` : "제목 · 작가 · 주제어로 찾기", "girl-idea")}
       <form class="lb-search" data-lib="search-form" role="search">
         <span aria-hidden="true">🔍</span>
         <input type="search" data-lib="q" name="q" value="${esc(term)}" placeholder="책 제목이나 작가" aria-label="책 검색">
@@ -255,7 +266,7 @@
   function paintShelf() {
     const list = S.shelf.map((x) => ({ b: O.byId(x.id), x: x })).filter((o) => o.b);
     return shell(`
-      ${head("나의 책장", list.length + "권")}
+      ${subhead("내가 담은 책 " + list.length + "권", "trio-cheer")}
       ${list.length ? `<div class="lb-grid3">${list.map(({ b, x }) => {
       const pct = Math.round(((Math.min(markOf(b.id) ? markOf(b.id).i + 1 : 0, b.plot.length)) / Math.max(1, b.plot.length)) * 100);
       return coverCard(b, { progress: x.st === "done" ? 100 : pct });
@@ -267,7 +278,7 @@
   function paintFav() {
     const list = S.fav.map((id) => O.byId(id)).filter(Boolean);
     return shell(`
-      ${head("즐겨찾기", list.length + "권")}
+      ${subhead("마음에 든 책 " + list.length + "권", "girl-love")}
       ${list.length ? grid(list) : `<div class="lb-empty"><img class="lb-ch sm" src="assets/images/lib/girl-love.png" alt=""><b>아직 즐겨찾기한 책이 없어요</b><p>책 상세 화면의 ♥ 를 누르면 모입니다.</p><a class="lb-btn" href="#/v/library">도서관으로</a></div>`}
     `, { tab: "home", back: true, title: "즐겨찾기" });
   }
@@ -275,7 +286,7 @@
   function paintLog() {
     const logs = S.log.slice().sort((a, b) => (a.at < b.at ? 1 : -1));
     return shell(`
-      ${head("독서 기록", logs.length + "편의 기록")}
+      ${subhead("내가 남긴 기록 " + logs.length + "편", "girl-thanks")}
       ${logs.length ? `<div class="lb-logs">${logs.map((l) => {
       const b = O.byId(l.id); if (!b) return "";
       const stars = "★★★★★".slice(0, l.rating || 0) + "☆☆☆☆☆".slice(0, 5 - (l.rating || 0));

@@ -53,6 +53,8 @@
   }
 
   window.OLV11 = {
+    shell: shell,
+    rerender: function () { render(); },
     render(name, parts, q) {
       const p = (parts || []).map(String);
       if (name === "v") return paintV(["v"].concat(p), q);
@@ -73,6 +75,9 @@
     if (a === "unit") return paintUnit(p[2], p[3] || "text", q);
     if (a === "game") return paintGame();
     if (a === "news") return paintNews();
+    if (a === "library" || a === "book") {
+      if (window.OLLIB && window.OLLIB.render && window.OLLIB.render(p, q)) return true;
+    }
     if (a === "library") return paintLibrary();
     if (a === "book") return paintReader(p[2], Number(p[3] || 0));
     if (a === "me") return paintMe(p[2] || "");
@@ -179,8 +184,8 @@
           <a class="v11-tool" href="${rec ? "#/v/unit/" + rec.id : "#/v/grade/" + g}"><b>📖</b>교재·개념</a>
           <a class="v11-tool" href="${rec ? "#/v/unit/" + rec.id + "/quiz" : "#/v/grade/" + g}"><b>✏️</b>문제</a>
           <a class="v11-tool acc" href="#/v/game"><b>🎮</b>학습게임<small>랭킹 도전</small></a>
-          <a class="v11-tool" href="#/v/library"><b>📚</b>도서관<small>한글·영어책</small></a>
-          <a class="v11-tool" href="#/v/library?lang=en"><b>🔤</b>영어책</a>
+          <a class="v11-tool" href="#/v/library"><b>📚</b>도서관<small>11갈래 66권</small></a>
+          <a class="v11-tool" href="#/english"><b>🔤</b>영어책</a>
           <a class="v11-tool" href="#/v/news"><b>📰</b>뉴스·핫이슈</a>
           <a class="v11-tool" href="#/roadmap"><b>🗓️</b>로드맵</a>
           <a class="v11-tool" href="https://samdungolbaek.blogspot.com/" target="_blank" rel="noopener"><b>✍️</b>블로그<small>개념정리 글</small></a>

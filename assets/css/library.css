@@ -114,6 +114,10 @@
 .lb-icon.on { color: #E0493B; border-color: #F3B9AC; background: #FDF0EE; }
 
 /* ---------- 페이지 머리 ---------- */
+.lb-sub { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; }
+.lb-sub p { flex: 1; min-width: 0; margin: 0; font-size: 12px; font-weight: 700; color: #4B5674; }
+.lb-sub .lb-ch { width: 46px; margin: -6px 0 -4px; }
+.lb-more { display: block; margin: 8px 0 0; text-align: center; font-size: 11.5px; font-weight: 800; color: #2B5CE6; }
 .lb-pagehead { display: flex; align-items: center; gap: 9px; margin: 2px 0 6px; }
 .lb-back {
   flex: none; width: 28px; height: 28px; border-radius: 9px; border: 1px solid #E3E8F4;
@@ -138,7 +142,7 @@
 
 .lb-figure { margin: 12px 0 0; }
 .lb-art-svg { display: block; width: 100%; height: auto; border-radius: 10px; }
-.lb-figure figcaption { margin-top: 4px; font-size: 10px; color: #8A93A8; text-align: right; }
+.lb-figure figcaption { margin-top: 4px; padding-right: 2px; font-size: 10px; line-height: 1.5; color: #8A93A8; text-align: right; word-break: keep-all; }
 
 .lb-p { margin: 0; font-size: 13px; line-height: 1.75; color: #2C364F; }
 

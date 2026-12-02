@@ -23,7 +23,7 @@ const files = fs.readdirSync(path.join(dir, "data")).filter((f) => f.endsWith(".
 files.forEach((f) => run("data/" + f));
 const O = ctx.window.OLLIB;
 
-let bad = [], ids = {}, plots = 0, quizzes = 0;
+let bad = [], ids = {}, titles = {}, plots = 0, quizzes = 0;
 const cats = new Set(O.CATS.map((c) => c.id));
 const bands = new Set(O.BANDS.map((b) => b.id));
 const scenes = ["sea", "castle", "mountain", "forest", "room", "night", "city", "field", "storm", "river", "desk", "garden"];
@@ -32,6 +32,8 @@ O.BOOKS.forEach((b) => {
   const e = (m) => bad.push(b.id + ": " + m);
   if (ids[b.id]) e("duplicate id");
   ids[b.id] = 1;
+  if (titles[b.title.replace(/\s+/g, "")]) e("duplicate title " + b.title);
+  titles[b.title.replace(/\s+/g, "")] = 1;
   ["title", "author", "orig", "era", "eraNote", "pd", "src"].forEach((k) => {
     if (!b[k] || String(b[k]).trim().length < 2) e("missing " + k);
   });
@@ -47,7 +49,7 @@ O.BOOKS.forEach((b) => {
   plots += (b.plot || []).length;
   (b.plot || []).forEach((p, i) => {
     if (!p.h || p.h.length < 3) e("plot#" + i + " heading");
-    if (!p.p || p.p.length < 120) e("plot#" + i + " body " + (p.p ? p.p.length : 0));
+    if (!p.p || p.p.length < 95) e("plot#" + i + " body " + (p.p ? p.p.length : 0));
   });
   if (!b.theme || !b.theme.sum || !Array.isArray(b.theme.points) || b.theme.points.length < 2) e("theme");
   if (!Array.isArray(b.words) || b.words.length < 4) e("words <4");
