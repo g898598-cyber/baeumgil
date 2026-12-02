@@ -357,8 +357,8 @@
   GAMES.maze = {
     hint: "방향 버튼이나 스와이프로 움직여 보물을 모으고 문에서 미션을 푸세요.",
     init(E) {
-      E.cols = 9; E.rows = 11;
-      E.cell = Math.floor(Math.min((E.w - 24) / E.cols, (E.h - 150) / E.rows));
+      E.cols = 9; E.rows = 15;
+      E.cell = Math.floor(Math.min((E.w - 24) / E.cols, (E.h - 158) / E.rows));
       E.ox = Math.round((E.w - E.cell * E.cols) / 2);
       E.oy = Math.round(74 + (E.h - 150 - E.cell * E.rows) / 2);
       E.grid = makeMaze(E.cols, E.rows);
@@ -486,10 +486,10 @@
       E.q = COOK_Q[Math.floor(Math.random() * COOK_Q.length)];
       const opts = shuffle([0, 1, 2]);
       E.cards = opts.map((oi, i) => ({
-        x: E.w / 2 + (i - 1) * 112 - 48, y: E.h - 210, w: 96, h: 74,
+        x: E.w / 2 + (i - 1) * 112 - 48, y: E.h - 268, w: 96, h: 74,
         label: E.q[1][oi], ok: oi === E.q[2], dx: 0, dy: 0, drag: false
       }));
-      E.pot = { x: E.w / 2, y: E.h - 78, r: 52 };
+      E.pot = { x: E.w / 2, y: E.h - 96, r: 56 };
       E.progress = 0; E.t = 0; E.steam = [];
       E.plate = [];
     },
@@ -519,13 +519,13 @@
     layout(E) {
       const opts = shuffle([0, 1, 2]);
       E.cards.forEach((c, i) => {
-        c.x = E.w / 2 + (i - 1) * 112 - 48; c.y = E.h - 210;
+        c.x = E.w / 2 + (i - 1) * 112 - 48; c.y = E.h - 268;
       });
     },
     next(E) {
       E.q = COOK_Q[Math.floor(Math.random() * COOK_Q.length)];
       const order = shuffle([0, 1, 2]);
-      E.cards.forEach((c, i) => { c.label = E.q[1][order[i]]; c.ok = order[i] === E.q[2]; c.x = E.w / 2 + (i - 1) * 112 - 48; c.y = E.h - 210; });
+      E.cards.forEach((c, i) => { c.label = E.q[1][order[i]]; c.ok = order[i] === E.q[2]; c.x = E.w / 2 + (i - 1) * 112 - 48; c.y = E.h - 268; });
     },
     draw(E) {
       const c = E.c;
@@ -536,6 +536,14 @@
       rr(c, 12, 12, E.w - 24, 64, 16, "#FFFFFF", "#F3D9C8");
       txt(c, "오늘의 요리 미션", 26, 34, { size: 12, color: "#B4632C" });
       txt(c, E.q[0], 26, 60, { size: 16, color: "#3A2A1E" });
+
+      /* 조리대 */
+      const counterY = Math.max(300, E.h - 402);
+      c.fillStyle = "#F4E2D2"; c.fillRect(0, counterY, E.w, E.h - counterY);
+      c.fillStyle = "#E7CDB6"; c.fillRect(0, counterY, E.w, 6);
+      txt(c, "삼둥이 주방", 22, counterY + 26, { size: 12, color: "#9A6A45" });
+      c.beginPath(); c.moveTo(18, counterY + 40); c.lineTo(E.w - 18, counterY + 40);
+      c.strokeStyle = "#E7CDB6"; c.lineWidth = 1; c.stroke();
 
       /* 냄비 */
       c.beginPath(); c.ellipse(E.pot.x, E.pot.y, E.pot.r, E.pot.r * 0.52, 0, 0, Math.PI * 2);
@@ -552,7 +560,7 @@
       });
       txt(c, `완성 ${E.progress} / 3   ❤ ${E.hearts}`, E.w / 2, 96, { size: 12, align: "center", color: "#8A6A55" });
       const im = img("trio_love");
-      if (im.complete && im.naturalWidth) c.drawImage(im, 18, E.h - 300, 64, 56);
+      if (im.complete && im.naturalWidth) c.drawImage(im, E.w - 96, counterY - 56, 64, 56);
     }
   };
 
@@ -576,12 +584,13 @@
       <div class="olg-foot"><span class="olg-hint">${def.hint}</span><span class="olg-life" id="olgLife"></span></div>`;
     document.body.appendChild(overlay);
     document.body.classList.add("olg-on");
+    if (id === "maze") bindPad(overlay);
 
     const canvas = overlay.querySelector("canvas");
     const stage = overlay.querySelector(".olg-stage");
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.min(stage.clientWidth || 390, 460);
-    const h = Math.max(360, stage.clientHeight || 560);
+    const h = Math.max(360, Math.min(stage.clientHeight || 560, window.innerHeight - 96));
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     canvas.width = Math.round(w * dpr);
@@ -622,7 +631,6 @@
 
     def.init(E);
     bindPointer(canvas);
-    if (id === "maze") bindPad(overlay);
     running = true; last = 0;
     raf = requestAnimationFrame(loop);
   }
