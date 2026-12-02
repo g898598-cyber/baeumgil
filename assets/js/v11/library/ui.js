@@ -77,8 +77,11 @@
   }
   function speak(text, btn) {
     stopSpeak();
-    if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
-      try { window.AndroidTTS.speak(text, "ko-KR"); speaking = btn; if (btn) btn.classList.add("on"); return true; } catch (e) { }
+    if (window.OLSAY) {
+      const ok = window.OLSAY.say(text, { rate: Number(S.rate) || 0.9 });
+      speaking = btn; if (btn) btn.classList.add("on");
+      if (btn) setTimeout(() => btn.classList.remove("on"), 1400);
+      return ok;
     }
     if (!("speechSynthesis" in window)) { ttsHint(); return false; }
     const synth = window.speechSynthesis;
@@ -204,7 +207,7 @@
       </section>
 
       <p class="lb-note">모든 책의 줄거리·삽화·표지는 삼둥올백이 직접 쓴 창작물이며, 원작이 퍼블릭 도메인(저작재산권 만료)인 작품만 수록했습니다. 책마다 저작권 상태와 출처를 상세 화면에 적어 두었습니다.</p>
-    `, { tab: "home", back: true, title: "도서관" });
+    `, { tab: "library", back: true, title: "도서관" });
   }
 
   function bandSec(band) {
@@ -248,7 +251,7 @@
       </div>
       ${list.length ? grid(list) : `<div class="lb-empty"><b>이 학년에 맞는 책이 아직 없어요</b><p>다른 학년을 골라 보세요.</p></div>`}
       <p class="lb-note">표지 아래 제목과 작가를 눌러도 같은 책으로 들어갑니다. 표지를 누르면 줄거리 화면으로 바로 갑니다.</p>
-    `, { tab: "home", back: true, title: cat.n });
+    `, { tab: "library", back: true, title: cat.n });
   }
 
   /* ---------------- 검색 ---------------- */

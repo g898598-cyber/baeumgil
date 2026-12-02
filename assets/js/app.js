@@ -1176,11 +1176,12 @@
 
   function speak(text) {
     try {
-      if (!("speechSynthesis" in window)) { toast("이 브라우저는 발음 재생을 지원하지 않습니다."); return; }
+      if (window.OLSAY) { window.OLSAY.say(text, { rate: 0.9 }); return; }
+      if (!("speechSynthesis" in window)) { toast("이 기기에서 음성을 찾지 못했어요. 설정에서 음성 합성(TTS)을 켜 주세요."); return; }
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "en-US";
-      u.rate = 0.85;
+      u.rate = 0.9;
       const v = window.speechSynthesis.getVoices().find((x) => /en[-_]/i.test(x.lang));
       if (v) u.voice = v;
       window.speechSynthesis.speak(u);

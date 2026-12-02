@@ -325,9 +325,15 @@
           <span class="rc-lx"><span>Lexile ${esc(b.lx)}</span><span>AR ${esc(b.ar)}</span><span>${b.s.length}문장</span></span>
         </div>
         <div class="sent-list" id="sentList">
-          <div style="display:flex;gap:8px;margin-bottom:6px">
+          <div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap">
             <button class="mini-btn" data-act="en-ko-all">한국어 뜻 모두 보기</button>
             <button class="mini-btn" data-act="en-read-all">전체 듣기 ${I.sound}</button>
+          </div>
+          <div class="tts-opts" data-first="${esc(b.s[0] || "")}">
+            <button data-act="en-tts-opt" data-mode="normal">${I.sound} 보통</button>
+            <button data-act="en-tts-opt" data-mode="slow">🐢 느리게</button>
+            <button data-act="en-tts-opt" data-mode="3">🔁 3회</button>
+            <button data-act="en-tts-opt" data-mode="5">🔁 5회</button>
           </div>
           ${b.s.map((s, i) => `<div class="sent">
             <span class="sn">${i + 1}</span>
@@ -480,6 +486,15 @@
       return true;
     },
     "en-tts": (t) => { OL.speak(t.dataset.text || ""); return true; },
+    "en-tts-opt": (t) => {
+      const box = t.closest(".tts-opts");
+      const text = (window.OLSAY && window.OLSAY.last && window.OLSAY.last()) || (box ? box.dataset.first : "") || "";
+      if (!text) { OL.toast("먼저 문장의 발음 버튼을 눌러 주세요"); return true; }
+      const mode = t.dataset.mode;
+      if (window.OLSAY) window.OLSAY.say(text, { slow: mode === "slow", repeat: mode === "3" ? 3 : mode === "5" ? 5 : 1 });
+      else OL.speak(text);
+      return true;
+    },
     "en-read-all": () => {
       const list = document.getElementById("sentList");
       if (!list) return true;

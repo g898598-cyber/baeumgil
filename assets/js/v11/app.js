@@ -43,6 +43,38 @@
     } catch (e) { return JSON.parse(JSON.stringify(DEF)); }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+
+  /* ---------------- 오늘의 학습 · XP · 연속 학습 ---------------- */
+  function dayKey(d) {
+    const x = d || new Date();
+    return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+  }
+  function todayInfo() {
+    const t = dayKey();
+    if (!S.today || S.today.d !== t) S.today = { d: t, units: [] };
+    if (!Array.isArray(S.today.units)) S.today.units = [];
+    return { units: S.today.units.length, list: S.today.units, target: 3 };
+  }
+  function streakCount() {
+    if (!S.streak || !S.streak.last) return 0;
+    const t = dayKey();
+    const y = dayKey(new Date(Date.now() - 86400000));
+    if (S.streak.last === t || S.streak.last === y) return S.streak.count || 0;
+    return 0;
+  }
+  function reward(points, unitId) {
+    S.xp = (S.xp || 0) + Math.max(0, Math.round(points || 0));
+    const t = dayKey();
+    const y = dayKey(new Date(Date.now() - 86400000));
+    S.streak = S.streak || { last: "", count: 0 };
+    if (S.streak.last !== t) {
+      S.streak.count = S.streak.last === y ? (S.streak.count || 0) + 1 : 1;
+      S.streak.last = t;
+    }
+    const info = todayInfo();
+    if (unitId && info.list.indexOf(unitId) < 0) info.list.push(unitId);
+    save();
+  }
   function me() {
     if (S.role === "parent" && S.kids.length) return S.kids[S.active] || S.kids[0];
     return { name: S.name || "", grade: S.grade, sem: S.sem };
@@ -70,6 +102,9 @@
   window.OLV11 = {
     shell: shell,
     rerender: function () { render(); },
+    addReward: function (points, id) { reward(points || 0, null); try { if (window.OLV11.toast) window.OLV11.toast("+" + Math.round(points || 0) + " XP"); } catch (e) { } },
+    back: olback,
+    toast: toast,
     render(name, parts, q) {
       const p = (parts || []).map(String);
       if (name === "v") return paintV(["v"].concat(p), q);
@@ -104,16 +139,17 @@
   function nav(active) {
     const items = [
       ["home", "홈", "⌂", "#/v/home"],
-      ["grade", "학습", "▤", "#/v/grade/" + me().grade],
+      ["grade", "공부", "▤", "#/v/grade/" + me().grade],
       ["game", "게임", "🎮", "#/v/game"],
-      ["news", "뉴스", "◷", "#/v/news"],
-      ["me", "MY", "☺", "#/v/me"]
+      ["library", "도서관", "📚", "#/v/library"],
+      ["me", "내 정보", "☺", "#/v/me"]
     ];
     return `<nav class="v11-tabs" aria-label="주요 메뉴">${items.map(([k, n, ic, href]) =>
       `<a href="${href}" ${active === k ? 'aria-current="true"' : ""}><b>${ic}</b><span>${n}</span></a>`).join("")}</nav>`;
   }
   function top(opts) {
     const o = opts || {};
+    if (o.bare) return "";
     return `<header class="v11-top">
       ${o.back ? `<button class="v11-back" data-v="back" aria-label="뒤로">‹</button>` : `<a class="v11-logo" href="#/v/home"><i>백</i>삼둥올백</a>`}
       ${o.back ? `<div class="v11-logo" style="font-size:13.5px">${esc(o.title || "")}</div>` : ""}
@@ -131,7 +167,12 @@
     host.innerHTML = "";
     host.appendChild(root);
     host.className = "v11-host";
-    window.scrollTo(0, 0);
+    const key = location.hash || "#/v/home";
+    const goingBack = Date.now() - lastBack < 600;
+    const y = goingBack ? (scrollMap[key] || 0) : 0;
+    restoring = true;
+    window.scrollTo(0, y);
+    setTimeout(function () { window.scrollTo(0, y); restoring = false; }, 0);
     if (o.after) setTimeout(o.after, 30);
     return true;
   }
@@ -166,87 +207,108 @@
     return all.slice(0, 3).concat(mine && all.indexOf(mine) > 2 ? [mine] : []);
   }
 
+  const SUB_ICON = { "국어": "📖", "수학": "➗", "영어": "🔤", "과학": "🔬", "사회": "🌏", "도덕": "🤝", "역사": "🏛️", "음악": "🎵", "미술": "🎨", "체육": "⚽", "통합교과": "🧩", "한글": "가", "수·연산": "➗", "영어(파닉스)": "🔤", "영어(기초)": "🔤", "영어(심화)": "🔤", "동화·독서": "📚" };
   function paintHome() {
     const g = me().grade, sem = me().sem || 1;
     const rec = recUnit();
-    const items = NEWS.news.slice(0, 3);
-    const issues = NEWS.issues.slice(0, 3);
-    const ranks = rankList();
+    const subs = C.subjects(g).slice(0, 5);
+    const t = todayInfo();
+    const xp = S.xp || 0;
+    const streak = streakCount();
+    const pct = Math.min(100, Math.round((t.units / t.target) * 100));
+    const startAt = rec ? "#/v/unit/" + rec.id : "#/v/grade/" + g;
+    const tiles = subs.map((sb, i) => `<a class="h2-tile" href="#/v/grade/${g}/${i}"><b>${SUB_ICON[sb.n] || "📘"}</b><span>${esc(sb.n)}</span></a>`).join("")
+      + `<a class="h2-tile" href="#/v/library"><b>📚</b><span>도서관</span></a>
+         <a class="h2-tile" href="#/print"><b>🖨️</b><span>학습지</span></a>
+         <button class="h2-tile" data-v="tutor"><b>🤖</b><span>AI 선생님</span></button>`;
     const body = `
-      <section class="v11-hero">
-        <div class="row">
-          <div style="flex:1;min-width:0">
-            <h1>${S.role === "guest" ? "오늘도 한 단원!" : esc(who()) + " 님, 오늘도 한 단원!"}</h1>
-            <p>${esc(gname(g))} · ${sem}학기 · ${esc(C.subjects(g)[0] ? C.subjects(g)[0].n : "")}부터 차근차근</p>
+      <div class="h2-home">
+        <div class="h2-top">
+          <div class="h2-brand"><i>백</i>삼둥올백</div>
+          <div class="h2-stats">
+            <span class="h2-stat">🔥 <b>${streak}</b>일</span>
+            <span class="h2-stat">⭐ <b>${xp.toLocaleString()}</b> XP</span>
+            <a class="h2-me" href="#/v/me">${S.role === "guest" ? "로그인" : esc(who())}</a>
           </div>
         </div>
-        <div class="chars">${CH.pose("trio_cheer", 118)}</div>
-        <a class="go" href="#/v/grade/${g}">${sem}학기 단원 열기 ›</a>
-      </section>
 
-      <div class="v11-sec">
-        <div class="v11-grades">
-          ${[["kids", "유치"], ["elem", "초등"], ["mid", "중등"], ["high", "고등"]].map(([c, n]) => {
-            const gs = C.courseGrades(c);
-            const target = gs.find((x) => x.id === g) || gs[0];
-            return `<a class="v11-grade ${C.grade(g).c === c ? "is-on" : ""}" href="#/v/grade/${target.id}"><b>${n}</b><small>${C.grade(g).c === c ? gname(g) : (c === "elem" ? "1~6학년" : c === "mid" ? "1~3학년" : c === "high" ? "1~3학년" : "5~7세")}</small></a>`;
-          }).join("")}
-        </div>
-      </div>
+        <section class="h2-today">
+          <div class="eyebrow">오늘도 올백 도전!</div>
+          <h1>${t.units >= t.target ? "오늘 목표를 채웠어요!" : (esc(who()) + " 님, " + esc(gname(g)) + " 공부 시작!")}</h1>
+          <p>${esc(gname(g))} · ${sem}학기 · 오늘 ${t.units}단원 완료</p>
+          <img class="h2-char" src="assets/images/v11/trio_cheer.png" alt="">
+          <div class="h2-bar"><i style="width:${Math.max(6, pct)}%"></i></div>
+          <div class="meta">오늘의 학습 진행률 ${pct}% · 목표 ${t.target}단원</div>
+          <a class="h2-cta" href="${startAt}">${t.units ? "이어서 공부하기" : "공부 시작하기"} ›</a>
+        </section>
 
-      <div class="v11-sec">
-        <div class="v11-tools">
-          <a class="v11-tool" href="${rec ? "#/v/unit/" + rec.id : "#/v/grade/" + g}"><b>📖</b>교재·개념</a>
-          <a class="v11-tool" href="${rec ? "#/v/unit/" + rec.id + "/quiz" : "#/v/grade/" + g}"><b>✏️</b>문제</a>
-          <a class="v11-tool acc" href="#/v/game"><b>🎮</b>학습게임<small>랭킹 도전</small></a>
-          <a class="v11-tool" href="#/v/library"><b>📚</b>도서관<small>11갈래 66권</small></a>
-          <a class="v11-tool" href="#/english"><b>🔤</b>영어책</a>
-          <a class="v11-tool" href="#/v/news"><b>📰</b>뉴스·핫이슈</a>
-          <a class="v11-tool" href="#/roadmap"><b>🗓️</b>로드맵</a>
-          <a class="v11-tool" href="https://samdungolbaek.blogspot.com/" target="_blank" rel="noopener"><b>✍️</b>블로그<small>개념정리 글</small></a>
-        </div>
-      </div>
+        <section class="h2-sec">
+          <div class="h2-sec-head"><h2>무엇을 공부할까요?</h2><a href="#/v/grade/${g}">전체 ›</a></div>
+          <div class="h2-grid">${tiles}</div>
+        </section>
 
-      ${rec ? `<div class="v11-sec">
-        <div class="v11-h"><h2>오늘의 추천 단원</h2><small>${sem}학기</small></div>
-        <div class="v11-card v11-today">
-          ${CH.pose("him_good", 46)}
-          <div class="t"><b>${esc(rec.t)}</b><small>${esc(rec.sname)} · ${esc(rec.k)}</small></div>
-          <button class="go" data-v="unit-open" data-id="${rec.id}">공부하기</button>
-        </div>
-      </div>` : ""}
+        <a class="h2-banner" href="#/v/game">
+          <span style="font-size:24px">🎮</span>
+          <span><b>게임으로 공부하자!</b><small>5종 미니게임 · 최고기록 저장</small></span
+          ><span class="go">게임랜드 입장 →</span>
+        </a>
 
-      <div class="v11-sec">
-        <div class="v11-h"><h2>학습게임 랭킹</h2><a class="more" href="#/v/game">게임하기 ›</a></div>
-        <div class="v11-card">
-          <div class="v11-rank">
-            ${ranks.map((r, i) => `<div class="v11-rank-row ${r.me ? "me" : ""}">
-              <span class="v11-rank-no ${i === 0 ? "n1" : i === 1 ? "n2" : i === 2 ? "n3" : ""}">${i + 1}</span>
-              <b>${esc(r.n)}</b>${r.me ? '<span class="v11-pill gold">내 기록</span>' : ""}
-              <span class="sc">${r.s.toLocaleString()}점</span></div>`).join("")}
+        <section class="h2-sec">
+          <div class="h2-sec-head"><h2>추천 학습 콘텐츠</h2></div>
+          <div class="h2-cards">
+            <a class="h2-card" href="#/english">
+              <span class="tag">AI 영어책</span>
+              <b>오늘의 영어책 읽기</b>
+              <small>문장별 발음 듣기 · 단어 4개</small>
+            </a>
+            <a class="h2-card" href="#/print">
+              <span class="tag">오늘의 학습지</span>
+              <b>A4 학습지 출력</b>
+              <small>단원별 문제 · 개념 정리</small>
+            </a>
           </div>
-          <div class="v11-muted" style="margin-top:6px">문제를 맞히면 점수가 쌓이고, 1~3등 자리가 바뀝니다.</div>
-        </div>
-      </div>
+        </section>
 
-      <div class="v11-sec">
-        <div class="v11-h"><h2>뉴스 · 핫이슈</h2><a class="more" href="#/v/news">더보기 ›</a></div>
-        <div class="v11-news">
-          ${items.map((n) => `<a class="v11-news-item" href="${n.url}" target="_blank" rel="noopener">
-            <span class="tag">뉴스</span><div style="flex:1;min-width:0"><b>${esc(n.title)}</b><small>${esc(n.src)} · ${esc(n.date)}</small></div><span class="ext">↗</span></a>`).join("")}
-          ${issues.slice(0, 2).map((n) => `<a class="v11-news-item" href="${n.url}" target="_blank" rel="noopener">
-            <span class="tag" style="background:#FFF1E6;color:#B4530A">이슈</span><div style="flex:1;min-width:0"><b>${esc(n.title)}</b><small>${esc(n.src)} · ${esc(n.date)}</small></div><span class="ext">↗</span></a>`).join("")}
-        </div>
-      </div>
+        ${rec ? `<section class="h2-sec">
+          <div class="h2-sec-head"><h2>이어서 배울 단원</h2><a href="#/v/grade/${g}">단원 목록 ›</a></div>
+          <div class="v11-card v11-today">
+            ${CH.pose("him_good", 46)}
+            <div class="t"><b>${esc(rec.t)}</b><small>${esc(rec.sname)} · ${esc(rec.k)}</small></div>
+            <button class="go" data-v="unit-open" data-id="${rec.id}">공부하기</button>
+          </div>
+        </section>` : ""}
 
-      <div class="v11-sec">
-        <div class="v11-card" style="display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#FFF7E8,#FFFDF6);border-color:#F3E2BC">
-          <div style="flex:1"><b style="font-size:13px">삼둥올백 블로그</b>
-            <div class="v11-muted" style="margin-top:2px">학년별 개념정리와 학습법을 글로 정리했어요.</div></div>
-          <a class="v11-btn primary" style="height:32px;padding:0 11px;font-size:11.5px" href="https://samdungolbaek.blogspot.com/" target="_blank" rel="noopener">블로그 열기</a>
-        </div>
+        <section class="h2-sec">
+          <div class="h2-sec-head"><h2>학습게임 랭킹</h2><a href="#/v/game">게임하기 ›</a></div>
+          <div class="v11-card">
+            <div class="v11-rank">
+              ${rankList().map((r, i) => `<div class="v11-rank-row ${r.me ? "me" : ""}">
+                <span class="v11-rank-no ${i === 0 ? "n1" : i === 1 ? "n2" : i === 2 ? "n3" : ""}">${i + 1}</span>
+                <b>${esc(r.n)}</b>${r.me ? '<span class="v11-pill gold">내 기록</span>' : ""}
+                <span class="sc">${r.s.toLocaleString()}점</span></div>`).join("")}
+            </div>
+          </div>
+        </section>
+
+        <section class="h2-sec">
+          <div class="h2-sec-head"><h2>공부 도구 · 소식</h2><a href="#/v/news">뉴스 ›</a></div>
+          <div class="h2-links">
+            <a href="https://samdungolbaek.blogspot.com/" target="_blank" rel="noopener">✍️ 개념정리 블로그</a>
+            <a href="${startAt}">✏️ 문제풀이</a>
+            <a href="#/english">🔤 영어도서관</a>
+            <a href="#/roadmap">🗓️ 학습 로드맵</a>
+            <a href="#/v/news">📰 뉴스·핫이슈</a>
+            <a href="#/v/search">🔎 검색</a>
+          </div>
+        </section>
+
+        <div class="v11-sec"><div class="v11-card" style="display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#F1F8F3,#FBFEFC);border-color:#CDE7D7">
+          <div style="flex:1"><b style="font-size:13.5px">삼둥 봇교사에게 물어보세요</b>
+            <div class="v11-muted" style="margin-top:2px">학년·단원·개념·인물까지 찾아 답해 드려요.</div></div>
+          <button class="v11-btn primary" style="height:40px;padding:0 14px;font-size:13px" data-v="tutor">물어보기</button>
+        </div></div>
       </div>`;
-    return shell(body, { tab: "home" });
+    return shell(body, { tab: "home", bare: true });
   }
 
   /* ---------------- 학년 · 학기 · 단원 ---------------- */
@@ -444,8 +506,9 @@
     const z = QZ;
     if (z.done) {
       const ok = z.items.reduce((n, it, i) => n + (z.picks[i] === it.a ? 1 : 0), 0);
-      if (!S.recent.includes(u.id)) S.recent.push(u.id);
-      save();
+      const first = !S.recent.includes(u.id);
+      if (first) S.recent.push(u.id);
+      if (first) reward(10 + ok * 2, u.id); else save();
       return `<div class="v11-card v11-score">
         <div class="v11-muted">${esc(u.t)} · ${lvName(lv)} 20문항</div>
         <div class="big">${ok} / 20</div>
@@ -517,7 +580,24 @@
     G = { setup: sel, state: "setup" };
     const units = C.units(g, sel.si);
     const ranks = rankData();
+    const land = (window.OLGAMES && window.OLGAMES.list) ? window.OLGAMES.list() : [];
+    const landHTML = land.length ? `
+      <section class="v11-sec">
+        <div class="gl-hero">
+          <div><h2>게임랜드</h2><p>직접 조작하는 게임 5종 · 점수와 최고기록 저장</p></div>
+          <img src="assets/images/v11/trio_cheer.png" alt="">
+        </div>
+        <div class="gl-list">
+          ${land.map((x) => `<div class="gl-item">
+            <span class="gl-thumb" style="background:${x.bg}"><img src="assets/images/v11/${x.ch}.png" alt=""></span>
+            <div><b>${esc(x.name)}</b><small>${esc(x.sub)}</small>${x.best ? `<div class="best">최고 ${x.best}점</div>` : ""}</div>
+            <button class="gl-play" data-olg="play" data-id="${x.id}">플레이</button>
+          </div>`).join("")}
+        </div>
+      </section>` : "";
     const body = `
+      ${landHTML}
+      <div class="v11-sec"><div class="v11-h"><h2>문제 배틀</h2><small>10문제 · 콤보</small></div></div>
       <section class="v11-game-hero">
         <h2>학습게임 · 삼둥 배틀</h2>
         <p>${esc(gname(g))} 문제를 맞히며 보스를 물리쳐요</p>
@@ -1094,7 +1174,7 @@
         S.game = S.game || {}; S.game.best = Math.max(S.game.best || 0, r.score); S.game.plays = (S.game.plays || 0) + 1;
         const cu = C.unit(G.setup.unit); S.game.bestUnit = cu ? cu.t : gname(me().grade) + " 전체";
         S.recent = S.recent || []; if (cu && !S.recent.includes(cu.id)) S.recent.push(cu.id);
-        save();
+        reward(Math.round(r.score / 10), cu ? cu.id : null);
         G = { state: "result", result: r };
         render();
       } else { G.i++; G.revealed = false; G.picked = null; G.left = 15; tickTimer(); render(); }
@@ -1170,6 +1250,58 @@
     const i = document.getElementById("v11BotInput"); if (i) i.focus();
   }
   function closeBot() { const p = document.querySelector(".v11-bot-panel"); if (p) p.hidden = true; }
+
+  /* ---------------- 토스트 ---------------- */
+  let toastT = null;
+  function toast(msg) {
+    const old = document.querySelector(".v11-toast"); if (old) old.remove();
+    clearTimeout(toastT);
+    const el = document.createElement("div");
+    el.className = "v11-toast"; el.setAttribute("role", "status"); el.textContent = msg;
+    document.body.appendChild(el);
+    toastT = setTimeout(function () { el.remove(); }, 2200);
+  }
+
+  /* ---------------- 화면별 스크롤 기억 ---------------- */
+  const SCROLL_KEY = "olbaek.v11.scroll";
+  let scrollMap = {};
+  try { scrollMap = JSON.parse(sessionStorage.getItem(SCROLL_KEY) || "{}") || {}; } catch (e) { scrollMap = {}; }
+  let restoring = false;
+  let saveT = null;
+  let lastBack = 0;
+  window.addEventListener("scroll", function () {
+    if (restoring) return;
+    clearTimeout(saveT);
+    saveT = setTimeout(function () {
+      try {
+        scrollMap[location.hash || "#/v/home"] = window.scrollY;
+        sessionStorage.setItem(SCROLL_KEY, JSON.stringify(scrollMap));
+      } catch (e) { }
+    }, 120);
+  }, { passive: true });
+  window.addEventListener("popstate", function () { lastBack = Date.now(); });
+
+  /* ---------------- 안드로이드 시스템 뒤로가기 ---------------- */
+  function olback() {
+    try {
+      if (window.OLGAMES && document.querySelector(".olg-wrap")) { window.OLGAMES.close(); return "handled"; }
+      const bot = document.querySelector(".v11-bot-panel:not([hidden])");
+      if (bot) { bot.hidden = true; return "handled"; }
+      const sheet = document.querySelector(".sheet-backdrop");
+      if (sheet) { sheet.remove(); return "handled"; }
+      const tutor = document.querySelector(".tutor-backdrop");
+      if (tutor) { tutor.remove(); return "handled"; }
+      const h = location.hash || "#/v/home";
+      const isHome = h === "" || h === "#" || h === "#/" || h === "#/home" || h === "#/v/home";
+      if (!isHome) {
+        if (history.length > 1) history.back();
+        else location.hash = "#/v/home";
+        return "handled";
+      }
+      return "exit";
+    } catch (e) { return "exit"; }
+  }
+  window.OLBack = olback;
 
   /* 라우터 연결 */
   function render() { if (window.OLRender) window.OLRender(); }

@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v26";
+const CACHE = "samdung-olbaek-v28";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -9,15 +9,15 @@ const ASSETS = [
   "./assets/js/v11/curriculum.js?v=20261202-5", "./assets/js/v11/mathgen.js?v=20261202-2",
   "./assets/js/v11/content.js?v=20261202-2", "./assets/js/v11/characters.js?v=20261202-5",
   "./assets/js/v11/news-data.js?v=20261202-2", "./assets/js/v11/books-data.js?v=20261202-2",
-  "./assets/js/v11/app.js?v=20261202-5",
+  "./assets/js/v11/app.js?v=20261202-7", "./assets/js/v11/games.js?v=20261202-7", "./assets/js/v11/speech.js?v=20261202-7",
   "./assets/js/data.js?v=20261202-1", "./assets/js/quiz.js?v=20261202-1", "./assets/js/tutor.js?v=20261202-1", "./assets/js/app.js?v=20261202-5",
   "./assets/js/media.js?v=20261202-1", "./assets/js/prints2.js?v=20261202-1",
-  "./assets/js/home.js?v=20261202-1", "./assets/js/english.js?v=20261202-1",
+  "./assets/js/home.js?v=20261202-1", "./assets/js/english.js?v=20261202-7",
   "./assets/js/learn.js?v=20261202-1", "./assets/js/roadmap.js?v=20261202-1", "./assets/js/exam.js?v=20261202-1", "./assets/og-share.png?v=3",
   "./assets/images/study-mascots-v1.png", "./assets/images/study-icon-v1.png",
   "./assets/images/bot-teacher.png", "./assets/images/bot-teacher-round.png", "./assets/images/v11/trio_cheer.png", "./assets/images/v11/trio_love.png", "./assets/images/v11/baram_best.png", "./assets/images/v11/baram_wow.png", "./assets/images/v11/him_good.png", "./assets/images/v11/him_laugh.png", "./assets/images/v11/him_oh.png", "./assets/images/v11/him_best.png", "./assets/images/v11/him_eat.png", "./assets/images/v11/him_sleep.png", "./assets/images/v11/him_study.png", "./assets/images/v11/him_run.png", "./assets/images/v11/him_love.png", "./assets/images/v11/him_what.png", "./assets/images/v11/him_aha.png", "./assets/images/v11/him_cry.png", "./assets/images/v11/him_cheer.png", "./assets/images/v11/him_thanks.png", "./assets/images/v11/him_sorry.png", "./assets/images/v11/him_bye.png", "./assets/images/v11/him_song.png", "./assets/images/v11/him_rain.png", "./assets/images/v11/him_angry.png", "./assets/images/v11/him_puppy.png", "./assets/images/v11/him_idea.png",
   "./assets/audio/bgm-07-snowfall.mp3",
-  "./assets/css/library.css?v=20261202-3",
+  "./assets/css/library.css?v=20261202-3", "./assets/css/v11home.css?v=20261202-7",
   "./assets/js/v11/library/covers.js?v=20261202-3",
   "./assets/js/v11/library/ui.js?v=20261202-3",
   "./assets/js/v11/library/data/classic.js?v=20261202-3",

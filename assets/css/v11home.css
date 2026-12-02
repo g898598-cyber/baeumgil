@@ -1,0 +1,182 @@
+/* ==========================================================
+   삼둥올백 — 새 홈 · 게임랜드 스타일 (2026-12-02)
+   기준: 배경 #F7F8FA · 대표 #218C4B · 글씨 #171717
+   제목 22~26px · 본문 15~17px · 버튼 48px 이상 · 카드 16px · 여백 16px · 간격 12px
+   ========================================================== */
+.v11-host, .v11 { background: #F7F8FA; color: #171717; }
+
+.h2-home { padding-bottom: 10px; }
+.h2-top {
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 2px 10px;
+}
+.h2-brand { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+.h2-brand i {
+  display: inline-flex; width: 30px; height: 30px; border-radius: 9px;
+  background: #218C4B; color: #fff; font-style: normal; font-size: 14px; font-weight: 800;
+  align-items: center; justify-content: center;
+}
+.h2-stats { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.h2-me { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 15px; background: #FFFFFF; border: 1px solid #E6E8EC; font-size: 12.5px; color: #374151; text-decoration: none; }
+.h2-stat {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 30px; padding: 0 10px; border-radius: 15px;
+  background: #FFFFFF; border: 1px solid #E6E8EC; font-size: 12.5px; color: #4B5563;
+}
+.h2-stat b { color: #171717; font-size: 13px; }
+
+/* 오늘의 학습 카드 */
+.h2-today {
+  position: relative; overflow: hidden;
+  border-radius: 16px; padding: 16px;
+  background: linear-gradient(135deg, #1F8A4C 0%, #2BA45C 100%);
+  color: #fff; box-shadow: 0 6px 18px rgba(33,140,75,0.18);
+}
+.h2-today .eyebrow { font-size: 12.5px; font-weight: 700; color: #D8F3E2; }
+.h2-today h1 { margin: 6px 0 4px; max-width: 74%; font-size: 23px; line-height: 1.22; letter-spacing: -0.02em; font-weight: 800; }
+.h2-today p { margin: 0; max-width: 74%; font-size: 14px; color: #E4F6EA; }
+.h2-today .h2-char { position: absolute; right: 10px; top: 10px; width: 76px; opacity: .98; }
+.h2-bar { margin: 14px 0 6px; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.28); overflow: hidden; }
+.h2-bar i { display: block; height: 100%; border-radius: 4px; background: #FFD34D; transition: width .3s; }
+.h2-today .meta { font-size: 12.5px; color: #D8F3E2; }
+.v11 .h2-cta, .h2-today .h2-cta {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 12px; min-height: 48px; width: 100%;
+  border-radius: 12px; background: #FFFFFF; color: #176537;
+  font-size: 16px; font-weight: 800; text-decoration: none;
+  color: #176537 !important;
+}
+
+/* 8칸 그리드 */
+.h2-sec { margin-top: 16px; }
+.h2-sec-head { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; }
+.h2-sec-head h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.h2-sec-head a { margin-left: auto; font-size: 13px; color: #6B7280; text-decoration: none; }
+.h2-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.h2-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 76px; padding: 10px 4px;
+  border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEEF2;
+  text-decoration: none; color: #171717;
+}
+.h2-tile b { font-size: 22px; line-height: 1; }
+.h2-tile span { font-size: 13.5px; font-weight: 700; }
+.h2-tile:active { transform: scale(0.97); }
+
+/* 게임 배너 */
+.h2-banner {
+  display: flex; align-items: center; gap: 12px; margin-top: 12px;
+  padding: 14px 16px; border-radius: 16px; text-decoration: none;
+  background: linear-gradient(135deg, #FFF3D6, #FFE7B8);
+  border: 1px solid #F2D89A; color: #4A3400;
+}
+.h2-banner b { font-size: 16px; display: block; }
+.h2-banner small { font-size: 12.5px; color: #7A5B12; }
+.h2-banner .go { margin-left: auto; font-size: 13px; font-weight: 800; color: #8A5A00; white-space: nowrap; }
+
+/* 추천 콘텐츠 */
+.h2-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.h2-card {
+  display: block; padding: 14px; border-radius: 16px; background: #FFFFFF;
+  border: 1px solid #ECEEF2; text-decoration: none; color: #171717; min-height: 116px;
+}
+.h2-card .tag { font-size: 11.5px; font-weight: 800; color: #218C4B; }
+.h2-card b { display: block; margin-top: 6px; font-size: 15.5px; line-height: 1.3; }
+.h2-card small { display: block; margin-top: 4px; font-size: 12.5px; color: #6B7280; }
+
+/* 기존 기능 바로가기 */
+.h2-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.h2-links a {
+  min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center;
+  border-radius: 20px; background: #FFFFFF; border: 1px solid #E6E8EC;
+  font-size: 13.5px; color: #374151; text-decoration: none;
+}
+
+/* 하단 탭 (홈·공부·게임·도서관·내 정보) */
+.v11-tabs a span { font-size: 11.5px; }
+
+/* ---------------- 게임랜드 목록 ---------------- */
+.gl-hero {
+  display: flex; align-items: center; gap: 12px; padding: 16px;
+  border-radius: 16px; background: linear-gradient(135deg, #1F8A4C, #35B471); color: #fff;
+}
+.gl-hero h2 { margin: 0; font-size: 20px; font-weight: 800; }
+.gl-hero p { margin: 4px 0 0; font-size: 13px; color: #DDF6E6; }
+.gl-hero img { width: 74px; margin-left: auto; }
+.gl-list { display: grid; gap: 12px; margin-top: 12px; }
+.gl-item {
+  display: flex; align-items: center; gap: 12px; padding: 14px;
+  border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEEF2;
+}
+.gl-thumb {
+  width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  background: #F3F7F4; flex: 0 0 auto;
+}
+.gl-thumb img { width: 44px; }
+.gl-item b { font-size: 15.5px; display: block; }
+.gl-item small { font-size: 12.5px; color: #6B7280; }
+.gl-item .best { font-size: 12px; color: #B4530A; font-weight: 800; }
+.gl-play {
+  margin-left: auto; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px;
+  background: #218C4B; color: #fff; font-size: 14px; font-weight: 800; flex: 0 0 auto;
+}
+.gl-battle { margin-top: 14px; }
+
+/* ---------------- 게임 오버레이 ---------------- */
+body.olg-on { overflow: hidden; }
+.olg-wrap {
+  position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column;
+  background: #F7F8FA; padding-top: env(safe-area-inset-top);
+}
+.olg-head {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  background: #FFFFFF; border-bottom: 1px solid #ECEEF2;
+}
+.olg-x {
+  width: 36px; height: 36px; border-radius: 10px; border: 1px solid #E6E8EC;
+  background: #F7F8FA; font-size: 16px; color: #374151;
+}
+.olg-title { font-size: 16px; font-weight: 800; }
+.olg-nums { margin-left: auto; font-size: 12.5px; color: #6B7280; }
+.olg-nums #olgScore { font-size: 18px; font-weight: 800; color: #218C4B; margin-right: 2px; }
+.olg-nums small { font-size: 11.5px; color: #9CA3AF; }
+.olg-stage { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.olg-stage canvas { display: block; border-radius: 14px; background: #fff; touch-action: none; }
+.olg-foot {
+  display: flex; align-items: center; gap: 8px; padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+  background: #FFFFFF; border-top: 1px solid #ECEEF2; min-height: 46px;
+}
+.olg-hint { font-size: 12px; color: #6B7280; line-height: 1.35; }
+.olg-life { margin-left: auto; font-size: 12px; color: #D9463E; font-weight: 700; }
+.olg-pad { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 36px); gap: 4px; margin-left: auto; }
+.olg-pad button {
+  border: 1px solid #DCE5DF; background: #F3F7F4; border-radius: 9px; font-size: 14px; color: #20503A;
+}
+.olg-pad button[data-dir="up"] { grid-column: 2; grid-row: 1; }
+.olg-pad button[data-dir="left"] { grid-column: 1; grid-row: 2; }
+.olg-pad button[data-dir="down"] { grid-column: 2; grid-row: 2; }
+.olg-pad button[data-dir="right"] { grid-column: 3; grid-row: 2; }
+.olg-over {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(17,24,39,0.45); padding: 20px;
+}
+.olg-card {
+  width: 100%; max-width: 320px; background: #fff; border-radius: 18px; padding: 20px;
+  text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+}
+.olg-card img { width: 92px; }
+.olg-card h3 { margin: 8px 0 4px; font-size: 19px; }
+.olg-card p { margin: 0 0 14px; font-size: 14px; color: #4B5563; }
+.olg-acts { display: flex; gap: 8px; }
+.olg-acts button {
+  flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid #E6E8EC;
+  background: #F7F8FA; font-size: 15px; font-weight: 700; color: #374151;
+}
+.olg-acts button.primary { background: #218C4B; border-color: #218C4B; color: #fff; }
+
+/* 영어책 발음 속도·반복 버튼 */
+.tts-opts { display: flex; gap: 6px; margin: 2px 0 8px; flex-wrap: wrap; }
+.tts-opts button {
+  min-height: 34px; padding: 0 10px; border-radius: 17px; border: 1px solid #D7E6DC;
+  background: #F3F9F5; color: #1E6B45; font-size: 12.5px; font-weight: 700;
+}
