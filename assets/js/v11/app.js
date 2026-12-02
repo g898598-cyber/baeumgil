@@ -857,7 +857,7 @@
     return `<div class="v11-bot" id="v11Bot">
       <button class="v11-bot-btn" data-v="tutor" aria-label="봇교사 열기">${CH.bot(30)}<span>봇교사</span></button>
       <div class="v11-bot-panel" hidden>
-        <div class="v11-bot-head"><b>봇교사</b><span>학년·단원·개념·인물까지</span><button data-v="tutor-close" aria-label="닫기">✕</button></div>
+        <div class="v11-bot-head"><span class="v11-bot-av">${CH.pose("seol_aha", 24)}</span><b>봇교사</b><span>학년·단원·개념·인물까지</span><button data-v="tutor-close" aria-label="닫기">✕</button></div>
         <div class="v11-bot-log" id="v11BotLog"></div>
         <div class="v11-bot-chips">
           ${["중1 수학", "중1 1단원 핵심요약", "분수의 나눗셈", "광합성", "세종대왕", "내 진도 어때?"].map((x) => `<button data-v="tutor-q" data-q="${esc(x)}">${esc(x)}</button>`).join("")}
@@ -900,15 +900,31 @@
         if (w) html = w;
       }
       if (!html && window.TUTOR) html = window.TUTOR.review(t, ctxForTutor()).html;
-    } catch (e) { html = "잠시 후 다시 물어봐 주세요."; }
+    } catch (e) { html = ""; }
+    /* 어떤 경우에도 빈 말풍선이 뜨지 않게 합니다 */
+    if (!stripTags(html)) html = unknownAnswer(t);
     if (wait) wait.innerHTML = html;
     const log = document.getElementById("v11BotLog");
     if (log) log.scrollTop = log.scrollHeight;
   }
 
+  function stripTags(s) { return String(s || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, "").trim(); }
+
+  /* 찾지 못한 질문에도 도움이 되는 다음 걸음을 제시합니다 (빈 답 금지) */
+  function unknownAnswer(t) {
+    const q = String(t || "").trim();
+    return `<b>“${esc(q)}”는 아직 제 자료에서 못 찾았어요.</b><br><br>` +
+      `이렇게 물어보면 바로 답해 드려요.<br>` +
+      `· <b>학년·단원</b> — “중1 수학 1단원 핵심요약”<br>` +
+      `· <b>개념</b> — “분수의 나눔셈”, “광합성”, “피타고라스 정리”<br>` +
+      `· <b>인물·역사</b> — “세종대왕”, “이순신”, “삼국시대 순서”<br><br>` +
+      `<span class="v11-muted">단어 하나만 넣어 주셔도 됩니다. (예: “끓는점”)</span>`;
+  }
+
   function ctxForTutor() {
     const g = me().grade;
-    return { grade: gname(g), name: who(), recommend: recUnit(), done: (S.recent || []).length, total: 100, streak: 0, wrongCount: 0, pct: Math.min(99, (S.recent || []).length) };
+    const r = recUnit();
+    return { grade: gname(g), name: who(), recommend: r ? { name: r.t || r.name, subject: r.sn || r.sname } : null, done: (S.recent||[]).length, total: 100, streak: 0, wrongCount: 0, pct: Math.min(99, (S.recent || []).length) };
   }
 
   function curriculumAnswer(t) {
@@ -931,8 +947,11 @@
       const n = Number(noM[1]);
       if (sub) {
         const si = subs.indexOf(sub);
-        const u = C.units(gid, si, sem)[n - 1];
+        const list = C.units(gid, si, sem);
+        const u = list[n - 1];
         if (u) return `<b>${esc(u.t)}</b> 핵심요약입니다.<br><br>` + C.summary(u);
+        return `<b>${esc(C.grade(gid).n)} ${esc(sub.n)} ${sem}학기</b>는 ${list.length}단원까지 있어요. ${n}단원은 없습니다.<br>` +
+          list.map((x) => `${x.no}. <a href="${C.unitLink(x)}">${esc(x.t)}</a>`).join("<br>");
       } else {
         // 과목을 말하지 않았으면 모든 과목의 해당 단원을 한 번에
         const rows = subs.map((s, i) => {
@@ -975,13 +994,41 @@
   }
 
   async function wikiAnswer(t) {
-    const clean = t.replace(/[?？!]/g, " ").replace(/(알려줘|알려 줘|설명해줘|설명해 줘|뭐야|무엇이야|무엇인가요|누구야|누구인가요|정리해줘|에 대해)/g, " ").replace(/\s+/g, " ").trim();
-    if (!clean) return "";
+    const clean = String(t || "")
+      .replace(/[?？!~]/g, " ")
+      .replace(/(알려줘|알려 줘|설명해줘|설명해 줘|정리해줘|정리해 줘|무엇인가요|무엇이야|무엇입니까|뭐야|뭐지|누구야|누구인가요|누구세요|어때|어때요|어떻게|공부|궁금해|궁금해요|에 대해|대해서|좀|지금|오늘)/g, " ")
+      .replace(/[은는이가을를의에도와과]\)?\s*$/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    /* 자음·모음만 있거나 두 글자 미만이면 백과 검색을 하지 않습니다 */
+    if (clean.replace(/\s/g, "").length < 2) return "";
+    if (!/[가-힣]{2,}/.test(clean)) return "";
     try {
-      const s = await fetch("https://ko.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(clean) + "&srlimit=1&format=json&origin=*", { cache: "no-store" });
+      const s = await fetch("https://ko.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(clean) + "&srlimit=3&format=json&origin=*", { cache: "no-store" });
       if (!s.ok) return "";
       const sj = await s.json();
-      const hit = sj && sj.query && sj.query.search && sj.query.search[0];
+      const hits = (sj && sj.query && sj.query.search) || [];
+      /* 질문 낱말과 문서 제목이 실제로 겹치는 것만 사용합니다 (엉뚱한 백과 답 방지) */
+      const squashed = clean.replace(/\s/g, "");
+      const lcs = (a, b) => {
+        let best = 0;
+        const prev = new Array(b.length + 1).fill(0);
+        for (let i = 1; i <= a.length; i++) {
+          for (let j = b.length; j >= 1; j--) {
+            prev[j] = a[i - 1] === b[j - 1] ? (prev[j - 1] || 0) + 1 : 0;
+            if (prev[j] > best) best = prev[j];
+          }
+          prev[0] = 0;
+        }
+        return best;
+      };
+      const hit = hits.find((h) => {
+        const title = String(h.title || "").replace(/\s/g, "");
+        if (!title) return false;
+        const L = lcs(squashed, title);
+        if (L < 2) return false;
+        return L >= Math.min(3, title.length) || L / title.length >= 0.5;
+      });
       if (!hit) return "";
       const title = hit.title;
       const r = await fetch("https://ko.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title) + "?redirect=true", { cache: "no-store" });
@@ -1103,7 +1150,7 @@
     const log = document.getElementById("v11BotLog");
     if (log && !log.dataset.init) {
       log.dataset.init = "1";
-      addBot(`<b>안녕하세요, 봇교사예요.</b><br>학년·단원·개념은 물론 인물·역사·과학 상식까지 찾아 답해 드려요.<br>예: “중1의 1단원 핵심요약”, “중1 수학”, “광합성”, “세종대왕”`, false);
+      addBot(`<b>안녕하세요, 봇교사 존이에요!</b><br>학년·단원·개념은 물론 인물·역사·과학 상식까지 찾아 답해 드려요.<br>예: “중1의 1단원 핵심요약”, “중1 수학”, “광합성”, “세종대왕”`, false);
     }
     const i = document.getElementById("v11BotInput"); if (i) i.focus();
   }
