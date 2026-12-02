@@ -68,20 +68,34 @@
     speaking = null;
     const b = document.querySelector('[data-lib="tts"]'); if (b) b.classList.remove("on");
   }
+  function ttsHint() {
+    const n = document.createElement("div");
+    n.className = "lb-toast";
+    n.textContent = "이 기기에서 음성을 찾지 못했어요. 설정에서 음성 합성(TTS)을 켜 주세요.";
+    document.body.appendChild(n);
+    setTimeout(() => n.remove(), 2600);
+  }
   function speak(text, btn) {
     stopSpeak();
     if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
       try { window.AndroidTTS.speak(text, "ko-KR"); speaking = btn; if (btn) btn.classList.add("on"); return true; } catch (e) { }
     }
-    if (!("speechSynthesis" in window)) return false;
+    if (!("speechSynthesis" in window)) { ttsHint(); return false; }
+    const synth = window.speechSynthesis;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "ko-KR"; u.rate = Number(S.rate) || 0.95; u.pitch = 1;
-    const ko = (window.speechSynthesis.getVoices() || []).find((v) => /ko[-_]KR/i.test(v.lang));
+    const voices = synth.getVoices() || [];
+    const ko = voices.find((v) => /ko[-_]?KR/i.test(v.lang)) || voices.find((v) => /^ko/i.test(v.lang));
     if (ko) u.voice = ko;
+    let failed = false;
     u.onend = () => { speaking = null; if (btn) btn.classList.remove("on"); };
-    u.onerror = () => { speaking = null; if (btn) btn.classList.remove("on"); };
-    window.speechSynthesis.speak(u);
+    u.onerror = (ev) => {
+      failed = true; speaking = null; if (btn) btn.classList.remove("on");
+      if (ev && ev.error && ev.error !== "interrupted" && ev.error !== "canceled") ttsHint();
+    };
+    try { synth.speak(u); } catch (e) { ttsHint(); return false; }
     speaking = btn; if (btn) btn.classList.add("on");
+    if (!voices.length) setTimeout(() => { if (failed) ttsHint(); }, 700);
     return true;
   }
   O.speak = speak;
@@ -443,6 +457,7 @@
           <button class="lb-btn" data-lib="stop">■ 멈춤</button>
           <button class="lb-btn" data-lib="mark" data-id="${b.id}" data-i="${i}">🔖 책갈피</button>
         </div>
+        ${i === total - 1 ? `<div class="lb-read-end"><img class="lb-ch" src="assets/images/lib/trio-cheer.png" alt="끝까지 읽은 것을 축하하는 삼둥이"></div>` : ""}
         <div class="lb-rnav">
           <a class="lb-btn ${i === 0 ? "off" : ""}" ${i === 0 ? "" : `href="#/v/book/${b.id}/read?i=${i - 1}"`} data-lib="prev" data-id="${b.id}" data-i="${i - 1}">‹ 이전</a>
           ${i === total - 1 ? `<button class="lb-btn primary" data-lib="finish" data-id="${b.id}">다 읽었어요</button>`

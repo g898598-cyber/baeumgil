@@ -174,39 +174,78 @@
     const p = PAL[cv.p] || PAL.navy;
     const uid = "c" + String(b.id).replace(/[^a-zA-Z0-9]/g, "");
     const lines = cv.tt && cv.tt.length ? cv.tt : wrapText(b.title, b.title.length > 9 ? 6 : 5, 3);
-    const fs = lines.length >= 3 ? 25 : lines.length === 2 ? 30 : 34;
-    const startY = 214 - (lines.length - 1) * (fs + 2) / 2;
     const cat = (O.CATS || []).find((c) => c.id === b.cat);
     const series = cv.series || "삼둥 문고";
-    const motifSize = cv.ms || 104;
-    const mx = 100 - motifSize / 2, my = 52 - motifSize / 2 + (cv.my || 28);
-    const ink = p.ink;
-    const accent = cv.inkAc || ink;
+    const defs = `<defs>
+        <linearGradient id="bg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="${p.bg2}"/></linearGradient>
+        <pattern id="tx${uid}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="6" stroke="${p.ink}" stroke-width=".5" opacity=".10"/></pattern>
+      </defs>`;
+    const style = cv.style || (b.cat === "create" || b.cat === "fairy" ? "kids" : (b.cat === "history" || b.cat === "science" || b.cat === "human" || b.cat === "hero" ? "band" : "classic"));
+    const serif = "'Nanum Myeongjo','Noto Serif KR',serif";
+    const maxLen = lines.reduce((m, x) => Math.max(m, x.length), 1);
+    const fit = (size) => Math.min(size, Math.floor(168 / (maxLen * 0.98)));
+
+    /* ---- 1) band: 아래 띠에 제목, 위에 큰 문양 ---- */
+    if (style === "band") {
+      const fs = fit(lines.length >= 3 ? 18 : lines.length === 2 ? 22 : 26);
+      const step = lines.length >= 3 ? 25 : lines.length === 2 ? 30 : 0;
+      const last = 278, first = last - (lines.length - 1) * step;
+      const ms = cv.ms || 108;
+      return `<svg class="lib-cover-svg" viewBox="0 0 200 300" role="img" aria-label="${esc(b.title)} 표지">
+      ${defs}
+      <rect width="200" height="300" fill="url(#bg${uid})"/><rect width="200" height="300" fill="url(#tx${uid})"/>
+      <rect x="0" y="0" width="9" height="300" fill="#000" opacity=".16"/><rect x="9" y="0" width="1" height="300" fill="${p.ink}" opacity=".2"/>
+      <text x="104" y="30" text-anchor="middle" font-family="${serif}" font-size="7" letter-spacing="3.4" fill="${p.ink}" opacity=".85">${esc(series)}</text>
+      <line x1="70" y1="38" x2="138" y2="38" stroke="${p.ink}" stroke-width=".6" opacity=".45"/>
+      <g transform="translate(${104 - ms / 2},${108 - ms / 2}) scale(${ms / 100})" opacity=".95">${motif(cv.m, p.ink, cv.mw || 1.7)}</g>
+      <rect x="0" y="196" width="200" height="104" fill="${p.paper}"/>
+      <rect x="0" y="196" width="200" height="1.6" fill="${p.ac}" opacity=".22"/>
+      ${lines.map((ln, i) => `<text x="104" y="${first + i * step}" text-anchor="middle" font-family="${serif}" font-weight="700" font-size="${fs}" fill="${p.ac}" letter-spacing="-1">${esc(ln)}</text>`).join("")}
+      <text x="104" y="292" text-anchor="middle" font-family="${serif}" font-size="7.4" fill="${p.ac}" opacity=".78">${esc(shortAuthor(b.author))}</text>
+      </svg>`;
+    }
+
+    /* ---- 2) kids: 파스텔 바탕 · 동그라미 안 문양 ---- */
+    if (style === "kids") {
+      const fs = fit(lines.length >= 3 ? 23 : lines.length === 2 ? 28 : 32);
+      const step = lines.length >= 3 ? 31 : 38;
+      const last = 272, first = last - (lines.length - 1) * step;
+      const kr = 62;
+      return `<svg class="lib-cover-svg" viewBox="0 0 200 300" role="img" aria-label="${esc(b.title)} 표지">
+      <rect width="200" height="300" fill="${p.paper}"/>
+      <rect width="200" height="300" fill="${p.bg}" opacity=".2"/>
+      <circle cx="102" cy="102" r="${kr}" fill="${p.bg}"/>
+      <circle cx="102" cy="102" r="${kr - 5}" fill="none" stroke="${p.ink}" stroke-width=".8" opacity=".35"/>
+      <g transform="translate(${102 - kr * 0.84},${102 - kr * 0.84}) scale(${(kr * 1.68) / 100})" opacity=".96">${motif(cv.m, p.ink, 2)}</g>
+      <text x="102" y="188" text-anchor="middle" font-family="${serif}" font-size="6.2" letter-spacing="3" fill="${p.ac}" opacity=".6">${esc(series)}</text>
+      ${lines.map((ln, i) => `<text x="102" y="${first + i * step}" text-anchor="middle" font-family="${serif}" font-weight="700" font-size="${fs}" fill="${p.ac}" letter-spacing="-1">${esc(ln)}</text>`).join("")}
+      <text x="102" y="292" text-anchor="middle" font-family="${serif}" font-size="7.4" fill="${p.ac}" opacity=".75">${esc(shortAuthor(b.author))}</text>
+      </svg>`;
+    }
+
+    /* ---- 3) classic: 천 재질 바탕 · 금장 테두리 ---- */
+    const fs = fit(lines.length >= 3 ? 24 : lines.length === 2 ? 30 : 34);
+    const step = lines.length >= 3 ? 33 : 41;
+    const last = 246, first = last - (lines.length - 1) * step;
+    const ms = cv.ms || 104;
     return `<svg class="lib-cover-svg" viewBox="0 0 200 300" role="img" aria-label="${esc(b.title)} 표지">
-      <defs>
-        <linearGradient id="bg${uid}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="${p.bg2}"/>
-        </linearGradient>
-        <pattern id="tx${uid}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-          <line x1="0" y1="0" x2="0" y2="6" stroke="${p.ink}" stroke-width=".5" opacity=".10"/>
-        </pattern>
-      </defs>
+      ${defs}
       <rect width="200" height="300" fill="url(#bg${uid})"/>
       <rect width="200" height="300" fill="url(#tx${uid})"/>
       <rect width="200" height="300" fill="${p.ac}" opacity=".06"/>
       <rect x="0" y="0" width="9" height="300" fill="#000" opacity=".16"/>
-      <rect x="9" y="0" width="1.2" height="300" fill="${ink}" opacity=".22"/>
-      <rect x="6.5" y="6.5" width="187" height="287" fill="none" stroke="${ink}" stroke-width=".8" opacity=".38"/>
-      <rect x="10.5" y="10.5" width="179" height="279" fill="none" stroke="${ink}" stroke-width=".5" opacity=".18"/>
-      <text x="100" y="30" text-anchor="middle" font-family="'Nanum Myeongjo','Noto Serif KR',serif" font-size="7" letter-spacing="3.4" fill="${ink}" opacity=".85">${esc(series)}</text>
-      <line x1="64" y1="38" x2="136" y2="38" stroke="${ink}" stroke-width=".6" opacity=".45"/>
-      <g transform="translate(${mx},${my}) scale(${motifSize / 100})" opacity=".92">${motif(cv.m, accent, cv.mw || 1.7)}</g>
-      <line x1="40" y1="170" x2="160" y2="170" stroke="${ink}" stroke-width=".7" opacity=".35"/>
-      ${lines.map((ln, i) => `<text x="100" y="${startY + i * (fs + 2)}" text-anchor="middle" font-family="'Nanum Myeongjo','Noto Serif KR',serif" font-weight="700" font-size="${fs}" fill="${ink}" letter-spacing="-1">${esc(ln)}</text>`).join("")}
-      <line x1="70" y1="252" x2="130" y2="252" stroke="${ink}" stroke-width=".5" opacity=".3"/>
-      <text x="100" y="268" text-anchor="middle" font-family="'Nanum Myeongjo','Noto Serif KR',serif" font-size="8" fill="${ink}" opacity=".9">${esc(shortAuthor(b.author))}</text>
-      <text x="100" y="284" text-anchor="middle" font-family="system-ui,sans-serif" font-size="5.4" letter-spacing="1.6" fill="${ink}" opacity=".55">${esc((cat ? cat.n : "도서관").toUpperCase())}</text>
-    </svg>`;
+      <rect x="9" y="0" width="1.2" height="300" fill="${p.ink}" opacity=".22"/>
+      <rect x="6.5" y="6.5" width="187" height="287" fill="none" stroke="${p.ink}" stroke-width=".8" opacity=".38"/>
+      <rect x="10.5" y="10.5" width="179" height="279" fill="none" stroke="${p.ink}" stroke-width=".5" opacity=".18"/>
+      <text x="104" y="30" text-anchor="middle" font-family="${serif}" font-size="7" letter-spacing="3.4" fill="${p.ink}" opacity=".85">${esc(series)}</text>
+      <line x1="68" y1="38" x2="140" y2="38" stroke="${p.ink}" stroke-width=".6" opacity=".45"/>
+      <g transform="translate(${104 - ms / 2},${86 - ms / 2}) scale(${ms / 100})" opacity=".92">${motif(cv.m, p.ink, cv.mw || 1.7)}</g>
+      <line x1="52" y1="168" x2="156" y2="168" stroke="${p.ink}" stroke-width=".7" opacity=".35"/>
+      ${lines.map((ln, i) => `<text x="104" y="${first + i * step}" text-anchor="middle" font-family="${serif}" font-weight="700" font-size="${fs}" fill="${p.ink}" letter-spacing="-1">${esc(ln)}</text>`).join("")}
+      <line x1="76" y1="256" x2="132" y2="256" stroke="${p.ink}" stroke-width=".5" opacity=".3"/>
+      <text x="104" y="270" text-anchor="middle" font-family="${serif}" font-size="8" fill="${p.ink}" opacity=".9">${esc(shortAuthor(b.author))}</text>
+      <text x="104" y="285" text-anchor="middle" font-family="system-ui,sans-serif" font-size="5.4" letter-spacing="1.6" fill="${p.ink}" opacity=".55">${esc((cat ? cat.n : "도서관").toUpperCase())}</text>
+      </svg>`;
   }
 
   function shortAuthor(a) {

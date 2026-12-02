@@ -307,3 +307,12 @@
 .lb-ch.sm { width: 62px; margin: 0 auto 4px; }
 .lb-ch.xs { width: 46px; float: right; margin: 0 0 4px 8px; }
 .lb-ch.lg { width: 120px; margin: 0 auto; }
+
+/* 읽기 마지막 · 음성 안내 */
+.lb-read-end { display: flex; justify-content: center; margin: 10px 0 2px; }
+.lb-read-end .lb-ch { width: 84px; }
+.lb-toast {
+  position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 90;
+  max-width: 320px; padding: 9px 12px; border-radius: 10px; background: rgba(23,32,58,.92);
+  color: #fff; font-size: 11.5px; line-height: 1.5; text-align: center; font-weight: 700;
+}
