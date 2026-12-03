@@ -281,6 +281,12 @@
     ["1년은 몇 개월?", ["12", "10", "24"]],
     ["곤충의 다리는 몇 개?", ["6", "8", "4"]]
   ];
+  /* 2026-12-03 · 전상숙 님 지시(#21949) — 한 문제를 풀면 곧바로 다음 문제로
+     · 정답을 터치하는 즉시 남은 오답 행성을 모두 지우고 0.22초 뒤 새 문제를 띄운다.
+     · (예전에는 오답 행성이 화면 아래로 다 떨어질 때까지 기다린 뒤 1.4초를 더 기다려 답답했다.)
+     · 행성은 화면 위쪽에서 바로 보이게 띄우고, 3개를 다 놓치면 0.25초 뒤 넘어간다. */
+  const SPACE_NEXT = 0.22;
+
   GAMES.space = {
     hint: "우주선이 손가락을 따라와요. 정답 행성을 터치하세요.",
     init(E) {
@@ -294,26 +300,38 @@
       E.ship.y = E.h - 66;
       E.stars.forEach((s) => { s.y += s.v * dt; if (s.y > E.h) { s.y = -4; s.x = Math.random() * E.w; } });
       E.spawn -= dt;
-      if (E.spawn <= 0 && E.planets.filter((p) => !p.done).length === 0) {
-        E.spawn = 1.4;
+      if (E.spawn <= 0 && E.planets.length === 0) {
+        E.spawn = 0.6;
         E.q = SPACE_Q[Math.floor(Math.random() * SPACE_Q.length)];
         const opts = shuffle(E.q[1].slice());
         opts.forEach((label, i) => {
           E.planets.push({
-            x: E.w * (0.25 + 0.25 * i), y: -60 - i * 30, r: 34, label,
-            ok: label === E.q[1][0], col: ["#FFB4A2", "#A5D8FF", "#FFD6A5"][i % 3], done: false
+            x: E.w * (0.25 + 0.25 * i), y: 118 + i * 54, r: 34, label,
+            ok: label === E.q[1][0], col: ["#FFB4A2", "#A5D8FF", "#FFD6A5"][i % 3], done: false, born: 0
           });
         });
       }
-      E.planets.forEach((p) => { p.y += 74 * dt; if (p.y > E.h + 70) p.done = true; });
-      E.planets = E.planets.filter((p) => !p.done || p.y < E.h + 80);
+      let missed = false;
+      E.planets.forEach((p) => {
+        if (p.born < 1) p.born = Math.min(1, p.born + dt * 8);
+        p.y += 74 * dt;
+        if (p.y > E.h + 70) { p.done = true; missed = true; }
+      });
+      if (missed && !E.planets.some((p) => !p.done)) { E.planets = []; E.spawn = Math.min(E.spawn, 0.25); }
+      else E.planets = E.planets.filter((p) => !p.done || p.y < E.h + 80);
     },
     tap(E, x, y) {
       E.ship.x = x;
       const hit = E.planets.find((p) => !p.done && Math.hypot(p.x - x, p.y - y) < p.r + 8);
       if (!hit) return;
-      if (hit.ok) { hit.done = true; E.add(12); SFX.win(); E.flash("정답! +12", "#218C4B"); }
-      else { hit.done = true; E.hurt(); SFX.wrong(); E.flash("다른 행성이에요", "#D9463E"); }
+      if (hit.ok) {
+        E.add(12); SFX.win(); E.flash("정답! +12", "#218C4B");
+        E.planets = [];          /* 오답 행성까지 그 자리에서 지운다 */
+        E.spawn = SPACE_NEXT;    /* 0.22초 뒤 다음 문제 */
+      } else {
+        hit.done = true; E.hurt(); SFX.wrong(); E.flash("다른 행성이에요", "#D9463E");
+        if (!E.planets.some((p) => !p.done)) { E.planets = []; E.spawn = Math.min(E.spawn, 0.25); }
+      }
     },
     move(E, x) { E.ship.x = Math.max(30, Math.min(E.w - 30, x)); },
     draw(E) {
@@ -326,7 +344,8 @@
 
       E.planets.forEach((p) => {
         if (p.done) return;
-        c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fillStyle = p.col; c.fill();
+        const pr = p.r * (0.74 + 0.26 * (p.born == null ? 1 : p.born));
+        c.beginPath(); c.arc(p.x, p.y, pr, 0, Math.PI * 2); c.fillStyle = p.col; c.fill();
         c.strokeStyle = "rgba(255,255,255,0.65)"; c.lineWidth = 3; c.stroke();
         txt(c, p.label, p.x, p.y + 5, { size: p.label.length > 4 ? 10 : 13, align: "center", color: "#22304A" });
       });
@@ -638,7 +657,8 @@
   function bindPointer(canvas) {
     const pos = (e) => {
       const r = canvas.getBoundingClientRect();
-      const p = e.touches ? e.touches[0] : e;
+      /* touchend 의 e.touches 는 빈 목록이라(예전엔 여기서 오류) changedTouches 까지 본다 */
+      const p = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
       return { x: p.clientX - r.left, y: p.clientY - r.top };
     };
     let down = false;
@@ -714,10 +734,12 @@
   }
   function drawFlash(E) {
     const c = E.c;
+    /* 우주 탐험은 행성이 있는 자리를 가리지 않도록 우주선 위쪽에 띄운다 */
+    const fy = (E.id === "space") ? E.h - 104 : 150;
     E.flashes.forEach((f, i) => {
       f.life -= 0.016;
       c.globalAlpha = Math.min(1, f.life);
-      txt(c, f.msg, E.w / 2, 150 + i * 26, { size: 18, align: "center", color: f.col });
+      txt(c, f.msg, E.w / 2, fy + i * 26, { size: 18, align: "center", color: f.col });
       c.globalAlpha = 1;
     });
     E.flashes = E.flashes.filter((f) => f.life > 0);
