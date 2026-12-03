@@ -171,15 +171,20 @@
     if (box && box.scrollIntoView) box.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
-  /* ---------- 배경음악 (뮤직티 발매곡) ---------- */
+  /* ---------- 배경음악 (뮤직티 · 정식 발매 연주곡 5곡) ----------
+     2026-11-28 · 11-30 디스트로키드에 등록한 비종교 연주곡 13곡 중에서
+     밝고 경쾌하면서도 차분한(요리·공부에 방해되지 않는) 5곡만 담았습니다.
+     곡이 끝나면 다음 곡으로 넘어가 5곡이 계속 순환합니다. */
   const TRACKS = [
-    { f: "assets/audio/bgm-07-snowfall.mp3", t: "Snowfall on the Corner Cafe", s: "Snowfall Cafe", a: "《Christmas Lights and Coffee》" },
-    { f: "assets/audio/bgm-01-coffee-steam.mp3", t: "Coffee Steam on the Window", s: "Coffee Steam", a: "싱글 · 뮤직티" },
-    { f: "assets/audio/bgm-04-clear-mind.mp3", t: "Clear Mind", s: "Clear Mind", a: "《Beyond the Hours》" },
-    { f: "assets/audio/bgm-02-sunday-table.mp3", t: "Sunday Table", s: "Sunday Table", a: "《Beyond the Hours》" }
+    { f: "assets/audio/bgm-01-frosty-window-jazz.mp3", t: "Frosty Window Jazz", s: "Frosty Jazz", a: "《Midnight Snow and Warm Cocoa》" },
+    { f: "assets/audio/bgm-02-snowfall-cafe.mp3", t: "Snowfall on the Corner Cafe", s: "Snowfall Cafe", a: "《Christmas Lights and Coffee》" },
+    { f: "assets/audio/bgm-03-christmas-lights.mp3", t: "Christmas Lights on Quiet Streets", s: "Christmas Lights", a: "《Christmas Lights and Coffee》" },
+    { f: "assets/audio/bgm-04-slow-christmas-morning.mp3", t: "A Slow Christmas Morning", s: "Slow Morning", a: "《Christmas Lights and Coffee》" },
+    { f: "assets/audio/bgm-05-warm-socks-morning.mp3", t: "Warm Socks Morning", s: "Warm Socks", a: "《Midnight Snow and Warm Cocoa》" }
   ];
   const state = { i: 0, on: false, started: false, audio: null };
-  const VOLUME = 0.24;
+  const VOLUME = 0.24;        /* 은은하게 — 앱 기본 볼륨 */
+  const DUCK_VOLUME = 0.06;   /* TTS·효과음이 나오는 동안만 확 낮춘다 */
 
   function audio() {
     if (state.audio) return state.audio;
@@ -201,6 +206,7 @@
   function play() {
     const a = audio();
     if (!a.src) a.src = TRACKS[state.i].f;
+    a.volume = VOLUME;
     const p = a.play();
     if (p && p.catch) p.catch(() => { state.on = false; paint(); });
     state.on = true;
@@ -234,11 +240,54 @@
     document.querySelectorAll("[data-act='bgm-toggle']").forEach((el) => {
       el.setAttribute("aria-pressed", String(state.on));
       el.classList.toggle("is-on", state.on);
+      const pill = el.closest ? el.closest(".music-pill") : null;
+      if (pill) pill.classList.toggle("is-on", state.on);
+      el.setAttribute("aria-label", TRACKS[state.i].t + (state.on ? " — 배경음악 끄기" : " — 배경음악 켜기"));
+      if (el.hasAttribute("data-bgm-hold")) el.title = "뮤직티 · " + TRACKS[state.i].t + " (" + (state.i + 1) + "/" + TRACKS.length + ")";
     });
     document.querySelectorAll("[data-track-row]").forEach((row) => {
       row.classList.toggle("is-on", Number(row.dataset.trackRow) === state.i && state.on);
     });
+    const num = document.querySelector("[data-bgm-num]");
+    if (num) num.textContent = (state.i + 1) + "/" + TRACKS.length;
   }
+
+  /* ---------- TTS·효과음이 나오는 동안 BGM을 낮춘다 ----------
+     안드로이드 WebView는 네이티브 AndroidTTS라 끝나는 시각을 알려주지 않습니다.
+     그래서 말하는 글자 수로 예상 시간을 잡아 그동안만 볼륨을 낮추고 되돌립니다. */
+  let duckTimer = null;
+  function duck(ms) {
+    const a = state.audio;
+    if (a && state.on) a.volume = DUCK_VOLUME;
+    clearTimeout(duckTimer);
+    duckTimer = setTimeout(() => {
+      const b = state.audio;
+      if (b && state.on) b.volume = VOLUME;
+    }, Math.max(900, Math.min(15000, ms || 1200)));
+  }
+  function hookSay() {
+    const S = window.OLSAY;
+    if (!S || S.__bgmDuck) return;
+    const origSay = S.say;
+    const origStop = S.stop;
+    S.say = function (text, opts) {
+      const r = origSay.apply(S, arguments);
+      const t = String(text || "").trim();
+      if (t) duck(800 + t.length * 200);
+      return r;
+    };
+    if (typeof origStop === "function") {
+      S.stop = function () {
+        const r = origStop.apply(S, arguments);
+        clearTimeout(duckTimer);
+        const a = state.audio;
+        if (a && state.on) a.volume = VOLUME;
+        return r;
+      };
+    }
+    S.__bgmDuck = true;
+  }
+  hookSay();
 
   /* 첫 터치·클릭에서 바로 재생 (모바일 자동재생 정책) */
   function armUnlock() {
@@ -271,7 +320,7 @@
   /* ---------- 음악 시트 ---------- */
   function musicSheet() {
     OL.openSheet(`<div class="sheet-head"><h2>공부방 배경음악</h2><button class="icon-btn" data-close aria-label="닫기">${OL.ICONS.plus}</button></div>
-      <p class="sheet-lead">뮤직티가 정식 발매한 곡을 앱에 담았습니다. 잔잔한 카페·스터디 톤이라 공부하는 동안 은은하게 깔립니다.</p>
+      <p class="sheet-lead">뮤직티가 정식 발매한 연주곡 5곡을 담았습니다. 밝고 잔잔한 카페·스터디 톤이라 공부하는 동안 은은하게 깔리고, 말소리(발음 재생)가 나오면 자동으로 줄어듭니다.</p>
       <div class="track-list">
         ${TRACKS.map((t, i) => `<button class="track-row ${state.i === i && state.on ? "is-on" : ""}" data-act="bgm-pick" data-i="${i}" data-track-row="${i}">
           <span class="tr-no">${i + 1}</span>
@@ -283,15 +332,29 @@
         <button class="btn-ghost" data-act="bgm-next">다음 곡</button>
         <button class="btn-primary" data-act="bgm-toggle">${state.on ? "일시정지" : "재생"}</button>
       </div>
-      <p class="sheet-note">음악은 화면을 옮겨도 계속 재생됩니다. 홈 위쪽 음악 버튼으로 언제든 끌 수 있어요.</p>`);
+      <p class="sheet-note">음악은 화면을 옮겨도 계속 재생됩니다. 홈 위쪽 음악 버튼으로 켜고 끄거나, 옆의 ⏭ 버튼으로 곡을 넘길 수 있어요.</p>`);
   }
 
   /* ---------- 핸들러 ---------- */
   window.OLH = window.OLH || {};
+  /* 길게 누르면(0.6초) 다음 곡 — 글자 없이 작은 음표 버튼만 있는 화면에서도 곡을 넘길 수 있게 */
+  let holdT = null, holdFired = false;
+  document.addEventListener("pointerdown", (e) => {
+    const el = e.target && e.target.closest ? e.target.closest("[data-bgm-hold]") : null;
+    if (!el) return;
+    holdFired = false;
+    clearTimeout(holdT);
+    holdT = setTimeout(() => { holdFired = true; next(false); }, 600);
+  }, true);
+  ["pointerup", "pointercancel", "pointerleave"].forEach((n) =>
+    document.addEventListener(n, () => clearTimeout(holdT), true));
+
   Object.assign(window.OLH, {
     "vid-play": (t) => { playInPlace(t); return true; },
     "bgm-toggle": () => {
+      if (holdFired) { holdFired = false; return true; }
       toggle(); rememberOff(); OL.rerenderPills();
+      if (state.on) OL.toast("♪ " + TRACKS[state.i].t + " · " + (state.i + 1) + "/" + TRACKS.length + " — 길게 누르면 다음 곡");
       const sheetBtn = document.querySelector(".sheet .btn-primary[data-act='bgm-toggle']");
       if (sheetBtn) sheetBtn.textContent = state.on ? "일시정지" : "재생";
       return true;
@@ -306,5 +369,5 @@
     }
   });
 
-  window.OLMedia = { VIDEOS, ALPHABLOCKS, videoCard, videoGrid, TRACKS, bgm: state, musicSheet };
+  window.OLMedia = { VIDEOS, ALPHABLOCKS, videoCard, videoGrid, TRACKS, bgm: state, musicSheet, bgmNext: () => next(false), bgmDuck: duck };
 })();

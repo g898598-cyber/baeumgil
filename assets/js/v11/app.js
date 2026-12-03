@@ -147,13 +147,34 @@
     return `<nav class="v11-tabs" aria-label="주요 메뉴">${items.map(([k, n, ic, href]) =>
       `<a href="${href}" ${active === k ? 'aria-current="true"' : ""}><b>${ic}</b><span>${n}</span></a>`).join("")}</nav>`;
   }
+  /* ---------- 배경음악 버튼 (뮤직티 정식 발매 5곡) ----------
+     상단 헤더: [♪ 곡명 ⏭] · 홈 상단: 작은 음표 버튼(길게 누르면 다음 곡) */
+  const BGM_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/></svg>';
+  function bgmMini(cls) {
+    const m = window.OLMedia;
+    const on = !!(m && m.bgm.on);
+    const nm = m ? (m.TRACKS[m.bgm.i].s || m.TRACKS[m.bgm.i].t) : "음악";
+    return `<button class="v11-bgm ${cls || ""}${on ? " is-on" : ""}" data-act="bgm-toggle" data-bgm-hold="1" type="button" aria-pressed="${on}" aria-label="배경음악 켜기·끄기" title="뮤직티 · ${esc(nm)}">
+      <span class="v11-bgm__ico">${BGM_ICO}</span>
+      <span class="v11-bgm__nm" data-bgm-name>${esc(nm)}</span>
+      <span class="v11-bgm__eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>`;
+  }
+  function bgmNextBtn() {
+    return `<button class="v11-bgm v11-bgm--next" data-act="bgm-next" type="button" aria-label="다음 곡" title="다음 곡">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.4 14.6 12 6 18.6z" fill="currentColor" stroke="none"/><rect x="15.8" y="5.4" width="2.2" height="13.2" rx="1.1" fill="currentColor" stroke="none"/></svg>
+    </button>`;
+  }
+
   function top(opts) {
     const o = opts || {};
     if (o.bare) return "";
     return `<header class="v11-top">
       ${o.back ? `<button class="v11-back" data-v="back" aria-label="뒤로">‹</button>` : `<a class="v11-logo" href="#/v/home"><i>백</i>삼둥올백</a>`}
-      ${o.back ? `<div class="v11-logo" style="font-size:13.5px">${esc(o.title || "")}</div>` : ""}
+      ${o.back ? `<div class="v11-logo v11-top__title">${esc(o.title || "")}</div>` : ""}
       <span class="sp"></span>
+      ${bgmMini()}
+      ${bgmNextBtn()}
       <a class="v11-chip-btn" href="#/v/me">${S.role === "guest" ? "로그인" : `<b>${esc(who())}</b> · ${gname(me().grade)}`}</a>
       <button class="v11-chip-btn" data-v="tutor">봇교사</button>
     </header>`;
@@ -226,6 +247,7 @@
         <div class="h2-top">
           <div class="h2-brand"><i>백</i>삼둥올백</div>
           <div class="h2-stats">
+            ${bgmMini("v11-bgm--icon")}
             <span class="h2-stat">🔥 <b>${streak}</b>일</span>
             <span class="h2-stat">⭐ <b>${xp.toLocaleString()}</b> XP</span>
             <a class="h2-me" href="#/v/me">${S.role === "guest" ? "로그인" : esc(who())}</a>

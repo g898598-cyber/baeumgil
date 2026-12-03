@@ -26,11 +26,16 @@
     const tr = window.OLMedia && OLMedia.TRACKS[OLMedia.bgm.i];
     const t = tr ? (tr.s || tr.t) : "카페 음악";
     const on = window.OLMedia && OLMedia.bgm.on;
-    return `<button class="music-pill ${on ? "is-on" : ""}" data-act="bgm-toggle" aria-pressed="${on ? "true" : "false"}" aria-label="배경음악 켜기·끄기">
-      <span class="mp-ico">${ICO.music}</span>
-      <span data-bgm-name>${esc(t)}</span>
-      <span class="mp-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-    </button>`;
+    return `<span class="music-pill ${on ? "is-on" : ""}">
+      <button class="mp-main" data-act="bgm-toggle" aria-pressed="${on ? "true" : "false"}" aria-label="배경음악 켜기·끄기">
+        <span class="mp-ico">${ICO.music}</span>
+        <span data-bgm-name>${esc(t)}</span>
+        <span class="mp-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <button class="mp-next" data-act="bgm-next" aria-label="다음 곡" title="다음 곡">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.6 15 12l-9 6.4z" fill="currentColor" stroke="none"/><rect x="16.4" y="5.6" width="2.4" height="12.8" rx="1" fill="currentColor" stroke="none"/></svg>
+      </button>
+    </span>`;
   }
 
   function tile(href, ic, name, sub, cls = "") {

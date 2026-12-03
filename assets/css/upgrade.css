@@ -48,17 +48,31 @@
     padding: 4px 9px; border-radius: 999px; white-space: nowrap;
   }
   .music-pill {
-    margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
-    max-width: 56%; padding: 5px 10px 5px 8px; border-radius: 999px;
+    margin-left: auto; display: inline-flex; align-items: center; gap: 0;
+    max-width: 58%; border-radius: 999px;
     background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22);
     color: #eaf1ff; font-size: 11px; font-weight: 700; line-height: 1.2;
-    backdrop-filter: blur(6px); cursor: pointer;
+    backdrop-filter: blur(6px); overflow: hidden;
   }
-  .music-pill .mp-ico { display: inline-flex; width: 15px; height: 15px; }
+  .music-pill .mp-main {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+    padding: 5px 6px 5px 8px; border-radius: 999px 0 0 999px;
+    color: inherit; font: inherit; -webkit-tap-highlight-color: transparent;
+  }
+  .music-pill .mp-main:active { background: rgba(255,255,255,.12); }
+  .music-pill .mp-next {
+    flex: none; align-self: stretch; display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; color: #cfe3ff; border-left: 1px solid rgba(255,255,255,.18);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .music-pill .mp-next:active { background: rgba(255,255,255,.14); }
+  .music-pill .mp-next svg { width: 12px; height: 12px; }
+  .music-pill .mp-ico { display: inline-flex; width: 15px; height: 15px; flex: none; }
   .music-pill .mp-ico svg { width: 15px; height: 15px; }
   .music-pill [data-bgm-name] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .music-pill .mp-eq { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; }
+  .music-pill .mp-eq { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; flex: none; }
   .music-pill .mp-eq i { width: 2px; background: #9fd0ff; border-radius: 1px; height: 4px; }
+  .music-pill.is-on { background: rgba(159,208,255,.20); border-color: rgba(159,208,255,.46); }
   .music-pill.is-on .mp-eq i { animation: eqBar .9s ease-in-out infinite; }
   .music-pill.is-on .mp-eq i:nth-child(2) { animation-delay: .18s; }
   .music-pill.is-on .mp-eq i:nth-child(3) { animation-delay: .36s; }

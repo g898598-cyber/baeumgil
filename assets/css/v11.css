@@ -505,3 +505,37 @@ body.v11-inapp .topbar { padding-top: calc(10px + env(safe-area-inset-top, 0px))
 .sol img { max-width: 100%; }
 .v11-book .bh { position: relative; overflow: hidden; }
 .v11-book .bh-char { position: absolute; right: 6px; bottom: -6px; opacity: .98; }
+
+/* ══ 배경음악 (뮤직티 정식 발매 5곡) · 2026-12-03 ══════════════
+   상단 헤더 [♪ 곡명 ⏭] · 홈 상단 작은 음표 버튼(길게 누르면 다음 곡) */
+.v11-top__title { font-size: 13.5px; flex: 0 0 auto; max-width: 54%; display: block; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v11-bgm {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 28px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink2);
+  font-size: 11px; font-weight: 700; letter-spacing: -.01em;
+  max-width: 132px; min-width: 44px; flex: 0 1 auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.v11-bgm .v11-bgm__ico { display: inline-flex; width: 14px; height: 14px; flex: none; }
+.v11-bgm .v11-bgm__ico svg { width: 14px; height: 14px; }
+.v11-bgm .v11-bgm__nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v11-bgm .v11-bgm__eq { display: none; align-items: flex-end; gap: 1.5px; height: 10px; flex: none; }
+.v11-bgm .v11-bgm__eq i { width: 2px; height: 3px; border-radius: 1px; background: #2B5CE6; }
+.v11-bgm.is-on { background: #EEF3FF; border-color: #C9D8FF; color: #2B5CE6; }
+.v11-bgm.is-on .v11-bgm__eq { display: inline-flex; }
+.v11-bgm.is-on .v11-bgm__eq i { animation: v11Eq .9s ease-in-out infinite; }
+.v11-bgm.is-on .v11-bgm__eq i:nth-child(2) { animation-delay: .18s; }
+.v11-bgm.is-on .v11-bgm__eq i:nth-child(3) { animation-delay: .36s; }
+@keyframes v11Eq { 0%, 100% { height: 3px; } 50% { height: 10px; } }
+.v11-bgm--next { width: 28px; min-width: 28px; padding: 0; justify-content: center; flex: none; }
+.v11-bgm--next svg { width: 13px; height: 13px; }
+.v11-bgm--icon { width: 30px; min-width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 15px; flex: none; }
+.v11-top .v11-back { flex: none; }
+.v11-bgm--icon .v11-bgm__ico, .v11-bgm--icon .v11-bgm__ico svg { width: 15px; height: 15px; }
+.v11-bgm--icon .v11-bgm__nm, .v11-bgm--icon .v11-bgm__eq { display: none !important; }
+.v11-bgm--icon:active { transform: scale(.94); }
+@media (max-width: 374px) {
+  .v11-bgm { max-width: 84px; padding: 0 7px; }
+  .v11-top { gap: 6px; }
+}
