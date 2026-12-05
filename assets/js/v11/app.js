@@ -366,7 +366,7 @@
       ${s && /수학/.test(s.n) ? `<a class="v11-card" href="#/v/math" style="display:block;margin-bottom:8px;background:#17284f;color:#fff;border-color:#17284f">
         <div style="font-size:11px;font-weight:800;color:#ffd977">MATH LAB · 새 수학 화면</div>
         <div style="font-size:14px;font-weight:900;margin-top:2px">개념 한 장 + 20문제 시험지 + 오답 다시 뽑기</div>
-        <div style="font-size:11.5px;opacity:.86;margin-top:2px">좌우 2단 시험지 · 정답·해설 인쇄 · 틀린 유형 유사문제</div></a>` : ""}
+        <div style="font-size:11.5px;opacity:.86;margin-top:2px">폰은 1열 크게 · 인쇄는 A4 2단 · 틀린 유형 유사문제</div></a>` : ""}
       <div class="v11-units">
         ${list.map((u) => `<div class="v11-unit">
           <span class="no">${u.no}</span>

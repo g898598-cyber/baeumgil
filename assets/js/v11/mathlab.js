@@ -467,8 +467,8 @@
       var mark = showAns && i === it.a ? " is-ans" : "";
       return '<span class="ml-opt' + mark + '">' + (it.ch.length === 2 ? "" : CIRCLED[i] + " ") + esc(c) + "</span>";
     }).join("");
-    return '<li class="ml-q"><div class="ml-qt"><span class="ml-no">' + no + '</span><span class="ml-qq">' + esc(it.q) + "</span></div>" +
-      (it.svg ? '<div class="ml-fig">' + draw(it.svg) + "</div>" : "") +
+    return '<li class="ml-q"><div class="ml-qt"><span class="ml-no">' + no + '</span><span class="ml-qq">' + esc(it.q) + "</span>" +
+      (it.svg ? '<span class="ml-fig">' + draw(it.svg) + "</span>" : "") + "</div>" +
       '<div class="ml-opts ' + (it.ch.length === 2 ? "ox" : "") + '">' + opts + "</div></li>";
   }
   function paperInner(id, kind, showAns, forceTwo) {
