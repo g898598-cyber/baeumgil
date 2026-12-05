@@ -622,7 +622,11 @@
     var k = t.dataset.key, no = Number(t.dataset.no), i = Number(t.dataset.i);
     picks[k] = picks[k] || {};
     picks[k][no] = i;
-    if (window.OLV11RenderNow) window.OLV11RenderNow();
+    var q = document.querySelector('.eg-q[data-no="' + no + '"]');
+    if (q) {
+      var btns = q.querySelectorAll(".eg-opt");
+      for (var b = 0; b < btns.length; b++) btns[b].classList.toggle("on", b === i);
+    }
     return true;
   };
   H["eg-check"] = function (t) {
@@ -643,7 +647,9 @@
         if (it && p[no] === it.a) ok += 1;
       });
     }
+    var y = window.scrollY;
     window.OLV11RenderNow();
+    setTimeout(function () { window.scrollTo(0, y); }, 30);
     toast(n ? ("채점 결과 " + ok + " / " + n + " 정답") : "답을 먼저 골라 주세요");
     return true;
   };
