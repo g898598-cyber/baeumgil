@@ -27,12 +27,31 @@
   ];
   O.BOOKS = O.BOOKS || [];
   O.byId = function (id) { return O.BOOKS.find((b) => b.id === id); };
+  /* 같은 책은 언제 열어도 같은 순서가 되도록, 책 id로 만든 씨앗으로 보기 순서를 섞습니다.
+     (정답이 늘 ①번에만 있으면 문제를 읽지 않고도 맞힐 수 있어서, 보기 자리를 고르게 돌립니다.) */
+  function seedOf(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rngOf(seed) { let x = seed || 1; return function () { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; }
+  function mixQuiz(b) {
+    if (!b.quiz || !b.quiz.length || b.quizMixed) return;
+    const r = rngOf(seedOf(b.id));
+    b.quiz.forEach((q) => {
+      if (!q.ch || q.ch.length !== 4) return;
+      const order = [0, 1, 2, 3];
+      for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
+      const old = q.ch.slice();
+      q.ch = order.map((k) => old[k]);
+      q.a = order.indexOf(q.a);
+    });
+    b.quizMixed = true;
+  }
   O.addBooks = function (list) {
     list.forEach((b) => {
       b.g = b.g || ["e34"];
       b.words = b.words || [];
       b.quiz = b.quiz || [];
       b.plot = b.plot || [];
+      b.img = b.img || "assets/images/lib/art/" + b.id + ".jpg";
+      mixQuiz(b);
       O.BOOKS.push(b);
     });
   };
@@ -130,6 +149,7 @@
         ${fav ? '<i class="lb-heart" aria-label="즐겨찾기">♥</i>' : ""}
         ${mk ? '<i class="lb-mark" aria-label="책갈피">🔖</i>' : ""}
         ${o.progress != null ? `<i class="lb-pg">${o.progress}%</i>` : ""}
+        ${o.noAudio ? "" : '<i class="lb-ab" aria-label="오디오북 있음">🎧</i>'}
       </span>
       <b>${esc(b.title)}</b>
       <small>${esc(shortAuthor(b.author))}</small>
@@ -152,7 +172,7 @@
         <div class="lb-hero-tx">
           <small>삼둥 도서관</small>
           <h1>오늘은 어떤 책을<br>펼쳐 볼까요?</h1>
-          <p>${O.CATS.length}갈래 · ${total}권 · 줄거리·삽화·문제까지</p>
+          <p>${O.CATS.length}갈래 · ${total}권 · 삽화·오디오북·문제까지</p>
         </div>
         <div class="lb-hero-ch"><img class="lb-ch" src="assets/images/lib/girl-study.png" alt="책을 펴 놓고 열공하는 삼둥이" width="86" height="88"></div>
       </section>
@@ -180,6 +200,13 @@
       <section class="lb-sec">
         <div class="lb-h"><h2>추천 도서</h2><small>오늘의 ${rec.length}권</small></div>
         ${grid(rec)}
+      </section>
+
+      <section class="lb-sec">
+        <div class="lb-h"><h2>🎧 오디오북으로 듣기</h2><small>6권</small></div>
+        <div class="lb-rail">${rec.slice(0, 6).map((b) => `<a class="lb-abcard" href="#/v/book/${b.id}/audio">
+            <span class="cv">${O.cover(b)}</span>
+            <b>${esc(b.title)}</b><small>🎧 ${mmss(abSegs(b).reduce((a, x) => a + abSecs(x, 1), 0))}</small></a>`).join("")}</div>
       </section>
 
       ${S.recent.length ? `<section class="lb-sec">
@@ -335,6 +362,7 @@
             <div class="lb-badges"><span>${esc(gradeTxt)}</span>${b.pages ? `<span>${b.pages}</span>` : ""}</div>
             <div class="lb-dacts">
               <a class="lb-btn primary" href="#/v/book/${b.id}/read${mk ? "?i=" + mk.i : ""}">${mk ? "이어 읽기" : "읽기 시작"}</a>
+              <a class="lb-btn audio" href="#/v/book/${b.id}/audio">🎧 오디오북 듣기</a>
               <button class="lb-btn" data-lib="shelf" data-id="${b.id}">${onShelf ? "책장에 있음" : "책장에 담기"}</button>
               <button class="lb-icon ${fav ? "on" : ""}" data-lib="fav" data-id="${b.id}" aria-label="즐겨찾기">${fav ? "♥" : "♡"}</button>
             </div>
@@ -342,7 +370,7 @@
         </div>
 
         <figure class="lb-figure">
-          ${O.art(b)}
+          <div class="lb-art-wrap">${O.art(b)}<img class="lb-art" src="${esc(b.img)}" alt="${esc((b.art && b.art.cap) || b.title + " 삽화")}" loading="lazy" decoding="async" onerror="this.remove()"></div>
           <figcaption>${esc((b.art && b.art.cap) || "작품의 대표 장면")}</figcaption>
         </figure>
 
@@ -456,8 +484,8 @@
           ${String(e.p).split("\n").map((x) => `<p>${esc(x)}</p>`).join("")}
         </article>
         <div class="lb-rtools">
-          <button class="lb-btn" data-lib="tts" data-t="${esc(text)}">🔊 읽어 주기</button>
-          <button class="lb-btn" data-lib="stop">■ 멈춤</button>
+          <a class="lb-btn audio" href="#/v/book/${b.id}/audio?s=${i + 1}">🎧 오디오북 듣기</a>
+          <button class="lb-btn" data-lib="tts" data-t="${esc(text)}">🔊 이 페이지만</button>
           <button class="lb-btn" data-lib="mark" data-id="${b.id}" data-i="${i}">🔖 책갈피</button>
         </div>
         ${i === total - 1 ? `<div class="lb-read-end"><img class="lb-ch" src="assets/images/lib/trio-cheer.png" alt="끝까지 읽은 것을 축하하는 삼둥이"></div>` : ""}
@@ -528,6 +556,127 @@
     setTimeout(() => { window.print(); }, 120);
   }
 
+  /* ---------------- 오디오북 ---------------- */
+  const AB = { id: null, segs: [], i: 0, on: false, rate: 1, timer: null };
+  const AB_RATES = [0.9, 1, 1.15, 1.3];
+  function abBridge() { const b = window.AndroidTTS; return b && typeof b.speakRate === "function" ? b : null; }
+  function abSegs(b) {
+    const out = [{ k: "intro", title: "들어가며", text: `${b.title}. ${b.author}. ${b.era}의 이야기입니다. 지금부터 줄거리와 교훈을 들려 드릴게요.` }];
+    b.plot.forEach((e, i) => out.push({ k: "plot", i: i, title: e.h, text: `${e.h}. ${e.p}` }));
+    out.push({ k: "theme", title: "주제와 교훈", text: `이 이야기가 남기는 교훈입니다. ${b.theme.sum} ${(b.theme.points || []).join(" ")}` });
+    out.push({ k: "end", title: "마치며", text: `${b.title}, 여기까지 들었습니다. 오늘도 좋은 책 한 권과 함께하세요.` });
+    return out;
+  }
+  function abLen(s) { return String(s || "").replace(/\s+/g, " ").trim().length; }
+  function abSecs(s, rate) { return Math.max(2, Math.round(abLen(s.text) * 0.21 / (rate || 1))); }
+  function mmss(sec) { const m = Math.floor(sec / 60), r = sec % 60; return m ? m + "분" + (r ? " " + r + "초" : "") : r + "초"; }
+  function abStopVoice() {
+    clearTimeout(AB.timer); AB.timer = null;
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
+    try { const b = abBridge(); if (b && b.stop) b.stop(); } catch (e) { }
+  }
+  function abStopAll() { AB.on = false; abStopVoice(); abPaint(); }
+  function abSay() {
+    abStopVoice();
+    const s = AB.segs[AB.i]; if (!s) return;
+    const text = String(s.text).replace(/\s+/g, " ").trim();
+    const rate = 0.9 * AB.rate;
+    const bridge = abBridge();
+    if (bridge) {
+      try { bridge.speakRate(text, "ko-KR", rate, 1); } catch (e) { }
+      AB.timer = setTimeout(() => { if (AB.on) abStep(1); }, abSecs(s, AB.rate) * 1000);
+      return;
+    }
+    if (!("speechSynthesis" in window)) { ttsHint(); AB.on = false; abPaint(); return; }
+    const synth = window.speechSynthesis;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ko-KR"; u.rate = rate; u.pitch = 1;
+    const voices = synth.getVoices() || [];
+    const ko = voices.find((v) => /ko[-_]?KR/i.test(v.lang)) || voices.find((v) => /^ko/i.test(v.lang));
+    if (ko) u.voice = ko;
+    u.onend = () => { if (AB.on) abStep(1); };
+    u.onerror = (ev) => { if (AB.on && ev && ev.error && ev.error !== "interrupted" && ev.error !== "canceled") { AB.on = false; abPaint(); ttsHint(); } };
+    try { synth.speak(u); } catch (e) { AB.on = false; abPaint(); ttsHint(); }
+  }
+  function abStep(d) {
+    const n = AB.i + d;
+    if (n < 0) { AB.i = 0; abPaint(); return; }
+    if (n >= AB.segs.length) {
+      AB.on = false; abStopVoice(); abPaint();
+      if (window.OLV11 && OLV11.toast) OLV11.toast("오디오북을 끝까지 들었어요 🎧");
+      return;
+    }
+    AB.i = n; abPaint(); if (AB.on) abSay();
+  }
+  function abPaint() {
+    const root = document.querySelector(".ab"); if (!root) return;
+    const s = AB.segs[AB.i] || { title: "", text: "" };
+    const big = root.querySelector('[data-lib="ab-play"]');
+    if (big) { big.textContent = AB.on ? "❚❚" : "▶"; big.classList.toggle("on", AB.on); big.setAttribute("aria-label", AB.on ? "잠시 멈춤" : "이어 듣기"); }
+    const t = root.querySelector('[data-ab="title"]'); if (t) t.textContent = s.title || "";
+    const sub = root.querySelector('[data-ab="sub"]'); if (sub) sub.textContent = (AB.i + 1) + " / " + AB.segs.length + "장";
+    const bar = root.querySelector('[data-ab="bar"]'); if (bar) bar.style.width = Math.round(((AB.i + 1) / AB.segs.length) * 100) + "%";
+    const now = root.querySelector('[data-ab="now"]'); if (now) now.textContent = String(s.text || "").replace(/\n/g, " ");
+    root.querySelectorAll("[data-ab-ch]").forEach((li) => li.classList.toggle("on", Number(li.getAttribute("data-ab-ch")) === AB.i));
+  }
+  function paintAudio(id, q) {
+    const b = O.byId(id); if (!b) return paintLibrary();
+    touch(id);
+    const segs = abSegs(b);
+    const same = AB.id === id && AB.segs.length === segs.length;
+    AB.id = id; AB.segs = segs; AB.on = false;
+    abStopVoice();
+    let s = Number(q && q.get ? q.get("s") : 0);
+    if (!isNaN(s) && s >= 0 && s < segs.length) AB.i = s;
+    else if (!same || AB.i >= segs.length) AB.i = 0;
+    const total = segs.reduce((a, x) => a + abSecs(x, 1), 0);
+    const ic = (k) => k === "intro" ? "📖" : k === "theme" ? "💛" : k === "end" ? "🌙" : "▸";
+    return shell(`
+      <div class="ab">
+        <div class="ab-top">
+          <a class="lb-cv ab-cv" href="#/v/book/${b.id}" aria-label="${esc(b.title)} 책 정보">${O.cover(b)}</a>
+          <div class="ab-info">
+            <small>삼둥 오디오북</small>
+            <h1>${esc(b.title)}</h1>
+            <p>${esc(b.author)}</p>
+            <div class="ab-badges"><span>🎧 약 ${mmss(total)}</span><span>${segs.length}장</span><span>줄거리 · 교훈</span></div>
+          </div>
+        </div>
+
+        <div class="ab-player">
+          <button class="ab-big" data-lib="ab-play" aria-label="재생">▶</button>
+          <div class="ab-meta">
+            <b data-ab="title">${esc(segs[0].title)}</b>
+            <small data-ab="sub">1 / ${segs.length}장</small>
+            <div class="ab-prog" role="progressbar" aria-label="오디오북 진행"><i data-ab="bar" style="width:0%"></i></div>
+          </div>
+          <div class="ab-side">
+            <button data-lib="ab-prev" aria-label="이전 장">◀</button>
+            <button data-lib="ab-next" aria-label="다음 장">▶</button>
+            <button class="ab-rate" data-lib="ab-rate" aria-label="속도">${AB.rate.toFixed(1)}×</button>
+          </div>
+        </div>
+        <p class="ab-now" data-ab="now">재생을 누르면 이 자리에 지금 읽는 글이 나옵니다.</p>
+
+        <ol class="ab-list">
+          ${segs.map((x, i) => `<li class="${i === AB.i ? "on" : ""}" data-ab-ch="${i}">
+            <button data-lib="ab-ch" data-i="${i}">
+              <i>${ic(x.k)}</i>
+              <span><b>${esc(x.title)}</b><small>${mmss(abSecs(x, 1))}</small></span>
+              <em>▶</em>
+            </button></li>`).join("")}
+        </ol>
+
+        <div class="ab-foot">
+          <a class="lb-btn" href="#/v/book/${b.id}/read">📖 글로 읽기</a>
+          <a class="lb-btn" href="#/v/book/${b.id}">책 정보</a>
+          <button class="lb-btn" data-lib="ab-stop">■ 멈춤</button>
+        </div>
+        <p class="lb-note">기기의 음성 안내(TTS)로 읽어 줍니다. 소리가 나지 않으면 휴대폰의 음성 합성 설정을 확인해 주세요. 화면을 닫거나 다른 화면으로 가면 재생이 멈춥니다.</p>
+      </div>
+    `, { tab: "home", back: true, title: "오디오북" });
+  }
+
   /* ---------------- 라우팅 ---------------- */
   O.render = function (parts, q) {
     const a = parts[1];
@@ -545,6 +694,7 @@
       const mode = parts[3];
       if (mode === "read") return paintReader(parts[2], q);
       if (mode === "print") return paintPrint(parts[2]);
+      if (mode === "audio") return paintAudio(parts[2], q);
       return paintDetail(parts[2]);
     }
     return false;
@@ -616,6 +766,28 @@
       save();
       go("#/v/book/" + id + "/done"); return;
     }
+    if (act === "ab-play") {
+      e.preventDefault();
+      AB.on = !AB.on;
+      if (AB.on) abSay(); else abStopVoice();
+      abPaint(); return;
+    }
+    if (act === "ab-prev") { e.preventDefault(); abStep(-1); return; }
+    if (act === "ab-next") { e.preventDefault(); abStep(1); return; }
+    if (act === "ab-ch") {
+      e.preventDefault();
+      AB.i = Math.max(0, Math.min(AB.segs.length - 1, Number(t.dataset.i) || 0));
+      AB.on = true; abPaint(); abSay(); return;
+    }
+    if (act === "ab-rate") {
+      e.preventDefault();
+      const k = AB_RATES.indexOf(AB.rate);
+      AB.rate = AB_RATES[(k + 1) % AB_RATES.length];
+      t.textContent = AB.rate.toFixed(1) + "×";
+      if (AB.on) abSay();
+      return;
+    }
+    if (act === "ab-stop") { e.preventDefault(); AB.on = false; abStopVoice(); AB.i = 0; abPaint(); return; }
     if (act === "log-save") {
       e.preventDefault();
       const id = t.dataset.id;
@@ -670,4 +842,9 @@
     O.render(["v"].concat(p.split("/").filter(Boolean)), new URLSearchParams(qs || ""));
   }
   O.rerender = render;
+
+  /* 다른 화면으로 옴기면 오디오북은 멈춥니다. */
+  window.addEventListener("hashchange", function () {
+    if (AB.on && location.hash.indexOf("/audio") < 0) abStopAll();
+  });
 })();
