@@ -834,7 +834,13 @@
     else if (a === "p") { html = paperPage(parts[3], parts[4], parts[5]); title = kindName(parts[5]); }
     else if (a === "a") { html = ansPage(parts[3], parts[4], parts[5]); title = "정답·해설"; }
     else if (a === "pass") { html = passagePage(parts[3]); title = "지문"; }
-    else if (a === "word") { html = wordPage(parts[3] || sel.g); title = "단어"; }
+    else if (a === "word") {
+      if (q && q.get && q.get("mode")) {
+        wstate.mode = q.get("mode");
+        if (wstate.mode === "quiz") { wstate.quiz = null; wstate.qi = 0; wstate.score = 0; }
+      }
+      html = wordPage(parts[3] || sel.g); title = "단어";
+    }
     else if (a === "room") { html = roomPage(); title = "오답 공부방"; }
     else if (a === "sim") { html = simPage(); title = "다시 풀기"; }
     else { html = indexPage(); }
