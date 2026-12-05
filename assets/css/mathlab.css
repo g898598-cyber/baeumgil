@@ -225,16 +225,20 @@
   body.ml-printing #app, body.ml-printing .v11-tabs, body.ml-printing .tutor-fab,
   body.ml-printing #printRoot, body.ml-printing .ml-back { display: none !important; }
   body.ml-printing #mlPrint { display: block !important; }
-  #mlPrint .ml-sheet { width: 100%; max-height: none; aspect-ratio: auto; height: 272mm; border: 0; box-shadow: none; border-radius: 0; padding: 0; }
+  #mlPrint .ml-sheet { width: 100%; max-height: none; height: 272mm; border: 0; box-shadow: none; border-radius: 0; padding: 0; justify-content: space-between; }
   #mlPrint .ms-title { font-size: 26pt; }
   #mlPrint .ms-kicker { font-size: 8pt; }
   #mlPrint .ms-sub { font-size: 10pt; }
-  #mlPrint .ms-table { font-size: 8.6pt; }
-  #mlPrint .ms-table th { font-size: 8.6pt; }
-  #mlPrint .ms-table td.f { font-size: 8.4pt; }
-  #mlPrint .ms-fml span { font-size: 10pt; padding: 8px 10px; background: #17284f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  #mlPrint .ms-keys i { font-size: 8pt; }
-  #mlPrint .ms-tip { font-size: 8pt; }
+  #mlPrint .ms-body { flex: 0 0 auto; gap: 6mm; }
+  #mlPrint .ms-table { font-size: 10pt; }
+  #mlPrint .ms-table th { font-size: 10pt; padding: 5mm 3mm 5mm 4mm; }
+  #mlPrint .ms-table td { font-size: 10pt; padding: 5mm 2mm; }
+  #mlPrint .ms-table td.f { font-size: 9.6pt; }
+  #mlPrint .ms-diag { height: 66mm; }
+  #mlPrint .ms-diag .ml-svg { max-height: 62mm; height: 100%; }
+  #mlPrint .ms-fml span { font-size: 12pt; padding: 10pt 12pt; background: #17284f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #mlPrint .ms-keys i { font-size: 9pt; padding: 3pt 7pt; }
+  #mlPrint .ms-tip { font-size: 9pt; padding: 6pt 8pt; }
   #mlPrint .ml-paper { border: 0; box-shadow: none; padding: 0; border-radius: 0; page-break-after: always; break-after: page; }
   #mlPrint .ml-paper:last-child { page-break-after: auto; break-after: auto; }
   #mlPrint .ph-title { font-size: 17pt; }
