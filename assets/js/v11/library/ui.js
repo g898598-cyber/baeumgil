@@ -167,6 +167,8 @@
     const list = O.BOOKS;
     const total = list.length;
     const rec = recommend(6);
+    const recAll = recommend(12);
+    const recAudio = recAll.slice(6, 12).length ? recAll.slice(6, 12) : rec;
     return shell(`
       <section class="lb-hero">
         <div class="lb-hero-tx">
@@ -203,8 +205,8 @@
       </section>
 
       <section class="lb-sec">
-        <div class="lb-h"><h2>🎧 오디오북으로 듣기</h2><small>6권</small></div>
-        <div class="lb-rail">${rec.slice(0, 6).map((b) => `<a class="lb-abcard" href="#/v/book/${b.id}/audio">
+        <div class="lb-h"><h2>🎧 오디오북으로 듣기</h2><small>${recAudio.length}권</small></div>
+        <div class="lb-rail">${recAudio.map((b) => `<a class="lb-abcard" href="#/v/book/${b.id}/audio">
             <span class="cv">${O.cover(b)}</span>
             <b>${esc(b.title)}</b><small>🎧 ${mmss(abSegs(b).reduce((a, x) => a + abSecs(x, 1), 0))}</small></a>`).join("")}</div>
       </section>
