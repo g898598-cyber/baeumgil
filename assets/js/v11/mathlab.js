@@ -547,14 +547,11 @@
   /* ---------------- 목록 ---------------- */
   function unitCard(info, idx) {
     var u = info.u, sh = sheetOf(u), sets = setsOf(u.id);
-    var badge = sh ? '<i class="ml-b sw">개념 한 장</i>' : "";
-    if (sets.length) badge += '<i class="ml-b gold">20문제 × ' + sets.length + "세트</i>";
-    else badge += '<i class="ml-b gray">문제 준비 중</i>';
     return '<div class="ml-ucard"><div class="ml-uh"><span class="ml-num">' + esc(String(idx || 1)) + '</span>' +
-      '<div><b>' + esc(u.t) + '</b><div class="ml-badges">' + badge + "</div></div></div>" +
+      '<div><b>' + esc(u.t) + '</b></div></div>' +
       '<div class="ml-ua">' +
-      '<a class="ml-btn sm" href="#/v/math/n/' + esc(u.id) + '">📖 개념</a>' +
-      (sets.length ? '<a class="ml-btn sm primary" href="#/v/math/p/' + esc(u.id) + '/chk">📝 20문제</a>' : "") +
+      (sh ? '<a class="ml-btn sm" href="#/v/math/n/' + esc(u.id) + '">📖 개념</a>' : "") +
+      (sets.length ? '<a class="ml-btn sm primary" href="#/v/math/p/' + esc(u.id) + '/chk">✏️ 문제</a>' : "") +
       "</div></div>";
   }
 
@@ -564,28 +561,14 @@
     if (!g) return '<div class="ml-empty">문제은행을 불러오지 못했습니다.</div>';
     var sm = semOf(g, sel.sem) || g.sems[0];
     var units = sm ? sm.units : [];
-    var totalSets = 0, totalItems = 0;
-    allUnits().forEach(function (x) {
-      var s = setsOf(x.u.id);
-      totalSets += s.length;
-      s.forEach(function (k) { totalItems += k.set.items.length; });
-    });
-    return '<div class="ml-hero"><div class="ml-hero-k">MATH LAB · 개념 한 장 + 20문제 시험지</div>' +
-      '<h1>수학은 <b>한 장</b>으로 정리하고, <b>20문제</b>로 확인해요</h1>' +
-      '<p>개념은 폰에서 한 화면(세로 1열), 문제는 폰에서 크게 1열로 보고 인쇄하면 A4 2단 20문항이에요.<br>' +
-      "틀린 번호만 적으면 약점을 찾아 <b>비슷한 문제</b>를 다시 뽑아 드려요.</p>" +
-      '<div class="ml-stats"><span><b>' + bank().grades.length + "</b>개 과정</span><span><b>" + Object.keys(bank().sheets).length + "</b>개념장</span>" +
-      "<span><b>" + totalSets + "</b>문제 세트</span><span><b>" + totalItems + "</b>개 검증 문항</span></div></div>" +
-      '<div class="ml-grades">' + bank().grades.map(function (x) {
+    return '<div class="ml-grades">' + bank().grades.map(function (x) {
         return '<button class="ml-gpill' + (x.id === g.id ? " on" : "") + '" data-act="ml-grade" data-g="' + esc(x.id) + '">' + esc(x.n) + "</button>";
       }).join("") + "</div>" +
       '<div class="ml-sems">' + (g.sems || []).map(function (s) {
         return '<button class="ml-spill' + (Number(s.sem) === Number(sel.sem) ? " on" : "") + '" data-act="ml-sem" data-sem="' + s.sem + '">' + s.sem + "학기</button>";
       }).join("") + "</div>" +
       '<div class="ml-ulist">' + units.map(function (u, i) { return unitCard({ u: u, g: g, sem: sm ? sm.sem : 1 }, i + 1); }).join("") + "</div>" +
-      '<div class="ml-quick"><a class="ml-qcard" href="#/v/math/room"><b>📒 나의 공부방</b><span>저장한 오답 기록과 틀린 유형 다시 뽑기</span></a>' +
-      '<a class="ml-qcard" href="#/v/math/import"><b>📥 문제은행 JSON 가져오기</b><span>ChatGPT가 만든 20문제×7세트를 바로 넣기</span></a>' +
-      '<a class="ml-qcard" href="#/v/math/guide"><b>🧭 ChatGPT로 문제 만들기</b><span>붙여넣기만 하면 되는 마스터 명령어</span></a></div>';
+      '<div class="ml-foot"><a href="#/v/math/room">📒 나의 오답 공부방</a></div>';
   }
 
   /* ---------------- 오답정리 ---------------- */

@@ -1,0 +1,127 @@
+# -*- coding: utf-8 -*-
+"""삼둥올백 영어 — 초등 개념장(한 화면 표).
+
+형식은 학부모님이 보내 주신 ‘영어 문법 한눈에 정리’ 표를 참고하되,
+내용은 교육과정에 맞추어 새로 썼습니다.
+"""
+
+NOTES = [
+    # ---------------- 초등 기초 ① ----------------
+    {
+        "id": "pre-a", "g": "pre", "t": "문법 한눈에 ①", "sub": "Be동사부터 부사까지 · 이 표 하나로 기본 문장이 잡혀요",
+        "rows": [
+            ["Be동사", "~이다, ~에 있다", "현재 am/is/are · 과거 was/were", "I am a student. She is happy."],
+            ["일반동사 현재", "주어의 행동·상태", "3인칭 단수는 동사 + -s", "I like music. He plays the piano."],
+            ["일반동사 과거", "지난 일", "보통 -ed, 불규칙은 따로 외움", "I played soccer. She went home."],
+            ["미래", "앞으로 할 일", "will + 동사원형", "I will study. We will travel."],
+            ["현재진행", "지금 하는 중", "am/is/are + -ing", "I am reading. They are playing."],
+            ["과거진행", "그때 하던 중", "was/were + -ing", "I was studying. They were watching."],
+            ["현재완료", "지금까지 이어짐·경험", "have/has + 과거분사", "I have seen it. She has lived here."],
+            ["조동사", "능력·의무·허락", "can, must, should + 동사원형", "I can do it. You should try."],
+            ["to부정사", "~하기, ~할 것", "to + 동사원형", "I want to go. It is easy to learn."],
+            ["동명사", "~하는 것", "동사 + -ing", "I like swimming. She enjoys reading."],
+            ["명사·대명사", "이름 / 명사를 대신함", "복수형 · 인칭대명사", "a book → books / I, you, he, they"],
+            ["형용사·부사", "명사를 꾸밈 / 동사를 꾸밈", "형용사는 명사 앞, 부사는 동사 뒤", "a kind boy / She sings well."],
+        ],
+        "tip": "주어가 바뀌면 be동사와 동사 모양도 함께 바뀝니다. 문장을 쓸 때 주어부터 확인하세요.",
+        "keys": ["주어 확인", "시제", "3인칭 -s", "be동사"],
+    },
+    # ---------------- 초등 기초 ② ----------------
+    {
+        "id": "pre-b", "g": "pre", "t": "문법 한눈에 ②", "sub": "전치사부터 문장형식까지 · 문장을 만드는 규칙",
+        "rows": [
+            ["전치사", "장소·시간·방향을 나타냄", "in, on, at, under, between", "in the box / on Monday / at seven"],
+            ["접속사", "말과 말을 이어 줌", "and, but, or, so, because", "I was sick, so I stayed home."],
+            ["의문사", "무엇·누구·언제를 물음", "what, who, when, where, why, how", "Where do you live?"],
+            ["의문문", "묻는 문장", "be동사는 앞으로, 일반동사는 do/does", "Are you happy? Does he like tea?"],
+            ["부정문", "아니다·하지 않는다", "be동사 + not / do not + 동사원형", "She isn't tired. He doesn't smoke."],
+            ["비교급", "더 ~한", "짧은 말 + -er, 긴 말은 more", "taller than / more beautiful than"],
+            ["최상급", "가장 ~한", "the + -est / the most", "the tallest / the most famous"],
+            ["명령문", "시키는 말", "동사원형으로 시작, 부정은 Don't", "Open the door. Don't run."],
+            ["수동태", "~되다, ~당하다", "be동사 + 과거분사", "The book was written by him."],
+            ["관계대명사", "명사를 이어 설명", "사람 who · 사물 which · 소유 whose", "the boy who sings / the book which I read"],
+            ["수일치", "주어와 동사 모양 맞추기", "단수 주어 - 단수 동사", "Everyone is here. The boys are here."],
+            ["문장형식", "주어+동사 뼈대", "1형식 ~ 5형식", "She runs.(1) She made me happy.(5)"],
+        ],
+        "tip": "문장을 볼 때 ‘누가(주어) + 무엇을 한다(동사)’를 먼저 찾으면 길어져도 무너지지 않습니다.",
+        "keys": ["주어+동사", "전치사", "의문문", "문장형식"],
+    },
+    # ---------------- 초5 ----------------
+    {
+        "id": "e5-a", "g": "e5", "t": "시제 한눈에", "sub": "현재 · 과거 · 미래 · 진행 · 완료를 한 장에",
+        "rows": [
+            ["현재시제", "반복·습관·사실", "동사원형 / 3인칭 단수 -s", "I go to school. He goes by bus."],
+            ["현재시제 부정", "하지 않는다", "don't / doesn't + 동사원형", "She doesn't like coffee."],
+            ["현재시제 의문", "~하니?", "Do / Does + 주어 + 동사원형?", "Do you play tennis?"],
+            ["과거시제", "지난 일", "동사 + -ed / 불규칙", "I visited my aunt. We went home."],
+            ["과거 부정·의문", "~하지 않았다 / ~했니?", "didn't + 동사원형 / Did + 주어 + 동사원형?", "He didn't come. Did you see it?"],
+            ["미래 will", "즉석 결정·예측", "will + 동사원형", "It will rain soon."],
+            ["미래 be going to", "계획된 일", "am/is/are going to + 동사원형", "We are going to move."],
+            ["현재진행", "지금 하는 중", "am/is/are + -ing", "She is cooking now."],
+            ["진행형 만들기", "-ing 철자 규칙", "run→running, make→making, lie→lying", "He is running. She is making a cake."],
+            ["현재완료 경험", "~해 본 적 있다", "have/has + 과거분사", "I have visited Jeju twice."],
+            ["현재완료 계속", "~동안 계속", "have/has + p.p. + for/since", "She has lived here for 3 years."],
+            ["시간 표현", "시제를 결정하는 말", "yesterday, now, tomorrow, since", "yesterday → 과거 / now → 진행"],
+        ],
+        "tip": "문장 속 시간 표현(yesterday, now, tomorrow, for 3 years)을 먼저 찾으면 시제가 보입니다.",
+        "keys": ["시간 표현", "3인칭 -s", "불규칙 동사", "현재완료"],
+    },
+    {
+        "id": "e5-b", "g": "e5", "t": "문장 만들기 한눈에", "sub": "의문문 · 부정문 · 명령문 · 감탄문",
+        "rows": [
+            ["be동사 의문문", "be동사를 주어 앞으로", "Are you tired? Yes, I am.", "Is she your sister? No, she isn't."],
+            ["일반동사 의문문", "Do/Does + 주어 + 동사원형", "Do they play? Does he swim?", "Does he swim? Yes, he does."],
+            ["의문사 의문문", "의문사 + (be/do) + 주어", "What / Where / When / Who / Why / How", "Where does she live?"],
+            ["의문사 + be", "be동사는 의문사 뒤로", "Who is that boy?", "Why are you late?"],
+            ["부정문 be", "be동사 뒤에 not", "isn't / aren't / wasn't / weren't", "They aren't at home."],
+            ["부정문 일반", "do/does/did + not + 동사원형", "don't / doesn't / didn't", "He doesn't watch TV."],
+            ["명령문", "동사원형으로 시작", "부정은 Don't + 동사원형", "Be quiet. Don't run."],
+            ["청유문", "Let's + 동사원형", "같이 하자", "Let's go swimming."],
+            ["감탄문", "What / How로 느낌 표현", "What + 명사 / How + 형용사·부사", "What a nice day! How fast he runs!"],
+            ["There is/are", "~이 있다", "There is + 단수 / There are + 복수", "There is a book. There are two pens."],
+            ["전치사구", "장소·시간을 붙임", "전치사 + 명사", "on the desk / at night"],
+            ["접속사", "문장 두 개를 연결", "and, but, so, because", "I was tired, but I finished it."],
+        ],
+        "tip": "의문문은 ‘be동사인가, 일반동사인가’만 구별하면 순서가 저절로 정해집니다.",
+        "keys": ["의문문", "do/does", "부정문", "명령문"],
+    },
+    # ---------------- 초6 ----------------
+    {
+        "id": "e6-a", "g": "e6", "t": "조동사와 to부정사", "sub": "할 수 있다·해야 한다·~하기",
+        "rows": [
+            ["can", "능력·허락", "can + 동사원형", "I can swim. Can I go out?"],
+            ["must", "강한 의무", "must + 동사원형", "You must be careful."],
+            ["should", "충고·권유", "should + 동사원형", "You should see a doctor."],
+            ["may", "허락·추측", "may + 동사원형", "May I come in? It may rain."],
+            ["have to", "의무(~해야 한다)", "have/has to + 동사원형", "I have to finish this."],
+            ["to부정사", "~하기, ~할 것", "to + 동사원형", "I want to be a doctor."],
+            ["to부정사 목적", "~하기 위해", "to + 동사원형", "I went out to buy milk."],
+            ["동명사", "~하는 것", "동사 + -ing", "Reading is fun."],
+            ["to인지 -ing인지", "동사에 따라 결정", "want/decide + to · enjoy/finish + -ing", "I decided to go. I enjoyed swimming."],
+            ["감각동사", "~하게 느껴지다", "look, sound, smell, taste + 형용사", "It smells good."],
+            ["사역동사", "~하게 시키다", "make/let + 목적어 + 동사원형", "He made me laugh."],
+            ["동사 + 목적어 + to", "~에게 ...하라고", "ask/tell/want + 목적어 + to", "She asked me to wait."],
+        ],
+        "tip": "조동사 뒤에는 언제나 동사원형이 옵니다. -s, -ed가 붙으면 틀린 문장입니다.",
+        "keys": ["조동사+원형", "to부정사", "동명사", "사역동사"],
+    },
+    {
+        "id": "e6-b", "g": "e6", "t": "비교와 연결", "sub": "비교급·최상급 · 접속사 · 관계대명사",
+        "rows": [
+            ["비교급", "더 ~한", "짧은 말 -er, 긴 말 more", "He is taller than me."],
+            ["비교급 철자", "철자에 주의", "big→bigger, happy→happier", "hot→hotter, easy→easier"],
+            ["최상급", "가장 ~한", "the + -est / the most", "She is the best runner."],
+            ["불규칙 비교", "형태가 바뀜", "good-better-best / bad-worse-worst", "This is better than that."],
+            ["as ~ as", "같이 ~하다", "as + 형용사 + as", "He is as tall as me."],
+            ["not as ~ as", "~만큼 ...하지 않다", "not as + 형용사 + as", "This is not as big as that."],
+            ["and / but", "그리고 / 그러나", "같은 방향 / 반대 방향", "I like tea, but she likes coffee."],
+            ["so / because", "그래서 / 왜냐하면", "결과 / 원인", "It rained, so we stayed home."],
+            ["although", "비록 ~지만", "Although + 문장, 문장", "Although it was cold, we went out."],
+            ["관계대명사 who", "사람을 설명", "명사 + who + 동사", "the boy who sings"],
+            ["관계대명사 which", "사물을 설명", "명사 + which + 동사", "the book which is new"],
+            ["목적격 생략", "목적격은 생략 가능", "the movie (which) I saw", "The movie I saw was fun."],
+        ],
+        "tip": "최상급 앞에는 the를 꼭 붙이고, 비교급 뒤에는 than을 붙입니다.",
+        "keys": ["-er/more", "the -est", "than", "as ~ as"],
+    },
+]
