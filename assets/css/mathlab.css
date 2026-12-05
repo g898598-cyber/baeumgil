@@ -83,7 +83,7 @@
 .ms-table tr:nth-child(even) td { background: #FCFDFF; }
 .ms-diag { display: flex; align-items: center; justify-content: center; background: #F7FAFF; border-radius: 10px; padding: 4px; height: 112px; flex: none; overflow: hidden; }
 .ml-svg { width: 100%; height: auto; max-height: 100%; }
-.ms-diag .ml-svg { width: auto; max-width: 100%; height: 100%; max-height: 104px; }
+.ms-diag .ml-svg { width: auto; max-width: 100%; height: auto; max-height: 96px; }
 .ms-fml { display: flex; gap: 6px; flex-wrap: wrap; }
 .ms-fml span {
   flex: 1 1 45%; background: #17284f; color: #fff; border-radius: 9px;
