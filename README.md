@@ -173,3 +173,13 @@ EBS Learning / EBS ENGLISH / EBS 키즈 / Storyline Online 유튜브 채널
 - **AI 교사(🎓)**: 로그인·키 없이 동작하는 규칙 기반 튜터(학습 상담·국어/영어 첨삭·진도 코칭). 선택적으로 API 키를 넣으면 심화 첨삭 시도.
 - **공유 이미지**: `assets/og-share.png`(1200×630) + `?v=2`. 실사 사진은 Pexels 무료 라이선스(사진: Tima Miroshnichenko, pexels.com/photo/6671685), 세쌍둥이 캐릭터는 앱의 `trio.png`.
 - 서비스 워커 캐시: `samdung-olbaek-v6`
+
+
+## 수학 랩 (2026-12-05)
+
+- `#/v/math` — 학년·과정 → 학기 → 단원에서 **개념 한 장**(폰 세로 1열, A4 인쇄)과 **20문제 시험지 7세트**를 엽니다.
+- 문항은 `tools/math/`의 생성기로 만들고 `verify.py`가 인쇄 문장을 다시 읽어 계산해 **전수 검증**합니다.
+  다시 만들 때: `cd tools/math && python3 build.py` → `assets/js/v11/mathbank.js` 갱신.
+- 오답정리 → 나의 공부방(localStorage) 저장 → 틀린 유형 유사문제 재출제.
+- ChatGPT로 만든 20문제×7세트 JSON은 `#/v/math/import`에서 바로 넣을 수 있습니다.
+  명령어 문서: `documents/samdungolbaek_chatgpt_math_prompt.md`
