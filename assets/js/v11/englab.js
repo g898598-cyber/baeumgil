@@ -829,6 +829,11 @@
     var back = !!a;
     var r = window.OLV11.shell(html, { tab: "grade", back: back, title: title });
     setTimeout(fitSheet, 40);
+    setTimeout(function () {
+      var box = document.querySelector(".eg-grades");
+      var on = box && box.querySelector(".eg-gpill.on");
+      if (box && on) box.scrollLeft = on.offsetLeft - box.clientWidth / 2 + on.clientWidth / 2;
+    }, 60);
     return r;
   }
 
