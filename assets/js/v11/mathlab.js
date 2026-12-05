@@ -448,7 +448,8 @@
       '<div class="ml-note-acts">' +
       '<button class="ml-btn" data-act="ml-print-note" data-uid="' + esc(uid) + '">🖨️ 개념장 인쇄 / PDF 저장</button>' +
       (paper ? '<a class="ml-btn primary" href="#/v/math/p/' + esc(uid) + '">📝 20문제 시험지</a>' : '<span class="ml-hint">이 단원 20문제는 준비 중입니다.</span>') +
-      "</div>";
+      "</div>" +
+      (window.OLVID ? window.OLVID.sectionHTML("수학", info.g.id) : "");
   }
 
   /* ---------------- 시험지 (2단 20문제) ---------------- */
@@ -506,7 +507,8 @@
       '<button class="ml-btn primary" data-act="ml-wrong" data-uid="' + esc(uid) + '" data-kind="' + esc(kind) + '">📝 오답정리</button>' +
       '<a class="ml-btn" href="#/v/math/a/' + esc(uid) + "/" + esc(kind) + '">✅ 정답 · 해설 보기</a>' +
       '<button class="ml-btn" data-act="ml-print-ans" data-uid="' + esc(uid) + '" data-kind="' + esc(kind) + '">🖨️ 답·해설 인쇄</button>' +
-      "</div>";
+      "</div>" +
+      (window.OLVID ? window.OLVID.sectionHTML("수학", info.g.id) : "");
   }
 
   function ansInner(uid, kind) {

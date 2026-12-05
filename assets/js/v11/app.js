@@ -378,12 +378,13 @@
           </div>
         </div>`).join("") || `<div class="v11-empty">이 학기의 단원이 없습니다.</div>`}
       </div>
+      ${window.OLVID ? window.OLVID.sectionHTML(s ? s.n : "", g.id) : ""}
       <div class="v11-sec">
         <div class="v11-src">
           <a class="hi" href="https://samdungolbaek.blogspot.com/" target="_blank" rel="noopener"><b>블로그</b>개념정리 글</a>
-          <a href="https://primary.ebs.co.kr/main/primary" target="_blank" rel="noopener"><b>EBS</b>무료 강의</a>
-          <a href="https://www.ebs.co.kr/ebsmath" target="_blank" rel="noopener"><b>수학</b>EBSMath</a>
-          <a href="https://www.ebse.co.kr" target="_blank" rel="noopener"><b>영어</b>EBS English</a>
+          <a href="https://www.ebs.co.kr/primary" target="_blank" rel="noopener"><b>EBS</b>무료 강의</a>
+          <a href="https://www.ebsmath.co.kr/" target="_blank" rel="noopener"><b>수학</b>EBSMath</a>
+          <a href="https://www.ebse.co.kr/apps/main/main.do" target="_blank" rel="noopener"><b>영어</b>EBS English</a>
         </div>
       </div>`;
     return shell(body, { tab: "grade", back: true, title: g.n + " 학습" });
@@ -413,6 +414,7 @@
         <a href="#/v/unit/${u.id}/quiz" class="${t === "quiz" ? "on" : ""}">문제</a>
       </div>
       ${t === "text" ? textbookHTML(u) : t === "note" ? noteHTML(u) : quizHTML(u, q)}
+      ${window.OLVID ? window.OLVID.sectionHTML(u.sname, u.gid) : ""}
       <div class="v11-sec">
         <div class="v11-h"><h2>강의 · 자료</h2><small>4개만</small></div>
         <div class="v11-src">
@@ -428,13 +430,13 @@
     const s = u.sname;
     const isMath = /수학/.test(s);
     const isEng = /영어/.test(s);
-    const official = isMath ? { tag: "공식", t: "EBSMath", url: "https://www.ebs.co.kr/ebsmath", hi: true }
-      : isEng ? { tag: "공식", t: "EBS English", url: "https://www.ebse.co.kr", hi: true }
+    const official = isMath ? { tag: "공식", t: "EBSMath", url: "https://www.ebsmath.co.kr/", hi: true }
+      : isEng ? { tag: "공식", t: "EBS English", url: "https://www.ebse.co.kr/apps/main/main.do", hi: true }
         : { tag: "공식", t: "에듀넷", url: "https://www.edunet.net", hi: true };
     return [
       official,
       { tag: "블로그", t: "개념정리 글", url: "https://samdungolbaek.blogspot.com/" },
-      { tag: "강의", t: isMath ? "EBSMath 강의" : isEng ? "EBS 펀리딩" : "EBS 초등", url: isMath ? "https://www.ebs.co.kr/ebsmath" : isEng ? "https://www.ebse.co.kr/apps/funReading/funMain.do" : "https://primary.ebs.co.kr/main/primary" },
+      { tag: "강의", t: isMath ? "EBSMath 강의" : isEng ? "EBS 펀리딩" : "EBS 초등", url: isMath ? "https://www.ebsmath.co.kr/" : isEng ? "https://www.ebse.co.kr/apps/funReading/funMain.do" : "https://www.ebs.co.kr/primary" },
       { tag: "검색", t: u.t + " 강의", url: "https://www.youtube.com/results?search_query=" + encodeURIComponent("EBS " + u.t + " " + s) }
     ];
   }

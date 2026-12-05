@@ -10,7 +10,7 @@ const CHECKED = "2026-11-29";
 const RESOURCES = [
   {
     id: "ebs-primary", title: "EBS 초등", org: "EBS", logo: "ebs",
-    url: "https://primary.ebs.co.kr/main/primary",
+    url: "https://www.ebs.co.kr/primary",
     free: "수강료 무료", tags: ["회원가입 필요", "대상 초1~6", "교재비 별도"],
     cat: "강의", stage: ["elem"],
     desc: "초1~6학년 전 과목 개념 강의·문제 풀이. 학년과 과목을 고르면 바로 들을 수 있습니다."
@@ -38,7 +38,7 @@ const RESOURCES = [
   },
   {
     id: "ebsmath", title: "EBSMath", org: "EBS", logo: "ebs",
-    url: "https://www.ebs.co.kr/ebsmath",
+    url: "https://www.ebsmath.co.kr/",
     free: "수강료 무료", tags: ["회원가입 필요", "대상 초3~고3"],
     cat: "강의", stage: ["elem", "mid", "high"],
     desc: "수학 개념을 애니메이션·게임·퀴즈로 익히는 수학 전용 사이트. 수포자 첫 단계로 좋습니다."

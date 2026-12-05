@@ -1,0 +1,28 @@
+/* ==========================================================
+   삼둥올백 — 학습 화면 하단 과목·학년별 유튜브 3편 (가로 3열)
+   ========================================================== */
+.lv-sec { margin: 14px 0 6px; }
+.lv-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.lv-h h2 { font-size: 14px; font-weight: 900; letter-spacing: -.02em; margin: 0; }
+.lv-h span { font-size: 10px; color: var(--ink3); font-weight: 700; }
+.lv-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.lv-card {
+  display: block; background: #fff; border: 1px solid var(--line); border-radius: 11px;
+  overflow: hidden; text-decoration: none;
+}
+.lv-thumb {
+  display: block; position: relative; width: 100%; aspect-ratio: 16 / 9;
+  background-color: #E8ECF6; background-size: cover; background-position: center;
+}
+.lv-play {
+  position: absolute; right: 3px; bottom: 3px; width: 17px; height: 17px; border-radius: 50%;
+  background: rgba(12, 18, 32, .72); color: #fff; font-style: normal; font-size: 8px;
+  display: inline-flex; align-items: center; justify-content: center; padding-left: 1px;
+}
+.lv-card b {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 10.5px; font-weight: 800; line-height: 1.35; letter-spacing: -.01em;
+  padding: 5px 6px 1px; color: var(--ink);
+}
+.lv-card em { display: block; font-style: normal; font-size: 9px; color: var(--ink3); padding: 0 6px 6px; }
+@media print { .lv-sec { display: none !important; } }
