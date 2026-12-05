@@ -657,6 +657,7 @@
       kind: kind,
       kindName: kindName(kind),
       wrong: nos,
+      qs: a.items.map(function (it) { return it.q; }),
       byCon: a.byCon,
       bySk: a.bySk
     };
@@ -710,18 +711,32 @@
     bank();
     var pool = bank().pool || {};
     var out = [], seen = {};
-    Object.keys(skills || {}).forEach(function (s) {
-      var arr = (pool[s] || []).slice();
-      for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
-      arr.forEach(function (it) {
-        if (out.length >= 20 || seen[it.q] || (avoid && avoid[it.q])) return;
+    function shuffled(a) {
+      var b = a.slice();
+      for (var i = b.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = b[i]; b[i] = b[j]; b[j] = t; }
+      return b;
+    }
+    // 약점 유형(문항 수가 많은 순)을 번갈아 가며 뽑아 한 유형이 몰리지 않게 한다
+    var keys = Object.keys(skills || {}).sort(function (a, b) { return skills[b] - skills[a]; });
+    var decks = keys.map(function (k) { return shuffled(pool[k] || []); });
+    var round = 0, added = true;
+    while (out.length < 20 && added) {
+      added = false;
+      for (var d = 0; d < decks.length && out.length < 20; d++) {
+        var arr = decks[d];
+        if (round >= arr.length) continue;
+        var it = arr[round];
+        if (!it || seen[it.q] || (avoid && avoid[it.q])) continue;
         seen[it.q] = 1;
         out.push(it);
-      });
-    });
+        added = true;
+      }
+      round++;
+    }
+    // 그래도 모자라면 같은 단원의 다른 유형에서 보충
     if (out.length < 20) {
-      Object.keys(pool).forEach(function (s) {
-        (pool[s] || []).forEach(function (it) {
+      Object.keys(pool).forEach(function (k) {
+        shuffled(pool[k] || []).forEach(function (it) {
           if (out.length >= 20 || seen[it.q] || (avoid && avoid[it.q])) return;
           seen[it.q] = 1;
           out.push(it);
@@ -731,8 +746,8 @@
     return out.slice(0, 20);
   }
 
-  function makeSim(skills, label) {
-    var items = pickSim(skills);
+  function makeSim(skills, label, avoid) {
+    var items = pickSim(skills, avoid);
     if (items.length < 4) { toast("유사문제를 만들 수 없습니다. 다른 기록을 골라 주세요"); return; }
     items = items.map(function (it, i) { var c = {}; for (var k in it) c[k] = it[k]; c.n = i + 1; return c; });
     save(KEY_SIM, { ts: now().toISOString(), label: label || "틀린 유형 다시 뽑기", items: items });
@@ -1011,7 +1026,9 @@
   H["ml-sim-one"] = function (t) {
     var r = records().filter(function (x) { return x.id === t.dataset.id; })[0];
     if (!r) return true;
-    makeSim(r.bySk, r.unitTitle + " · " + r.kindName);
+    var avoid = {};
+    (r.qs || []).forEach(function (q) { avoid[q] = 1; });
+    makeSim(r.bySk, r.unitTitle + " · " + r.kindName, avoid);
     return true;
   };
   H["ml-mksim"] = function () {

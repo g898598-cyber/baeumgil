@@ -156,13 +156,13 @@
 
 /* ---------------- 오답 모달 ---------------- */
 .ml-back { position: fixed; inset: 0; z-index: 90; background: rgba(16, 24, 44, .5); display: flex; align-items: flex-end; justify-content: center; padding: 0; }
-.ml-modal { width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto; background: #fff; border-radius: 18px 18px 0 0; padding: 16px 15px calc(16px + env(safe-area-inset-bottom)); }
+.ml-modal { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 18px 18px 0 0; padding: 16px 15px calc(16px + env(safe-area-inset-bottom)); }
 .ml-modal-h { display: flex; align-items: center; justify-content: space-between; }
 .ml-modal-h b { font-size: 16px; font-weight: 900; }
 .ml-x { border: 0; background: #F1F3F8; width: 28px; height: 28px; border-radius: 9px; font-size: 13px; color: var(--ink2); }
 .ml-modal-s { font-size: 11.5px; color: var(--ink2); line-height: 1.55; margin: 6px 0 10px; }
 .ml-chips { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
-.ml-chip { height: 30px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 11px; font-weight: 800; color: var(--ink2); }
+.ml-chip { height: 28px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 11px; font-weight: 800; color: var(--ink2); }
 .ml-chip.on { background: #FDE9E5; border-color: #F3BDB2; color: #B4341B; }
 .ml-modal-in { margin: 10px 0 8px; }
 .ml-modal-in label { display: block; font-size: 10.5px; font-weight: 800; color: var(--ink3); margin-bottom: 4px; }
@@ -171,7 +171,7 @@
 .ml-diag-t { font-weight: 800; color: var(--ink); margin-bottom: 4px; }
 .ml-diag-c { margin-bottom: 5px; }
 .ml-diag-tip { font-size: 11px; color: #0B7A66; }
-.ml-modal-a { display: flex; gap: 7px; margin-top: 12px; }
+.ml-modal-a { display: flex; gap: 7px; margin-top: 12px; position: sticky; bottom: -2px; background: #fff; padding: 8px 0 2px; }
 .ml-modal-a .ml-btn { flex: 1; }
 
 /* ---------------- 나의 공부방 ---------------- */
