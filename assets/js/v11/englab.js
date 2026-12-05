@@ -228,8 +228,9 @@
         if (i === it.a) cls += " ans";
         else if (picked === i) cls += " wrong";
       } else if (picked === i) cls += " on";
+      var already = /^[①②③④⑤]/.test(String(c));
       return '<button class="' + cls + '" data-act="eg-pick" data-key="' + k + '" data-no="' + no + '" data-i="' + i + '">' +
-        (it.ch.length >= 4 ? CIR[i] + " " : "") + esc(c) + "</button>";
+        (it.ch.length >= 4 && !already ? CIR[i] + " " : "") + esc(c) + "</button>";
     }).join("");
     var body = it.q;
     var pass = "";

@@ -288,7 +288,7 @@ def build_su_sets():
         items = []
         pool = T[:]
         rng.shuffle(pool)
-        for t in pool[:12]:
+        for t in pool[:(12 if mode == "off" else 6)]:
             if mode == "off":
                 five = list(t["sent"]) + [t["off"]]
                 rng.shuffle(five)
