@@ -252,8 +252,12 @@
   #egPrint .eg-opt { border: 0; padding: 0; min-height: 0; font-size: 9.6pt; }
   #egPrint .eg-q .qt { font-size: 9.8pt; }
   #egPrint .eg-sheet { page-break-after: avoid; }
-  #egPrint .egs-table th { font-size: 8.4pt; }
-  #egPrint .egs-table td, #egPrint .egs-table td.e, #egPrint .egs-table td.r { font-size: 7.8pt; }
+  #egPrint .egs-table th { font-size: 10pt; padding: 5pt 4pt; }
+  #egPrint .egs-table td, #egPrint .egs-table td.e, #egPrint .egs-table td.r { font-size: 9pt; padding: 5pt 4pt; }
+  #egPrint .egs-title { font-size: 20pt; }
+  #egPrint .egs-kick { font-size: 8pt; }
+  #egPrint .egs-sub { font-size: 9pt; }
+  #egPrint .egs-tip { font-size: 8.5pt; }
   #egPrint .eg-ptext { font-size: 9.6pt; }
   #egPrint .eg-ans-h { font-size: 10pt; }
   #egPrint .eg-akeys { grid-template-columns: repeat(5, 1fr); }
