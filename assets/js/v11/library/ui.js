@@ -486,6 +486,7 @@
         <div class="lb-rtools">
           <a class="lb-btn audio" href="#/v/book/${b.id}/audio?s=${i + 1}">🎧 오디오북 듣기</a>
           <button class="lb-btn" data-lib="tts" data-t="${esc(text)}">🔊 이 페이지만</button>
+          <button class="lb-btn" data-lib="stop" aria-label="읽기 멈춤">■</button>
           <button class="lb-btn" data-lib="mark" data-id="${b.id}" data-i="${i}">🔖 책갈피</button>
         </div>
         ${i === total - 1 ? `<div class="lb-read-end"><img class="lb-ch" src="assets/images/lib/trio-cheer.png" alt="끝까지 읽은 것을 축하하는 삼둥이"></div>` : ""}
@@ -631,7 +632,7 @@
     else if (!same || AB.i >= segs.length) AB.i = 0;
     const total = segs.reduce((a, x) => a + abSecs(x, 1), 0);
     const ic = (k) => k === "intro" ? "📖" : k === "theme" ? "💛" : k === "end" ? "🌙" : "▸";
-    return shell(`
+    const ok = shell(`
       <div class="ab">
         <div class="ab-top">
           <a class="lb-cv ab-cv" href="#/v/book/${b.id}" aria-label="${esc(b.title)} 책 정보">${O.cover(b)}</a>
@@ -675,6 +676,8 @@
         <p class="lb-note">기기의 음성 안내(TTS)로 읽어 줍니다. 소리가 나지 않으면 휴대폰의 음성 합성 설정을 확인해 주세요. 화면을 닫거나 다른 화면으로 가면 재생이 멈춥니다.</p>
       </div>
     `, { tab: "home", back: true, title: "오디오북" });
+    abPaint();
+    return ok;
   }
 
   /* ---------------- 라우팅 ---------------- */
