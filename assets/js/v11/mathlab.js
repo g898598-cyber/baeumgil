@@ -118,17 +118,18 @@
     g += txt(w / 2, 92, shade + "/" + parts, "middle");
     return svg(240, 104, g);
   }
-  function drawBox(w, h, d) {
-    var bw = 54 + w * 8, bh = 30 + h * 8, dx = 12 + d * 6, dy = 10 + d * 4, x = 30, y = 74;
+  function drawBox(gw, gh, gd) {
+    // gw = 가로, gh = 높이(세로로 그린 길이), gd = 세로(뒤로 기울어진 길이)
+    var bw = 40 + gw * 5, bh = 34 + gh * 6, dx = 14 + gd * 5, dy = 9 + gd * 3, x = 32, y = 96;
     var g = "";
     g += '<rect x="' + x + '" y="' + (y - bh) + '" width="' + bw + '" height="' + bh + '" fill="#eef4ff" stroke="#24406b" stroke-width="1.6"/>';
     g += '<path d="M' + x + " " + (y - bh) + " l" + dx + " " + (-dy) + ' h' + bw + ' l' + (-dx) + " " + dy + ' z" fill="#dbe8ff" stroke="#24406b" stroke-width="1.6"/>';
     g += '<path d="M' + (x + bw) + " " + y + " l" + dx + " " + (-dy) + '" ' + ST + '/>';
     g += '<path d="M' + (x + bw) + " " + (y - bh) + " l" + dx + " " + (-dy) + '" ' + ST + '/>';
-    g += txt(x + bw / 2, y + 14, "가로 " + w);
-    g += '<text x="' + (x - 6) + '" y="' + (y - bh / 2) + '" ' + TX + ' text-anchor="middle" transform="rotate(-90 ' + (x - 6) + " " + (y - bh / 2) + ')">세로 ' + h + "</text>";
-    g += txt(x + bw + dx / 2 + 6, y - bh - dy / 2 - 4, "높이 " + (d || 2));
-    return svg(240, 120, g);
+    g += txt(x + bw / 2, y + 14, "가로 " + gw);
+    g += '<text x="' + (x - 8) + '" y="' + (y - bh / 2) + '" ' + TX + ' font-size="11" text-anchor="middle" transform="rotate(-90 ' + (x - 8) + " " + (y - bh / 2) + ')">높이 ' + gh + "</text>";
+    g += txt(x + bw + dx / 2 + 10, y - bh - dy / 2 - 4, "세로 " + gd);
+    return svg(240, 116, g);
   }
   function poly(n, cx, cy, r, rot) {
     var pts = [];
@@ -174,7 +175,7 @@
       g += '<ellipse cx="120" cy="60" rx="40" ry="12" fill="none" stroke="#24406b" stroke-width="1.2" stroke-dasharray="4 3"/>';
       g += txt(120, 112, "구 · 모서리 없음");
     } else {
-      return drawBox(4, 3, 2);
+      return drawBox(4, 2, 3);
     }
     return svg(240, 120, g);
   }
@@ -384,7 +385,7 @@
       switch (spec.t) {
         case "numline": return drawNumline(spec.a || 0, spec.b || 1);
         case "fraction": return drawFraction(spec.parts || 4, spec.shade || 1);
-        case "box": return drawBox(spec.w || 4, spec.h || 3, spec.d || 2);
+        case "box": return drawBox(spec.w || 4, spec.d || 2, spec.h || 3);
         case "prism": return drawPrism(spec.n || 5, spec.kind || "prism");
         case "solid": return drawSolid(spec.kind || "cylinder");
         case "angle": return drawAngle(spec.a || 60);
@@ -411,11 +412,13 @@
   /* ---------------- 개념장 (한 화면) ---------------- */
   function noteHTML(sh, u, info) {
     if (!sh) return '<div class="ml-empty">이 단원의 개념장이 아직 없습니다.</div>';
+    var focus = u ? normTitle(u.t) : "";
     var rows = (sh.rows || []).map(function (r) {
-      return '<tr><th>' + esc(r[0]) + "</th><td>" + esc(r[1]) + '</td><td class="f">' + esc(r[2] || "") + "</td></tr>";
+      var on = focus && (normTitle(r[0]) === focus || normTitle(r[0]).indexOf(focus) >= 0 || focus.indexOf(normTitle(r[0])) >= 0);
+      return '<tr' + (on ? ' class="on"' : "") + '><th>' + esc(r[0]) + "</th><td>" + esc(r[1]) + '</td><td class="f">' + esc(r[2] || "") + "</td></tr>";
     }).join("");
     return '<div class="ml-sheet-wrap"><div class="ml-sheet">' +
-      '<div class="ms-head"><div class="ms-kicker">' + esc(info.g.n) + " · " + esc(info.sem) + "학기 · 한 장 개념정리</div>" +
+      '<div class="ms-head"><div class="ms-kicker">' + esc(info.g.n) + " · " + esc(info.sem) + "학기 · " + esc(u ? u.t : "한 장 개념정리") + "</div>" +
       '<h2 class="ms-title">' + esc(sh.t) + "</h2>" +
       '<p class="ms-sub">' + esc(sh.sub) + "</p></div>" +
       '<div class="ms-body">' +
@@ -569,7 +572,7 @@
       '<h1>수학은 <b>한 장</b>으로 정리하고, <b>20문제</b>로 확인해요</h1>' +
       '<p>개념은 스크롤 없이 한 화면, 문제는 좌우 2단 20문항, 정답과 해설은 따로 인쇄됩니다.<br>' +
       "틀린 번호만 적으면 약점을 찾아 <b>비슷한 문제</b>를 다시 뽑아 드려요.</p>" +
-      '<div class="ml-stats"><span><b>' + bank().grades.length + "</b>학년·과정</span><span><b>" + Object.keys(bank().sheets).length + "</b>개념장</span>" +
+      '<div class="ml-stats"><span><b>' + bank().grades.length + "</b>개 과정</span><span><b>" + Object.keys(bank().sheets).length + "</b>개념장</span>" +
       "<span><b>" + totalSets + "</b>문제 세트</span><span><b>" + totalItems + "</b>검증 문항</span></div></div>" +
       '<div class="ml-grades">' + bank().grades.map(function (x) {
         return '<button class="ml-gpill' + (x.id === g.id ? " on" : "") + '" data-act="ml-grade" data-g="' + esc(x.id) + '">' + esc(x.n) + "</button>";
