@@ -248,12 +248,14 @@
   #mlPrint .ml-opt { font-size: 8.8pt; }
   #mlPrint .ml-no { width: 13pt; height: 13pt; font-size: 8pt; }
   #mlPrint .ml-q { padding: 6pt 0; }
-  #mlPrint .ml-sol p { font-size: 8.2pt; line-height: 1.4; }
+  #mlPrint .ml-sol p { font-size: 7.4pt; line-height: 1.34; }
   #mlPrint .ml-sols { column-count: 2; column-gap: 7mm; display: block; }
-  #mlPrint .ml-sol { break-inside: avoid; page-break-inside: avoid; margin-bottom: 2.2mm; padding: 2mm 2.4mm; }
+  #mlPrint .ml-sol { break-inside: avoid; page-break-inside: avoid; margin-bottom: 1.4mm; padding: 1.5mm 2mm; }
+  #mlPrint .ml-sol b { font-size: 8pt; }
   #mlPrint .ml-akeys { grid-template-columns: repeat(5, 1fr); }
-  #mlPrint .ml-ans-h { font-size: 10pt; margin: 4mm 0 2mm; }
-  #mlPrint .ml-akey { font-size: 9pt; }
+  #mlPrint .ml-ans-h { font-size: 9pt; margin: 3mm 0 1.5mm; }
+  #mlPrint .ml-akey { font-size: 8pt; padding: 1mm 1.4mm; }
+  #mlPrint .ph-title { font-size: 15pt; margin: 2mm 0 1mm; }
   #mlPrint .ml-svg { max-height: 62px; }
   #mlPrint .ml-fig { width: 24mm; margin: 0 0 1mm 3mm; }
 }
