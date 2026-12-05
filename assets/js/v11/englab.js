@@ -69,6 +69,20 @@
   var graded = {};
 
   /* ================= 첫 화면 ================= */
+  function vidGid(g) {
+    if (g === "pre") return "e3";
+    if (g === "e5" || g === "e6") return g;
+    if (/^m/.test(g)) return "m1";
+    return "h1";
+  }
+  function videoHTML(g) {
+    if (!window.OLVID || !window.OLVID.rowHTML) return "";
+    var row = window.OLVID.rowHTML("영어", vidGid(g));
+    if (!row) return "";
+    var nm = g === "su" ? "수능" : gradeName(g);
+    return '<section class="lv-sec"><div class="lv-h"><h2>🎬 ' + esc(nm) + ' 영어 · 지금 볼 영상 3편</h2>' +
+      '<span>유튜브에서 바로 재생</span></div>' + row + "</section>";
+  }
   function indexPage() {
     var g = grade(sel.g) || B.grades[0];
     var areas = areasOf(g.id).map(function (k) {
@@ -87,7 +101,8 @@
       '<div class="eg-gsub">' + esc(g.n) + " · " + esc(g.sub) + "</div>" +
       '<div class="eg-areas">' + areas + "</div>" +
       '<div class="eg-sec-h"><h2>나의 영어</h2></div>' +
-      '<a class="eg-card" href="#/v/eng/room"><span class="no">📒</span><span class="tx"><b>오답 공부방</b><span>틀린 문제와 약한 유형 다시 풀기</span></span><span class="n">' + records().length + "</span></a>";
+      '<a class="eg-card" href="#/v/eng/room"><span class="no">📒</span><span class="tx"><b>오답 공부방</b><span>틀린 문제와 약한 유형 다시 풀기</span></span><span class="n">' + records().length + "</span></a>" +
+      videoHTML(g.id);
   }
 
   /* ================= 문법·어법 ================= */

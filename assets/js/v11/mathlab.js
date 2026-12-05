@@ -568,7 +568,8 @@
         return '<button class="ml-spill' + (Number(s.sem) === Number(sel.sem) ? " on" : "") + '" data-act="ml-sem" data-sem="' + s.sem + '">' + s.sem + "학기</button>";
       }).join("") + "</div>" +
       '<div class="ml-ulist">' + units.map(function (u, i) { return unitCard({ u: u, g: g, sem: sm ? sm.sem : 1 }, i + 1); }).join("") + "</div>" +
-      '<div class="ml-foot"><a href="#/v/math/room">📒 나의 오답 공부방</a></div>';
+      '<div class="ml-foot"><a href="#/v/math/room">📒 나의 오답 공부방</a></div>' +
+      (window.OLVID ? window.OLVID.sectionHTML("수학", g.id) : "");
   }
 
   /* ---------------- 오답정리 ---------------- */

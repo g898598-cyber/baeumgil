@@ -133,6 +133,7 @@
     if (a === "me") return paintMe(p[2] || "");
     if (a === "math") { if (window.OLMATH && window.OLMATH.render(p, q)) return true; }
     if (a === "eng") { if (window.OLENG && window.OLENG.render(p, q)) return true; }
+    if (a === "kor" || a === "soc" || a === "sci") { if (window.OLKS && window.OLKS.render(p, q)) return true; }
     if (a === "search") return paintSearch(q.get("q") || "");
     return paintHome();
   }
@@ -241,7 +242,9 @@
     const pct = Math.min(100, Math.round((t.units / t.target) * 100));
     const startAt = rec ? "#/v/unit/" + rec.id : "#/v/grade/" + g;
     const tiles = subs.map((sb, i) => {
-      const href = sb.n === "수학" ? "#/v/math" : sb.n === "영어" ? `#/v/eng?g=${(window.OLENG && window.OLENG.gradeOf) ? window.OLENG.gradeOf(g) : "pre"}` : `#/v/grade/${g}/${i}`;
+      const href = sb.n === "수학" ? "#/v/math" : sb.n === "영어" ? `#/v/eng?g=${(window.OLENG && window.OLENG.gradeOf) ? window.OLENG.gradeOf(g) : "pre"}`
+        : sb.n === "국어" ? "#/v/kor" : sb.n === "사회" ? "#/v/soc" : sb.n === "과학" ? "#/v/sci"
+          : `#/v/grade/${g}/${i}`;
       return `<a class="h2-tile" href="${href}"><b>${SUB_ICON[sb.n] || "📘"}</b><span>${esc(sb.n)}</span></a>`;
     }).join("")
       + `<a class="h2-tile" href="#/v/library"><b>📚</b><span>도서관</span></a>
@@ -954,6 +957,10 @@
             <div>읽은 책<b>${(S.read || []).length}권</b></div>
           </div>
           <div class="v11-muted" style="margin-top:6px">기록은 이 기기에 저장됩니다.</div>
+          ${window.OLKS ? `<div class="v11-muted" style="margin:9px 0 5px;font-weight:800;color:var(--ink)">국어·사회·과학 오답 공부방</div>
+          <div class="v11-src">
+            ${[["kor", "국어"], ["soc", "사회"], ["sci", "과학"]].map(([k, n]) => `<a href="#/v/${k}/room"><b>${n}</b>오답 ${window.OLKS.recordsOf(k).length}건</a>`).join("")}
+          </div>` : ""}
         </div>
       </div>
 
