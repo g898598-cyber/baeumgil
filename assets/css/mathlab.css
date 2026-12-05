@@ -248,7 +248,11 @@
   #mlPrint .ml-opt { font-size: 8.8pt; }
   #mlPrint .ml-no { width: 13pt; height: 13pt; font-size: 8pt; }
   #mlPrint .ml-q { padding: 6pt 0; }
-  #mlPrint .ml-sol p { font-size: 8.6pt; }
+  #mlPrint .ml-sol p { font-size: 8.2pt; line-height: 1.4; }
+  #mlPrint .ml-sols { column-count: 2; column-gap: 7mm; display: block; }
+  #mlPrint .ml-sol { break-inside: avoid; page-break-inside: avoid; margin-bottom: 2.2mm; padding: 2mm 2.4mm; }
+  #mlPrint .ml-akeys { grid-template-columns: repeat(5, 1fr); }
+  #mlPrint .ml-ans-h { font-size: 10pt; margin: 4mm 0 2mm; }
   #mlPrint .ml-akey { font-size: 9pt; }
   #mlPrint .ml-svg { max-height: 62px; }
   #mlPrint .ml-fig { width: 24mm; margin: 0 0 1mm 3mm; }
