@@ -18,6 +18,7 @@ PORT = 8099
 
 PAGES = [
     ("home", "#/v/home"),
+    ("game", "#/v/game"),
     ("eng", "#/v/eng"),
     ("math", "#/v/math"),
     ("kor", "#/v/kor"),
