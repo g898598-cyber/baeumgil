@@ -575,7 +575,7 @@
       '<p>개념은 폰에서 한 화면(세로 1열), 문제는 폰에서 크게 1열로 보고 인쇄하면 A4 2단 20문항이에요.<br>' +
       "틀린 번호만 적으면 약점을 찾아 <b>비슷한 문제</b>를 다시 뽑아 드려요.</p>" +
       '<div class="ml-stats"><span><b>' + bank().grades.length + "</b>개 과정</span><span><b>" + Object.keys(bank().sheets).length + "</b>개념장</span>" +
-      "<span><b>" + totalSets + "</b>문제 세트</span><span><b>" + totalItems + "</b>검증 문항</span></div></div>" +
+      "<span><b>" + totalSets + "</b>문제 세트</span><span><b>" + totalItems + "</b>개 검증 문항</span></div></div>" +
       '<div class="ml-grades">' + bank().grades.map(function (x) {
         return '<button class="ml-gpill' + (x.id === g.id ? " on" : "") + '" data-act="ml-grade" data-g="' + esc(x.id) + '">' + esc(x.n) + "</button>";
       }).join("") + "</div>" +
