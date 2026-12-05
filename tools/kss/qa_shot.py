@@ -27,6 +27,7 @@ PAGES = [
     ("soc", "#/v/soc"),
     ("soc_sheet", "#/v/soc/u/soc-m2-1"),
     ("soc_paper", "#/v/soc/p/m2/type"),
+    ("ans", "#/v/soc/a/m2/type"),
     ("sci", "#/v/sci"),
     ("sci_sheet", "#/v/sci/u/sci-e6-1"),
     ("sci_paper", "#/v/sci/p/e6/deep"),
@@ -35,7 +36,10 @@ PAGES = [
 
 
 def serve():
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    handler = functools.partial(Quiet, directory=ROOT)
     socketserver.TCPServer.allow_reuse_address = True
     httpd = socketserver.TCPServer(("127.0.0.1", PORT), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -59,6 +63,9 @@ def main():
             pg.wait_for_timeout(700)
             pg.screenshot(path=os.path.join(OUT, "%s_top.png" % name))
             pg.screenshot(path=os.path.join(OUT, "%s_full.png" % name), full_page=True)
+            pg.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+            pg.wait_for_timeout(250)
+            pg.screenshot(path=os.path.join(OUT, "%s_bottom.png" % name))
             print("shot", name)
         b.close()
     httpd.shutdown()

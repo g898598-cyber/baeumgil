@@ -493,12 +493,13 @@
 
   var wrongState = { sub: "", g: "", kind: "", key: "", pick: {}, list: [] };
 
-  function openModal(html) {
+  function openModal(html, foot) {
     closeModal();
     var bd = document.createElement("div");
     bd.className = "ks-back";
     bd.id = "ksBack";
-    bd.innerHTML = '<div class="ks-modal" role="dialog" aria-modal="true">' + html + "</div>";
+    bd.innerHTML = '<div class="ks-modal" role="dialog" aria-modal="true"><div class="ks-modal-body">' + html + "</div>" +
+      (foot ? '<div class="ks-modal-f">' + foot + "</div>" : "") + "</div>";
     document.body.appendChild(bd);
     bd.addEventListener("click", function (e) { if (e.target === bd) closeModal(); });
   }
@@ -521,9 +522,9 @@
       '<div class="ks-modal-s">' + esc(wrongState.label) + "<br>틀린 문제 번호를 눌러 주세요. 여러 개를 고를 수 있어요.</div>" +
       '<div class="ks-chips">' + chips + "</div>" +
       '<div class="ks-modal-in"><label>직접 입력 (예: 3, 7, 14)</label><input id="ksWrongInput" inputmode="numeric" placeholder="3, 7, 14"></div>' +
-      '<div id="ksDiag" class="ks-diag">번호를 고르면 약한 유형을 분석해 드려요.</div>' +
-      '<div class="ks-modal-a"><button class="ks-btn" data-act="ks-close">취소</button>' +
-      '<button class="ks-btn primary" data-act="ks-wsave">저장</button></div>');
+      '<div id="ksDiag" class="ks-diag">번호를 고르면 약한 유형을 분석해 드려요.</div>',
+      '<button class="ks-btn" data-act="ks-close">취소</button>' +
+      '<button class="ks-btn primary" data-act="ks-wsave">저장</button>');
     redrawDiag();
   }
 
@@ -544,9 +545,9 @@
       '<div class="ks-modal-s">' + esc(wrongState.label) + "<br>틀린 문제 번호를 눌러 주세요.</div>" +
       '<div class="ks-chips">' + chips + "</div>" +
       '<div class="ks-modal-in"><label>직접 입력 (예: 1, 3)</label><input id="ksWrongInput" inputmode="numeric" placeholder="1, 3"></div>' +
-      '<div id="ksDiag" class="ks-diag">번호를 고르면 약한 유형을 분석해 드려요.</div>' +
-      '<div class="ks-modal-a"><button class="ks-btn" data-act="ks-close">취소</button>' +
-      '<button class="ks-btn primary" data-act="ks-wsave">저장</button></div>');
+      '<div id="ksDiag" class="ks-diag">번호를 고르면 약한 유형을 분석해 드려요.</div>',
+      '<button class="ks-btn" data-act="ks-close">취소</button>' +
+      '<button class="ks-btn primary" data-act="ks-wsave">저장</button>');
     redrawDiag();
   }
 
@@ -808,7 +809,8 @@
     var skills = {}, avoid = {};
     (r.items || []).forEach(function (it) {
       var k = it.con || it.sk;
-      skills[k] = (skills[k] || 0) + 1;
+      skills[k] = (skills[k] || 0) + 2;
+      if (it.sk) skills[it.sk] = (skills[it.sk] || 0) + 3;
       avoid[it.q] = 1;
     });
     makeSim(skills, r.label, avoid, r.sub);
@@ -820,7 +822,8 @@
     (sub ? recordsOf(sub) : records()).forEach(function (r) {
       (r.items || []).forEach(function (it) {
         var k = it.con || it.sk;
-        skills[k] = (skills[k] || 0) + 1;
+        skills[k] = (skills[k] || 0) + 2;
+        if (it.sk) skills[it.sk] = (skills[it.sk] || 0) + 3;
       });
     });
     makeSim(skills, "내 약점 모음", {}, sub);

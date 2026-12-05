@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v56";
+const CACHE = "samdung-olbaek-v57";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -9,7 +9,7 @@ const ASSETS = [
   "./assets/js/v11/curriculum.js?v=20261202-5", "./assets/js/v11/mathgen.js?v=20261202-2",
   "./assets/js/v11/content.js?v=20261202-2", "./assets/js/v11/characters.js?v=20261202-5",
   "./assets/js/v11/news-data.js?v=20261202-2", "./assets/js/v11/books-data.js?v=20261202-2",
-  "./assets/js/v11/app.js?v=20261205-2", "./assets/js/v11/games.js?v=20261202-8", "./assets/js/v11/speech.js?v=20261202-8",
+  "./assets/js/v11/app.js?v=20261205-3", "./assets/js/v11/games.js?v=20261202-8", "./assets/js/v11/speech.js?v=20261202-8",
   "./assets/js/data.js?v=20261202-1", "./assets/js/quiz.js?v=20261202-1", "./assets/js/tutor.js?v=20261202-1", "./assets/js/app.js?v=20261202-5",
   "./assets/js/media.js?v=20261203-1", "./assets/js/prints2.js?v=20261202-1",
   "./assets/js/home.js?v=20261203-1", "./assets/js/english.js?v=20261202-8",
@@ -24,16 +24,16 @@ const ASSETS = [
   "./assets/css/library.css?v=20261202-3", "./assets/css/v11home.css?v=20261202-8",
   "./assets/css/mathlab.css?v=20261205-10",
   "./assets/css/englab.css?v=20261205-3",
-  "./assets/css/kslab.css?v=20261205-1",
+  "./assets/css/kslab.css?v=20261205-3",
   "./assets/css/videos.css?v=20261205-1",
   "./assets/js/v11/learn-videos.js?v=20261205-1",
   "./assets/js/v11/videos.js?v=20261205-1",
   "./assets/js/v11/mathbank.js?v=20261205-4",
-  "./assets/js/v11/mathlab.js?v=20261205-8",
+  "./assets/js/v11/mathlab.js?v=20261205-9",
   "./assets/js/v11/engbank.js?v=20261205-4",
-  "./assets/js/v11/englab.js?v=20261205-8",
-  "./assets/js/v11/ksbank.js?v=20261205-1",
-  "./assets/js/v11/kslab.js?v=20261205-1",
+  "./assets/js/v11/englab.js?v=20261205-9",
+  "./assets/js/v11/ksbank.js?v=20261205-2",
+  "./assets/js/v11/kslab.js?v=20261205-3",
   "./assets/js/v11/library/covers.js?v=20261202-3",
   "./assets/js/v11/library/ui.js?v=20261202-3",
   "./assets/js/v11/library/data/classic.js?v=20261202-3",

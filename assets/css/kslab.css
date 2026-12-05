@@ -84,8 +84,8 @@
 .ks-chart svg { display: block; width: 100%; height: auto; }
 .kss-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .kss-table tr { border-bottom: 1px solid #EDF0F7; }
-.kss-table th { text-align: left; vertical-align: top; width: 19%; padding: 4px 4px 4px 5px; font-size: 11px; font-weight: 900; border-left: 3px solid var(--ks-line); line-height: 1.32; word-break: keep-all; }
-.kss-table td { vertical-align: top; width: 33%; padding: 4px 4px 4px 5px; color: var(--ink2); font-size: 10.4px; line-height: 1.38; word-break: keep-all; border-left: 1px solid #EEF1F8; }
+.kss-table th { text-align: left; vertical-align: top; width: 19%; padding: 4px 4px 4px 5px; font-size: 11px; font-weight: 900; border-left: 3px solid var(--ks-line); line-height: 1.32; word-break: keep-all; overflow-wrap: anywhere; }
+.kss-table td { vertical-align: top; width: 33%; padding: 4px 4px 4px 5px; color: var(--ink2); font-size: 10.4px; line-height: 1.38; word-break: keep-all; overflow-wrap: anywhere; border-left: 1px solid #EEF1F8; }
 .kss-table td.c { width: 26%; color: var(--ks); font-weight: 700; font-size: 10px; }
 .kss-table td.e { width: 22%; color: var(--ink); font-size: 10px; }
 .kss-table tr:nth-child(even) td { background: #FCFDFF; }
@@ -147,10 +147,10 @@
 
 /* ---------------- 정답·해설 ---------------- */
 .ks-ans-h { font-size: 12px; font-weight: 900; color: var(--ks); margin: 10px 0 6px; }
-.ks-akeys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-.ks-akey { display: flex; align-items: center; gap: 5px; background: #F7F9FE; border-radius: 8px; padding: 6px 7px; font-size: 11px; }
-.ks-akey b { color: var(--ks); font-size: 11px; }
-.ks-akey span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-akeys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.ks-akey { display: flex; align-items: center; gap: 5px; background: #F7F9FE; border-radius: 8px; padding: 6px 7px; font-size: 11px; min-width: 0; }
+.ks-akey b { color: var(--ks); font-size: 11px; flex: none; }
+.ks-akey span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .ks-sols { display: grid; gap: 6px; }
 .ks-sol-item { font-size: 12px; line-height: 1.6; color: #39415A; }
 .ks-sol-item b { color: var(--ks); margin-right: 4px; }
@@ -171,8 +171,12 @@
 .ks-empty { background: #fff; border: 1px dashed var(--line); border-radius: 14px; padding: 24px 16px; text-align: center; color: var(--ink2); font-size: 12.5px; line-height: 1.7; }
 
 /* ---------------- 모달 ---------------- */
-.ks-back { position: fixed; inset: 0; background: rgba(16, 22, 38, .45); z-index: 90; display: flex; align-items: flex-end; }
-.ks-modal { background: #fff; width: 100%; border-radius: 18px 18px 0 0; padding: 14px 14px 18px; max-height: 88vh; overflow: auto; }
+.ks-back { position: fixed; inset: 0; background: rgba(16, 22, 38, .45); z-index: 90; display: flex; align-items: flex-end;
+  --ks: #2C3E8F; --ks-soft: #EEF1FC; --ks-line: #DDE3F3; }
+.ks-modal { background: #fff; width: 100%; border-radius: 18px 18px 0 0; padding: 14px 14px 16px; max-height: 88vh; display: flex; flex-direction: column; }
+.ks-modal-body { flex: 1; min-height: 0; overflow: auto; }
+.ks-modal-f { display: flex; gap: 7px; padding-top: 10px; }
+.ks-modal-f .ks-btn { flex: 1; }
 .ks-modal-h { display: flex; align-items: center; justify-content: space-between; }
 .ks-modal-h b { font-size: 15px; font-weight: 900; }
 .ks-x { border: 0; background: none; font-size: 17px; color: var(--ink3); }
@@ -208,5 +212,5 @@
   #ksPrint .kss-sub { font-size: 9pt; }
   #ksPrint .kss-tip { font-size: 8.5pt; }
   #ksPrint .ks-ans-h { font-size: 10pt; }
-  #ksPrint .ks-akeys { grid-template-columns: repeat(5, 1fr); }
+  #ksPrint .ks-akeys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
