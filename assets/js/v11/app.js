@@ -131,6 +131,7 @@
     if (a === "library") return paintLibrary();
     if (a === "book") return paintReader(p[2], Number(p[3] || 0));
     if (a === "me") return paintMe(p[2] || "");
+    if (a === "math") { if (window.OLMATH && window.OLMATH.render(p, q)) return true; }
     if (a === "search") return paintSearch(q.get("q") || "");
     return paintHome();
   }
@@ -239,7 +240,8 @@
     const pct = Math.min(100, Math.round((t.units / t.target) * 100));
     const startAt = rec ? "#/v/unit/" + rec.id : "#/v/grade/" + g;
     const tiles = subs.map((sb, i) => `<a class="h2-tile" href="#/v/grade/${g}/${i}"><b>${SUB_ICON[sb.n] || "📘"}</b><span>${esc(sb.n)}</span></a>`).join("")
-      + `<a class="h2-tile" href="#/v/library"><b>📚</b><span>도서관</span></a>
+      + `<a class="h2-tile" href="#/v/math"><b>📐</b><span>수학 20문제</span></a>
+         <a class="h2-tile" href="#/v/library"><b>📚</b><span>도서관</span></a>
          <a class="h2-tile" href="#/print"><b>🖨️</b><span>학습지</span></a>
          <button class="h2-tile" data-v="tutor"><b>🤖</b><span>AI 선생님</span></button>`;
     const body = `
@@ -361,6 +363,10 @@
       ${s ? `<div class="v11-card" style="margin-bottom:8px;background:${s.bg};border-color:${s.col}22">
         <div style="font-size:11.5px;color:${s.col};font-weight:800">학습 포인트</div>
         <div style="font-size:12px;margin-top:2px">${esc(s.tip)}</div></div>` : ""}
+      ${s && /수학/.test(s.n) ? `<a class="v11-card" href="#/v/math" style="display:block;margin-bottom:8px;background:#17284f;color:#fff;border-color:#17284f">
+        <div style="font-size:11px;font-weight:800;color:#ffd977">MATH LAB · 새 수학 화면</div>
+        <div style="font-size:14px;font-weight:900;margin-top:2px">개념 한 장 + 20문제 시험지 + 오답 다시 뽑기</div>
+        <div style="font-size:11.5px;opacity:.86;margin-top:2px">좌우 2단 시험지 · 정답·해설 인쇄 · 틀린 유형 유사문제</div></a>` : ""}
       <div class="v11-units">
         ${list.map((u) => `<div class="v11-unit">
           <span class="no">${u.no}</span>
@@ -398,6 +404,7 @@
           <span class="v11-pill mint">개념정리 1장</span>
           <span class="v11-pill gold">문제 20×3</span>
         </div>
+        ${/수학/.test(u.sname) ? `<a class="v11-btn primary" style="margin-top:8px;display:inline-flex" href="${(window.OLMATH && window.OLMATH.unitLink && window.OLMATH.unitLink(u.gid, u.t)) || "#/v/math"}">📐 수학 랩 — 개념 한 장·20문제</a>` : ""}
         <div class="chars">${CH.pose("him_aha", 62)}</div>
       </section>
       <div class="v11-tabs2">
