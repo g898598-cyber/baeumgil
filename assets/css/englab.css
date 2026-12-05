@@ -94,20 +94,38 @@
 .egs-sub { font-size: 11px; color: var(--ink2); margin: 0; line-height: 1.45; }
 .egs-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .egs-table tr { border-bottom: 1px solid #EDF0F7; }
-.egs-table th { text-align: left; vertical-align: top; width: 19%; padding: 4px 4px 4px 6px; font-size: 11.5px; font-weight: 900; border-left: 3px solid #C9D1F4; line-height: 1.35; word-break: keep-all; }
-.egs-table td { vertical-align: top; width: 26%; padding: 4px 3px; color: var(--ink2); font-size: 11px; line-height: 1.4; word-break: keep-all; }
-.egs-table td.r { width: 26%; color: #2C3E8F; font-weight: 700; font-size: 10.5px; }
-.egs-table td.e { width: 29%; color: var(--ink); font-size: 10.5px; }
+.egs-table th { text-align: left; vertical-align: top; width: 20%; padding: 3px 4px 3px 5px; font-size: 11px; font-weight: 900; border-left: 3px solid #C9D1F4; line-height: 1.32; word-break: keep-all; }
+.egs-table td { vertical-align: top; width: 23%; padding: 3px 4px 3px 5px; color: var(--ink2); font-size: 10.2px; line-height: 1.36; word-break: keep-all; border-left: 1px solid #EEF1F8; }
+.egs-table td.r { width: 26%; color: #2C3E8F; font-weight: 700; font-size: 10px; }
+.egs-table td.e { width: 31%; color: var(--ink); font-size: 10px; }
 .egs-table tr:nth-child(even) td { background: #FCFDFF; }
 .egs-foot { display: flex; flex-direction: column; gap: 5px; }
 .egs-keys { display: flex; gap: 4px; flex-wrap: wrap; }
 .egs-keys i { font-style: normal; font-size: 10.5px; font-weight: 800; color: #0B7A66; background: #E7F6F1; border-radius: 6px; padding: 2px 6px; }
 .egs-tip { font-size: 10.5px; color: #7A5C00; background: #FFF7E2; border-radius: 7px; padding: 5px 7px; line-height: 1.45; }
 .egs-brand { font-size: 9px; color: #9AA4BC; text-align: right; }
-.eg-sheet.dense .egs-table th, .eg-sheet.dense .egs-table td { font-size: 9.4px; padding: 3px 3px; }
-.eg-sheet.dense .egs-table td.e, .eg-sheet.dense .egs-table td.r { font-size: 9px; }
-.eg-sheet.dense .egs-title { font-size: 17px; }
-.eg-sheet.dense .egs-tip { font-size: 9px; }
+/* 화면 높이에 맞춰 단계별로 글자를 줄입니다 */
+.eg-sheet.d1 .egs-table th { font-size: 10px; }
+.eg-sheet.d1 .egs-table td, .eg-sheet.d1 .egs-table td.e, .eg-sheet.d1 .egs-table td.r { font-size: 9.2px; }
+.eg-sheet.d1 .egs-title { font-size: 17px; }
+.eg-sheet.d1 .egs-sub { font-size: 10px; }
+.eg-sheet.d1 .egs-tip { font-size: 9.4px; }
+.eg-sheet.d2 .egs-table th { font-size: 9.4px; }
+.eg-sheet.d2 .egs-table td, .eg-sheet.d2 .egs-table td.e, .eg-sheet.d2 .egs-table td.r { font-size: 8.6px; }
+.eg-sheet.d2 .egs-table th, .eg-sheet.d2 .egs-table td { padding: 2px 3px; }
+.eg-sheet.d2 .egs-title { font-size: 16px; }
+.eg-sheet.d2 .egs-kick, .eg-sheet.d2 .egs-sub { font-size: 9px; }
+.eg-sheet.d2 .egs-tip { font-size: 8.8px; }
+.eg-sheet.d3 .egs-table th { font-size: 8.8px; }
+.eg-sheet.d3 .egs-table td, .eg-sheet.d3 .egs-table td.e, .eg-sheet.d3 .egs-table td.r { font-size: 8px; }
+.eg-sheet.d3 .egs-table th, .eg-sheet.d3 .egs-table td { padding: 1.5px 2px; }
+.eg-sheet.d3 .egs-title { font-size: 15px; }
+.eg-sheet.d3 .egs-foot { display: none; }
+.eg-sheet.d4 .egs-table th { font-size: 8.2px; }
+.eg-sheet.d4 .egs-table td, .eg-sheet.d4 .egs-table td.e, .eg-sheet.d4 .egs-table td.r { font-size: 7.4px; }
+.eg-sheet.d4 .egs-table th, .eg-sheet.d4 .egs-table td { padding: 1px 2px; }
+.eg-sheet.d4 .egs-title { font-size: 14px; }
+.eg-sheet.d4 .egs-foot { display: none; }
 
 /* ---------------- 지문 ---------------- */
 .eg-passage { background: #fff; border: 1px solid var(--line); border-radius: 15px; padding: 13px; margin-bottom: 10px; }

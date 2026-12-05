@@ -790,8 +790,18 @@
   function fitSheet() {
     var el = document.getElementById("egSheet");
     if (!el) return;
-    el.classList.remove("dense");
-    if (el.scrollHeight > el.clientHeight + 2) el.classList.add("dense");
+    ["dense", "d1", "d2", "d3", "d4"].forEach(function (c) { el.classList.remove(c); });
+    el.style.maxHeight = "";
+    el.style.overflow = "hidden";
+    var steps = ["d1", "d2", "d3", "d4"];
+    for (var i = 0; i < steps.length; i++) {
+      if (el.scrollHeight <= el.clientHeight + 2) break;
+      el.classList.add(steps[i]);
+    }
+    if (el.scrollHeight > el.clientHeight + 2) {
+      el.style.maxHeight = "none";
+      el.style.overflow = "visible";
+    }
   }
 
   /* ================= 라우팅 ================= */
