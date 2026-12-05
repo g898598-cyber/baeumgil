@@ -866,8 +866,9 @@
     }
     var unit = pack.unit || (uidEl && uidEl.value.trim()) || "";
     if (!unit) { msg.className = "ml-imp-msg no"; msg.textContent = "단원 ID를 적어 주세요. (예: e6-2-3)"; return; }
-    var ok = 0, bad = 0;
+    var ok = 0, bad = 0, dup = 0;
     Object.keys(pack.sets).forEach(function (k) {
+      if (bank().sets[unit + ":" + k]) { dup++; return; }
       var st = pack.sets[k];
       var items = (st && st.items) || (Array.isArray(st) ? st : []);
       var good = [];
@@ -888,7 +889,9 @@
     save(KEY_IMP, list);
     merged = false;
     msg.className = "ml-imp-msg ok";
-    msg.textContent = ok + "문항을 추가했습니다." + (bad ? " (형식이 맞지 않아 건너뛴 문항 " + bad + "건)" : "");
+    msg.textContent = ok + "문항을 추가했습니다." +
+      (bad ? " (형식이 맞지 않아 건너뛴 문항 " + bad + "건)" : "") +
+      (dup ? " · 이미 문제가 있는 세트 " + dup + "개는 기존 문제를 그대로 두었어요." : "");
     ta.value = "";
     setTimeout(function () { if (window.OLV11RenderNow) window.OLV11RenderNow(); }, 400);
   }
