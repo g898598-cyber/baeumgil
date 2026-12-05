@@ -271,7 +271,7 @@
       }).join("");
     } else {
       body = '<div class="eg-paper' + (twoCol ? " two" : "") + '" id="egPaper">' +
-        '<div class="eg-ph"><div class="row"><span>' + esc(gradeName(g)) + " · " + (g === "su" ? "수능" : "") + '</span><span>이름: ____________</span></div>' +
+        '<div class="eg-ph"><div class="row"><span>' + esc(gradeName(g)) + '</span><span>이름: ____________</span></div>' +
         "<h2>" + (AREA[area] ? AREA[area].n : "") + " · " + kindName(kind) + '</h2><div class="sub">' + st.n + "문항</div></div>" +
         st.items.map(function (it, i) { return itemHTML(it, i + 1, key, i + 1); }).join("") + "</div>";
     }

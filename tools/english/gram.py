@@ -294,11 +294,8 @@ TIME_CUE = [("yesterday", "past"), ("last night", "past"), ("two days ago", "pas
 
 
 def _wrong3(v):
-    """3인칭 단수 정답에 대한 그럴듯한 오답 후보."""
-    out = [v, v + "s", v + "es", ING.get(v, v + "ing")]
-    if v.endswith("y") and v[-2] not in "aeiou":
-        out.append(v[:-1] + "ies")
-    return out
+    """3인칭 단수 정답에 대한 그럴듯한 오답 후보 (원형·과거·-ing를 오답으로)."""
+    return [v, PAST.get(v, v + "ed"), ING.get(v, v + "ing"), PP.get(v, v + "ed")]
 
 
 def _wronged(v):
@@ -471,7 +468,7 @@ def g_plural(rng):
 
 
 def g_pronoun(rng):
-    s, o, p = rng.choice(PRON)
+    s, o, p = rng.choice([x for x in PRON if x[0] in ("he", "she", "they")])
     kind = rng.choice(["obj", "poss"])
     allforms = [x for t in PRON for x in t] + ["myself", "yourself", "himself", "herself", "ourselves", "themselves"]
     if kind == "obj":
@@ -479,7 +476,7 @@ def g_pronoun(rng):
         return _item("Please help ___ with this bag.", o, pool,
                      "%s의 목적격은 %s입니다." % (s, o), "pronoun", "인칭대명사", rng)
     pool = [p] + [x for x in allforms if x != p]
-    return _item("This is ___ book.", p, pool,
+    return _item("‘%s’의 소유격으로 알맞은 것은?" % s, p, pool,
                  "%s의 소유격은 %s입니다." % (s, p), "pronoun", "소유격", rng)
 
 

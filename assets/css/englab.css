@@ -84,8 +84,9 @@
 /* ---------------- 개념장 (한 화면) ---------------- */
 .eg-sheet-wrap { padding: 2px 0 10px; }
 .eg-sheet {
-  background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 13px 13px 11px;
-  display: flex; flex-direction: column; gap: 8px;
+  background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 13px 12px 10px;
+  display: flex; flex-direction: column; gap: 7px;
+  min-height: 380px; max-height: calc(100vh - 210px); overflow: hidden;
 }
 .egs-head { border-bottom: 2px solid var(--ink); padding-bottom: 7px; }
 .egs-kick { font-size: 9.5px; font-weight: 800; color: #2C3E8F; letter-spacing: .04em; }
@@ -93,10 +94,10 @@
 .egs-sub { font-size: 11px; color: var(--ink2); margin: 0; line-height: 1.45; }
 .egs-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .egs-table tr { border-bottom: 1px solid #EDF0F7; }
-.egs-table th { text-align: left; vertical-align: top; width: 22%; padding: 4px 4px 4px 6px; font-size: 11.5px; font-weight: 900; border-left: 3px solid #C9D1F4; line-height: 1.35; word-break: keep-all; }
-.egs-table td { vertical-align: top; padding: 4px 4px; color: var(--ink2); font-size: 11px; line-height: 1.4; word-break: keep-all; }
-.egs-table td.r { width: 30%; color: #2C3E8F; font-weight: 700; font-size: 10.5px; }
-.egs-table td.e { width: 33%; color: var(--ink); font-size: 10.5px; }
+.egs-table th { text-align: left; vertical-align: top; width: 19%; padding: 4px 4px 4px 6px; font-size: 11.5px; font-weight: 900; border-left: 3px solid #C9D1F4; line-height: 1.35; word-break: keep-all; }
+.egs-table td { vertical-align: top; width: 26%; padding: 4px 3px; color: var(--ink2); font-size: 11px; line-height: 1.4; word-break: keep-all; }
+.egs-table td.r { width: 26%; color: #2C3E8F; font-weight: 700; font-size: 10.5px; }
+.egs-table td.e { width: 29%; color: var(--ink); font-size: 10.5px; }
 .egs-table tr:nth-child(even) td { background: #FCFDFF; }
 .egs-foot { display: flex; flex-direction: column; gap: 5px; }
 .egs-keys { display: flex; gap: 4px; flex-wrap: wrap; }
