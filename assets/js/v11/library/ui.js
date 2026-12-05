@@ -486,7 +486,7 @@
           ${String(e.p).split("\n").map((x) => `<p>${esc(x)}</p>`).join("")}
         </article>
         <div class="lb-rtools">
-          <a class="lb-btn audio" href="#/v/book/${b.id}/audio?s=${i + 1}">🎧 오디오북 듣기</a>
+          <a class="lb-btn audio" href="#/v/book/${b.id}/audio?s=${i + 1}" aria-label="오디오북으로 듣기">🎧 오디오북</a>
           <button class="lb-btn" data-lib="tts" data-t="${esc(text)}">🔊 이 페이지만</button>
           <button class="lb-btn" data-lib="stop" aria-label="읽기 멈춤">■</button>
           <button class="lb-btn" data-lib="mark" data-id="${b.id}" data-i="${i}">🔖 책갈피</button>
