@@ -13,7 +13,8 @@
 <div class="wrap"><iframe id="f" src="./index.html#/v/eng"></iframe></div>
 <script>
   var u = new URLSearchParams(location.search).get("u");
-  if (u) document.getElementById("f").src = "./index.html" + u;
+  var t = "?t=" + Date.now();
+  document.getElementById("f").src = "./index.html" + t + (u || "#/v/eng");
 </script>
 </body>
 </html>
