@@ -410,8 +410,14 @@
     var st = setOf(area, g, kind);
     if (!st) return;
     wrongState = { area: area, g: g, kind: kind, key: key, pick: {}, list: st.items };
+    if (graded[key]) {
+      st.items.forEach(function (it, i) {
+        var pk = (picks[key] || {})[i + 1];
+        if (pk !== undefined && pk !== it.a) wrongState.pick[i + 1] = 1;
+      });
+    }
     var chips = st.items.map(function (it, i) {
-      return '<button class="eg-chip' + ((picks[key] || {})[i + 1] !== undefined && graded[key] && picks[key][i + 1] !== it.a ? " on" : "") +
+      return '<button class="eg-chip' + (wrongState.pick[i + 1] ? " on" : "") +
         '" data-act="eg-wpick" data-n="' + (i + 1) + '">' + (i + 1) + "</button>";
     }).join("");
     openModal('<div class="eg-modal-h"><b>📝 오답정리</b><button class="eg-x" data-act="eg-close">✕</button></div>' +
@@ -421,6 +427,7 @@
       '<div id="egDiag" class="eg-diag">번호를 고르면 약한 유형을 분석해 드려요.</div>' +
       '<div class="eg-modal-a"><button class="eg-btn" data-act="eg-close">취소</button>' +
       '<button class="eg-btn primary" data-act="eg-wsave">저장</button></div>');
+    redrawDiag();
   }
   var wrongState = { area: "", g: "", kind: "", key: "", pick: {}, list: [] };
 
