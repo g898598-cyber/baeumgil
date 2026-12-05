@@ -15,7 +15,7 @@
 <script>
   // 주소의 #뒤 경로를 앱 화면으로 넘긴다: mobile-frame.html#/v/math/n/e6-2-3
   var h = location.hash || "#/v/math";
-  document.getElementById("mf").src = "./index.html" + h;
+  document.getElementById("mf").src = "./index.html?cb=" + Date.now() + h;
 </script>
 </body>
 </html>
