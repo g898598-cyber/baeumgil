@@ -5,7 +5,7 @@
   "style": {
     "cover": "3:4, classic illustrated book, title space",
     "art": "16:9, open book only, no desk, all corners visible",
-    "character": "Use original family puppet facial proportions as style reference: slender vertically oval faces, thin necks and limbs, 3–3.5-head proportions; no puffy infant faces. Cast ONLY story-appropriate protagonists; preserve sex, age, era and role. Do not force the three siblings into every story. For multiple protagonists, distinguish posture, expression, gaze and action; no synchronized lineup.",
+    "character": "Use original works' actual characters and historically appropriate ages, clothing, and relationships; family dolls are style reference only. Never force triplets into a story. Include relevant supporting characters and crowds when appropriate.",
     "qa": "Check anatomy, sharpness, composition, aspect ratio; no watermark; preserve existing app features",
     "material": "2026-12-07 latest user instruction: needle-felted wool puppet diorama (양모 펠트), visible fine wool fibers and handcrafted texture; no smooth clay, plastic or resin. Applies to ALL covers and illustrations, including English books."
   },
@@ -362,8 +362,8 @@
       "coverFile": "hr-yu-gwansun-cover.png",
       "artFile": "hr-yu-gwansun-art.png",
       "status": {
-        "cover": "pending",
-        "art": "pending"
+        "cover": "shared_approved",
+        "art": "shared_review"
       }
     },
     {
