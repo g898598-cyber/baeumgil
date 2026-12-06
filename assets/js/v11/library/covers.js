@@ -234,7 +234,18 @@
       </g>`;
   }
 
+  /* 사진 표지(assets/images/lib/cover/{id}.jpg)가 준비된 책은 사진을, 아니면 SVG를 그립니다. */
+  function hasPhoto(b) {
+    const set = (window.OLLIB && window.OLLIB.COVERED) || {};
+    return !!set[b.id];
+  }
+  function coverPhoto(b) {
+    return `<img class="lb-cv-img" src="assets/images/lib/cover/${b.id}.jpg" alt="${esc(b.title)} 표지" loading="lazy" decoding="async">` +
+      `<span class="lb-cv-tt">${esc(b.title)}</span>`;
+  }
+
   function cover(b) {
+    if (hasPhoto(b)) return coverPhoto(b);
     const cv = b.cover || {};
     const p = PAL[cv.p] || PAL.navy;
     const a = b.art || {};
