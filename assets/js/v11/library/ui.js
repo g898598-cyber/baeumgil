@@ -352,7 +352,12 @@
         <div class="lb-h"><h2>이 책과 함께 보기</h2><small>영상 ${yt.length} · 블로그 해설</small></div>
         <div class="lb-media3">
           ${yt.map((v) => `<article class="lb-mcard">
-              <div class="lb-mframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?rel=0&amp;playsinline=1" title="${esc(v.t)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+              <div class="lb-mframe">
+                <button class="lb-mplay" data-lib="ytplay" data-id="${esc(v.id)}" aria-label="${esc(v.t)} 영상 재생">
+                  <img src="https://i.ytimg.com/vi/${esc(v.id)}/hq720.jpg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg'">
+                  <span class="lb-mbtn" aria-hidden="true">▶</span>
+                </button>
+              </div>
               <div class="lb-mpad"><b>${esc(v.t)}</b><small>${esc(v.ch)}</small></div>
             </article>`).join("")}
           <article class="lb-mcard">
@@ -770,6 +775,14 @@
         save();
       }
       render(); return;
+    }
+    if (act === "ytplay") {
+      e.preventDefault();
+      const id = t.dataset.id;
+      const box = t.closest(".lb-mframe");
+      if (!box || !/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+      box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&amp;rel=0&amp;playsinline=1" title="유튜브 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      return;
     }
     if (act === "quiz-retry") { e.preventDefault(); delete QZ[t.dataset.id]; render(); return; }
     if (act === "font") {
