@@ -22,6 +22,9 @@
     "es-jindallae": 1,
     "es-nim-ui-chimmuk": 1,
     "es-sijo": 1,
-    "es-yoon-dongju": 1
+    "es-yoon-dongju": 1,
+    "fr-little-mermaid": 1,
+    "fr-pinocchio": 1,
+    "fr-snow-white": 1
   };
 })();
