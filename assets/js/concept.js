@@ -135,7 +135,8 @@
   function imgHTML(card) {
     var src = card.img;
     var srcset = card.img2x ? " srcset=\"" + esc(card.img) + " 1x, " + esc(card.img2x) + " 2x\"" : "";
-    return "<img class=\"cc-img\" src=\"" + esc(src) + "\"" + srcset + " alt=\"" + esc((card.grade_label || "") + " " + (card.subject || "") + " 개념장") + "\" decoding=\"async\">";
+    var img = "<img class=\"cc-img\" src=\"" + esc(src) + "\"" + srcset + " alt=\"" + esc((card.grade_label || "") + " " + (card.subject || "") + " 개념장") + "\" decoding=\"async\">";
+    return "<a class=\"cc-img-link\" href=\"" + esc(card.img2x || card.img) + "\" target=\"_blank\" rel=\"noopener\" aria-label=\"개념장 크게 보기\">" + img + "</a>";
   }
 
   /* ---------------- 화면 1: 개념장 보기 ---------------- */
@@ -165,7 +166,7 @@
     }
     var body = "<div class=\"cc-wrap\">" +
       "<div class=\"cc-lead\"><div class=\"cc-lead-t\">" + esc(gname) + " " + esc(sname) + " · 개념장 한 장</div>" +
-      "<div class=\"cc-lead-d\">" + (card.img ? "표·예시·TIP·연습을 한 장에 담았습니다. 손가락으로 벌려 크게 볼 수 있어요." : "이 학년·과목은 단원 요약표로 보여 줍니다.") + "</div></div>" +
+      "<div class=\"cc-lead-d\">" + (card.img ? "표·예시·TIP·연습을 한 장에 담았습니다. 그림을 누르면 크게 볼 수 있어요." : "단원별 핵심 개념·예시·확인 포인트를 한 장에 담았습니다.") + "</div></div>" +
       "<div class=\"cc-paper\">" + (card.img ? imgHTML(card) : cardHTML(card)) + "</div>" +
       "<div class=\"action-bar\" style=\"margin:14px 0 0\">" +
       "<a class=\"btn\" href=\"" + back + "\">과목으로</a>" +

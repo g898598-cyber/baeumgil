@@ -108,3 +108,5 @@
 .cc-row-b { flex: 1; min-width: 0; }
 .cc-row-b b { display: block; font-size: 14.5px; font-weight: 850; color: #16324A; }
 .cc-row-b small { display: block; font-size: 11.5px; font-weight: 700; color: #6B7B8C; margin-top: 2px; }
+
+.cc-img-link { display: block; }
