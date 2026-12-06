@@ -321,9 +321,9 @@
    2026-12 — 동화책 삽화 + 오디오북
    ========================================================== */
 .lb-art-wrap {
-  position: relative; width: 100%; aspect-ratio: 5 / 4; overflow: hidden;
-  border-radius: 14px; background: #EFE7D6;
-  box-shadow: 0 10px 24px rgba(40, 30, 12, .16), 0 2px 4px rgba(40, 30, 12, .08);
+  position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 196px; overflow: hidden;
+  border-radius: 12px; background: #EFE7D6;
+  box-shadow: 0 6px 16px rgba(40, 30, 12, .14), 0 1px 3px rgba(40, 30, 12, .08);
 }
 .lb-art-wrap .lib-art-svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
 .lb-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -395,3 +395,34 @@
 
 .ab-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .ab-foot .lb-btn { flex: 1; min-width: 92px; }
+
+
+/* ==========================================================
+   2026-12 — 책마다 함께 보기 (유튜브 2 + 구글 블로그 1, 가로 3칸)
+   ========================================================== */
+.lb-media3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: stretch; }
+.lb-mcard {
+  min-width: 0; display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; border: 1px solid #EAEEF7; border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(23,32,58,.05);
+}
+.lb-mframe { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0B0F1A; }
+.lb-mframe iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lb-mpad { padding: 5px 6px 6px; min-width: 0; }
+.lb-mcard b {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 9.5px; line-height: 1.32; font-weight: 800; color: #25304C; letter-spacing: -.2px; word-break: break-all;
+}
+.lb-mcard small {
+  display: block; margin-top: 2px; font-size: 8.5px; color: #8A93A8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lb-mblog {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 8px 6px; text-align: center; text-decoration: none;
+  background: linear-gradient(155deg, #FFF9EA 0%, #F8EED8 60%, #F3E5C8 100%);
+  border-left: 1px solid #F0E4CB;
+}
+.lb-mblog i { font-style: normal; font-size: 17px; line-height: 1; }
+.lb-mblog b { font-size: 9.5px; line-height: 1.34; color: #6B4A16; }
+.lb-mblog small { font-size: 8px; color: #9A7A3E; white-space: normal; line-height: 1.3; margin-top: 1px; }

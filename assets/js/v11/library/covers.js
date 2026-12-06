@@ -223,7 +223,8 @@
         <ellipse cx="128" cy="118" rx="18" ry="5.5" opacity=".65"/>
       </g>
       ${birds}
-      <path d="M0 ${h1 + 18} L30 ${h1 - 22} L52 ${h1 + 6} L78 ${h1 - 34} L104 ${h1 + 8} L128 ${h1 - 16} L152 ${h1 + 14} L176 ${h1 - 26} L200 ${h1 + 10} L200 300 L0 300 Z" fill="${sp.hill}"/>
+      <path d="M0 ${h1 + 20} C 12 ${h1 + 12} 20 ${h1 - 14} 33 ${h1 - 24} C 44 ${h1 - 33} 52 ${h1 - 2} 64 ${h1 + 6} C 78 ${h1 + 16} 90 ${h1 - 26} 103 ${h1 - 34} C 115 ${h1 - 41} 124 ${h1 - 2} 138 ${h1 + 8} C 152 ${h1 + 18} 164 ${h1 - 20} 176 ${h1 - 28} C 187 ${h1 - 35} 194 ${h1 - 6} 200 ${h1 + 2} L200 300 L0 300 Z" fill="${sp.hill}"/>
+      <rect x="0" y="${h1 + 2}" width="200" height="30" fill="url(#haze${uid})"/>
       ${stipple(100, h1 + 6, 22, 78, .13)}
       <path d="M0 ${h2 + 16} C 34 ${h2 - 8} 66 ${h2 + 18} 102 ${h2 + 4} C 136 ${h2 - 12} 168 ${h2 + 16} 200 ${h2 + 2} L200 300 L0 300 Z" fill="${sp.land}"/>
       ${stipple(96, h2 + 16, 24, 70, .12)}
@@ -281,7 +282,10 @@
           <stop offset=".52" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#241605" stop-opacity=".22"/>
         </radialGradient>
         <linearGradient id="top${uid}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="${sp.paper}" stop-opacity=".82"/><stop offset="1" stop-color="${sp.paper}" stop-opacity="0"/>
+          <stop offset="0" stop-color="${sp.paper}" stop-opacity=".78"/><stop offset="1" stop-color="${sp.paper}" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="haze${uid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="${sp.paper}" stop-opacity="0"/><stop offset="1" stop-color="${sp.paper}" stop-opacity=".34"/>
         </linearGradient>
       </defs>`;
     return `<svg class="lib-cover-svg" viewBox="0 0 200 300" role="img" aria-label="${esc(b.title)} 표지">
@@ -295,7 +299,6 @@
       ${lines.map((ln, i) => `<text x="100" y="${first + i * step}" text-anchor="middle" font-family="${serif}" font-weight="700" font-size="${fs}" fill="${ink}" letter-spacing="-1" paint-order="stroke" stroke="${sp.paper}" stroke-width="2.6" stroke-opacity=".55">${esc(ln)}</text>`).join("")}
       <line x1="72" y1="${authorY - 10}" x2="128" y2="${authorY - 10}" stroke="${ink}" stroke-width=".4" opacity=".34"/>
       <text x="100" y="${authorY}" text-anchor="middle" font-family="${serif}" font-size="7" fill="${ink}" opacity=".86" paint-order="stroke" stroke="${sp.paper}" stroke-width="2" stroke-opacity=".45">${esc(shortAuthor(b.author))}</text>
-      <text x="100" y="292" text-anchor="middle" font-family="system-ui,sans-serif" font-size="4.8" letter-spacing="1.6" fill="${sp.paper}" opacity=".55">${esc(cat ? cat.n : "도서관")} · 삼둥올백</text>
       </svg>`;
   }
 

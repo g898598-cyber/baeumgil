@@ -343,6 +343,30 @@
     `, { tab: "home", back: true, title: "독서 기록" });
   }
 
+  /* ---------------- 함께 보기: 유튜브 2 + 구글 블로그 1 (가로 3칸) ---------------- */
+  function mediaHTML(b) {
+    const M = (O.MEDIA || {})[b.id];
+    if (!M) return "";
+    const yt = (M.yt || []).slice(0, 2);
+    return `<section class="lb-sec lb-media">
+        <div class="lb-h"><h2>이 책과 함께 보기</h2><small>영상 ${yt.length} · 블로그 해설</small></div>
+        <div class="lb-media3">
+          ${yt.map((v) => `<article class="lb-mcard">
+              <div class="lb-mframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?rel=0&amp;playsinline=1" title="${esc(v.t)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+              <div class="lb-mpad"><b>${esc(v.t)}</b><small>${esc(v.ch)}</small></div>
+            </article>`).join("")}
+          <article class="lb-mcard">
+            <a class="lb-mblog" href="${esc(M.blog)}" target="_blank" rel="noopener">
+              <i aria-hidden="true">📖</i>
+              <b>구글 블로그에서<br>더 자세히 보기</b>
+              <small>줄거리 · 인물 · 생각할 거리</small>
+            </a>
+          </article>
+        </div>
+        <p class="lb-note">영상은 여기서 바로 재생됩니다. 블로그 글에는 이 책의 줄거리와 생각할 거리를 더 자세히 담았습니다.</p>
+      </section>`;
+  }
+
   /* ---------------- 상세 ---------------- */
   function paintDetail(id) {
     const b = O.byId(id);
@@ -375,6 +399,8 @@
           <div class="lb-art-wrap">${O.art(b)}<img class="lb-art" src="${esc(b.img)}" alt="${esc((b.art && b.art.cap) || b.title + " 삽화")}" loading="lazy" decoding="async" onerror="this.remove()"></div>
           <figcaption>${esc((b.art && b.art.cap) || "작품의 대표 장면")}</figcaption>
         </figure>
+
+        ${mediaHTML(b)}
 
         <section class="lb-sec">
           <div class="lb-h"><h2>시대적 배경</h2></div>
