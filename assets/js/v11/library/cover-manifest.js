@@ -11,8 +11,11 @@
     "cl-journey-west": 1,
     "cl-odyssey": 1,
     "cl-three-kingdoms": 1,
+    "cr-4am-bus": 1,
     "cr-first-bike": 1,
     "cr-moon-post": 1,
-    "cr-number-cat": 1
+    "cr-number-cat": 1,
+    "cr-star-gardener": 1,
+    "cr-time-shop": 1
   };
 })();
