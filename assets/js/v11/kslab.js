@@ -374,6 +374,7 @@
       sheetHTML(u) +
       '<div class="ks-bar"><button class="ks-btn" data-act="ks-print-sheet" data-uid="' + uid + '">🖨️ 개념장 인쇄</button>' +
       '<a class="ks-btn primary" href="#/v/' + sub + "/p/" + u.g + '/chk">✏️ 문제 풀기</a></div>' +
+      (uid === "kor-m1-1" ? '<div class="ks-bar"><a class="ks-btn" href="documents/reading/kor-m1-1.html" target="_blank" rel="noopener">📖 독해 지문 · 20문제</a></div>' : "") +
       videoSection(sub, u.g) + "</div>";
   }
 

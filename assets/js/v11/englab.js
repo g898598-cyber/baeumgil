@@ -187,7 +187,7 @@
       '<span class="sp"></span><button class="eg-btn sm" data-act="eg-print-note" data-id="' + n.id + '">🖨️ 인쇄 / PDF</button></div>' +
       sheetHTML(n) +
       '<div class="eg-bar"><button class="eg-btn" data-act="eg-print-note" data-id="' + n.id + '">🖨️ 개념장 인쇄</button>' +
-      (sets.length ? '<a class="eg-btn primary" href="#/v/eng/p/gram/' + n.g + '/chk">✏️ 문제 풀기</a>' : "") + "</div>";
+      (sets.length ? '<a class="eg-btn primary" href="#/v/eng/p/gram/' + n.g + '/chk">✏️ 문제 풀기</a>' : "") + (id === "m1-a" ? '<a class="eg-btn" href="documents/reading/m1-a.html" target="_blank" rel="noopener">📖 독해 지문 · 20문제</a>' : "") + "</div>";
   }
 
   /* ================= 지문 블록 ================= */
