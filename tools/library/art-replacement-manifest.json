@@ -21,8 +21,9 @@
       "artFile": "cl-donquixote-art.png",
       "status": {
         "cover": "shared_review",
-        "art": "pending"
-      }
+        "art": "shared_review"
+      },
+      "reviewNote": "2026-12-07: new spread uploaded; character looks older than cover; compare before approval."
     },
     {
       "id": "cl-odyssey",
@@ -112,8 +113,9 @@
       "artFile": "wd-80days-art.png",
       "status": {
         "cover": "shared_review",
-        "art": "shared_approved"
-      }
+        "art": "approved_source_ready_for_app_link"
+      },
+      "appArtPath": "assets/images/lib/art/wd-80days-open-book.png"
     },
     {
       "id": "wd-treasure-island",

@@ -53,6 +53,7 @@
     },
     {
       id: "wd-80days", cat: "world", title: "80일간의 세계일주", author: "쥘 베르누",
+      img: "assets/images/lib/art/wd-80days-open-book.png",
       orig: "《Le Tour du monde en quatre-vingts jours》 1872년 발표",
       era: "19세기 영국", g: ["e34", "e56", "mid"],
       eraNote: "19세기 후반은 기차와 기선, 수에즈 운하가 세계를 좁히던 시대였습니다. 런던의 신사 클럽에서는 ‘세계를 한 바퀴 도는 데 며칠이 걸릴까’를 놓고 내기가 벌어질 만큼 교통이 발달했습니다.",
