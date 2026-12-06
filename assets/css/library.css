@@ -336,7 +336,7 @@
    2026-12 — 동화책 삽화 + 오디오북
    ========================================================== */
 .lb-art-wrap {
-  position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 170px; overflow: hidden;
+  position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
   border-radius: 12px; background: #EFE7D6;
   box-shadow: 0 6px 16px rgba(40, 30, 12, .14), 0 1px 3px rgba(40, 30, 12, .08);
 }
