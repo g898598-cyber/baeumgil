@@ -1,0 +1,1263 @@
+{
+  "version": "2026-12-06",
+  "purpose": "Production and QA inventory, not live application data.",
+  "sharedFolder": "https://drive.google.com/drive/folders/1Uj_c6F45SiKngpUXQskRxHBz8lpt4-Kn",
+  "style": {
+    "cover": "3:4, classic illustrated book, title space",
+    "art": "16:9, open book only, no desk, all corners visible",
+    "character": "Original family proportions when appropriate; follow story protagonist, no unrelated characters",
+    "qa": "Check anatomy, sharpness, composition, aspect ratio; no watermark; preserve existing app features"
+  },
+  "totalBooks": 96,
+  "totalAssets": 192,
+  "rows": [
+    {
+      "id": "cl-donquixote",
+      "title": "돈키호테",
+      "source": "assets/js/v11/library/data/classic.js",
+      "era": "17세기 에스파냐",
+      "scene": "라만차 들판의 풍차, 돈키호테의 첫 번째 적",
+      "coverFile": "cl-donquixote-cover.png",
+      "artFile": "cl-donquixote-art.png",
+      "status": {
+        "cover": "shared_review",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "cl-odyssey",
+      "title": "오디세이아",
+      "source": "assets/js/v11/library/data/classic.js",
+      "era": "고대 그리스",
+      "scene": "집으로 돌아가는 배, 이타카를 향한 열 해의 항해",
+      "coverFile": "cl-odyssey-cover.png",
+      "artFile": "cl-odyssey-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "cl-iliad",
+      "title": "일리아스",
+      "source": "assets/js/v11/library/data/classic.js",
+      "era": "고대 그리스",
+      "scene": "성벽 아래의 결투, 아킬레우스와 헥토르",
+      "coverFile": "cl-iliad-cover.png",
+      "artFile": "cl-iliad-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "cl-three-kingdoms",
+      "title": "삼국지",
+      "source": "assets/js/v11/library/data/classic.js",
+      "era": "중국 삼국 시대(220~280년)",
+      "scene": "천하를 둘러싼 세 나라, 위·촉·오",
+      "coverFile": "cl-three-kingdoms-cover.png",
+      "artFile": "cl-three-kingdoms-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "cl-journey-west",
+      "title": "서유기",
+      "source": "assets/js/v11/library/data/classic.js",
+      "era": "중국 당나라(7세기)를 배경으로 한 신화",
+      "scene": "구름을 타고 서쪽으로 가는 일행",
+      "coverFile": "cl-journey-west-cover.png",
+      "artFile": "cl-journey-west-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "cl-divine-comedy",
+      "title": "신곡",
+      "source": "assets/js/v11/library/data/classic.js",
+      "era": "14세기 이탈리아",
+      "scene": "어두운 숲에서 별을 향해, 지옥·연옥·천국의 여행",
+      "coverFile": "cl-divine-comedy-cover.png",
+      "artFile": "cl-divine-comedy-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "wd-little-prince",
+      "title": "어린 왕자",
+      "source": "assets/js/v11/library/data/world.js",
+      "era": "20세기 프랑스",
+      "scene": "사막 위의 별과 한 송이 장미",
+      "coverFile": "wd-little-prince-cover.png",
+      "artFile": "wd-little-prince-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "wd-80days",
+      "title": "80일간의 세계일주",
+      "source": "assets/js/v11/library/data/world.js",
+      "era": "19세기 영국",
+      "scene": "런던을 떠나 세계를 한 바퀴 도는 여행",
+      "coverFile": "wd-80days-cover.png",
+      "artFile": "wd-80days-art.png",
+      "status": {
+        "cover": "shared_review",
+        "art": "shared_approved"
+      }
+    },
+    {
+      "id": "wd-treasure-island",
+      "title": "보물섬",
+      "source": "assets/js/v11/library/data/world.js",
+      "era": "18세기 영국",
+      "scene": "보물 지도를 들고 떠나는 히스파니올라호",
+      "coverFile": "wd-treasure-island-cover.png",
+      "artFile": "wd-treasure-island-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "wd-christmas-carol",
+      "title": "크리스마스 캐럴",
+      "source": "assets/js/v11/library/data/world.js",
+      "era": "19세기 영국 런던",
+      "scene": "눈 내리는 런던의 크리스마스 이브",
+      "coverFile": "wd-christmas-carol-cover.png",
+      "artFile": "wd-christmas-carol-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "wd-jane-eyre",
+      "title": "제인 에어",
+      "source": "assets/js/v11/library/data/world.js",
+      "era": "19세기 영국",
+      "scene": "안개 낀 손톤 저택과 홀로 선 제인",
+      "coverFile": "wd-jane-eyre-cover.png",
+      "artFile": "wd-jane-eyre-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "wd-les-miserables",
+      "title": "레미제라블",
+      "source": "assets/js/v11/library/data/world.js",
+      "era": "19세기 프랑스",
+      "scene": "눈 내리는 파리 거리에서 빵을 나눠 주는 장 발장",
+      "coverFile": "wd-les-miserables-cover.png",
+      "artFile": "wd-les-miserables-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "cr-moon-post",
+      "title": "달빛 우체국",
+      "source": "assets/js/v11/library/data/create.js",
+      "era": "오늘날의 숲속 마을",
+      "scene": "달님에게 편지를 보내는 아기 토끼",
+      "coverFile": "cr-moon-post-cover.png",
+      "artFile": "cr-moon-post-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "cr-number-cat",
+      "title": "숫자 먹는 고양이",
+      "source": "assets/js/v11/library/data/create.js",
+      "era": "오늘날의 골목길",
+      "scene": "골목에 나타난 수상한 고양이",
+      "coverFile": "cr-number-cat-cover.png",
+      "artFile": "cr-number-cat-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "cr-first-bike",
+      "title": "지우의 첫 자전거",
+      "source": "assets/js/v11/library/data/create.js",
+      "era": "오늘날의 동네 공원",
+      "scene": "보조바퀴를 떼고 달리는 지우",
+      "coverFile": "cr-first-bike-cover.png",
+      "artFile": "cr-first-bike-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "cr-star-gardener",
+      "title": "별을 심는 정원사",
+      "source": "assets/js/v11/library/data/create.js",
+      "era": "별빛 마을",
+      "scene": "별씨앗을 심는 정원사와 마을 사람들",
+      "coverFile": "cr-star-gardener-cover.png",
+      "artFile": "cr-star-gardener-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "cr-time-shop",
+      "title": "시간 가게",
+      "source": "assets/js/v11/library/data/create.js",
+      "era": "시간이 멈춘 골목",
+      "scene": "골목 끝, 시간을 파는 작은 가게",
+      "coverFile": "cr-time-shop-cover.png",
+      "artFile": "cr-time-shop-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "cr-4am-bus",
+      "title": "새벽 네 시의 버스",
+      "source": "assets/js/v11/library/data/create.js",
+      "era": "잠들지 않는 도시의 밤",
+      "scene": "새벽 네 시, 텅 빈 버스 안의 두 사람",
+      "coverFile": "cr-4am-bus-cover.png",
+      "artFile": "cr-4am-bus-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "fr-little-mermaid",
+      "title": "인어공주",
+      "source": "assets/js/v11/library/data/fairy.js",
+      "era": "19세기 덴마크 동화",
+      "scene": "바다 위로 올라온 인어공주",
+      "coverFile": "fr-little-mermaid-cover.png",
+      "artFile": "fr-little-mermaid-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "fr-snow-white",
+      "title": "백설공주",
+      "source": "assets/js/v11/library/data/fairy.js",
+      "era": "19세기 독일 구전 동화",
+      "scene": "숲속 난쟁이들의 집에 닿은 백설공주",
+      "coverFile": "fr-snow-white-cover.png",
+      "artFile": "fr-snow-white-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "fr-pinocchio",
+      "title": "피노키오",
+      "source": "assets/js/v11/library/data/fairy.js",
+      "era": "19세기 이탈리아",
+      "scene": "제페토 할아버지의 작업실에서 태어난 나무 인형",
+      "coverFile": "fr-pinocchio-cover.png",
+      "artFile": "fr-pinocchio-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "fr-peter-pan",
+      "title": "피터 팬",
+      "source": "assets/js/v11/library/data/fairy.js",
+      "era": "20세기 영국",
+      "scene": "별빛을 따라 네버랜드로 날아가는 아이들",
+      "coverFile": "fr-peter-pan-cover.png",
+      "artFile": "fr-peter-pan-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "fr-wizard-oz",
+      "title": "오즈의 마법사",
+      "source": "assets/js/v11/library/data/fairy.js",
+      "era": "20세기 미국",
+      "scene": "회오리바람을 타고 오즈로 간 도로시",
+      "coverFile": "fr-wizard-oz-cover.png",
+      "artFile": "fr-wizard-oz-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "fr-jungle-book",
+      "title": "정글북",
+      "source": "assets/js/v11/library/data/fairy.js",
+      "era": "19세기 인도",
+      "scene": "늑대 무리와 함께 자란 소년 모글리",
+      "coverFile": "fr-jungle-book-cover.png",
+      "artFile": "fr-jungle-book-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hr-sejong",
+      "title": "세종대왕",
+      "source": "assets/js/v11/library/data/hero.js",
+      "era": "조선 15세기",
+      "scene": "집현전에서 책을 펴 놓고 생각하는 세종",
+      "coverFile": "hr-sejong-cover.png",
+      "artFile": "hr-sejong-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hr-yi-sunshin",
+      "title": "이순신",
+      "source": "assets/js/v11/library/data/hero.js",
+      "era": "조선 16세기",
+      "scene": "거북선을 앞세우고 바다로 나가는 이순신",
+      "coverFile": "hr-yi-sunshin-cover.png",
+      "artFile": "hr-yi-sunshin-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hr-yu-gwansun",
+      "title": "유관순",
+      "source": "assets/js/v11/library/data/hero.js",
+      "era": "일제강점기 조선",
+      "scene": "아우내 장터에서 만세를 외치는 사람들",
+      "coverFile": "hr-yu-gwansun-cover.png",
+      "artFile": "hr-yu-gwansun-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hr-jeong-yakyong",
+      "title": "정약용",
+      "source": "assets/js/v11/library/data/hero.js",
+      "era": "조선 18~19세기",
+      "scene": "유배지에서 책을 쓰는 다산 정약용",
+      "coverFile": "hr-jeong-yakyong-cover.png",
+      "artFile": "hr-jeong-yakyong-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hr-marie-curie",
+      "title": "마리 퀴리",
+      "source": "assets/js/v11/library/data/hero.js",
+      "era": "19세기 말~20세기 초 유럽",
+      "scene": "실험실에서 라듐을 연구하는 마리 퀴리",
+      "coverFile": "hr-marie-curie-cover.png",
+      "artFile": "hr-marie-curie-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hr-lincoln",
+      "title": "에이브러햄 링컨",
+      "source": "assets/js/v11/library/data/hero.js",
+      "era": "19세기 미국",
+      "scene": "통나무집에서 자란 소년이 대통령이 되기까지",
+      "coverFile": "hr-lincoln-cover.png",
+      "artFile": "hr-lincoln-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "kr-hong-gildong",
+      "title": "홍길동전",
+      "source": "assets/js/v11/library/data/korean.js",
+      "era": "조선 중기",
+      "scene": "활을 쏘는 홍길동과 활빈당",
+      "coverFile": "kr-hong-gildong-cover.png",
+      "artFile": "kr-hong-gildong-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "kr-chunhyang",
+      "title": "춘향전",
+      "source": "assets/js/v11/library/data/korean.js",
+      "era": "조선 후기",
+      "scene": "광한루에서 만난 이몽룡과 성춘향",
+      "coverFile": "kr-chunhyang-cover.png",
+      "artFile": "kr-chunhyang-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "kr-simcheong",
+      "title": "심청전",
+      "source": "assets/js/v11/library/data/korean.js",
+      "era": "조선 후기",
+      "scene": "인당수에 몸을 던진 심청",
+      "coverFile": "kr-simcheong-cover.png",
+      "artFile": "kr-simcheong-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "kr-kongjwi",
+      "title": "콩쥐팥쥐",
+      "source": "assets/js/v11/library/data/korean.js",
+      "era": "옛날 옛적",
+      "scene": "콩쥐와 팥쥐, 그리고 잃어버린 꽃신",
+      "coverFile": "kr-kongjwi-cover.png",
+      "artFile": "kr-kongjwi-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "kr-mujeong",
+      "title": "무정",
+      "source": "assets/js/v11/library/data/korean.js",
+      "era": "일제강점기 조선",
+      "scene": "근대 조선의 거리, 새로운 세상과 옛 습관 사이",
+      "coverFile": "kr-mujeong-cover.png",
+      "artFile": "kr-mujeong-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "kr-wings",
+      "title": "날개",
+      "source": "assets/js/v11/library/data/korean.js",
+      "era": "일제강점기 경성",
+      "scene": "경성의 거리, 박제된 천재의 방",
+      "coverFile": "kr-wings-cover.png",
+      "artFile": "kr-wings-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hi-dangun",
+      "title": "단군과 고조선",
+      "source": "assets/js/v11/library/data/history.js",
+      "era": "고조선(기원전 2333년 무렵)",
+      "scene": "태백산 신단수 아래, 고조선이 시작된 땅",
+      "coverFile": "hi-dangun-cover.png",
+      "artFile": "hi-dangun-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hi-gwanggaeto",
+      "title": "광개토대왕",
+      "source": "assets/js/v11/library/data/history.js",
+      "era": "고구려 4세기 말~5세기 초",
+      "scene": "고구려의 기상을 담은 광개토대왕비",
+      "coverFile": "hi-gwanggaeto-cover.png",
+      "artFile": "hi-gwanggaeto-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hi-imjin",
+      "title": "임진왜란",
+      "source": "assets/js/v11/library/data/history.js",
+      "era": "조선 16세기 말",
+      "scene": "거북선과 판옥선이 바다를 지키다",
+      "coverFile": "hi-imjin-cover.png",
+      "artFile": "hi-imjin-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hi-donghak",
+      "title": "동학농민운동",
+      "source": "assets/js/v11/library/data/history.js",
+      "era": "조선 19세기 말",
+      "scene": "고부 들판에 모인 농민들",
+      "coverFile": "hi-donghak-cover.png",
+      "artFile": "hi-donghak-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hi-french-revolution",
+      "title": "프랑스 혁명",
+      "source": "assets/js/v11/library/data/history.js",
+      "era": "18세기 프랑스",
+      "scene": "바스티유 감옥 앞에 모인 시민들",
+      "coverFile": "hi-french-revolution-cover.png",
+      "artFile": "hi-french-revolution-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hi-industrial",
+      "title": "산업혁명",
+      "source": "assets/js/v11/library/data/history.js",
+      "era": "18~19세기 영국",
+      "scene": "증기기관과 공장 굴뚝이 늘어선 도시",
+      "coverFile": "hi-industrial-cover.png",
+      "artFile": "hi-industrial-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sc-newton",
+      "title": "뉴턴과 중력",
+      "source": "assets/js/v11/library/data/science.js",
+      "era": "17세기 영국",
+      "scene": "사과나무 아래에서 중력을 생각한 뉴턴",
+      "coverFile": "sc-newton-cover.png",
+      "artFile": "sc-newton-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sc-pasteur",
+      "title": "파스퇴르와 세균",
+      "source": "assets/js/v11/library/data/science.js",
+      "era": "19세기 프랑스",
+      "scene": "실험실에서 미생물을 관찰하는 파스퇴르",
+      "coverFile": "sc-pasteur-cover.png",
+      "artFile": "sc-pasteur-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sc-mendel",
+      "title": "멘델과 유전",
+      "source": "assets/js/v11/library/data/science.js",
+      "era": "19세기 오스트리아",
+      "scene": "완두콩을 관찰하는 멘델",
+      "coverFile": "sc-mendel-cover.png",
+      "artFile": "sc-mendel-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sc-solar-system",
+      "title": "태양계 여행",
+      "source": "assets/js/v11/library/data/science.js",
+      "era": "우주",
+      "scene": "태양 둘레를 도는 여덟 행성",
+      "coverFile": "sc-solar-system-cover.png",
+      "artFile": "sc-solar-system-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sc-photosynthesis",
+      "title": "광합성의 비밀",
+      "source": "assets/js/v11/library/data/science.js",
+      "era": "생명과 빛",
+      "scene": "햇빛을 받아 양분을 만드는 잎",
+      "coverFile": "sc-photosynthesis-cover.png",
+      "artFile": "sc-photosynthesis-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hu-socrates",
+      "title": "소크라테스의 문답",
+      "source": "assets/js/v11/library/data/human.js",
+      "era": "고대 그리스 아테네",
+      "scene": "아테네 광장에서 사람들과 이야기하는 소크라테스",
+      "coverFile": "hu-socrates-cover.png",
+      "artFile": "hu-socrates-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hu-analects",
+      "title": "논어",
+      "source": "assets/js/v11/library/data/human.js",
+      "era": "고대 중국",
+      "scene": "제자들과 이야기를 나누는 공자",
+      "coverFile": "hu-analects-cover.png",
+      "artFile": "hu-analects-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hu-daodejing",
+      "title": "도덕경",
+      "source": "assets/js/v11/library/data/human.js",
+      "era": "고대 중국",
+      "scene": "물처럼 낮은 곳으로 흐르는 삶",
+      "coverFile": "hu-daodejing-cover.png",
+      "artFile": "hu-daodejing-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hu-zhuangzi",
+      "title": "장자 이야기",
+      "source": "assets/js/v11/library/data/human.js",
+      "era": "고대 중국",
+      "scene": "나비가 된 꿈, 자유로운 정신",
+      "coverFile": "hu-zhuangzi-cover.png",
+      "artFile": "hu-zhuangzi-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hu-republic",
+      "title": "플라톤의 국가",
+      "source": "assets/js/v11/library/data/human.js",
+      "era": "고대 그리스 아테네",
+      "scene": "정의를 묻는 대화, 이상적인 도시를 그리다",
+      "coverFile": "hu-republic-cover.png",
+      "artFile": "hu-republic-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hu-descartes",
+      "title": "나는 생각한다",
+      "source": "assets/js/v11/library/data/human.js",
+      "era": "17세기 프랑스",
+      "scene": "촛불 아래에서 모든 것을 의심하는 데카르트",
+      "coverFile": "hu-descartes-cover.png",
+      "artFile": "hu-descartes-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "es-jindallae",
+      "title": "진달래꽃",
+      "source": "assets/js/v11/library/data/essay.js",
+      "era": "1920년대 조선",
+      "scene": "진달래가 피어난 산길",
+      "coverFile": "es-jindallae-cover.png",
+      "artFile": "es-jindallae-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "es-yoon-dongju",
+      "title": "하늘과 바람과 별과 시",
+      "source": "assets/js/v11/library/data/essay.js",
+      "era": "일제강점기",
+      "scene": "별을 헤며 고향을 그리던 시인",
+      "coverFile": "es-yoon-dongju-cover.png",
+      "artFile": "es-yoon-dongju-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "es-nim-ui-chimmuk",
+      "title": "님의 침묵",
+      "source": "assets/js/v11/library/data/essay.js",
+      "era": "1920년대 조선",
+      "scene": "님을 기다리는 마음, 침묵 속의 사랑",
+      "coverFile": "es-nim-ui-chimmuk-cover.png",
+      "artFile": "es-nim-ui-chimmuk-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "es-hyangsu",
+      "title": "향수",
+      "source": "assets/js/v11/library/data/essay.js",
+      "era": "1920년대 조선",
+      "scene": "고향 마을의 강과 넓은 들",
+      "coverFile": "es-hyangsu-cover.png",
+      "artFile": "es-hyangsu-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "es-dasan-letters",
+      "title": "다산의 편지",
+      "source": "assets/js/v11/library/data/essay.js",
+      "era": "조선 18~19세기",
+      "scene": "유배지에서 편지를 쓰는 다산",
+      "coverFile": "es-dasan-letters-cover.png",
+      "artFile": "es-dasan-letters-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "es-sijo",
+      "title": "옛 시조 이야기",
+      "source": "assets/js/v11/library/data/essay.js",
+      "era": "고려 말~조선",
+      "scene": "산과 물, 시조 속의 자연",
+      "coverFile": "es-sijo-cover.png",
+      "artFile": "es-sijo-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sh-yangbanjeon",
+      "title": "양반전",
+      "source": "assets/js/v11/library/data/school.js",
+      "era": "조선 후기",
+      "scene": "양반의 신분을 사고파는 이상한 거래",
+      "coverFile": "sh-yangbanjeon-cover.png",
+      "artFile": "sh-yangbanjeon-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sh-heosaengjeon",
+      "title": "허생전",
+      "source": "assets/js/v11/library/data/school.js",
+      "era": "조선 후기",
+      "scene": "돛을 올리고 섬으로 향하는 허생의 배",
+      "coverFile": "sh-heosaengjeon-cover.png",
+      "artFile": "sh-heosaengjeon-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sh-tokki",
+      "title": "토끼전",
+      "source": "assets/js/v11/library/data/school.js",
+      "era": "조선 후기",
+      "scene": "바다로 끌려가는 토끼와 별주부",
+      "coverFile": "sh-tokki-cover.png",
+      "artFile": "sh-tokki-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sh-sassi",
+      "title": "사씨남정기",
+      "source": "assets/js/v11/library/data/school.js",
+      "era": "조선 후기",
+      "scene": "집을 나서는 사씨 부인",
+      "coverFile": "sh-sassi-cover.png",
+      "artFile": "sh-sassi-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sh-guunmong",
+      "title": "구운몽",
+      "source": "assets/js/v11/library/data/school.js",
+      "era": "조선 후기",
+      "scene": "꿈속에서 세상을 누리고 깨어난 성진",
+      "coverFile": "sh-guunmong-cover.png",
+      "artFile": "sh-guunmong-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sh-baebijang",
+      "title": "배비장전",
+      "source": "assets/js/v11/library/data/school.js",
+      "era": "조선 후기",
+      "scene": "제주로 떠나는 배비장과 사람들",
+      "coverFile": "sh-baebijang-cover.png",
+      "artFile": "sh-baebijang-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hr-nightengale",
+      "title": "나이팅게일",
+      "source": "assets/js/v11/library/data/plus.js",
+      "era": "19세기 영국",
+      "scene": "등불을 들고 병실을 도는 나이팅게일",
+      "coverFile": "hr-nightengale-cover.png",
+      "artFile": "hr-nightengale-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hr-helen-keller",
+      "title": "헬렌 켈러",
+      "source": "assets/js/v11/library/data/plus.js",
+      "era": "19세기 말~20세기 미국",
+      "scene": "물을 만지며 세상의 이름을 배우는 헬렌",
+      "coverFile": "hr-helen-keller-cover.png",
+      "artFile": "hr-helen-keller-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hr-mlk",
+      "title": "마틴 루터 킹",
+      "source": "assets/js/v11/library/data/plus.js",
+      "era": "20세기 미국",
+      "scene": "사람들 앞에서 꿈을 이야기하는 킹",
+      "coverFile": "hr-mlk-cover.png",
+      "artFile": "hr-mlk-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hr-sin-saimdang",
+      "title": "신사임당",
+      "source": "assets/js/v11/library/data/plus.js",
+      "era": "조선 16세기",
+      "scene": "붓으로 포도와 풀벌레를 그리는 신사임당",
+      "coverFile": "hr-sin-saimdang-cover.png",
+      "artFile": "hr-sin-saimdang-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "hi-american-revolution",
+      "title": "미국 독립",
+      "source": "assets/js/v11/library/data/plus.js",
+      "era": "18세기 북아메리카",
+      "scene": "겨울 진영에서 북을 치는 소년 병사",
+      "coverFile": "hi-american-revolution-cover.png",
+      "artFile": "hi-american-revolution-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sc-edison",
+      "title": "에디슨과 전구",
+      "source": "assets/js/v11/library/data/plus.js",
+      "era": "19세기 말 미국",
+      "scene": "처음으로 빛난 전구를 들어 보는 에디슨",
+      "coverFile": "sc-edison-cover.png",
+      "artFile": "sc-edison-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "sc-wright",
+      "title": "하늘을 연 형제",
+      "source": "assets/js/v11/library/data/plus.js",
+      "era": "20세기 초 미국",
+      "scene": "모래언덕에서 글라이더를 날리는 라이트 형제",
+      "coverFile": "sc-wright-cover.png",
+      "artFile": "sc-wright-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "k1a",
+      "title": "달빛 우체국",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "아기 토끼가 달님에게 편지를 썼어요.",
+      "coverFile": "k1a-cover.png",
+      "artFile": "k1a-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "k1b",
+      "title": "무지개 목욕",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "비 온 뒤, 숲속 친구들이 목욕을 해요.",
+      "coverFile": "k1b-cover.png",
+      "artFile": "k1b-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "e1a",
+      "title": "The Little Star Who Lost Her Hat",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "A tiny star looks for her lost hat.",
+      "coverFile": "e1a-cover.png",
+      "artFile": "e1a-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "e1b",
+      "title": "Momo the Cloud",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "A small cloud learns to make rain.",
+      "coverFile": "e1b-cover.png",
+      "artFile": "e1b-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "k2a",
+      "title": "지우의 첫 자전거",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "보조바퀴를 떼던 날의 이야기.",
+      "coverFile": "k2a-cover.png",
+      "artFile": "k2a-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "k2b",
+      "title": "숫자 먹는 고양이",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "숫자를 먹으면 그 수만큼 늘어나는 고양이.",
+      "coverFile": "k2b-cover.png",
+      "artFile": "k2b-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "e2a",
+      "title": "Ben's Red Boots",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "Ben wears his boots in every weather.",
+      "coverFile": "e2a-cover.png",
+      "artFile": "e2a-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "e2b",
+      "title": "The Number Cat",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "A cat who eats numbers and grows.",
+      "coverFile": "e2b-cover.png",
+      "artFile": "e2b-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "k3a",
+      "title": "바다로 간 씨앗",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "작은 씨앗이 바다를 건너 섬에 도착했어요.",
+      "coverFile": "k3a-cover.png",
+      "artFile": "k3a-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "k3b",
+      "title": "할머니의 된장 비밀",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "된장독 속에 숨은 시간 이야기.",
+      "coverFile": "k3b-cover.png",
+      "artFile": "k3b-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "e3a",
+      "title": "The Seed That Sailed",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "A tiny seed crosses the sea to a new island.",
+      "coverFile": "e3a-cover.png",
+      "artFile": "e3a-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "e3b",
+      "title": "The Shop That Sells Time",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "A shop where you can buy a little more time.",
+      "coverFile": "e3b-cover.png",
+      "artFile": "e3b-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "k4a",
+      "title": "우주정거장의 마지막 저녁",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "지구로 돌아가기 전날, 우주비행사들이 차린 식탁.",
+      "coverFile": "k4a-cover.png",
+      "artFile": "k4a-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "k4b",
+      "title": "열두 살의 지도",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "우리 동네를 내 손으로 그려 보기.",
+      "coverFile": "k4b-cover.png",
+      "artFile": "k4b-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "e4a",
+      "title": "The Last Dinner in Space",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "Three astronauts cook one last meal above Earth.",
+      "coverFile": "e4a-cover.png",
+      "artFile": "e4a-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "e4b",
+      "title": "A Map for Twelve",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "A girl draws her neighborhood, one street at a time.",
+      "coverFile": "e4b-cover.png",
+      "artFile": "e4b-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "k5a",
+      "title": "교실 뒤편의 로봇",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "말이 없는 전학생이 남긴 작은 고백.",
+      "coverFile": "k5a-cover.png",
+      "artFile": "k5a-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "k5b",
+      "title": "새벽 라디오",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "잠 못 드는 밤을 건너는 목소리.",
+      "coverFile": "k5b-cover.png",
+      "artFile": "k5b-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "e5a",
+      "title": "The Robot at the Back of the Class",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "The quiet new student had a notebook full of unsent words.",
+      "coverFile": "e5a-cover.png",
+      "artFile": "e5a-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "e5b",
+      "title": "Radio at 2 A.M.",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "A voice that carries you through a sleepless night.",
+      "coverFile": "e5b-cover.png",
+      "artFile": "e5b-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "k6a",
+      "title": "우리가 미지수였을 때",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "정답을 정하기 전의 우리에 대하여.",
+      "coverFile": "k6a-cover.png",
+      "artFile": "k6a-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "k6b",
+      "title": "푸른 소음",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "소리를 잃은 도시에서 피아노 한 대가 남았다.",
+      "coverFile": "k6b-cover.png",
+      "artFile": "k6b-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "e6a",
+      "title": "When We Were Unknowns",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "On being an unsolved value.",
+      "coverFile": "e6a-cover.png",
+      "artFile": "e6a-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    },
+    {
+      "id": "e6b",
+      "title": "Blue Noise",
+      "source": "assets/js/v11/books-data.js",
+      "era": "",
+      "scene": "In a city that lost its sound, one piano remained.",
+      "coverFile": "e6b-cover.png",
+      "artFile": "e6b-art.png",
+      "status": {
+        "cover": "pending",
+        "art": "pending"
+      }
+    }
+  ]
+}
