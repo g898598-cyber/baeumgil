@@ -29,7 +29,7 @@ const ASSETS = [
   "./assets/css/concept.css?v=20261206-3",
   "./assets/css/v12lab.css?v=20261206-3",
   "./assets/js/v12/index.js?v=20261206-1",
-  "./assets/js/v11/v12lab.js?v=20261206-3",
+  "./assets/js/v11/v12lab.js?v=20261206-4",
   "./assets/js/concept-data.js?v=20261206-2",
   "./assets/js/concept.js?v=20261206-3",
   "./assets/concept/e1_kor.webp",

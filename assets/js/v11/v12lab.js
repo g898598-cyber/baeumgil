@@ -551,7 +551,9 @@
   function printDoc(which) {
     if (!CUR) return;
     var u = CUR.u, d = CUR.d || {};
-    var where = gradeName(CUR.g) + " · " + subName(CUR.sub) + " · " + CUR.sem + "학기 " + CUR.no + "단원";
+    var where = (CUR.sub && CUR.g && CUR.no)
+      ? gradeName(CUR.g) + " · " + subName(CUR.sub) + " · " + CUR.sem + "학기 " + CUR.no + "단원"
+      : "삼둥올백 · 다시 풀기";
     var html = "";
     if (which === "concept") {
       html = "<div class='v12-pp'>" +
@@ -571,13 +573,13 @@
         var chunk = items.slice(pi * per, pi * per + per);
         sheet += "<div class='v12-pp'>" +
           printHead(where, u.t, kindName(CUR.kind) + " · " + items.length + "문항",
-            subName(CUR.sub) + " · 문제지 " + (pi + 1) + "/" + sheetPages) +
+            (CUR.sub ? subName(CUR.sub) + " · " : "") + "문제지 " + (pi + 1) + "/" + sheetPages) +
           "<div class='v12-flow v12-flow-q'>" +
           chunk.map(function (it, k) { return printQ(it, pi * per + k); }).join("") +
           "</div></div>";
       }
       var answer = "<div class='v12-pp'>" +
-        printHead(where, u.t, kindName(CUR.kind) + " · 정답과 해설", subName(CUR.sub) + " · 해설지") +
+        printHead(where, u.t, kindName(CUR.kind) + " · 정답과 해설", (CUR.sub ? subName(CUR.sub) + " · " : "") + "해설지") +
         "<div class='v12-akeys'>" + items.map(function (it, i) { return "<span><b>" + (i + 1) + "</b>" + CIR[it.a] + "</span>"; }).join("") + "</div>" +
         "<div class='v12-flow v12-flow-a'>" + items.map(printSol).join("") + "</div></div>";
       html = which === "setans" ? answer : sheet + answer;
