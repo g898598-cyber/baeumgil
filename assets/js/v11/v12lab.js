@@ -2,7 +2,8 @@
    삼둥올백 v12 — 전과목 1·2학기 단원 학습 (v12lab.js)
    · 과목 → 학년 → 한 화면 반 나눠 1학기 전체 / 2학기 전체
    · 단원 → ① 개념 ② 지문 ③ 개념확인 20 ④ 유형 20 ⑤ 심화 20
-   · 정답·해설 · A4 인쇄 · 오답 노트 · 틀린 유형 다시 뽑기
+   · 처음부터 A4 한 장 · 좌우 2단 시트가 화면에 바로 보이고, 그 화면 그대로 인쇄
+   · 정답·해설 · 오답 노트 · 틀린 유형 다시 뽑기 · PNG 저장
    자료: assets/js/v12/index.js + assets/js/v12/data/{과목}-{학년}.js (지연 로딩)
    ========================================================== */
 (function () {
@@ -15,6 +16,8 @@
   var KEY_WRONG = "samdung.v12.wrong.v1";
   var KEY_RETRY = "samdung.v12.retry.v1";
   var VER = "20261206-1";
+  var A4W = 793.7, A4H = 1122.5;   /* A4 210×297mm 를 96dpi 픽셀로 */
+  var SHEET_CSS = "assets/css/v12lab.css?v=20261206-5";
 
   var SUBJ = {}, SUBORD = [], GRADE = {}, UNIT = {};
   (IDX.subjects || []).forEach(function (s) { SUBJ[s.id] = s; SUBORD.push(s.id); });
@@ -189,8 +192,337 @@
     return shell(body, { tab: "grade", back: true, title: subName(sub) + " " + gradeName(g) });
   }
 
-  /* ---------------- 4. 단원 ---------------- */
+  /* ==========================================================
+     A4 시트 — 화면에 그대로 보이고, 그대로 인쇄됩니다.
+     시트 한 장 = A4 210×297mm (안쪽 여백 10mm·9mm)
+     인쇄 @page 여백과 같아서, 화면과 인쇄물의 글자 배치가 같습니다.
+     ========================================================== */
+  function holderTop() {
+    var h = document.querySelector(".v11-top");
+    return h ? Math.round(h.getBoundingClientRect().height) : 44;
+  }
+  function whereText() {
+    if (!CUR) return "삼둥올백";
+    if (CUR.sub && CUR.g && CUR.no) return gradeName(CUR.g) + " · " + subName(CUR.sub) + " · " + CUR.sem + "학기 " + CUR.no + "단원";
+    return "삼둥올백 · 다시 풀기";
+  }
+  function sheetHead(o) {
+    var line = "";
+    if (o.keys && o.keys.length) {
+      line = "<div class='keys'>" + o.keys.map(function (k) { return "<span>" + esc(k) + "</span>"; }).join("") + "</div>";
+    } else if (o.sub) {
+      line = "<div class='keys plain'>" + esc(o.sub) + "</div>";
+    }
+    return "<header class='v12-sh'>" +
+      "<div class='v12-sh-l'><div class='k'>" + esc(o.kick) + "</div>" +
+        "<h1>" + esc(o.title) + (o.badge ? "<em>" + esc(o.badge) + "</em>" : "") + "</h1>" +
+        line +
+      "</div>" +
+      "<div class='v12-sh-r'><b>삼둥올백</b><small>" + esc(o.right || "") + "</small></div>" +
+    "</header>";
+  }
+  function sheetOpen(kind, fs, maxfs) {
+    return "<div class='v12-sheet' data-kind='" + kind + "' data-fs0='" + fs + "' data-maxfs='" + (maxfs || 12.5) + "' style='--fs:" + fs + "pt'>";
+  }
+
+  /* ---------- ① 개념 시트 ---------- */
+  function factWeight(f) {
+    var n = String(f.d || "").length + String(f.ex || "").length + String(f.w || "").length + 30;
+    (f.k || []).forEach(function (x) { n += String(x).length; });
+    return n;
+  }
+  function factHTML(f, i) {
+    return "<div class='v12-cb'>" +
+      "<div class='t'><i>" + (i + 1) + "</i><b>" + esc(f.t) + "</b></div>" +
+      "<p class='d'>" + txt(f.d) + "</p>" +
+      ((f.k || []).length ? "<ul class='k'>" + f.k.map(function (x) { return "<li>" + txt(x) + "</li>"; }).join("") + "</ul>" : "") +
+      (f.w ? "<div class='w'><b>흔한 오해</b>" + txt(f.w) + "</div>" : "") +
+      (f.ex ? "<div class='e'><b>예</b>" + txt(f.ex) + "</div>" : "") +
+    "</div>";
+  }
+  function splitBalanced(blocks) {
+    var total = 0;
+    blocks.forEach(function (b) { total += b.w; });
+    var best = Math.max(1, Math.ceil(blocks.length / 2)), bestDiff = Infinity;
+    for (var i = 1; i < blocks.length; i++) {
+      var s = 0;
+      for (var j = 0; j < i; j++) s += blocks[j].w;
+      var diff = Math.abs(s - (total - s));
+      if (diff < bestDiff) { bestDiff = diff; best = i; }
+    }
+    return best;
+  }
+  function conceptSheet() {
+    var u = CUR.u;
+    var blocks = [];
+    (u.facts || []).forEach(function (f, i) { blocks.push({ w: factWeight(f), html: factHTML(f, i) }); });
+    if (u.tip) blocks.push({ w: String(u.tip).length + 40, html: "<div class='v12-cbox tip'><b>헷갈리는 1%</b><span>" + txt(u.tip) + "</span></div>" });
+    var pts = (u.facts || []).map(function (f) {
+      return "<li><b>" + esc(f.t) + "</b> — " + txt((f.k || [])[0] || f.d) + "</li>";
+    }).join("");
+    if (pts) blocks.push({ w: 40 + pts.length * 0.6, html: "<div class='v12-cbox pt'><b>핵심 포인트</b><ul>" + pts + "</ul></div>" });
+    var cut = splitBalanced(blocks);
+    var left = blocks.slice(0, cut).map(function (b) { return b.html; }).join("");
+    var right = blocks.slice(cut).map(function (b) { return b.html; }).join("");
+    return sheetOpen("c", 9.8, 13.5) +
+      sheetHead({
+        kick: whereText(), title: u.t, badge: "개념 정리",
+        keys: u.keys || [], right: "개념 1장 · 좌우 2단"
+      }) +
+      "<div class='v12-body'><div class='v12-cols'>" +
+        "<div class='v12-col c'>" + left + "</div>" +
+        "<div class='v12-col c'>" + right + "</div>" +
+      "</div></div></div>";
+  }
+
+  /* ---------- ② 지문 시트 ---------- */
+  function passageBody(p) {
+    if (p.en && p.en.length) {
+      return "<div class='v12-eng'>" + p.en.map(function (l) { return "<p>" + txt(l) + "</p>"; }).join("") + "</div>" +
+        (p.ko ? "<div class='v12-ko'>" + txt(p.ko) + "</div>" : "");
+    }
+    if (p.auto) {
+      return (p.paras || []).map(function (x) {
+        var t = txt(x).replace(/\s+(예를 들어|이때|이처럼)\s+/g, "<br>$1 ");
+        return "<p class='auto'>" + t + "</p>";
+      }).join("");
+    }
+    return (p.paras || []).map(function (x) { return "<p>" + txt(x) + "</p>"; }).join("");
+  }
+  function passageSheet() {
+    var d = CUR.d || {}, u = CUR.u;
+    var p = (d.passages || {})[u.passage];
+    if (!p) return "<div class='v12-empty'>이 단원의 지문이 없습니다.</div>";
+    var vocab = (p.vocab || []).length
+      ? "<div class='v12-pvocab'><b>핵심 어휘</b><dl>" +
+        p.vocab.map(function (v) { return "<dt>" + txt(v[0]) + "</dt><dd>" + txt(v[1]) + "</dd>"; }).join("") +
+        "</dl></div>" : "";
+    return sheetOpen("p", 10.6, 13.5) +
+      sheetHead({
+        kick: whereText(), title: p.t || u.t, badge: p.kind || "지문",
+        sub: u.t, right: "지문 1장"
+      }) +
+      "<div class='v12-body pass'><div class='v12-pbody'>" + passageBody(p) + "</div>" + vocab + "</div></div>";
+  }
+
+  /* ---------- ③④⑤ 문제 시트 ---------- */
+  function qItem(it, i) {
+    var picks = (CUR && CUR.key && PICKS[CUR.key]) || {}, p = picks[i], rv = p != null;
+    var ch = it.ch.map(function (c, j) {
+      var cls = rv ? (j === it.a ? "ok" : (j === p ? "no" : "")) : "";
+      return "<button type='button' class='" + cls + "' data-v12='pick' data-i='" + i + "' data-o='" + j + "'>" +
+        "<i>" + CIR[j] + "</i><span>" + txt(c) + "</span></button>";
+    }).join("");
+    return "<div class='v12-sq' data-i='" + i + "'><div class='qn'>" + (i + 1) + "</div><div class='qb'>" +
+      "<div class='qt'>" + nl(it.q) + "</div><div class='ch'>" + ch + "</div></div></div>";
+  }
+  function problemSheets() {
+    var items = (CUR && CUR.items) || [];
+    if (!items.length) return "<div class='v12-empty'>이 단계의 문제가 없습니다.</div>";
+    var per = 10, pages = Math.ceil(items.length / per), out = "";
+    for (var pi = 0; pi < pages; pi++) {
+      var chunk = items.slice(pi * per, pi * per + per);
+      var half = Math.ceil(chunk.length / 2);
+      out += sheetOpen("q", 10, 13) +
+        sheetHead({
+          kick: whereText(), title: CUR.u.t, badge: kindName(CUR.kind),
+          sub: kindName(CUR.kind) + " " + items.length + "문항 · 보기 ①~④를 눌러 풀 수 있어요",
+          right: "문제지 " + (pi + 1) + "/" + pages
+        }) +
+        "<div class='v12-body'><div class='v12-cols'>" +
+          "<div class='v12-col q'>" + chunk.slice(0, half).map(function (it, k) { return qItem(it, pi * per + k); }).join("") + "</div>" +
+          "<div class='v12-col q'>" + chunk.slice(half).map(function (it, k) { return qItem(it, pi * per + half + k); }).join("") + "</div>" +
+        "</div></div></div>";
+    }
+    return out;
+  }
+  function solHTML(it, i) {
+    return "<div class='v12-asol'><div class='h'><b>" + (i + 1) + ".</b> <em>" + CIR[it.a] + "</em> " + txt(it.ch[it.a]) + "</div>" +
+      "<div class='s'>" + txt(it.sol) + "</div></div>";
+  }
+  function answerSheet() {
+    var items = (CUR && CUR.items) || [];
+    if (!items.length) return "<div class='v12-empty'>해설이 없습니다.</div>";
+    var half = Math.ceil(items.length / 2);
+    return sheetOpen("a", 9, 11.5) +
+      sheetHead({
+        kick: whereText(), title: CUR.u.t, badge: "정답과 해설",
+        sub: kindName(CUR.kind) + " " + items.length + "문항", right: "해설지"
+      }) +
+      "<div class='v12-akeys'>" + items.map(function (it, i) {
+        return "<span><b>" + (i + 1) + "</b>" + CIR[it.a] + "</span>";
+      }).join("") + "</div>" +
+      "<div class='v12-body'><div class='v12-cols'>" +
+        "<div class='v12-col'>" + items.slice(0, half).map(function (it, k) { return solHTML(it, k); }).join("") + "</div>" +
+        "<div class='v12-col'>" + items.slice(half).map(function (it, k) { return solHTML(it, half + k); }).join("") + "</div>" +
+      "</div></div></div>";
+  }
+
+  /* ---------- 시트 맞춤: A4 한 장에 꽉 차게 글자 크기를 키우고, 넘치면 줄입니다 ---------- */
+  function fitSheet(sheet) {
+    var fs0 = parseFloat(sheet.getAttribute("data-fs0") || "9.8");
+    var fsm = parseFloat(sheet.getAttribute("data-maxfs") || "12.5");
+    var fs = fs0, guard = 0;
+    function set(v) { sheet.style.setProperty("--fs", v + "pt"); }
+    set(fs);
+    function over() {
+      var cols = sheet.querySelectorAll(".v12-col");
+      if (cols.length) {
+        for (var i = 0; i < cols.length; i++) {
+          if (cols[i].scrollHeight > cols[i].clientHeight + 1) return true;
+          if (cols[i].scrollWidth > cols[i].clientWidth + 1) return true;
+        }
+        return false;
+      }
+      var b = sheet.querySelector(".v12-body");
+      return !!(b && (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1));
+    }
+    /* 빈 공간이 남으면 조금씩 키워 A4 한 장을 채웁니다 */
+    while (fs < fsm && guard < 30) {
+      var next = Math.round((fs + 0.2) * 10) / 10;
+      set(next);
+      if (over()) { set(fs); break; }
+      fs = next;
+      guard++;
+    }
+    /* 처음부터 넘치면 줄입니다 */
+    guard = 0;
+    while (over() && guard < 30) {
+      fs = Math.round((fs - 0.2) * 10) / 10;
+      set(fs);
+      guard++;
+    }
+    sheet.setAttribute("data-fs", fs);
+  }
+  /* 개념 블록을 두 단에 고르게 나눠 담습니다 */
+  function balanceCols(sheet) {
+    var cols = sheet.querySelectorAll(".v12-col");
+    if (cols.length !== 2) return;
+    var blocks = Array.prototype.slice.call(cols[0].children).concat(Array.prototype.slice.call(cols[1].children));
+    if (blocks.length < 3) return;
+    var hs = blocks.map(function (b) {
+      var cs = getComputedStyle(b);
+      return b.getBoundingClientRect().height + (parseFloat(cs.marginBottom) || 0);
+    });
+    var total = hs.reduce(function (a, b) { return a + b; }, 0);
+    var best = 1, bestDiff = Infinity;
+    for (var i = 1; i < blocks.length; i++) {
+      var s = 0, k = 0;
+      for (k = 0; k < i; k++) s += hs[k];
+      var diff = Math.abs(s - (total - s));
+      if (diff < bestDiff) { bestDiff = diff; best = i; }
+    }
+    if (best === cols[0].children.length) return;
+    cols[0].innerHTML = ""; cols[1].innerHTML = "";
+    blocks.forEach(function (b, i) { cols[i < best ? 0 : 1].appendChild(b); });
+  }
+  /* 시트는 A4 실제 크기(793.7×1122.5px)로 한 번만 배치하고, 화면에는 transform 으로 줄여 보여 줍니다.
+     zoom 은 글자 줄바꿈을 다시 계산해 인쇄와 화면이 달라지므로 쓰지 않습니다. */
+  function ensureWraps(v) {
+    Array.prototype.forEach.call(v.querySelectorAll(".v12-sheet"), function (s) {
+      var p = s.parentElement;
+      if (p && p.classList && p.classList.contains("v12-sheetwrap")) return;
+      var w = document.createElement("div");
+      w.className = "v12-sheetwrap";
+      p.insertBefore(w, s);
+      w.appendChild(s);
+    });
+  }
+  function applyZoom() {
+    var v = document.getElementById("v12Viewer");
+    if (!v) return;
+    ensureWraps(v);
+    var avail = (v.clientWidth || 360) - 16;
+    var z = (CUR && CUR.zoom === "big") ? 1 : Math.min(1, avail / A4W);
+    Array.prototype.forEach.call(v.querySelectorAll(".v12-sheetwrap"), function (w) {
+      w.style.width = Math.round(A4W * z * 100) / 100 + "px";
+      w.style.height = Math.round(A4H * z * 100) / 100 + "px";
+      var s = w.firstChild;
+      if (s) s.style.transform = "scale(" + z + ")";
+    });
+    v.setAttribute("data-z", z < 0.999 ? "fit" : "one");
+    var zbtn = document.getElementById("v12ZoomBtn");
+    if (zbtn) zbtn.textContent = (CUR && CUR.zoom === "big") ? "🔍 전체" : "🔍 확대";
+  }
+  function postSheets() {
+    var v = document.getElementById("v12Viewer");
+    var root = document.querySelector(".v11");
+    if (root) root.classList.add("v12-page");
+    if (!v) return;
+    var hold = document.getElementById("v12Hold");
+    if (hold) hold.style.top = holderTop() + "px";
+    ensureWraps(v);
+    var sheets = Array.prototype.slice.call(v.querySelectorAll(".v12-sheet"));
+    sheets.forEach(function (s) {
+      s.style.transform = "none";
+      s.style.setProperty("--fs", (s.getAttribute("data-fs0") || "9.8") + "pt");
+    });
+    sheets.forEach(function (s) { if (s.getAttribute("data-kind") === "c") balanceCols(s); });
+    sheets.forEach(fitSheet);
+    sheets.forEach(function (s) { if (s.getAttribute("data-kind") === "c") balanceCols(s); });
+    sheets.forEach(fitSheet);
+    applyZoom();
+  }
+
+  /* ---------- 단원 화면 ---------- */
   var CUR = null;
+  function tabList(u) {
+    var tabs = [{ k: "concept", n: "개념" }];
+    if (u.passage) tabs.push({ k: "pass", n: "지문" });
+    ["chk", "type", "deep"].forEach(function (k) { tabs.push({ k: k, n: kindName(k) }); });
+    return tabs;
+  }
+  function tabsHTML(sub, g, sem, no, u, tab) {
+    return "<nav class='v12-tabs' aria-label='단원 학습 단계'>" + tabList(u).map(function (x) {
+      return "<a href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/" + x.k + "' class='" + (x.k === tab ? "on" : "") + "'>" + esc(x.n) + "</a>";
+    }).join("") + "</nav>";
+  }
+  function isQuiz() { return CUR && (CUR.kind === "chk" || CUR.kind === "type" || CUR.kind === "deep") && !!(CUR.items || []).length; }
+  function barHTML(sub, g, sem, no) {
+    var second = "";
+    if (isQuiz()) second = "<button type='button' class='v12-pbtn' id='v12AnsBtn' data-v12='ans'>" + (CUR.ans ? "📝 문제지" : "📄 정답·해설") + "</button>";
+    else if (CUR.tab === "concept" && CUR.u.passage) second = "<a class='v12-pbtn' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/pass'>📄 지문</a>";
+    else if (CUR.tab === "pass") second = "<a class='v12-pbtn' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/concept'>📄 개념</a>";
+    return "<div class='v12-pbar'>" +
+      "<button type='button' class='v12-pbtn main' data-v12='print'>🖨️ A4 인쇄</button>" +
+      second +
+      "<button type='button' class='v12-pbtn png' data-v12='png' aria-label='PNG로 저장'>📥 PNG</button>" +
+    "</div>";
+  }
+  function statHTML() {
+    if (isQuiz()) {
+      var s = scoreNow() || { ok: 0, total: (CUR.items || []).length };
+      return "<div class='v12-stat'><b id='v12Score'>" + s.ok + " / " + s.total + "</b><span>정답</span>" +
+        "<span class='dot'>·</span><span>" + esc(kindName(CUR.kind)) + " " + s.total + "문항</span>" +
+        "<button type='button' data-v12='reset'>다시 풀기</button>" +
+        "<button type='button' id='v12ZoomBtn' class='zoom' data-v12='zoom'>🔍 확대</button></div>";
+    }
+    return "<div class='v12-stat'><b>A4 한 장</b><span>·</span><span>좌우 2단 · " +
+      (CUR.tab === "concept" ? "개념 정리" : "지문") + "</span>" +
+      "<button type='button' id='v12ZoomBtn' class='zoom' data-v12='zoom'>🔍 확대</button></div>";
+  }
+  function actionsHTML(sub, g, sem, no) {
+    if (isQuiz()) {
+      return "<div class='v12-actions'>" +
+        "<button type='button' class='v12-btn' data-v12='reset'>다시 풀기</button>" +
+        "<button type='button' class='v12-btn primary' data-v12='savewrong'>📒 오답에 저장</button>" +
+      "</div><div class='v12-done' id='v12Done' hidden></div>";
+    }
+    if (CUR.tab === "concept") {
+      return "<div class='v12-actions'>" +
+        (CUR.u.passage ? "<a class='v12-btn' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/pass'>📄 지문 보기</a>" : "") +
+        "<a class='v12-btn primary' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/chk'>개념 확인 20문제 ›</a>" +
+      "</div>";
+    }
+    return "<div class='v12-actions'><a class='v12-btn primary' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/chk'>문제 풀기 ›</a></div>";
+  }
+  function docHTML() {
+    if (!CUR) return "";
+    if (CUR.ans) return answerSheet();
+    if (CUR.tab === "concept") return conceptSheet();
+    if (CUR.tab === "pass") return passageSheet();
+    return problemSheets();
+  }
   function paintUnit(sub, g, sem, no, wantTab, d) {
     var uid = uidOf(sub, g, sem, no);
     var u = (d.units || {})[uid];
@@ -199,36 +531,23 @@
         "단원이 없습니다.</p><a class='v12-btn primary' href='#/v12/" + sub + "/" + g + "'>단원 목록</a></div>",
         { tab: "grade", back: true, title: "단원" });
     }
-    var tabs = [{ k: "concept", n: "개념" }];
-    if (u.passage) tabs.push({ k: "pass", n: "지문" });
-    ["chk", "type", "deep"].forEach(function (k) { tabs.push({ k: k, n: kindName(k) }); });
     var tab = "concept";
-    tabs.forEach(function (x) { if (x.k === wantTab) tab = wantTab; });
+    tabList(u).forEach(function (x) { if (x.k === wantTab) tab = wantTab; });
 
-    CUR = { sub: sub, g: g, sem: sem, no: no, uid: uid, u: u, d: d, tab: tab, kind: tab, key: "", items: null };
+    CUR = { sub: sub, g: g, sem: sem, no: no, uid: uid, u: u, d: d, tab: tab, kind: tab, key: "", items: null, zoom: "fit", ans: false, ctx: "unit" };
     var st = (tab === "concept" || tab === "pass") ? null : (d.sets || {})[uid + ":" + tab];
-    var items = st ? st.items : null;
-    if (items) { CUR.items = items; CUR.key = uid + ":" + tab; }
-
-    var tabHTML = tabs.map(function (x) {
-      return "<a href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/" + x.k + "' class='" + (x.k === tab ? "on" : "") + "'>" + esc(x.n) + "</a>";
-    }).join("");
-    var content = tab === "concept" ? conceptHTML(u, g, sem, no)
-      : tab === "pass" ? passageHTML(d, u)
-        : items ? setHTML(items, u, uid + ":" + tab, { sub: sub, g: g, sem: sem, no: no, uid: uid, kind: tab, unit: u.t })
-          : "<div class='v12-empty'>이 단계의 문제가 없습니다.</div>";
+    if (st && st.items) { CUR.items = st.items; CUR.key = uid + ":" + tab; }
 
     var body =
-      "<div class='v12-uhero " + (sem === 1 ? "a" : "b") + "'>" +
-        "<div class='kick'>" + esc(gradeName(g)) + " · " + esc(subName(sub)) + " · " + sem + "학기 " + no + "단원</div>" +
-        "<h1>" + esc(u.t) + "</h1>" +
-        "<div class='keys'>" + (u.keys || []).map(function (k) { return "<span>" + esc(k) + "</span>"; }).join("") + "</div>" +
-        "<div class='meta'>개념 1장" + (u.passage ? " · 지문 1편" : "") + " · <b>60문항</b></div>" +
+      "<div class='v12-hold' id='v12Hold' style='top:" + holderTop() + "px'>" +
+        tabsHTML(sub, g, sem, no, u, tab) + barHTML(sub, g, sem, no) + statHTML() +
       "</div>" +
-      "<nav class='v12-tabs' aria-label='단원 학습 단계'>" + tabHTML + "</nav>" +
-      "<div class='v12-tabbody'>" + content + "</div>" +
+      "<div class='v12-viewer' id='v12Viewer'>" + docHTML() + "</div>" +
+      actionsHTML(sub, g, sem, no) +
       unitNav(sub, g, sem, no);
-    return shell(body, { tab: "grade", back: true, title: u.t });
+    shell(body, { tab: "grade", back: true, title: u.t });
+    postSheets();
+    return true;
   }
 
   function unitNav(sub, g, sem, no) {
@@ -245,128 +564,6 @@
       (n ? "<a href='#/v12/" + sub + "/" + g + "/" + sem + "/" + n.no + "'>" + esc(n.t) + " ›</a>"
         : ol.length ? "<a href='#/v12/" + sub + "/" + g + "/" + other + "/" + ol[0].no + "'>" + other + "학기 1단원 ›</a>" : "<span></span>") +
       "</div>";
-  }
-
-  function factsTable(u) {
-    var rows = (u.facts || []).map(function (f) {
-      return "<tr><td><b>" + esc(f.t) + "</b></td><td>" + txt(f.d) +
-        ((f.k || []).length ? "<ul class='k'>" + f.k.map(function (x) { return "<li>" + txt(x) + "</li>"; }).join("") + "</ul>" : "") +
-        (f.w ? "<div class='w'>흔한 오해 · " + txt(f.w) + "</div>" : "") +
-        "</td><td>" + txt(f.ex) + "</td></tr>";
-    }).join("");
-    return "<table class='v12-table'><colgroup><col style='width:22%'><col style='width:48%'><col style='width:30%'></colgroup>" +
-      "<thead><tr><th>개념</th><th>뜻과 핵심</th><th>예</th></tr></thead><tbody>" + rows + "</tbody></table>";
-  }
-  function tipHTML(u) {
-    return u.tip ? "<div class='v12-tip'><b>헷갈리는 1%</b><span>" + txt(u.tip) + "</span></div>" : "";
-  }
-  function pointsHTML(u) {
-    var lis = (u.facts || []).map(function (f) {
-      return "<li><b>" + esc(f.t) + "</b> — " + txt((f.k || [])[0] || f.d) + "</li>";
-    }).join("");
-    return "<div class='v12-points'><b>핵심 포인트</b><ul>" + lis + "</ul></div>";
-  }
-
-  /* ---------- ① 개념 ---------- */
-  function printBar(kind) {
-    var one = { concept: "🖨️ 개념 정리 A4 인쇄", pass: "🖨️ 지문 A4 인쇄" }[kind];
-    if (one) return "<div class='v12-pbar'><button class='v12-btn print' data-v12='print' data-p='" + kind + "'>" + one + "</button></div>";
-    return "<div class='v12-pbar'>" +
-      "<button class='v12-btn print' data-v12='print' data-p='set'>🖨️ 문제지 A4 인쇄</button>" +
-      "<button class='v12-btn print' data-v12='print' data-p='setans'>🖨️ 정답·해설 인쇄</button></div>";
-  }
-  function conceptHTML(u, g, sem, no) {
-    return printBar("concept") +
-      "<div class='v12-paper' id='v12Concept'>" +
-      "<div class='v12-ph'><div class='kick'>" + esc(gradeName(g)) + " · " + esc(subName(u.sub)) + " · " + sem + "학기 " + no + "단원</div>" +
-        "<h2>" + esc(u.t) + " — 한 장 개념</h2>" +
-        "<div class='lead'>핵심 낱말 · " + (u.keys || []).map(esc).join(" · ") + "</div></div>" +
-      factsTable(u) + tipHTML(u) + pointsHTML(u) +
-      "</div>" +
-      "<div class='v12-actions'>" +
-        "<button class='v12-btn' data-v12='print' data-p='concept'>🖨 개념 1장 인쇄</button>" +
-        "<a class='v12-btn primary' href='#/v12/" + u.sub + "/" + g + "/" + sem + "/" + no + "/chk'>개념 확인 20문제 ›</a>" +
-      "</div>";
-  }
-
-  /* ---------- ② 지문 ---------- */
-  function passageBody(p) {
-    if (p.en && p.en.length) {
-      return "<div class='v12-eng'>" + p.en.map(function (l) { return "<p>" + txt(l) + "</p>"; }).join("") + "</div>" +
-        (p.ko ? "<div class='v12-ko'>" + txt(p.ko) + "</div>" : "");
-    }
-    /* 사회·과학의 개념 지문은 개념·예·설명이 한 문단에 이어져 있어, 읽기 좋게 줄을 나눕니다. */
-    if (p.auto) {
-      return (p.paras || []).map(function (x) {
-        var t = txt(x).replace(/\s+(예를 들어|이때|이처럼)\s+/g, "<br>$1 ");
-        return "<p class='auto'>" + t + "</p>";
-      }).join("");
-    }
-    return (p.paras || []).map(function (x) { return "<p>" + txt(x) + "</p>"; }).join("");
-  }
-  function vocabHTML(p) {
-    if (!(p.vocab || []).length) return "";
-    return "<div class='v12-vocab'><b>핵심 어휘</b><dl>" +
-      p.vocab.map(function (v) { return "<dt>" + txt(v[0]) + "</dt><dd>" + txt(v[1]) + "</dd>"; }).join("") + "</dl></div>";
-  }
-  function passageHTML(d, u) {
-    var p = (d.passages || {})[u.passage];
-    if (!p) return "<div class='v12-empty'>이 단원의 지문이 없습니다.</div>";
-    return printBar("pass") +
-      "<div class='v12-paper' id='v12Passage'>" +
-      "<div class='v12-ph'><div class='kick'>" + esc(gradeName(u.g)) + " · " + esc(subName(u.sub)) + " · " + u.sem + "학기 " + u.no + "단원</div>" +
-        "<h2>" + esc(p.t || u.t) + (p.kind ? "<span class='badge'>" + esc(p.kind) + "</span>" : "") + "</h2>" +
-        "<div class='lead'>" + esc(u.t) + " · 독해 지문</div></div>" +
-      "<div class='v12-pass'>" + passageBody(p) + "</div>" + vocabHTML(p) +
-      "</div>" +
-      "<div class='v12-actions'>" +
-        "<button class='v12-btn' data-v12='print' data-p='pass'>🖨 지문 인쇄</button>" +
-        "<a class='v12-btn primary' href='#/v12/" + u.sub + "/" + u.g + "/" + u.sem + "/" + u.no + "/chk'>문제 풀기 ›</a>" +
-      "</div>";
-  }
-
-  /* ---------- ③④⑤ 문제 ---------- */
-  function setHTML(items, u, key, meta) {
-    var picks = PICKS[key] || {};
-    var answered = 0, ok = 0;
-    items.forEach(function (it, i) { if (picks[i] != null) { answered++; if (picks[i] === it.a) ok++; } });
-    var cards = items.map(function (it, i) {
-      var p = picks[i], rv = p != null;
-      var opts = it.ch.map(function (c, j) {
-        var cls = rv ? (j === it.a ? "right" : j === p ? "wrong" : "") : "";
-        return "<button class='v12-opt " + cls + "' data-v12='pick' data-i='" + i + "' data-o='" + j + "'" + (rv ? " disabled" : "") + ">" +
-          CIR[j] + " " + txt(c) + "</button>";
-      }).join("");
-      return "<div class='v12-q' data-i='" + i + "' data-a='" + it.a + "'>" +
-        "<div class='qt'><b>" + (i + 1) + ".</b> " + nl(it.q) + "</div>" +
-        "<div class='v12-opts'>" + opts + "</div>" +
-        "<div class='v12-sol'" + (rv ? "" : " hidden") + "><b>정답 " + CIR[it.a] + " " + txt(it.ch[it.a]) + "</b><span>" + txt(it.sol) + "</span></div>" +
-        "</div>";
-    }).join("");
-    return printBar("set") +
-      "<div class='v12-qbar'>" +
-        "<span class='lbl'>" + kindName(meta.kind) + " " + items.length + "문항</span>" +
-        "<span class='score' id='v12Score'>" + (answered ? ok + " / " + answered + " 정답" : "0 / " + items.length + " 정답") + "</span>" +
-        "<button class='v12-mini' data-v12='peek'>정답 펼치기</button>" +
-      "</div>" +
-      "<div class='v12-qs'>" + cards + "</div>" +
-      "<div class='v12-done' id='v12Done'" + (answered === items.length ? "" : " hidden") + ">" +
-        doneInner(items, picks, answered, ok, meta) +
-      "</div>" +
-      "<div class='v12-actions'>" +
-        "<button class='v12-btn' data-v12='reset'>다시 풀기</button>" +
-        "<button class='v12-btn primary' data-v12='savewrong'>📒 틀린 문제 오답 노트에 저장</button>" +
-      "</div>";
-  }
-  function doneInner(items, picks, answered, ok, meta) {
-    var total = items.length;
-    if (answered < total) return "";
-    var msg = ok >= total * 0.9 ? "아주 잘했어요! 다음 단계로" : ok >= total * 0.6 ? "좋아요. 틀린 문제만 다시 보면 완성" : "개념을 다시 보고 한 번 더!";
-    var href = meta.kind === "chk" ? "#/v12/" + meta.sub + "/" + meta.g + "/" + meta.sem + "/" + meta.no + "/type"
-      : meta.kind === "type" ? "#/v12/" + meta.sub + "/" + meta.g + "/" + meta.sem + "/" + meta.no + "/deep" : "";
-    return "<div class='v12-scorebox'><div class='muted'>" + esc(meta.unit) + " · " + kindName(meta.kind) + " " + total + "문항</div>" +
-      "<div class='big'>" + ok + " / " + total + "</div><p>" + msg + "</p></div>" +
-      (href ? "<a class='v12-btn primary' href='" + href + "'>다음 단계 · " + (meta.kind === "chk" ? "유형 20" : "심화 20") + " ›</a>" : "");
   }
 
   /* ---------------- 오답 노트 ---------------- */
@@ -431,30 +628,43 @@
       "<div class='v12-note'>오답은 이 기기에 저장됩니다. 약점 개념을 모아 <b>틀린 유형 다시 뽑기</b>로 복습할 수 있어요.</div>";
     return shell(body, { tab: "grade", back: true, title: "오답 노트" });
   }
+  function quizPage(body) {
+    return "<div class='v12-hold' id='v12Hold' style='top:" + holderTop() + "px'>" +
+        barHTML() + statHTML() +
+      "</div>" +
+      "<div class='v12-viewer' id='v12Viewer'>" + docHTML() + "</div>" +
+      "<div class='v12-actions'>" +
+        "<button type='button' class='v12-btn' data-v12='reset'>다시 풀기</button>" +
+        "<button type='button' class='v12-btn primary' data-v12='savewrong'>📒 오답에 저장</button>" +
+      "</div><div class='v12-done' id='v12Done' hidden></div>" + body;
+  }
   function paintWrongOne(id) {
     var r = null;
     wrongList().forEach(function (x) { if (x.id === id) r = x; });
     if (!r) return shell("<div class='v12-empty'><b>오답 기록을 찾지 못했어요.</b><a class='v12-btn primary' href='#/v12/wrong'>오답 노트</a></div>", { tab: "grade", back: true, title: "오답" });
     var key = "wr:" + r.id;
-    CUR = { sub: r.sub, g: r.g, sem: r.sem, no: r.no, uid: r.uid, u: { t: r.unit }, kind: r.kind, key: key, items: r.items || [] };
+    CUR = { sub: r.sub, g: r.g, sem: r.sem, no: r.no, uid: r.uid, u: { t: r.unit, keys: [] }, kind: r.kind, key: key, items: r.items || [], zoom: "fit", ans: false, ctx: "wrong" };
     var body =
       crumbs(["<a href='#/v12/wrong'>오답 노트</a>", "<b>다시 풀기</b>"]) +
       "<div class='v12-whead'><b>" + esc(r.label) + "</b><small>" + dstr(r.ts) + " · 틀린 번호 " + (r.wrong || []).join(", ") + "</small></div>" +
-      setHTML(r.items || [], { t: r.unit }, key, { sub: r.sub, g: r.g, sem: r.sem, no: r.no, kind: r.kind, unit: r.unit });
-    return shell(body, { tab: "grade", back: true, title: "오답 다시 풀기" });
+      quizPage("");
+    shell(body, { tab: "grade", back: true, title: "오답 다시 풀기" });
+    postSheets();
+    return true;
   }
   function paintRetry() {
     var cur = ls(KEY_RETRY, null);
     var body = crumbs(["<a href='#/v12/wrong'>오답 노트</a>", "<b>틀린 유형 다시 뽑기</b>"]);
     if (cur && cur.items && cur.items.length) {
-      CUR = { sub: "", g: "", sem: 0, no: 0, uid: "", u: { t: cur.label || "틀린 유형" }, d: {}, tab: "type", kind: "type", key: "rt", items: cur.items };
+      CUR = { sub: "", g: "", sem: 0, no: 0, uid: "", u: { t: cur.label || "틀린 유형", keys: [] }, d: {}, tab: "type", kind: "type", key: "rt", items: cur.items, zoom: "fit", ans: false, ctx: "retry" };
       body += "<div class='v12-whead'><b>🎯 틀린 유형 다시 뽑기</b><small>" + cur.items.length + "문항 · " + dstr(cur.ts) + "</small></div>" +
-        setHTML(cur.items, { t: cur.label || "틀린 유형" }, "rt", { sub: "", g: "", sem: 0, no: 0, kind: "type", unit: cur.label || "틀린 유형 다시 뽑기" }) +
-        "<div class='v12-actions'><button class='v12-btn' data-v12='rebuild'>🔄 다시 뽑기</button><a class='v12-btn' href='#/v12/wrong'>오답 노트</a></div>";
+        quizPage("<div class='v12-actions'><button class='v12-btn' data-v12='rebuild'>🔄 다시 뽑기</button><a class='v12-btn' href='#/v12/wrong'>오답 노트</a></div>");
     } else {
       body += "<div class='v12-loading'><span class='sp'></span><b>틀린 유형을 모으는 중…</b><small>저장한 오답의 약점 개념으로 새 문제를 뽑습니다.</small></div>";
     }
-    return shell(body, { tab: "grade", back: true, title: "틀린 유형 다시 뽑기" });
+    shell(body, { tab: "grade", back: true, title: "틀린 유형 다시 뽑기" });
+    if (cur && cur.items && cur.items.length) postSheets();
+    return true;
   }
   function buildRetry() {
     var recs = wrongList();
@@ -497,100 +707,96 @@
     });
   }
 
-  /* ---------------- 인쇄 (A4 세로 · 좌우 2단 반반) ---------------- */
-  function printHead(kicker, title, sub, right) {
-    return "<div class='v12-ph'><div class='phL'><div class='kick'>" + esc(kicker) + "</div><h2>" + esc(title) + "</h2>" +
-      (sub ? "<div class='lead'>" + esc(sub) + "</div>" : "") + "</div>" +
-      (right ? "<div class='right'>" + esc(right) + "</div>" : "") + "</div>";
-  }
-  /* 개념 정리 — 개념마다 한 칸씩 만들어 2단에 나눠 담습니다. */
-  function printFactBlocks(u) {
-    return (u.facts || []).map(function (f, i) {
-      return "<div class='v12-pb'><div class='pt'><span class='no'>" + (i + 1) + "</span><b>" + esc(f.t) + "</b></div>" +
-        "<div class='pd'>" + txt(f.d) +
-        ((f.k || []).length ? "<ul class='k'>" + f.k.map(function (x) { return "<li>" + txt(x) + "</li>"; }).join("") + "</ul>" : "") +
-        (f.w ? "<div class='w'><b>흔한 오해</b> " + txt(f.w) + "</div>" : "") +
-        "</div>" +
-        (f.ex ? "<div class='pe'><b>예</b>" + txt(f.ex) + "</div>" : "") +
-        "</div>";
-    }).join("");
-  }
-  function printTip(u) {
-    return u.tip ? "<div class='v12-ptb'><b>헷갈리는 1%</b><span>" + txt(u.tip) + "</span></div>" : "";
-  }
-  function printPoints(u) {
-    var lis = (u.facts || []).map(function (f) {
-      return "<li><b>" + esc(f.t) + "</b> — " + txt((f.k || [])[0] || f.d) + "</li>";
-    }).join("");
-    return "<div class='v12-ppb'><b>핵심 포인트</b><ul>" + lis + "</ul></div>";
-  }
-  /* 문제지 — 번호·문제·보기 네 줄 */
-  function printQ(it, i) {
-    return "<div class='v12-pq'><div class='qn'>" + (i + 1) + "</div><div class='qb'>" +
-      "<div class='qt'>" + nl(it.q) + "</div><div class='po'>" +
-      it.ch.map(function (c, j) { return "<div><i>" + CIR[j] + "</i><span>" + txt(c) + "</span></div>"; }).join("") +
-      "</div></div></div>";
-  }
-  function printSol(it, i) {
-    return "<div class='v12-asol'><div class='h'><b>" + (i + 1) + ".</b> <em>" + CIR[it.a] + "</em> " + txt(it.ch[it.a]) + "</div>" +
-      "<div class='s'>" + txt(it.sol) + "</div></div>";
-  }
-  /* 개념 글 분량에 따라 글자 크기를 조금씩 달리해 A4 한 장에 알맞게 */
-  function conceptChars(u) {
-    var n = String(u.tip || "").length;
-    (u.facts || []).forEach(function (f) {
-      n += String(f.d || "").length + String(f.ex || "").length + String(f.w || "").length;
-      (f.k || []).forEach(function (x) { n += String(x).length; });
-    });
-    return n;
-  }
-  function conceptFontSize(u) {
-    var n = conceptChars(u);
-    return n >= 520 ? 10.2 : n >= 450 ? 10.8 : n >= 380 ? 11.4 : 12.2;
-  }
-  function printDoc(which) {
+  /* ---------------- 인쇄: 화면에 보이는 A4 시트를 그대로 ---------------- */
+  var printing = false;
+  function doPrint() {
     if (!CUR) return;
-    var u = CUR.u, d = CUR.d || {};
-    var where = (CUR.sub && CUR.g && CUR.no)
-      ? gradeName(CUR.g) + " · " + subName(CUR.sub) + " · " + CUR.sem + "학기 " + CUR.no + "단원"
-      : "삼둥올백 · 다시 풀기";
-    var html = "";
-    if (which === "concept") {
-      html = "<div class='v12-pp'>" +
-        printHead(where, u.t + " — 개념 정리", "핵심 낱말 " + (u.keys || []).join(" · "), "삼둥올백 · 개념 1장") +
-        "<div class='v12-flow v12-flow-c' style='font-size:" + conceptFontSize(u) + "pt'>" + printFactBlocks(u) + printTip(u) + printPoints(u) + "</div></div>";
-    } else if (which === "pass") {
-      var p = (d.passages || {})[u.passage] || {};
-      html = "<div class='v12-pp'>" +
-        printHead(where, p.t || u.t, (p.kind || "지문") + " · " + u.t, "삼둥올백 · 지문") +
-        "<div class='v12-flow'><div class='v12-passg'>" + passageBody(p) + "</div>" + vocabHTML(p) + "</div></div>";
-    } else if ((which === "set" || which === "setans") && CUR.items) {
-      var items = CUR.items;
-      var per = 10;
-      var sheetPages = Math.ceil(items.length / per);
-      var sheet = "";
-      for (var pi = 0; pi < sheetPages; pi++) {
-        var chunk = items.slice(pi * per, pi * per + per);
-        sheet += "<div class='v12-pp'>" +
-          printHead(where, u.t, kindName(CUR.kind) + " · " + items.length + "문항",
-            (CUR.sub ? subName(CUR.sub) + " · " : "") + "문제지 " + (pi + 1) + "/" + sheetPages) +
-          "<div class='v12-flow v12-flow-q'>" +
-          chunk.map(function (it, k) { return printQ(it, pi * per + k); }).join("") +
-          "</div></div>";
-      }
-      var answer = "<div class='v12-pp'>" +
-        printHead(where, u.t, kindName(CUR.kind) + " · 정답과 해설", (CUR.sub ? subName(CUR.sub) + " · " : "") + "해설지") +
-        "<div class='v12-akeys'>" + items.map(function (it, i) { return "<span><b>" + (i + 1) + "</b>" + CIR[it.a] + "</span>"; }).join("") + "</div>" +
-        "<div class='v12-flow v12-flow-a'>" + items.map(printSol).join("") + "</div></div>";
-      html = which === "setans" ? answer : sheet + answer;
-    } else return;
-    var host = document.getElementById("v12Print");
-    if (!host) { host = document.createElement("div"); host.id = "v12Print"; document.body.appendChild(host); }
-    host.innerHTML = html;
-    document.body.classList.add("v12-printing");
-    var done = function () { document.body.classList.remove("v12-printing"); window.removeEventListener("afterprint", done); };
+    var v = document.getElementById("v12Viewer");
+    if (!v) return;
+    printing = true;
+    document.body.classList.add("v12-printmode");
+    var done = function () {
+      printing = false;
+      document.body.classList.remove("v12-printmode");
+      window.removeEventListener("afterprint", done);
+    };
     window.addEventListener("afterprint", done);
-    setTimeout(function () { try { window.print(); } catch (e) { } setTimeout(done, 1800); }, 60);
+    /* 화면에 이미 그려진 시트를 인쇄합니다. 숨겼다가 새로 넣지 않으므로 백지가 나오지 않습니다. */
+    requestAnimationFrame(function () {
+      setTimeout(function () {
+        try { window.print(); } catch (e) { toast("이 브라우저에서는 인쇄를 열 수 없어요. 📥 PNG로 저장해 주세요."); }
+        setTimeout(done, 1500);
+      }, 60);
+    });
+  }
+
+  /* ---------------- PNG 저장 (인쇄가 막히는 앱 안 브라우저용) ---------------- */
+  var cssText = null;
+  function sheetCss() {
+    if (cssText != null) return Promise.resolve(cssText);
+    return fetch(SHEET_CSS, { credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) { cssText = t || ""; return cssText; })
+      .catch(function () { return ""; });
+  }
+  function savePng() {
+    if (!CUR) return;
+    var v = document.getElementById("v12Viewer");
+    if (!v) return;
+    var sheets = Array.prototype.slice.call(v.querySelectorAll(".v12-sheet"));
+    if (!sheets.length) return;
+    toast("이미지를 만드는 중…");
+    sheetCss().then(function (css) {
+      var chain = Promise.resolve(), n = 0;
+      sheets.forEach(function (s, i) {
+        chain = chain.then(function () {
+          return pngOne(s, css, i + 1).then(function () { n++; });
+        });
+      });
+      return chain.then(function () { return n; });
+    }).then(function (n) {
+      toast(n ? "PNG " + n + "장을 저장했어요" : "저장할 시트가 없어요");
+    }).catch(function () {
+      toast("PNG 저장이 안 되면 🖨️ 인쇄를 눌러 주세요");
+    });
+  }
+  function pngOne(sheet, css, no) {
+    return new Promise(function (ok, no2) {
+      var w = 794, h = 1123, scale = 2;
+      var clone = sheet.cloneNode(true);
+      clone.style.transform = "none";
+      clone.style.position = "static";
+      clone.style.boxShadow = "none";
+      clone.style.borderRadius = "0";
+      var inner = "<div xmlns='http://www.w3.org/1999/xhtml' style='width:" + w + "px;height:" + h + "px;background:#fff'>" +
+        (css ? "<style>" + css + "</style>" : "") + clone.outerHTML + "</div>";
+      var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='" + h + "'>" +
+        "<foreignObject width='100%' height='100%'>" + inner + "</foreignObject></svg>";
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var c = document.createElement("canvas");
+          c.width = w * scale; c.height = h * scale;
+          var g = c.getContext("2d");
+          g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+          g.scale(scale, scale);
+          g.drawImage(img, 0, 0, w, h);
+          c.toBlob(function (b) {
+            if (!b) { no2(); return; }
+            var a = document.createElement("a");
+            var name = "삼둥올백_" + (CUR.u && CUR.u.t ? CUR.u.t : "학습지") + (no > 1 ? "_" + no : "") + ".png";
+            a.download = name.replace(/[\\/:*?"<>|]/g, "_").slice(0, 80) + (no > 1 ? "" : "");
+            a.href = URL.createObjectURL(b);
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+            ok();
+          }, "image/png");
+        } catch (e) { no2(); }
+      };
+      img.onerror = function () { no2(); };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    });
   }
 
   /* ---------------- 채점 ---------------- */
@@ -600,18 +806,30 @@
     CUR.items.forEach(function (it, i) { if (picks[i] != null) { answered++; if (picks[i] === it.a) ok++; } });
     return { answered: answered, ok: ok, total: CUR.items.length };
   }
+  function nextHref() {
+    if (!CUR || !CUR.sub || !CUR.g) return "";
+    if (CUR.kind === "chk") return "#/v12/" + CUR.sub + "/" + CUR.g + "/" + CUR.sem + "/" + CUR.no + "/type";
+    if (CUR.kind === "type") return "#/v12/" + CUR.sub + "/" + CUR.g + "/" + CUR.sem + "/" + CUR.no + "/deep";
+    return "";
+  }
   function refreshScore() {
-    var s = scoreNow(); if (!s) return;
+    var s = scoreNow();
+    if (!s) return;
     var box = document.getElementById("v12Score");
-    if (box) box.textContent = s.answered ? s.ok + " / " + s.answered + " 정답" : "0 / " + s.total + " 정답";
+    if (box) box.textContent = s.answered ? s.ok + " / " + s.total : "0 / " + s.total;
     var done = document.getElementById("v12Done");
-    if (done) {
-      if (s.answered === s.total) {
-        done.hidden = false;
-        done.innerHTML = doneInner(CUR.items, PICKS[CUR.key] || {}, s.answered, s.ok, { sub: CUR.sub, g: CUR.g, sem: CUR.sem, no: CUR.no, kind: CUR.kind, unit: CUR.u.t });
-      } else if (done.hidden === false) {
-        done.hidden = true;
-      }
+    if (!done) return;
+    if (s.answered === s.total) {
+      var msg = s.ok >= s.total * 0.9 ? "아주 잘했어요! 다음 단계로" : s.ok >= s.total * 0.6 ? "좋아요. 틀린 문제만 다시 보면 완성" : "개념을 다시 보고 한 번 더!";
+      var href = nextHref();
+      done.hidden = false;
+      done.innerHTML = "<div class='v12-scorebox'><div class='muted'>" + esc(CUR.u.t) + " · " + esc(kindName(CUR.kind)) + " " + s.total + "문항</div>" +
+        "<div class='big'>" + s.ok + " / " + s.total + "</div><p>" + msg + "</p>" +
+        (href ? "<a class='v12-btn primary' href='" + href + "'>다음 단계 · " + (CUR.kind === "chk" ? "유형 20" : "심화 20") + " ›</a>" : "") +
+        "</div>";
+    } else {
+      done.hidden = true;
+      done.innerHTML = "";
     }
   }
   function pick(qi, oi) {
@@ -622,17 +840,24 @@
     if (PICKS[key][qi] != null) return;
     PICKS[key][qi] = oi;
     lsave(KEY_PICKS, PICKS);
-    var card = document.querySelector(".v12-q[data-i='" + qi + "']");
+    var card = document.querySelector(".v12-sq[data-i='" + qi + "']");
     if (card) {
-      Array.prototype.forEach.call(card.querySelectorAll(".v12-opt"), function (b) {
+      Array.prototype.forEach.call(card.querySelectorAll("button[data-o]"), function (b) {
         var j = Number(b.getAttribute("data-o"));
-        b.disabled = true;
-        if (j === it.a) b.classList.add("right");
-        else if (j === oi) b.classList.add("wrong");
+        b.classList.remove("ok", "no");
+        if (j === it.a) b.classList.add("ok");
+        else if (j === oi) b.classList.add("no");
       });
-      var sol = card.querySelector(".v12-sol");
-      if (sol) sol.hidden = false;
     }
+    refreshScore();
+  }
+  function renderViewer() {
+    var v = document.getElementById("v12Viewer");
+    if (!v || !CUR) return;
+    v.innerHTML = docHTML();
+    postSheets();
+    var b = document.getElementById("v12AnsBtn");
+    if (b) b.textContent = CUR.ans ? "📝 문제지" : "📄 정답·해설";
     refreshScore();
   }
 
@@ -648,7 +873,13 @@
       var cur = ls(KEY_RETRY, null);
       if (!cur || !cur.items || !cur.items.length) {
         shell(loadingHTML("kor", "e5"), { tab: "grade", back: true, title: "틀린 유형" });
-        buildRetry().then(function () { if (my === seq) render(parts, q); });
+        buildRetry().then(function (out) {
+          if (my !== seq) return;
+          if (out && out.items && out.items.length) { render(parts, q); return; }
+          shell("<div class='v12-empty'><b>아직 저장한 오답이 없습니다.</b><p>문제를 풀다가 <b>틀린 문제 오답 노트에 저장</b>을 누르면,<br>그 약점 개념으로 새 문제를 뽑아 드려요.</p>" +
+            "<a class='v12-btn primary' href='#/v12'>단원 학습하러 가기</a></div>",
+            { tab: "grade", back: true, title: "틀린 유형 다시 뽑기" });
+        });
       } else paintRetry();
       return true;
     }
@@ -677,20 +908,20 @@
     if (!t) return;
     var act = t.getAttribute("data-v12");
     if (act === "pick") { e.preventDefault(); pick(Number(t.getAttribute("data-i")), Number(t.getAttribute("data-o"))); return; }
-    if (act === "print") { e.preventDefault(); printDoc(t.getAttribute("data-p") || "concept"); return; }
-    if (act === "peek") {
+    if (act === "print") { e.preventDefault(); doPrint(); return; }
+    if (act === "png") { e.preventDefault(); savePng(); return; }
+    if (act === "ans") {
       e.preventDefault();
-      var on = t.getAttribute("data-on") === "1";
-      Array.prototype.forEach.call(document.querySelectorAll(".v12-q"), function (c) {
-        if (on) c.classList.remove("peek");
-        else {
-          c.classList.add("peek");
-          var s = c.querySelector(".v12-sol");
-          if (s) s.hidden = false;
-        }
-      });
-      t.setAttribute("data-on", on ? "0" : "1");
-      t.textContent = on ? "정답 펼치기" : "정답 접기";
+      if (!CUR) return;
+      CUR.ans = !CUR.ans;
+      renderViewer();
+      return;
+    }
+    if (act === "zoom") {
+      e.preventDefault();
+      if (!CUR) return;
+      CUR.zoom = CUR.zoom === "big" ? "fit" : "big";
+      applyZoom();
       return;
     }
     if (act === "reset") {
@@ -719,12 +950,31 @@
     }
   });
 
+  var rzT = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(rzT);
+    rzT = setTimeout(function () { if (document.getElementById("v12Viewer")) applyZoom(); }, 160);
+  });
+  /* 글꼴이 늦게 준비되면 글자 폭이 달라지므로 한 번 더 맞춥니다. */
+  function refit() {
+    if (printing) return;
+    var v = document.getElementById("v12Viewer");
+    if (!v) return;
+    Array.prototype.forEach.call(v.querySelectorAll(".v12-sheet"), function (s) { s.style.transform = "none"; });
+    Array.prototype.forEach.call(v.querySelectorAll(".v12-sheet"), fitSheet);
+    applyZoom();
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { setTimeout(refit, 60); });
+  }
+
   window.OLV12 = {
     render: render,
     rerender: rerender,
     wrongCount: function () { return wrongList().length; },
     buildRetry: buildRetry,
-    printDoc: printDoc,
+    printDoc: function () { return doPrint(); },
+    fitSheet: fitSheet,
     keys: { picks: KEY_PICKS, wrong: KEY_WRONG, retry: KEY_RETRY }
   };
 })();
