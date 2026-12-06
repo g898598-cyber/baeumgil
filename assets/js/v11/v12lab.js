@@ -383,10 +383,13 @@
       }
     });
     if (!nos.length) { toast("틀린 문제가 없어요. 완벽합니다!"); return; }
+    var label = (!CUR.g && !CUR.sub) ? CUR.u.t
+      : [CUR.g ? gradeName(CUR.g) : "", CUR.sub ? subName(CUR.sub) : "", CUR.u.t, kindName(CUR.kind)]
+        .filter(function (x) { return !!x; }).join(" · ");
     pushWrong({
       id: "w" + Date.now(), ts: new Date().toISOString(),
       sub: CUR.sub, g: CUR.g, sem: CUR.sem, no: CUR.no, uid: CUR.uid, unit: CUR.u.t, kind: CUR.kind,
-      label: gradeName(CUR.g) + " · " + subName(CUR.sub) + " · " + CUR.u.t + " · " + kindName(CUR.kind),
+      label: label,
       wrong: nos, byCon: byCon, items: items
     });
   }
@@ -444,6 +447,7 @@
     var cur = ls(KEY_RETRY, null);
     var body = crumbs(["<a href='#/v12/wrong'>오답 노트</a>", "<b>틀린 유형 다시 뽑기</b>"]);
     if (cur && cur.items && cur.items.length) {
+      CUR = { sub: "", g: "", sem: 0, no: 0, uid: "", u: { t: cur.label || "틀린 유형" }, d: {}, tab: "type", kind: "type", key: "rt", items: cur.items };
       body += "<div class='v12-whead'><b>🎯 틀린 유형 다시 뽑기</b><small>" + cur.items.length + "문항 · " + dstr(cur.ts) + "</small></div>" +
         setHTML(cur.items, { t: cur.label || "틀린 유형" }, "rt", { sub: "", g: "", sem: 0, no: 0, kind: "type", unit: cur.label || "틀린 유형 다시 뽑기" }) +
         "<div class='v12-actions'><button class='v12-btn' data-v12='rebuild'>🔄 다시 뽑기</button><a class='v12-btn' href='#/v12/wrong'>오답 노트</a></div>";
