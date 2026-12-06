@@ -27,7 +27,7 @@ const ASSETS = [
   "./assets/css/kslab.css?v=20261205-3",
   "./assets/css/videos.css?v=20261205-1",
   "./assets/css/concept.css?v=20261206-1",
-  "./assets/js/concept-data.js?v=20261206-1",
+  "./assets/js/concept-data.js?v=20261206-2",
   "./assets/js/concept.js?v=20261206-2",
   "./assets/concept/e1_kor.webp",
   "./assets/concept/e1_math.webp",
