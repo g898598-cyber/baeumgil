@@ -16,6 +16,9 @@
     "cr-moon-post": 1,
     "cr-number-cat": 1,
     "cr-star-gardener": 1,
-    "cr-time-shop": 1
+    "cr-time-shop": 1,
+    "es-jindallae": 1,
+    "es-nim-ui-chimmuk": 1,
+    "es-yoon-dongju": 1
   };
 })();
