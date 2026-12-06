@@ -3,7 +3,7 @@
    색 고정값(dense_v1): 순백 #FFFFFF · 네이비 #152245 · 형광펜 #FFEE7A
                         표 머리글 #E8F2FB · 선 #2B3A63
    ========================================================== */
-.cc-wrap {
+.cc-wrap, .cc-card, .cc-page {
   --ccink: #152245; --cchl: #FFEE7A; --cchead: #E8F2FB; --ccline: #2B3A63;
   color: var(--ccink);
 }
