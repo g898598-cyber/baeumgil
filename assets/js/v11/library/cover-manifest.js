@@ -17,8 +17,11 @@
     "cr-number-cat": 1,
     "cr-star-gardener": 1,
     "cr-time-shop": 1,
+    "es-dasan-letters": 1,
+    "es-hyangsu": 1,
     "es-jindallae": 1,
     "es-nim-ui-chimmuk": 1,
+    "es-sijo": 1,
     "es-yoon-dongju": 1
   };
 })();
