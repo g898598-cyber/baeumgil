@@ -201,7 +201,7 @@
       });
     }
     const nightish = a.pal === "night";
-    const v = seedNum(String(b.id)) % 3;
+    const v = String(b.id).split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 3;
     const sx = [162, 44, 150][v], sy = [52, 58, 44][v], sr = [14, 12.5, 16][v];
     const birds = nightish
       ? `<g fill="${sp.sun}" opacity=".7"><circle cx="36" cy="88" r="1.2"/><circle cx="62" cy="72" r=".9"/><circle cx="120" cy="80" r="1.3"/><circle cx="146" cy="64" r=".9"/></g>`
