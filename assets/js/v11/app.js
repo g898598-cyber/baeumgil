@@ -369,6 +369,15 @@
       ${s ? `<div class="v11-card" style="margin-bottom:8px;background:${s.bg};border-color:${s.col}22">
         <div style="font-size:11.5px;color:${s.col};font-weight:800">학습 포인트</div>
         <div style="font-size:12px;margin-top:2px">${esc(s.tip)}</div></div>` : ""}
+      ${(() => {
+        if (!window.OLConcept || !s) return "";
+        const card = OLConcept.cardOfAny(g.id, s.n);
+        if (!card) return "";
+        return `<a class="cc-cta" href="#/concept/${g.id}/${encodeURIComponent(s.n)}">
+          <span class="cc-cta-ico">📄</span>
+          <span class="cc-cta-b"><b>개념장 한 장 보기</b><small>${esc(g.n)} ${esc(s.n)} · 표·예시·TIP·연습을 한 장에</small></span>
+          <span class="cc-cta-go">›</span></a>`;
+      })()}
       ${s && /^수학/.test(s.n) ? `<a class="v11-card" href="#/v/math" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;background:#17284f;color:#fff;border-color:#17284f">
         <span style="font-size:22px">📐</span>
         <span style="flex:1"><b style="font-size:14px">수학 · 개념 정리와 문제</b></span>
@@ -416,6 +425,12 @@
           <span class="v11-pill gold">문제 20×3</span>
         </div>
         ${/수학/.test(u.sname) ? `<a class="v11-btn primary" style="margin-top:8px;display:inline-flex" href="${(window.OLMATH && window.OLMATH.unitLink && window.OLMATH.unitLink(u.gid, u.t)) || "#/v/math"}">📐 수학 랩 — 개념 한 장·20문제</a>` : ""}
+        ${(() => {
+          if (!window.OLConcept) return "";
+          const st = OLConcept.setForUnit(u.gid, u.sname, u.t);
+          if (!st) return "";
+          return `<a class="v11-btn" style="margin-top:8px;display:inline-flex;background:#fff;border:1.5px solid #D8E4F5;color:#16324A" href="#/reading/${st.id}">📝 지문 + 10문항 (A4)</a>`;
+        })()}
         <div class="chars">${CH.pose("him_aha", 62)}</div>
       </section>
       <div class="v11-tabs2">

@@ -301,6 +301,17 @@
     }).join("") + "</div>";
     body += '<div class="ks-gsub">' + esc(gradeName(g)) + " · " + esc(gradeSub(g)) + "</div>";
 
+    /* 한 장 개념장(고밀도 표) — 국어·사회·과학 */
+    if (window.OLConcept) {
+      var cc = OLConcept.cardOfAny(g, SUB[sub].n);
+      if (cc) {
+        body += '<a class="cc-cta" href="#/concept/' + g + "/" + encodeURIComponent(SUB[sub].n) + '">' +
+          '<span class="cc-cta-ico">📄</span>' +
+          '<span class="cc-cta-b"><b>한 장 개념장 보기</b><small>' + esc(gradeName(g)) + " " + esc(SUB[sub].n) + " · 표·예시·TIP·연습을 한 장에</small></span>" +
+          '<span class="cc-cta-go">›</span></a>';
+      }
+    }
+
     body += '<div class="ks-sec-h"><h2>' + SUB[sub].n + " 개념장</h2><small>단원별 한 화면</small></div>";
     body += '<div class="ks-list">' + (us.length ? us.map(function (u, i) {
       return '<a class="ks-card" href="#/v/' + sub + "/u/" + u.id + '"><span class="no">' + (i + 1) + '</span>' +

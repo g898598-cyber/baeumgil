@@ -1,6 +1,6 @@
 /* ==========================================================
    삼둥올백 — 개념장(고밀도 한 장) + 지문·10문항 워크시트
-   · 과목 화면의 「개념장 한 장 보기」 → #/concept/{과정}/{학년}/{과목번호}
+   · 과목 화면의 「개념장 한 장 보기」 → #/concept/{학년}/{과목 이름}
    · 단원 화면의 「지문 + 10문항」        → #/reading/{세트 id}
    · 데이터: assets/js/concept-data.js (work/concept_cards 에서 생성)
    ========================================================== */
@@ -31,6 +31,47 @@
       if (s.grade === gid && s.subject === sname && s.unit === uname) return s;
     }
     return null;
+  }
+
+  /* v11 교육과정의 과목 이름이 개념장 이름과 다를 때 */
+  var ALIAS = {
+    "수·연산": "수 개념", "영어(파닉스)": "영어", "동화·독서": "놀이·동화",
+    "사회·역사": "사회", "통합과학": "과학", "통합사회·한국사": "한국사",
+    "국어(문학)": "국어", "국어(독서)": "국어", "수학II": "수학", "영어II": "영어",
+    "과학(물리·화학)": "과학", "과학(생명과학I)": "과학",
+    "사회(생활과 윤리·한국지리)": "사회", "사회(한국지리·세계사)": "사회"
+  };
+  function cardOfAny(gid, sname) {
+    return cardOf(gid, sname) || (ALIAS[sname] ? cardOf(gid, ALIAS[sname]) : null);
+  }
+  function gradeOf(gid) {
+    var C = window.OLC;
+    if (C && C.grades) {
+      for (var i = 0; i < C.grades.length; i++) if (C.grades[i].id === gid) return C.grades[i];
+    }
+    return null;
+  }
+  function decode(v) {
+    try { return decodeURIComponent(v || ""); } catch (e) { return String(v || ""); }
+  }
+  function courseOf(gid) {
+    var g = gradeOf(gid);
+    if (g && g.c) return g.c;
+    if (/^k/.test(gid)) return "kids";
+    if (/^e/.test(gid)) return "elem";
+    if (/^m/.test(gid)) return "mid";
+    return "high";
+  }
+  /* 과목 화면으로 돌아갈 주소 — v11 학년 화면이 있으면 그쪽으로 */
+  function backHref(gid, sname) {
+    var g = gradeOf(gid);
+    if (g && g.subs) {
+      for (var i = 0; i < g.subs.length; i++) {
+        if (g.subs[i].n === sname) return "#/v/grade/" + gid + "/" + i + "/1";
+      }
+      return "#/v/grade/" + gid;
+    }
+    return "#/course/" + courseOf(gid) + "/" + gid;
   }
 
   /* 지문·10문항을 붙이는 과목 — 국어·국사(사회)·과학·영어 */
@@ -107,29 +148,27 @@
     };
   }
 
-  function viewCard(courseId, gid, si) {
-    var c = OL.COURSES[courseId];
-    if (!c) return backPage("개념장", "과목을 찾지 못했어요.", "#/home", "홈으로");
-    var subjects = c.subjectsByGrade ? (c.subjectsByGrade[gid] || []) : (c.subjects || []);
-    var s = subjects[Number(si)];
-    if (!s) return backPage("개념장", "과목을 찾지 못했어요.", "#/course/" + c.id + "/" + gid, "과목으로");
-    var card = cardOf(gid, s.name);
-    var gname = ((c.grades || []).filter(function (g) { return g.id === gid; })[0] || {}).name || "";
+  function viewCard(gid, rawSubject) {
+    var sname = decode(rawSubject);
+    var g = gradeOf(gid);
+    var gname = g ? g.n : gid;
+    var card = cardOfAny(gid, sname);
+    var back = backHref(gid, sname);
     if (!card) {
       return {
         header: OL.headerHTML({ plain: true, title: "개념장" }),
         body: "<div class=\"card\"><div class=\"card-title\">개념장을 준비하지 못했어요</div><div class=\"card-desc\">" +
-          esc(gname + " " + s.name) + " 개념장이 아직 없습니다. 단원 목록에서 학습지를 인쇄해 주세요.</div></div>" +
-          "<div class=\"section\"><a class=\"btn primary\" href=\"#/course/" + c.id + "/" + gid + "/" + si + "\">과목으로 돌아가기</a></div>",
+          esc(gname + " " + sname) + " 개념장이 아직 없습니다. 단원 목록에서 학습지를 인쇄해 주세요.</div></div>" +
+          "<div class=\"section\"><a class=\"btn primary\" href=\"" + back + "\">과목으로 돌아가기</a></div>",
         section: "home", tab: false
       };
     }
     var body = "<div class=\"cc-wrap\">" +
-      "<div class=\"cc-lead\"><div class=\"cc-lead-t\">" + esc(gname) + " " + esc(s.name) + " · 개념장 한 장</div>" +
+      "<div class=\"cc-lead\"><div class=\"cc-lead-t\">" + esc(gname) + " " + esc(sname) + " · 개념장 한 장</div>" +
       "<div class=\"cc-lead-d\">" + (card.img ? "표·예시·TIP·연습을 한 장에 담았습니다. 손가락으로 벌려 크게 볼 수 있어요." : "이 학년·과목은 단원 요약표로 보여 줍니다.") + "</div></div>" +
       "<div class=\"cc-paper\">" + (card.img ? imgHTML(card) : cardHTML(card)) + "</div>" +
       "<div class=\"action-bar\" style=\"margin:14px 0 0\">" +
-      "<a class=\"btn\" href=\"#/course/" + c.id + "/" + gid + "/" + si + "\">과목으로</a>" +
+      "<a class=\"btn\" href=\"" + back + "\">과목으로</a>" +
       "<button class=\"btn\" data-act=\"cc-print\">인쇄 · PDF</button>" +
       (card.img ? "<a class=\"btn dark\" href=\"" + esc(card.img2x || card.img) + "\" target=\"_blank\" rel=\"noopener\">크게 보기</a>" : "") +
       "</div></div>";
@@ -203,7 +242,7 @@
       "</div>" +
       "<div class=\"action-bar\" style=\"margin:0\">" +
       "<button class=\"btn\" data-act=\"ws-print\">" + "PDF · 인쇄</button>" +
-      "<a class=\"btn dark\" href=\"#/course/" + esc(set.course) + "/" + esc(set.grade) + "\">과목으로</a>" +
+      "<a class=\"btn dark\" href=\"" + backHref(set.grade, set.subject) + "\">과목으로</a>" +
       "</div></div>";
     setTimeout(fit, 0);
     return { header: OL.headerHTML({ plain: true, title: "지문 + 10문항" }), body: body, section: "home", tab: false };
@@ -254,11 +293,7 @@
     e.preventDefault();
     var m = (location.hash || "").replace(/^#\/?/, "").split("/");
     if (act === "cc-print" && m[0] === "concept") {
-      var c = OL.COURSES[m[1]];
-      if (!c) return;
-      var subs = c.subjectsByGrade ? (c.subjectsByGrade[m[2]] || []) : (c.subjects || []);
-      var s = subs[Number(m[3])];
-      var card = s ? cardOf(m[2], s.name) : null;
+      var card = cardOfAny(m[1], decode(m[2]));
       if (card) doPrint(buildCardSheet(card));
       return;
     }
@@ -273,6 +308,8 @@
     viewCard: viewCard,
     viewSheet: viewSheet,
     cardOf: cardOf,
+    cardOfAny: cardOfAny,
+    backHref: backHref,
     setById: setById,
     setForUnit: setForUnit,
     sheetSubject: sheetSubject,

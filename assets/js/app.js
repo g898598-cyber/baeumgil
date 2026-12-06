@@ -831,7 +831,7 @@
         <div class="card-title">${ICONS.pencil} 학습 포인트</div>
         <div class="card-desc">${esc(s.tip)}</div>
       </div>
-      ${window.OLConcept && OLConcept.cardOf(gid, s.name) ? `<a class="cc-cta" href="#/concept/${c.id}/${gid}/${si}">
+      ${window.OLConcept && OLConcept.cardOfAny(gid, s.name) ? `<a class="cc-cta" href="#/concept/${gid}/${encodeURIComponent(s.name)}">
         <span class="cc-cta-ico">${ICONS.doc}</span>
         <span class="cc-cta-b"><b>개념장 한 장 보기</b><small>${esc(gname)} ${esc(s.name)} · 표·예시·TIP·연습을 한 장에</small></span>
         <span class="cc-cta-go">${ICONS.chev}</span>
@@ -2109,7 +2109,7 @@
       case "unit": v = viewUnitHub(parts[0], parts[1], parts[2], parts[3]); break;
       case "quiz": v = viewUnitQuiz(parts[0], parts[1], parts[2], parts[3]); break;
       case "sheet": v = viewUnitSheet(parts[0], parts[1], parts[2], parts[3]); break;
-      case "concept": v = window.OLConcept ? OLConcept.viewCard(parts[0], parts[1], parts[2]) : viewHome(); break;
+      case "concept": v = window.OLConcept ? OLConcept.viewCard(parts[0], parts[1]) : viewHome(); break;
       case "reading": v = window.OLConcept ? (OLConcept.viewSheet(parts[0]) || viewHome()) : viewHome(); break;
       case "wrong": v = viewWrongRun(); break;
       case "studyroom": v = viewStudyRoom(); break;
@@ -2142,8 +2142,8 @@
     if (act === "back") {
       let parent;
       if (route.name === "print") parent = route.parts[1] ? "#/print/" + route.parts[0] : "#/print";
-      else if (route.name === "concept") parent = "#/course/" + route.parts[0] + "/" + route.parts[1] + "/" + route.parts[2];
-      else if (route.name === "reading") { const rs = window.OLConcept && OLConcept.setById(route.parts[0]); parent = rs ? "#/course/" + rs.course + "/" + rs.grade : "#/home"; }
+      else if (route.name === "concept" && window.OLConcept) parent = OLConcept.backHref(route.parts[0], route.parts[1]);
+      else if (route.name === "reading") { const rs = window.OLConcept && OLConcept.setById(route.parts[0]); parent = rs && window.OLConcept ? OLConcept.backHref(rs.grade, rs.subject) : "#/home"; }
       else if (route.name === "course") parent = route.parts.length > 1 ? "#/course/" + route.parts.slice(0, -1).join("/") : "#/home";
       else parent = "#/home";
       go(parent === location.hash ? "#/home" : parent); return;
