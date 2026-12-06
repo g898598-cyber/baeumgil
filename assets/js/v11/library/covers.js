@@ -247,8 +247,8 @@
     const first = 52;
     const authorY = first + (lines.length - 1) * step + 20;
     const defs = `<defs>
-        <linearGradient id="sky${uid}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="${sp.paper}"/><stop offset=".42" stop-color="${sp.sky}"/><stop offset="1" stop-color="${sp.sky}"/>
+        <linearGradient id="sky${uid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="112">
+          <stop offset="0" stop-color="${sp.paper}"/><stop offset=".62" stop-color="${sp.sky}"/><stop offset="1" stop-color="${sp.sky}"/>
         </linearGradient>
         <radialGradient id="glow${uid}" cx=".5" cy=".5" r=".5">
           <stop offset="0" stop-color="${sp.sun}" stop-opacity=".6"/><stop offset="1" stop-color="${sp.sun}" stop-opacity="0"/>
@@ -257,7 +257,7 @@
           <stop offset=".52" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#241605" stop-opacity=".22"/>
         </radialGradient>
         <linearGradient id="top${uid}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="${sp.paper}" stop-opacity=".78"/><stop offset="1" stop-color="${sp.paper}" stop-opacity="0"/>
+          <stop offset="0" stop-color="${sp.paper}" stop-opacity=".72"/><stop offset="1" stop-color="${sp.paper}" stop-opacity="0"/>
         </linearGradient>
         <linearGradient id="haze${uid}" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="${sp.paper}" stop-opacity="0"/><stop offset="1" stop-color="${sp.paper}" stop-opacity=".34"/>
