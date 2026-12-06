@@ -23,8 +23,11 @@
     "es-nim-ui-chimmuk": 1,
     "es-sijo": 1,
     "es-yoon-dongju": 1,
+    "fr-jungle-book": 1,
     "fr-little-mermaid": 1,
+    "fr-peter-pan": 1,
     "fr-pinocchio": 1,
-    "fr-snow-white": 1
+    "fr-snow-white": 1,
+    "fr-wizard-oz": 1
   };
 })();
