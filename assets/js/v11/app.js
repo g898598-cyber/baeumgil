@@ -232,6 +232,9 @@
   }
 
   const SUB_ICON = { "국어": "📖", "수학": "➗", "영어": "🔤", "과학": "🔬", "사회": "🌏", "도덕": "🤝", "역사": "🏛️", "음악": "🎵", "미술": "🎨", "체육": "⚽", "통합교과": "🧩", "한글": "가", "수·연산": "➗", "영어(파닉스)": "🔤", "영어(기초)": "🔤", "영어(심화)": "🔤", "동화·독서": "📚" };
+  /* v12 전과목 단원(311단원) 화면으로 이어지는 5과목 */
+  const V12SUB = { "국어": "kor", "수학": "math", "영어": "eng", "사회": "soc", "과학": "sci" };
+  function v12sub(name) { const k = String(name || "").replace(/\(.*\)/, "").trim(); return V12SUB[k] || ""; }
   function paintHome() {
     const g = me().grade, sem = me().sem || 1;
     const rec = recUnit();
@@ -242,9 +245,8 @@
     const pct = Math.min(100, Math.round((t.units / t.target) * 100));
     const startAt = rec ? "#/v/unit/" + rec.id : "#/v/grade/" + g;
     const tiles = subs.map((sb, i) => {
-      const href = sb.n === "수학" ? "#/v/math" : sb.n === "영어" ? `#/v/eng?g=${(window.OLENG && window.OLENG.gradeOf) ? window.OLENG.gradeOf(g) : "pre"}`
-        : sb.n === "국어" ? "#/v/kor" : sb.n === "사회" ? "#/v/soc" : sb.n === "과학" ? "#/v/sci"
-          : `#/v/grade/${g}/${i}`;
+      const v12 = v12sub(sb.n);
+      const href = v12 ? "#/v12/" + v12 : `#/v/grade/${g}/${i}`;
       return `<a class="h2-tile" href="${href}"><b>${SUB_ICON[sb.n] || "📘"}</b><span>${esc(sb.n)}</span></a>`;
     }).join("")
       + `<a class="h2-tile" href="#/v/library"><b>📚</b><span>도서관</span></a>
@@ -369,6 +371,11 @@
       ${s ? `<div class="v11-card" style="margin-bottom:8px;background:${s.bg};border-color:${s.col}22">
         <div style="font-size:11.5px;color:${s.col};font-weight:800">학습 포인트</div>
         <div style="font-size:12px;margin-top:2px">${esc(s.tip)}</div></div>` : ""}
+      ${s && v12sub(s.n) ? `<a class="v11-card" href="#/v12/${v12sub(s.n)}" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;background:#F3F8FF;border-color:#CFE0FA">
+        <span style="font-size:22px">📚</span>
+        <span style="flex:1"><b style="font-size:14px">전과목 단원 — 1·2학기 전체</b>
+          <span class="v11-muted" style="display:block">${esc(s.n)} 9학년 · 단원마다 개념·지문·60문항</span></span>
+        <span style="font-size:18px;opacity:.6">›</span></a>` : ""}
       ${(() => {
         if (!window.OLConcept || !s) return "";
         const card = OLConcept.cardOfAny(g.id, s.n);
@@ -976,6 +983,11 @@
           <div class="v11-src">
             ${[["kor", "국어"], ["soc", "사회"], ["sci", "과학"]].map(([k, n]) => `<a href="#/v/${k}/room"><b>${n}</b>오답 ${window.OLKS.recordsOf(k).length}건</a>`).join("")}
           </div>` : ""}
+          <div class="v11-muted" style="margin:9px 0 5px;font-weight:800;color:var(--ink)">전과목 단원 학습</div>
+          <div class="v11-src">
+            <a href="#/v12"><b>단원</b>311단원 · 18,660문항</a>
+            <a href="#/v12/wrong"><b>오답</b>전과목 오답 노트 ${window.OLV12 ? window.OLV12.wrongCount() : 0}건</a>
+          </div>
         </div>
       </div>
 

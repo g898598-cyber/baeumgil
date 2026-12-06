@@ -2072,6 +2072,11 @@
 
   /* ---------------- 렌더 ---------------- */
   function render() {
+    /* v12 전과목 단원 화면(#/v12/…)이 먼저 처리합니다. */
+    if (window.OLV12) {
+      const rv = parseHash();
+      if (rv.name === "v12" && window.OLV12.render(["v12"].concat(rv.parts), rv.q)) { route = rv; return; }
+    }
     /* v11 화면(홈·학년·단원·게임·뉴스·도서관·로그인)이 먼저 처리합니다. */
     if (window.OLV11) {
       const r0 = parseHash();
