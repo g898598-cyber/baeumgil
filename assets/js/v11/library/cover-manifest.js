@@ -5,6 +5,11 @@
   "use strict";
   window.OLLIB = window.OLLIB || {};
   window.OLLIB.COVERED = {
+    "cl-divine-comedy": 1,
+    "cl-donquixote": 1,
+    "cl-iliad": 1,
+    "cl-journey-west": 1,
+    "cl-odyssey": 1,
     "cl-three-kingdoms": 1
   };
 })();
