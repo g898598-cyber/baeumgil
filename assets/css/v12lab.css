@@ -230,8 +230,9 @@
 }
 .v12-cb .t b { font-size: 1.12em; font-weight: 900; letter-spacing: -.02em; }
 .v12-cb .d { margin: 1.5mm 2mm 0; font-size: 1em; line-height: 1.6; }
-.v12-cb ul.k { margin: 1mm 2mm 0 0; padding-left: 6mm; }
-.v12-cb ul.k li { font-size: .94em; line-height: 1.55; margin: .3mm 0; color: #2A3348; }
+.v12-cb ul.k { margin: 1mm 2mm 0 0; padding-left: 6mm; list-style: none; }
+.v12-cb ul.k li { font-size: .94em; line-height: 1.55; margin: .3mm 0; color: #2A3348; list-style: none; }
+.v12-sheet ul { list-style: none; }
 .v12-cb .w {
   margin: 1.5mm 2mm 0; padding: .9mm 1.6mm; font-size: .88em; line-height: 1.5;
   border: .5pt dashed #B08A3A; background: #FFFDF4; color: #5A4000;
@@ -245,7 +246,7 @@
 .v12-cbox.tip b { display: block; font-size: .8em; font-weight: 900; color: #8A5A00; margin-bottom: .6mm; }
 .v12-cbox.pt { border-color: #33405C; }
 .v12-cbox.pt > b { font-size: .84em; font-weight: 900; color: #17284F; }
-.v12-cbox.pt ul { margin: 1mm 0 0; padding-left: 5mm; }
+.v12-cbox.pt ul { margin: 1mm 0 0; padding-left: 5mm; list-style: none; }
 .v12-cbox.pt li { font-size: .95em; line-height: 1.55; margin: .5mm 0; color: #26314C; }
 .v12-cbox.pt li b { color: #16233F; }
 

@@ -17,7 +17,7 @@
   var KEY_RETRY = "samdung.v12.retry.v1";
   var VER = "20261206-1";
   var A4W = 793.7, A4H = 1122.5;   /* A4 210×297mm 를 96dpi 픽셀로 */
-  var SHEET_CSS = "assets/css/v12lab.css?v=20261206-5";
+  var SHEET_CSS = "assets/css/v12lab.css?v=20261206-6";
 
   var SUBJ = {}, SUBORD = [], GRADE = {}, UNIT = {};
   (IDX.subjects || []).forEach(function (s) { SUBJ[s.id] = s; SUBORD.push(s.id); });
