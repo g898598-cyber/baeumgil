@@ -179,6 +179,8 @@
     garden: "flower", night: "star"
   };
 
+  function seedNum(str) { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 9973; return h; }
+
   function coverScene(b, sp, uid, groundY) {
     const a = b.art || {};
     const scene = SCENES[a.scene] || SCENES.field;
@@ -199,6 +201,8 @@
       });
     }
     const nightish = a.pal === "night";
+    const v = seedNum(String(b.id)) % 3;
+    const sx = [162, 44, 150][v], sy = [52, 58, 44][v], sr = [14, 12.5, 16][v];
     const birds = nightish
       ? `<g fill="${sp.sun}" opacity=".7"><circle cx="36" cy="88" r="1.2"/><circle cx="62" cy="72" r=".9"/><circle cx="120" cy="80" r="1.3"/><circle cx="146" cy="64" r=".9"/></g>`
       : `<g fill="none" stroke="${sp.dark}" stroke-width="1.1" stroke-linecap="round" opacity=".38">
@@ -206,9 +210,9 @@
            <path d="M132 84 q4 -4 8 0 q4 -4 8 0"/><path d="M154 70 q4 -4 8 0 q4 -4 8 0"/></g>`;
     return `
       <rect width="200" height="300" fill="url(#sky${uid})"/>
-      <circle cx="162" cy="52" r="34" fill="url(#glow${uid})"/>
-      <circle cx="162" cy="52" r="14" fill="${sp.sun}"/>
-      ${nightish ? `<circle cx="167" cy="48" r="11.5" fill="url(#sky${uid})" opacity=".92"/>` : ""}
+      <circle cx="${sx}" cy="${sy}" r="34" fill="url(#glow${uid})"/>
+      <circle cx="${sx}" cy="${sy}" r="${sr}" fill="${sp.sun}"/>
+      ${nightish ? `<circle cx="${sx + 5}" cy="${sy - 4}" r="${sr - 2.5}" fill="url(#sky${uid})" opacity=".92"/>` : ""}
       <g fill="#FFFFFF" opacity=".3">
         <ellipse cx="52" cy="96" rx="23" ry="7"/><ellipse cx="68" cy="90" rx="13" ry="5"/>
       </g>
