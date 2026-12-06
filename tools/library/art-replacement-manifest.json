@@ -986,7 +986,7 @@
       "coverFile": "e1a-cover.png",
       "artFile": "e1a-art.png",
       "status": {
-        "cover": "pending",
+        "cover": "shared_review",
         "art": "pending"
       }
     },
