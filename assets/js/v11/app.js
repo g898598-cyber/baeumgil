@@ -429,7 +429,7 @@
           if (!window.OLConcept) return "";
           const st = OLConcept.setForUnit(u.gid, u.sname, u.t);
           if (!st) return "";
-          return `<a class="v11-btn" style="margin-top:8px;display:inline-flex;background:#fff;border:1.5px solid #D8E4F5;color:#16324A" href="#/reading/${st.id}">📝 지문 + 10문항 (A4)</a>`;
+          return `<a class="v11-btn" style="margin-top:8px;display:inline-flex;background:#fff;border:1.5px solid #D8E4F5;color:#16324A" href="#/read10/${st.id}">📝 지문 + 10문항 (A4)</a>`;
         })()}
         <div class="chars">${CH.pose("him_aha", 62)}</div>
       </section>

@@ -1,7 +1,7 @@
 /* ==========================================================
    삼둥올백 — 개념장(고밀도 한 장) + 지문·10문항 워크시트
    · 과목 화면의 「개념장 한 장 보기」 → #/concept/{학년}/{과목 이름}
-   · 단원 화면의 「지문 + 10문항」        → #/reading/{세트 id}
+   · 단원 화면의 「지문 + 10문항」        → #/read10/{세트 id}
    · 데이터: assets/js/concept-data.js (work/concept_cards 에서 생성)
    ========================================================== */
 (function () {
@@ -176,9 +176,6 @@
   }
 
   /* ---------------- 화면 2: 지문 + 10문항 ---------------- */
-  function wsHeadLine(set) {
-    return "<div class=\"cc-ws-head\"><span>" + esc(set.kind || "비문학 독해") + "</span><span>{{RIGHT}}</span></div>";
-  }
   function passagesHTML(set) {
     return (set.passages || []).map(function (ps) {
       return "<div class=\"cc-ps\"><span class=\"cc-ps-lb\">[" + esc(ps.label) + "]</span><p>" + esc(ps.body) + "</p></div>";
@@ -262,8 +259,6 @@
   window.addEventListener("resize", function () { if (document.getElementById("ccWrap")) fit(); });
 
   /* ---------------- 인쇄(개념장 · 워크시트) ---------------- */
-  var printJob = null;
-
   function buildCardSheet(card) {
     if (card.img) {
       return "<section class=\"print-sheet cc-sheet\"><div class=\"cc-page cc-imgpage\">" +
@@ -297,7 +292,7 @@
       if (card) doPrint(buildCardSheet(card));
       return;
     }
-    if (act === "ws-print" && m[0] === "reading") {
+    if (act === "ws-print" && m[0] === "read10") {
       var set = null;
       for (var i = 0; i < SETS.length; i++) if (SETS[i].id === m[1]) set = SETS[i];
       if (set) doPrint(buildSheetSheets(set));
