@@ -591,7 +591,7 @@
   }
 
   /* ---------------- 오디오북 ---------------- */
-  const AB = { id: null, segs: [], i: 0, on: false, rate: 1, timer: null };
+  const AB = { id: null, segs: [], i: 0, on: false, rate: 1, timer: null, part: 0, epoch: 0 };
   const AB_RATES = [0.9, 1, 1.15, 1.3];
   function abBridge() { const b = window.AndroidTTS; return b && typeof b.speakRate === "function" ? b : null; }
   function abSegs(b) {
@@ -605,42 +605,96 @@
   function abSecs(s, rate) { return Math.max(2, Math.round(abLen(s.text) * 0.21 / (rate || 1))); }
   function mmss(sec) { const m = Math.floor(sec / 60), r = sec % 60; return m ? m + "분" + (r ? " " + r + "초" : "") : r + "초"; }
   function abStopVoice() {
+    AB.epoch++;
     clearTimeout(AB.timer); AB.timer = null;
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
     try { const b = abBridge(); if (b && b.stop) b.stop(); } catch (e) { }
   }
   function abStopAll() { AB.on = false; abStopVoice(); abPaint(); }
+  // Dramatic audiobook delivery only; original text and shared TTS are unchanged.
+  function abRole(d) {
+    d = String(d || "");
+    if (/왕자|공주/.test(d)) return "character";
+    if (/장군|제독|황제|국왕|왕이다|\bking\b|\bgeneral\b|\badmiral\b/i.test(d)) return "leader";
+    if (/노인|할머니|할아버지|선지자|elderly|grandmother|grandfather/i.test(d)) return "elder";
+    if (/어린이|소년|소녀|아이입니다|\bchild\b/i.test(d)) return "child";
+    if (/여성|여자|어머니|아내|\bwoman\b|\bmother\b|\bwife\b/i.test(d)) return "female";
+    if (/남성|남자|아버지|남편|\bman\b|\bfather\b|\bhusband\b/i.test(d)) return "male";
+    return "character";
+  }
+  function abParts(text, book) {
+    const src = String(text || "");
+    const chars = (book && book.chars || []).filter(c => c && c.n);
+    const re = /"([^"\n]+)"|“([^”\n]+)”|‘([^’\n]+)’/g;
+    const out = [];
+    function narr(t) {
+      (t.match(/[^.!?。！？\n]+[.!?。！？]*|[.!?。！？]+|\n+/g) || []).forEach(x => {
+        if (x.trim()) out.push({text:x.trim(), role:"narrator", who:-1});
+      });
+    }
+    let last = 0, m;
+    while ((m = re.exec(src))) {
+      const before = src.slice(last,m.index);
+      narr(before);
+      const after = src.slice(re.lastIndex,re.lastIndex+100).split(/[.!?。！？\n]/)[0];
+      const nearby = before.slice(-100).split(/[.!?。！？\n]/).map(x=>x.trim()).filter(Boolean).pop() || "";
+      const matched = chars.map((c,i)=>({c,i})).filter(x=>after.includes(x.c.n)||nearby.includes(x.c.n));
+      const speaker = matched.length===1 ? matched[0] : null;
+      out.push({text:(m[1]||m[2]||m[3]).trim(),role:speaker?abRole(speaker.c.d):"character",who:speaker?speaker.i:0});
+      last=re.lastIndex;
+    }
+    narr(src.slice(last));
+    return out.filter(x=>x.text);
+  }
+  function abDelivery(p) {
+    const profiles={narrator:[0.94,0.94],male:[0.96,0.91],female:[1,1.08],elder:[0.85,0.88],child:[1.03,1.18],leader:[0.92,0.85],character:[0.98,1.05]};
+    let [rate,pitch]=profiles[p.role]||profiles.character;
+    const t=p.text;
+    if (/슬프|눈물|흑흑|서러|\bsad\b|\bwept\b/i.test(t)) {rate*=0.91;pitch*=0.96;}
+    else if (/두려|겁이|무서|긴장|\bfear\b|\bafraid\b/i.test(t)) {rate*=0.94;}
+    else if (/기뻐|신나|환호|기쁘|\bhappy\b|\bhurrah\b/i.test(t)) {rate*=1.04;pitch*=1.04;}
+    if (/[!?！？]$/.test(t)) {rate*=1.03;pitch*=1.04;}
+    return {rate:Math.max(0.65,Math.min(1.5,rate*AB.rate)),pitch:Math.max(0.7,Math.min(1.4,pitch)),pause:/[!?！？]$/.test(t)?330:230};
+  }
   function abSay() {
     abStopVoice();
-    const s = AB.segs[AB.i]; if (!s) return;
-    const text = String(s.text).replace(/\s+/g, " ").trim();
-    const rate = 0.9 * AB.rate;
-    const bridge = abBridge();
-    if (bridge) {
-      try { bridge.speakRate(text, "ko-KR", rate, 1); } catch (e) { }
-      AB.timer = setTimeout(() => { if (AB.on) abStep(1); }, abSecs(s, AB.rate) * 1000);
+    const s=AB.segs[AB.i]; if(!s)return;
+    const text=String(s.text).replace(/\s+/g," ").trim();
+    const bridge=abBridge();
+    // Existing native bridge has rate but no per-character voice or pitch controls.
+    if(bridge){
+      try{bridge.speakRate(text,"ko-KR",0.9*AB.rate,1);}catch(e){AB.on=false;abPaint();ttsHint();return;}
+      AB.timer=setTimeout(()=>{if(AB.on)abStep(1);},abSecs(s,AB.rate)*1000);
       return;
     }
-    if (!("speechSynthesis" in window)) { ttsHint(); AB.on = false; abPaint(); return; }
-    const synth = window.speechSynthesis;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "ko-KR"; u.rate = rate; u.pitch = 1;
-    const voices = synth.getVoices() || [];
-    const ko = voices.find((v) => /ko[-_]?KR/i.test(v.lang)) || voices.find((v) => /^ko/i.test(v.lang));
-    if (ko) u.voice = ko;
-    u.onend = () => { if (AB.on) abStep(1); };
-    u.onerror = (ev) => { if (AB.on && ev && ev.error && ev.error !== "interrupted" && ev.error !== "canceled") { AB.on = false; abPaint(); ttsHint(); } };
-    try { synth.speak(u); } catch (e) { AB.on = false; abPaint(); ttsHint(); }
+    if(!("speechSynthesis" in window)){ttsHint();AB.on=false;abPaint();return;}
+    const synth=window.speechSynthesis;
+    const parts=abParts(s.text,O.byId(AB.id));
+    const epoch=AB.epoch;
+    const lang=window.OLSAY&&window.OLSAY.langOf?window.OLSAY.langOf(text):"ko-KR";
+    const voices=(synth.getVoices()||[]).filter(v=>String(v.lang||"").toLowerCase().slice(0,2)===lang.toLowerCase().slice(0,2));
+    function next(){
+      if(!AB.on||epoch!==AB.epoch)return;
+      const p=parts[AB.part];
+      if(!p){abStep(1);return;}
+      const d=abDelivery(p),u=new SpeechSynthesisUtterance(p.text);
+      u.lang=lang;u.rate=d.rate;u.pitch=d.pitch;
+      if(voices.length)u.voice=voices[p.role==="narrator"||voices.length===1?0:1+Math.max(0,p.who)%(voices.length-1)];
+      u.onend=()=>{if(!AB.on||epoch!==AB.epoch)return;AB.part++;AB.timer=setTimeout(next,d.pause);};
+      u.onerror=()=>{if(!AB.on||epoch!==AB.epoch)return;AB.on=false;abStopVoice();abPaint();ttsHint();};
+      try{synth.speak(u);}catch(e){AB.on=false;abPaint();ttsHint();}
+    }
+    next();
   }
   function abStep(d) {
     const n = AB.i + d;
     if (n < 0) { AB.i = 0; abPaint(); return; }
     if (n >= AB.segs.length) {
-      AB.on = false; abStopVoice(); abPaint();
+      AB.on = false; AB.part = 0; abStopVoice(); abPaint();
       if (window.OLV11 && OLV11.toast) OLV11.toast("오디오북을 끝까지 들었어요 🎧");
       return;
     }
-    AB.i = n; abPaint(); if (AB.on) abSay();
+    AB.i = n; AB.part = 0; abPaint(); if (AB.on) abSay();
   }
   function abPaint() {
     const root = document.querySelector(".ab"); if (!root) return;
@@ -658,7 +712,7 @@
     touch(id);
     const segs = abSegs(b);
     const same = AB.id === id && AB.segs.length === segs.length;
-    AB.id = id; AB.segs = segs; AB.on = false;
+    AB.id = id; AB.segs = segs; AB.on = false; AB.part = 0;
     abStopVoice();
     let s = Number(q && q.get ? q.get("s") : 0);
     if (!isNaN(s) && s >= 0 && s < segs.length) AB.i = s;
@@ -706,7 +760,7 @@
           <a class="lb-btn" href="#/v/book/${b.id}">책 정보</a>
           <button class="lb-btn" data-lib="ab-stop">■ 멈춤</button>
         </div>
-        <p class="lb-note">기기의 음성 안내(TTS)로 읽어 줍니다. 소리가 나지 않으면 휴대폰의 음성 합성 설정을 확인해 주세요. 화면을 닫거나 다른 화면으로 가면 재생이 멈춥니다.</p>
+        <p class="lb-note">기기의 음성 합성(TTS)으로 낭독합니다. 지원되는 브라우저에서는 대사와 내레이션의 음색·속도·쉼을 달리하며, 기기별 음성 차이가 있습니다. 소리가 나지 않으면 휴대폰의 음성 합성 설정을 확인해 주세요. 화면을 닫거나 다른 화면으로 가면 재생이 멈춥니다.</p>
       </div>
     `, { tab: "home", back: true, title: "오디오북" });
     abPaint();
@@ -820,7 +874,7 @@
     if (act === "ab-next") { e.preventDefault(); abStep(1); return; }
     if (act === "ab-ch") {
       e.preventDefault();
-      AB.i = Math.max(0, Math.min(AB.segs.length - 1, Number(t.dataset.i) || 0));
+      AB.i = Math.max(0, Math.min(AB.segs.length - 1, Number(t.dataset.i) || 0)); AB.part = 0;
       AB.on = true; abPaint(); abSay(); return;
     }
     if (act === "ab-rate") {
@@ -831,7 +885,7 @@
       if (AB.on) abSay();
       return;
     }
-    if (act === "ab-stop") { e.preventDefault(); AB.on = false; abStopVoice(); AB.i = 0; abPaint(); return; }
+    if (act === "ab-stop") { e.preventDefault(); AB.on = false; abStopVoice(); AB.i = 0; AB.part = 0; abPaint(); return; }
     if (act === "log-save") {
       e.preventDefault();
       const id = t.dataset.id;
