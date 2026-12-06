@@ -17,8 +17,7 @@
 .v12-hero-tx { flex: 1; min-width: 0; }
 .v12-hero .kick { font-size: 10.5px; font-weight: 800; color: #9FE3D2; letter-spacing: .04em; }
 .v12-hero h1 { margin: 3px 0 4px; font-size: 20px; font-weight: 900; letter-spacing: -.03em; }
-.v12-hero p { margin: 0; font-size: 11.5px; line-height: 1.55; color: #D7E6F5; word-break: keep-all; }
-.v12-hero p b { color: #FFE08A; }
+.v12-hero .subs { margin-top: 2px; font-size: 11px; font-weight: 700; color: #BFE6DA; letter-spacing: .01em; }
 .v12-hero img { width: 74px; height: auto; flex: none; filter: drop-shadow(0 4px 8px rgba(0,0,0,.18)); }
 
 .v12-sec-h { display: flex; align-items: baseline; gap: 6px; margin: 16px 2px 8px; }
@@ -168,6 +167,11 @@
 .v12-points li b { color: #17284F; }
 
 .v12-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+/* 인쇄 버튼 — 화면 맨 위에 또렷하게 */
+.v12-pbar { display: flex; gap: 6px; margin: 0 0 10px; }
+.v12-pbar .v12-btn { flex: 1; min-width: 0; padding: 0 8px; font-size: 12.5px; white-space: nowrap; }
+.v12-btn.print { background: #17284F; border-color: #17284F; color: #fff; font-weight: 900; min-height: 45px; box-shadow: 0 3px 9px rgba(23,40,79,.2); }
+.v12-btn.print:active { background: #0E1B39; }
 .v12-btn {
   flex: 1; min-height: 41px; padding: 0 12px; border-radius: 11px; border: 1px solid #DCE4F4;
   background: #fff; color: #4B5674; font-size: 12.5px; font-weight: 800;
@@ -262,35 +266,90 @@
   .v12-opts { grid-template-columns: 1fr 1fr; }
 }
 
-/* ---------------- 인쇄 (A4) ---------------- */
+/* ---------------- 인쇄 (A4 세로 · 좌우 2단 반반) ---------------- */
 #v12Print { display: none; }
 @media print {
-  @page { size: A4; margin: 12mm; }
-  body { background: #fff; }
+  @page { size: A4 portrait; margin: 10mm 9mm 9mm; }
+  html, body { background: #fff !important; }
   body.v12-printing > *:not(#v12Print) { display: none !important; }
   body.v12-printing #v12Print { display: block !important; }
-  #v12Print { font-size: 9.6pt; color: #000; font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; }
-  #v12Print .v12-pp { page-break-after: always; }
-  #v12Print .v12-pp:last-child { page-break-after: auto; }
-  #v12Print .v12-ph { padding-bottom: 6pt; border-bottom: 1.4pt solid #000; margin-bottom: 8pt; }
-  #v12Print .v12-ph .kick { font-size: 8.5pt; font-weight: 700; color: #333; }
-  #v12Print .v12-ph h2 { font-size: 15pt; margin: 2pt 0; }
-  #v12Print .v12-ph .lead { font-size: 8.5pt; color: #444; }
-  #v12Print .v12-table { font-size: 8.6pt; }
-  #v12Print .v12-table th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  #v12Print .v12-table th, #v12Print .v12-table td { padding: 4pt; border: .6pt solid #888; }
-  #v12Print .v12-table .w { background: none; border: .5pt dashed #999; color: #444; }
-  #v12Print .v12-tip, #v12Print .v12-points { border: .6pt solid #999; background: none; margin-top: 7pt; }
-  #v12Print .v12-pass p { font-size: 10.4pt; line-height: 1.85; margin-bottom: 8pt; }
-  #v12Print .v12-ko { background: none; border-left: 2pt solid #999; padding-left: 7pt; }
-  #v12Print .v12-pq { break-inside: avoid; margin-bottom: 7pt; }
-  #v12Print .v12-pq .qt { font-size: 9.6pt; line-height: 1.55; }
-  #v12Print .v12-pq .po { display: grid; grid-template-columns: 1fr 1fr; gap: 1pt 10pt; margin-top: 2pt; }
-  #v12Print .v12-pq .po span { font-size: 9pt; }
-  #v12Print .v12-aneys, #v12Print .v12-akeys { display: flex; flex-wrap: wrap; gap: 3pt 10pt; padding: 5pt 0 8pt; border-bottom: .6pt solid #999; margin-bottom: 7pt; }
-  #v12Print .v12-akeys span { font-size: 9pt; }
-  #v12Print .v12-akeys b { margin-right: 2pt; }
-  #v12Print .v12-asol { break-inside: avoid; margin-bottom: 5pt; font-size: 9pt; }
-  #v12Print .v12-asol b { display: block; margin-bottom: 1pt; }
-  #v12Print .v12-vocab dl { grid-template-columns: auto 1fr; }
+
+  #v12Print {
+    font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", "맑은 고딕", sans-serif;
+    font-size: 8.8pt; line-height: 1.5; color: #111; letter-spacing: -.004em;
+    word-break: keep-all; overflow-wrap: anywhere;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  #v12Print .v12-pp { page-break-after: always; break-after: page; }
+  #v12Print .v12-pp:last-child { page-break-after: auto; break-after: auto; }
+
+  /* 머리글 — A4 위 한 줄 */
+  #v12Print .v12-ph {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 6mm;
+    padding-bottom: 2mm; border-bottom: 1.1pt solid #111; margin-bottom: 3.4mm;
+  }
+  #v12Print .v12-ph .phL { flex: 1; min-width: 0; }
+  #v12Print .v12-ph .kick { font-size: 7.4pt; font-weight: 700; color: #444; }
+  #v12Print .v12-ph h2 { font-size: 13pt; font-weight: 900; line-height: 1.25; margin: .7mm 0 0; }
+  #v12Print .v12-ph .lead { font-size: 7.6pt; color: #555; margin-top: .5mm; }
+  #v12Print .v12-ph .right { flex: none; text-align: right; font-size: 7.2pt; font-weight: 700; color: #555; padding-bottom: .4mm; }
+
+  /* 좌우 2단 반반 + 가운데 세로 구분선 */
+  #v12Print .v12-flow { column-count: 2; column-gap: 7mm; column-rule: .4pt solid #B4BCC8; column-fill: balance; }
+  #v12Print .v12-flow > * { break-inside: avoid; page-break-inside: avoid; }
+  /* 개념은 두 단으로 나눈 뒤 글이 많은 단원은 조금 작게 */
+  #v12Print .v12-flow-c { font-size: 10.4pt; }
+  #v12Print .v12-pb { border: .45pt solid #98A1AF; margin: 0 0 3.6mm; }
+  #v12Print .v12-pb .pt { display: flex; align-items: baseline; gap: 1.8mm; padding: 1.5mm 2.4mm; background: #EDF1F7; border-bottom: .45pt solid #98A1AF; }
+  #v12Print .v12-pb .pt .no { flex: none; font-size: .72em; font-weight: 900; color: #fff; background: #33405C; border-radius: .8mm; padding: 0 1.4mm; }
+  #v12Print .v12-pb .pt b { font-size: 1.16em; font-weight: 900; }
+  #v12Print .v12-pb .pd { padding: 2.2mm 2.4mm 0; font-size: 1em; line-height: 1.62; }
+  #v12Print .v12-pb .pd ul.k { margin: 1.2mm 0 0; padding-left: 4mm; }
+  #v12Print .v12-pb .pd ul.k li { font-size: .94em; line-height: 1.6; margin: .5mm 0; }
+  #v12Print .v12-pb .pd .w { margin: 2mm 0 1.6mm; padding: 1.2mm 1.8mm; border: .35pt dashed #98A1AF; font-size: .88em; line-height: 1.55; color: #333; }
+  #v12Print .v12-pb .pd .w b { font-size: .86em; font-weight: 900; color: #6B4000; margin-right: 1.4mm; }
+  #v12Print .v12-pb .pe { padding: 1.2mm 2.4mm 2.2mm; font-size: .94em; line-height: 1.6; color: #222; }
+  #v12Print .v12-pb .pe b { font-size: .8em; font-weight: 900; color: #33405C; margin-right: 1.6mm; }
+
+  #v12Print .v12-ptb { display: flex; gap: 1.8mm; padding: 2.2mm 2.4mm; margin-bottom: 3.6mm; border: .45pt solid #98A1AF; font-size: .95em; line-height: 1.6; }
+  #v12Print .v12-ptb b { flex: none; font-size: .82em; font-weight: 900; color: #8A5A00; }
+  #v12Print .v12-ppb { padding: 2.2mm 2.4mm; margin-bottom: 3.6mm; border: .45pt solid #33405C; }
+  #v12Print .v12-ppb > b { font-size: .86em; font-weight: 900; color: #17284F; }
+  #v12Print .v12-ppb ul { margin: 1mm 0 0; padding-left: 4mm; }
+  #v12Print .v12-ppb li { font-size: .95em; line-height: 1.6; margin: .5mm 0; }
+
+  /* 지문 */
+  #v12Print .v12-flow .v12-passg { break-inside: auto; }
+  #v12Print .v12-passg p { font-size: 11pt; line-height: 1.95; margin: 0 0 3mm; }
+  #v12Print .v12-passg p:last-child { margin-bottom: 0; }
+  #v12Print .v12-ko { border-left: 1.6pt solid #98A1AF; padding-left: 2.4mm; margin-top: 2.4mm; font-size: 9.6pt; line-height: 1.75; color: #333; }
+  #v12Print .v12-vocab { margin-top: 3mm; padding-top: 2mm; border-top: .4pt dashed #98A1AF; }
+  #v12Print .v12-vocab > b { font-size: 9pt; font-weight: 900; }
+  #v12Print .v12-vocab dl { display: grid; grid-template-columns: auto 1fr; gap: .8mm 2.4mm; margin: 1mm 0 0; }
+  #v12Print .v12-vocab dt { font-size: 9.4pt; font-weight: 900; }
+  #v12Print .v12-vocab dd { margin: 0; font-size: 9.4pt; line-height: 1.5; }
+
+  /* 문제지 — 번호 · 문제 · 보기 */
+  #v12Print .v12-pq { display: flex; gap: 1.8mm; margin: 0 0 6.2mm; }
+  #v12Print .v12-pq .qn {
+    flex: none; width: 5.4mm; height: 5.4mm; border: .5pt solid #33405C; border-radius: 50%;
+    font-size: 7.6pt; font-weight: 900; text-align: center; line-height: 5.2mm;
+  }
+  #v12Print .v12-pq .qb { flex: 1; min-width: 0; }
+  #v12Print .v12-pq .qt { font-size: 9.8pt; font-weight: 700; line-height: 1.55; }
+  #v12Print .v12-pq .po { margin-top: 1.5mm; }
+  #v12Print .v12-pq .po > div { display: flex; gap: 1.3mm; font-size: 9.2pt; line-height: 1.52; padding: .3mm 0; }
+  #v12Print .v12-pq .po i { flex: none; font-style: normal; font-weight: 700; }
+
+  /* 정답 · 해설 */
+  #v12Print .v12-akeys {
+    display: grid; grid-template-columns: repeat(10, 1fr); gap: .9mm 1mm;
+    border: .5pt solid #33405C; padding: 1.8mm 2mm; margin-bottom: 3.4mm;
+  }
+  #v12Print .v12-akeys span { font-size: 8.6pt; font-weight: 800; text-align: center; }
+  #v12Print .v12-akeys span b { color: #666; font-weight: 700; margin-right: .5mm; }
+  #v12Print .v12-asol { padding-bottom: 2mm; margin-bottom: 2mm; border-bottom: .3pt dotted #B4BCC8; }
+  #v12Print .v12-asol .h { font-size: 9pt; font-weight: 800; line-height: 1.5; }
+  #v12Print .v12-asol .h em { font-style: normal; color: #17284F; }
+  #v12Print .v12-asol .s { font-size: 8.6pt; line-height: 1.55; color: #333; margin-top: .4mm; }
 }

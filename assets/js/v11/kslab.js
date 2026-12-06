@@ -740,7 +740,7 @@
     printHTML('<div class="ks-paper"><div class="ks-ph"><div class="row"><span>' + esc(gradeName(g)) + " · " + esc(SUB[sub].n) +
       '</span><span>이름: ________________</span></div><h2>' + esc(SUB[sub].n) + " · " + kindName(kind) +
       '</h2><div class="sub">' + esc(us.map(function (u) { return u.t; }).join(", ")) + " · " + st.n + "문항</div></div>" +
-      st.items.map(function (it, i) { return itemHTML(it, i + 1, ""); }).join("") + "</div>");
+      '<div class="ks-qcols">' + st.items.map(function (it, i) { return itemHTML(it, i + 1, ""); }).join("") + "</div></div>");
   }
   function printAns(sub, g, kind) {
     var st = setOf(sub, g, kind);
@@ -753,7 +753,7 @@
     }).join("");
     printHTML('<div class="ks-paper"><div class="ks-ph"><h2>' + esc(SUB[sub].n) + " · " + kindName(kind) +
       '</h2><div class="sub">' + esc(gradeName(g)) + " · 정답과 해설</div></div>" +
-      '<div class="ks-ans-h">정답</div><div class="ks-akeys">' + grid + '</div><div class="ks-ans-h">해설</div><div class="ks-sols">' + sols + "</div></div>");
+      '<div class="ks-ans-h">정답</div><div class="ks-akeys">' + grid + '</div><div class="ks-ans-h">해설</div><div class="ks-sols ks-sols-cols">' + sols + "</div></div>");
   }
   function printPass(pid) {
     var p = passageOf(pid);

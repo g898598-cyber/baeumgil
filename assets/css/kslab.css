@@ -201,7 +201,13 @@
   body.ks-printing #ksPrint { display: block !important; }
   #ksPrint .ks-paper, #ksPrint .ks-sheet, #ksPrint .ks-passage { border: 0; border-radius: 0; padding: 0; max-height: none; overflow: visible; }
   #ksPrint .ks-q { break-inside: avoid; }
+  /* 시험지 — A4 세로 좌우 2단(반반) */
+  #ksPrint .ks-qcols { column-count: 2; column-gap: 8mm; column-rule: .4pt solid #B4BCC8; }
+  #ksPrint .ks-qcols .ks-q { break-inside: avoid; page-break-inside: avoid; margin-bottom: 5mm; }
+  #ksPrint .ks-qcols .ks-opts { grid-template-columns: 1fr; }
   #ksPrint .ks-opts { grid-template-columns: 1fr 1fr; }
+  #ksPrint .ks-sols-cols { column-count: 2; column-gap: 8mm; column-rule: .4pt solid #B4BCC8; }
+  #ksPrint .ks-sols-cols .ks-sol-item { break-inside: avoid; page-break-inside: avoid; }
   #ksPrint .ks-opt { border: 0; padding: 0; min-height: 0; font-size: 9.6pt; }
   #ksPrint .ks-q .qt { font-size: 9.8pt; }
   #ksPrint .ks-para .tx { font-size: 9.6pt; }

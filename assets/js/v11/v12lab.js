@@ -122,7 +122,7 @@
         "<div class='v12-hero-tx'>" +
           "<div class='kick'>전과목 단원 학습</div>" +
           "<h1>311단원 · 18,660문항</h1>" +
-          "<p>과목을 누르고 학년을 고르면 <b>1학기 전체 단원과 2학기 전체 단원</b>이 한 화면에 반씩 나옵니다.</p>" +
+          "<div class='subs'>" + (IDX.subjects || []).map(function (s) { return esc(s.n); }).join(" · ") + "</div>" +
         "</div>" +
         "<img src='assets/images/v11/trio_cheer.png' alt=''>" +
       "</div>" +
@@ -132,14 +132,7 @@
         "<span class='ico'>📒</span>" +
         "<span><b>오답 노트</b><small>" +
           (wl.length ? "저장한 오답 " + wl.length + "건 · 약점 개념 " + wk.length + "개" : "틀린 문제를 모아 다시 풀 수 있어요") +
-        "</small></span><span class='go'>›</span></a>" +
-      "<div class='v12-sec-h'><h2>이렇게 공부해요</h2></div>" +
-      "<div class='v12-guide'>" +
-        "<div><b>① 개념</b><span>단원마다 고밀도 개념 한 장 + 헷갈리는 1% TIP</span></div>" +
-        "<div><b>② 지문</b><span>국어·영어·사회·과학 단원별 지문 + 핵심 어휘</span></div>" +
-        "<div><b>③④⑤ 문제</b><span>개념 20 · 유형 20 · 심화 20, 정답과 해설</span></div>" +
-        "<div><b>🖨 인쇄</b><span>개념·지문·문제 모두 A4로 출력</span></div>" +
-      "</div>";
+        "</small></span><span class='go'>›</span></a>";
     return shell(body, { tab: "grade", back: true, title: "전과목 단원" });
   }
 
@@ -160,7 +153,6 @@
       crumbs(["<a href='#/v12'>전과목</a>", "<b>" + esc(subName(sub)) + "</b>"]) +
       "<div class='v12-sec-h'><h2>" + esc(subName(sub)) + " — 학년 선택</h2><small>9학년</small></div>" +
       "<div class='v12-gradegrid'>" + cards + "</div>" +
-      "<div class='v12-note'>학년을 누르면 <b>1학기 전체 단원</b>과 <b>2학기 전체 단원</b>이 한 화면에 나옵니다.</div>" +
       "<a class='v12-wronglink' href='#/v12/wrong'><span class='ico'>📒</span><span><b>오답 노트</b><small>" +
         (wrongList().length ? "저장한 오답 " + wrongList().length + "건" : "틀린 문제를 모아 다시 풀기") +
       "</small></span><span class='go'>›</span></a>";
@@ -191,10 +183,9 @@
       crumbs(["<a href='#/v12'>전과목</a>", "<a href='#/v12/" + sub + "'>" + esc(subName(sub)) + "</a>", "<b>" + esc(gradeName(g)) + "</b>"]) +
       "<div class='v12-gradepills'>" + pills + "</div>" +
       "<div class='v12-split-head'><div><b>" + esc(subName(sub)) + " · " + esc(gradeName(g)) + "</b>" +
-        "<small>1학기 " + countOf(sub, g, 1) + "단원 · 2학기 " + countOf(sub, g, 2) + "단원 — 한 화면에 전부</small></div>" +
+        "<small>1학기 " + countOf(sub, g, 1) + "단원 · 2학기 " + countOf(sub, g, 2) + "단원</small></div>" +
         "<a class='v12-subjump' href='#/v12'>과목 바꾸기 ›</a></div>" +
-      "<div class='v12-halves'>" + half(1) + half(2) + "</div>" +
-      "<div class='v12-note'>단원을 누르면 <b>개념 · 지문 · 개념20 · 유형20 · 심화20</b>이 한 단원 안에 열립니다.</div>";
+      "<div class='v12-halves'>" + half(1) + half(2) + "</div>";
     return shell(body, { tab: "grade", back: true, title: subName(sub) + " " + gradeName(g) });
   }
 
@@ -277,8 +268,16 @@
   }
 
   /* ---------- ① 개념 ---------- */
+  function printBar(kind) {
+    var one = { concept: "🖨️ 개념 정리 A4 인쇄", pass: "🖨️ 지문 A4 인쇄" }[kind];
+    if (one) return "<div class='v12-pbar'><button class='v12-btn print' data-v12='print' data-p='" + kind + "'>" + one + "</button></div>";
+    return "<div class='v12-pbar'>" +
+      "<button class='v12-btn print' data-v12='print' data-p='set'>🖨️ 문제지 A4 인쇄</button>" +
+      "<button class='v12-btn print' data-v12='print' data-p='setans'>🖨️ 정답·해설 인쇄</button></div>";
+  }
   function conceptHTML(u, g, sem, no) {
-    return "<div class='v12-paper' id='v12Concept'>" +
+    return printBar("concept") +
+      "<div class='v12-paper' id='v12Concept'>" +
       "<div class='v12-ph'><div class='kick'>" + esc(gradeName(g)) + " · " + esc(subName(u.sub)) + " · " + sem + "학기 " + no + "단원</div>" +
         "<h2>" + esc(u.t) + " — 한 장 개념</h2>" +
         "<div class='lead'>핵심 낱말 · " + (u.keys || []).map(esc).join(" · ") + "</div></div>" +
@@ -313,7 +312,8 @@
   function passageHTML(d, u) {
     var p = (d.passages || {})[u.passage];
     if (!p) return "<div class='v12-empty'>이 단원의 지문이 없습니다.</div>";
-    return "<div class='v12-paper' id='v12Passage'>" +
+    return printBar("pass") +
+      "<div class='v12-paper' id='v12Passage'>" +
       "<div class='v12-ph'><div class='kick'>" + esc(gradeName(u.g)) + " · " + esc(subName(u.sub)) + " · " + u.sem + "학기 " + u.no + "단원</div>" +
         "<h2>" + esc(p.t || u.t) + (p.kind ? "<span class='badge'>" + esc(p.kind) + "</span>" : "") + "</h2>" +
         "<div class='lead'>" + esc(u.t) + " · 독해 지문</div></div>" +
@@ -343,11 +343,11 @@
         "<div class='v12-sol'" + (rv ? "" : " hidden") + "><b>정답 " + CIR[it.a] + " " + txt(it.ch[it.a]) + "</b><span>" + txt(it.sol) + "</span></div>" +
         "</div>";
     }).join("");
-    return "<div class='v12-qbar'>" +
+    return printBar("set") +
+      "<div class='v12-qbar'>" +
         "<span class='lbl'>" + kindName(meta.kind) + " " + items.length + "문항</span>" +
         "<span class='score' id='v12Score'>" + (answered ? ok + " / " + answered + " 정답" : "0 / " + items.length + " 정답") + "</span>" +
         "<button class='v12-mini' data-v12='peek'>정답 펼치기</button>" +
-        "<button class='v12-mini' data-v12='print' data-p='set'>🖨 인쇄</button>" +
       "</div>" +
       "<div class='v12-qs'>" + cards + "</div>" +
       "<div class='v12-done' id='v12Done'" + (answered === items.length ? "" : " hidden") + ">" +
@@ -497,38 +497,90 @@
     });
   }
 
-  /* ---------------- 인쇄 ---------------- */
-  function printHead(kicker, title, sub) {
-    return "<div class='v12-ph'><div class='kick'>" + esc(kicker) + "</div><h2>" + esc(title) + "</h2>" +
-      (sub ? "<div class='lead'>" + esc(sub) + "</div>" : "") + "</div>";
+  /* ---------------- 인쇄 (A4 세로 · 좌우 2단 반반) ---------------- */
+  function printHead(kicker, title, sub, right) {
+    return "<div class='v12-ph'><div class='phL'><div class='kick'>" + esc(kicker) + "</div><h2>" + esc(title) + "</h2>" +
+      (sub ? "<div class='lead'>" + esc(sub) + "</div>" : "") + "</div>" +
+      (right ? "<div class='right'>" + esc(right) + "</div>" : "") + "</div>";
+  }
+  /* 개념 정리 — 개념마다 한 칸씩 만들어 2단에 나눠 담습니다. */
+  function printFactBlocks(u) {
+    return (u.facts || []).map(function (f, i) {
+      return "<div class='v12-pb'><div class='pt'><span class='no'>" + (i + 1) + "</span><b>" + esc(f.t) + "</b></div>" +
+        "<div class='pd'>" + txt(f.d) +
+        ((f.k || []).length ? "<ul class='k'>" + f.k.map(function (x) { return "<li>" + txt(x) + "</li>"; }).join("") + "</ul>" : "") +
+        (f.w ? "<div class='w'><b>흔한 오해</b> " + txt(f.w) + "</div>" : "") +
+        "</div>" +
+        (f.ex ? "<div class='pe'><b>예</b>" + txt(f.ex) + "</div>" : "") +
+        "</div>";
+    }).join("");
+  }
+  function printTip(u) {
+    return u.tip ? "<div class='v12-ptb'><b>헷갈리는 1%</b><span>" + txt(u.tip) + "</span></div>" : "";
+  }
+  function printPoints(u) {
+    var lis = (u.facts || []).map(function (f) {
+      return "<li><b>" + esc(f.t) + "</b> — " + txt((f.k || [])[0] || f.d) + "</li>";
+    }).join("");
+    return "<div class='v12-ppb'><b>핵심 포인트</b><ul>" + lis + "</ul></div>";
+  }
+  /* 문제지 — 번호·문제·보기 네 줄 */
+  function printQ(it, i) {
+    return "<div class='v12-pq'><div class='qn'>" + (i + 1) + "</div><div class='qb'>" +
+      "<div class='qt'>" + nl(it.q) + "</div><div class='po'>" +
+      it.ch.map(function (c, j) { return "<div><i>" + CIR[j] + "</i><span>" + txt(c) + "</span></div>"; }).join("") +
+      "</div></div></div>";
+  }
+  function printSol(it, i) {
+    return "<div class='v12-asol'><div class='h'><b>" + (i + 1) + ".</b> <em>" + CIR[it.a] + "</em> " + txt(it.ch[it.a]) + "</div>" +
+      "<div class='s'>" + txt(it.sol) + "</div></div>";
+  }
+  /* 개념 글 분량에 따라 글자 크기를 조금씩 달리해 A4 한 장에 알맞게 */
+  function conceptChars(u) {
+    var n = String(u.tip || "").length;
+    (u.facts || []).forEach(function (f) {
+      n += String(f.d || "").length + String(f.ex || "").length + String(f.w || "").length;
+      (f.k || []).forEach(function (x) { n += String(x).length; });
+    });
+    return n;
+  }
+  function conceptFontSize(u) {
+    var n = conceptChars(u);
+    return n >= 520 ? 10.2 : n >= 450 ? 10.8 : n >= 380 ? 11.4 : 12.2;
   }
   function printDoc(which) {
     if (!CUR) return;
     var u = CUR.u, d = CUR.d || {};
+    var where = gradeName(CUR.g) + " · " + subName(CUR.sub) + " · " + CUR.sem + "학기 " + CUR.no + "단원";
     var html = "";
     if (which === "concept") {
       html = "<div class='v12-pp'>" +
-        printHead(gradeName(CUR.g) + " · " + subName(CUR.sub) + " · " + CUR.sem + "학기 " + CUR.no + "단원", u.t, "한 장 개념 · 핵심 낱말 " + (u.keys || []).join(" · ")) +
-        factsTable(u) + tipHTML(u) + pointsHTML(u) + "</div>";
+        printHead(where, u.t + " — 개념 정리", "핵심 낱말 " + (u.keys || []).join(" · "), "삼둥올백 · 개념 1장") +
+        "<div class='v12-flow v12-flow-c' style='font-size:" + conceptFontSize(u) + "pt'>" + printFactBlocks(u) + printTip(u) + printPoints(u) + "</div></div>";
     } else if (which === "pass") {
       var p = (d.passages || {})[u.passage] || {};
       html = "<div class='v12-pp'>" +
-        printHead(gradeName(CUR.g) + " · " + subName(CUR.sub) + " · " + CUR.sem + "학기 " + CUR.no + "단원", p.t || u.t, (p.kind || "지문") + " · " + u.t) +
-        "<div class='v12-pass'>" + passageBody(p) + "</div>" + vocabHTML(p) + "</div>";
-    } else if (which === "set" && CUR.items) {
+        printHead(where, p.t || u.t, (p.kind || "지문") + " · " + u.t, "삼둥올백 · 지문") +
+        "<div class='v12-flow'><div class='v12-passg'>" + passageBody(p) + "</div>" + vocabHTML(p) + "</div></div>";
+    } else if ((which === "set" || which === "setans") && CUR.items) {
       var items = CUR.items;
-      html = "<div class='v12-pp'>" +
-        printHead(gradeName(CUR.g) + " · " + subName(CUR.sub) + " · " + CUR.sem + "학기 " + CUR.no + "단원", u.t + " · " + kindName(CUR.kind), items.length + "문항 · 삼둥올백") +
-        items.map(function (it, i) {
-          return "<div class='v12-pq'><div class='qt'><b>" + (i + 1) + ".</b> " + nl(it.q) + "</div><div class='po'>" +
-            it.ch.map(function (c, j) { return "<span>" + CIR[j] + " " + txt(c) + "</span>"; }).join("") + "</div></div>";
-        }).join("") + "</div>" +
-        "<div class='v12-pp'>" +
-        printHead(gradeName(CUR.g) + " · " + subName(CUR.sub), u.t + " · " + kindName(CUR.kind) + " 정답과 해설", items.length + "문항") +
+      var per = 10;
+      var sheetPages = Math.ceil(items.length / per);
+      var sheet = "";
+      for (var pi = 0; pi < sheetPages; pi++) {
+        var chunk = items.slice(pi * per, pi * per + per);
+        sheet += "<div class='v12-pp'>" +
+          printHead(where, u.t, kindName(CUR.kind) + " · " + items.length + "문항",
+            subName(CUR.sub) + " · 문제지 " + (pi + 1) + "/" + sheetPages) +
+          "<div class='v12-flow v12-flow-q'>" +
+          chunk.map(function (it, k) { return printQ(it, pi * per + k); }).join("") +
+          "</div></div>";
+      }
+      var answer = "<div class='v12-pp'>" +
+        printHead(where, u.t, kindName(CUR.kind) + " · 정답과 해설", subName(CUR.sub) + " · 해설지") +
         "<div class='v12-akeys'>" + items.map(function (it, i) { return "<span><b>" + (i + 1) + "</b>" + CIR[it.a] + "</span>"; }).join("") + "</div>" +
-        items.map(function (it, i) {
-          return "<div class='v12-asol'><b>" + (i + 1) + ". " + CIR[it.a] + " " + txt(it.ch[it.a]) + "</b><span>" + txt(it.sol) + "</span></div>";
-        }).join("") + "</div>";
+        "<div class='v12-flow v12-flow-a'>" + items.map(printSol).join("") + "</div></div>";
+      html = which === "setans" ? answer : sheet + answer;
     } else return;
     var host = document.getElementById("v12Print");
     if (!host) { host = document.createElement("div"); host.id = "v12Print"; document.body.appendChild(host); }
