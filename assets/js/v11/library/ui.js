@@ -354,7 +354,7 @@
           ${yt.map((v) => `<article class="lb-mcard">
               <div class="lb-mframe">
                 <button class="lb-mplay" data-lib="ytplay" data-id="${esc(v.id)}" aria-label="${esc(v.t)} 영상 재생">
-                  <img src="https://i.ytimg.com/vi/${esc(v.id)}/hq720.jpg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg'">
+                  <img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy" decoding="async">
                   <span class="lb-mbtn" aria-hidden="true">▶</span>
                 </button>
               </div>
