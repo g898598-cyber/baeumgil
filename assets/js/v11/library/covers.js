@@ -168,83 +168,134 @@
     return lines;
   }
 
-  /* ---------------- 표지 (200x300 = 2:3) ---------------- */
+  /* ---------------- 표지 (200x300 = 2:3) ----------------
+     · 도서관 제일 앞 책들과 같은 '따뜻한 클래식 일러스트' 표지로 72권을 통일합니다.
+     · 책마다 다른 장면(팔레트 · 산 · 언덕 · 소품 실루엣)을 SVG로 직접 그려 넣고,
+       그림 위에 명조 제목과 금장 테두리를 얹어 옛 동화책·위인전 표지처럼 만들었습니다.
+  ---------------------------------------------------------- */
+  const SCENE_FIG = {
+    sea: "ship", river: "ship", storm: "ship", mountain: "mountain", forest: "pine",
+    city: "house", castle: "tower", room: "house", desk: "reader", field: "windmill",
+    garden: "flower", night: "star"
+  };
+
+  function coverScene(b, sp, uid, groundY) {
+    const a = b.art || {};
+    const scene = a.scene || "field";
+    const water = scene === "sea" || scene === "river" || scene === "storm";
+    const nightish = a.pal === "night";
+    const h1 = groundY - 96;                 // 먼 산등성이
+    const h2 = groundY - 64;                 // 중간 언덕
+    const figs = (a.fig || []).slice(0, 2);
+    const xs = figs.length > 1 ? [62, 142] : [102];
+    let figSvg = "";
+    if (!figs.length) {
+      const t = SCENE_FIG[scene] || "star";
+      figSvg = `<g transform="translate(102,${groundY}) scale(.6) translate(-50,-100)" opacity=".92" fill="${sp.dark}">${figure(t, sp.dark)}</g>`;
+    } else {
+      figs.forEach((f, i) => {
+        const sx = xs[i] != null ? xs[i] : 102;
+        const sz = Math.max(58, Math.min(106, (f.s || 46) * 1.75));
+        figSvg += `<g transform="translate(${sx},${groundY}) scale(${(sz / 100).toFixed(3)}) translate(-50,-100)" opacity="${f.o != null ? f.o : 0.96}" fill="${f.c || sp.dark}">${figure(f.t, f.c || sp.dark)}</g>`;
+      });
+    }
+    const birds = nightish
+      ? `<g fill="${sp.sun}" opacity=".7"><circle cx="38" cy="92" r="1.2"/><circle cx="66" cy="110" r=".9"/><circle cx="112" cy="86" r="1.3"/><circle cx="150" cy="104" r=".9"/></g>`
+      : `<g fill="none" stroke="${sp.dark}" stroke-width="1.1" stroke-linecap="round" opacity=".38">
+           <path d="M28 104 q5 -5 10 0 q5 -5 10 0"/><path d="M52 92 q4 -4 8 0 q4 -4 8 0"/>
+           <path d="M136 96 q4 -4 8 0 q4 -4 8 0"/><path d="M158 84 q4 -4 8 0 q4 -4 8 0"/></g>`;
+    const stipple = (cx, cy, n, r, op) => {
+      let g = "";
+      for (let k = 0; k < n; k++) {
+        const ang = (k * 2.39996);
+        const rad = r * Math.sqrt((k + 0.5) / n);
+        g += `<circle cx="${(cx + Math.cos(ang) * rad).toFixed(1)}" cy="${(cy + Math.sin(ang) * rad * 0.45).toFixed(1)}" r="${(k % 3 ? 1.5 : 1).toFixed(1)}"/>`;
+      }
+      return `<g fill="${sp.snow}" opacity="${op}">${g}</g>`;
+    };
+    return `
+      <rect width="200" height="300" fill="url(#sky${uid})"/>
+      <g opacity=".85"><circle cx="166" cy="46" r="34" fill="url(#glow${uid})"/></g>
+      <circle cx="166" cy="46" r="15" fill="${sp.sun}"/>
+      ${nightish ? `<circle cx="171" cy="42" r="12.5" fill="url(#sky${uid})" opacity=".92"/>` : ""}
+      <g fill="#FFFFFF" opacity=".34">
+        <ellipse cx="54" cy="86" rx="24" ry="8"/><ellipse cx="70" cy="80" rx="14" ry="6"/>
+        <ellipse cx="128" cy="118" rx="18" ry="5.5" opacity=".65"/>
+      </g>
+      ${birds}
+      <path d="M0 ${h1 + 18} L30 ${h1 - 22} L52 ${h1 + 6} L78 ${h1 - 34} L104 ${h1 + 8} L128 ${h1 - 16} L152 ${h1 + 14} L176 ${h1 - 26} L200 ${h1 + 10} L200 300 L0 300 Z" fill="${sp.hill}"/>
+      ${stipple(100, h1 + 6, 22, 78, .13)}
+      <path d="M0 ${h2 + 16} C 34 ${h2 - 8} 66 ${h2 + 18} 102 ${h2 + 4} C 136 ${h2 - 12} 168 ${h2 + 16} 200 ${h2 + 2} L200 300 L0 300 Z" fill="${sp.land}"/>
+      ${stipple(96, h2 + 16, 24, 70, .12)}
+      ${water
+        ? `<rect x="0" y="${h2 + 26}" width="200" height="${300 - h2 - 26}" fill="${sp.water}"/>
+           <g stroke="${sp.snow}" stroke-width="1.5" opacity=".4" stroke-linecap="round" fill="none">
+             <path d="M10 ${h2 + 46} q14 -6 28 0 t28 0"/><path d="M100 ${h2 + 40} q14 -6 28 0 t28 0"/>
+             <path d="M24 ${h2 + 64} q16 -7 32 0 t32 0"/><path d="M112 ${h2 + 72} q14 -6 28 0 t28 0"/>
+             <path d="M40 ${h2 + 94} q16 -7 32 0 t32 0" opacity=".7"/>
+           </g>`
+        : `<path d="M0 ${h2 + 40} C 44 ${h2 + 20} 92 ${h2 + 46} 132 ${h2 + 30} C 164 ${h2 + 16} 184 ${h2 + 38} 200 ${h2 + 32} L200 300 L0 300 Z" fill="${sp.dark}" opacity=".55"/>`}
+      <path d="M0 ${groundY - 4} C 40 ${groundY - 16} 76 ${groundY + 2} 108 ${groundY - 6} C 144 ${groundY - 15} 172 ${groundY - 2} 200 ${groundY - 8} L200 300 L0 300 Z" fill="${sp.dark}" opacity=".9"/>
+      <g stroke="${sp.snow}" stroke-width="1" opacity=".22" stroke-linecap="round">
+        <path d="M14 ${groundY + 8} l4 -8 M22 ${groundY + 10} l3 -7 M180 ${groundY + 6} l-4 -8 M172 ${groundY + 9} l-3 -7"/>
+      </g>
+      <g opacity=".92">
+        <g transform="translate(16,${groundY - 2}) scale(.5) translate(-50,-100)" fill="${sp.dark}">${figure("pine", sp.dark)}</g>
+        <g transform="translate(186,${groundY - 8}) scale(.34) translate(-50,-100)" fill="${sp.dark}" opacity=".9">${figure("pine", sp.dark)}</g>
+      </g>
+      ${figSvg}
+      <rect width="200" height="300" fill="url(#vig${uid})"/>
+      <g opacity=".5"><rect x="9" y="9" width="182" height="282" fill="none" stroke="${sp.paper}" stroke-width=".8"/>
+        <rect x="12" y="12" width="176" height="276" fill="none" stroke="${sp.paper}" stroke-width=".4" opacity=".7"/></g>
+      <g stroke="${sp.paper}" stroke-width=".8" opacity=".55" fill="none">
+        <path d="M9 9 h7 v2 h-5 v5 h-2 Z"/><path d="M191 9 h-7 v2 h5 v5 h2 Z"/>
+        <path d="M9 291 h7 v-2 h-5 v-5 h-2 Z"/><path d="M191 291 h-7 v-2 h5 v-5 h2 Z"/>
+      </g>`;
+  }
+
   function cover(b) {
     const cv = b.cover || {};
     const p = PAL[cv.p] || PAL.navy;
+    const a = b.art || {};
+    const sp = SCENE_PAL[a.pal] || SCENE_PAL.day;
     const uid = "c" + String(b.id).replace(/[^a-zA-Z0-9]/g, "");
-    const lines = cv.tt && cv.tt.length ? cv.tt : wrapText(b.title, b.title.length > 9 ? 6 : 5, 3);
+    const lines = (cv.tt && cv.tt.length ? cv.tt : wrapText(b.title, b.title.length > 9 ? 6 : 5, 3)).slice(0, 3);
     const cat = (O.CATS || []).find((c) => c.id === b.cat);
     const series = cv.series || "삼둥 문고";
-    const defs = `<defs>
-        <linearGradient id="bg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="${p.bg2}"/></linearGradient>
-        <pattern id="tx${uid}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="6" stroke="${p.ink}" stroke-width=".5" opacity=".10"/></pattern>
-      </defs>`;
-    const style = cv.style || (b.cat === "create" || b.cat === "fairy" ? "kids" : (b.cat === "history" || b.cat === "science" || b.cat === "human" || b.cat === "hero" ? "band" : "classic"));
     const serif = "'Nanum Myeongjo','Noto Serif KR',serif";
     const maxLen = lines.reduce((m, x) => Math.max(m, x.length), 1);
-    const fit = (size) => Math.min(size, Math.floor(168 / (maxLen * 0.98)));
-
-    /* ---- 1) band: 아래 띠에 제목, 위에 큰 문양 ---- */
-    if (style === "band") {
-      const fs = fit(lines.length >= 3 ? 18 : lines.length === 2 ? 22 : 26);
-      const step = lines.length >= 3 ? 25 : lines.length === 2 ? 30 : 0;
-      const last = 278, first = last - (lines.length - 1) * step;
-      const ms = cv.ms || 108;
-      return `<svg class="lib-cover-svg" viewBox="0 0 200 300" role="img" aria-label="${esc(b.title)} 표지">
-      ${defs}
-      <rect width="200" height="300" fill="url(#bg${uid})"/><rect width="200" height="300" fill="url(#tx${uid})"/>
-      <rect x="0" y="0" width="9" height="300" fill="#000" opacity=".16"/><rect x="9" y="0" width="1" height="300" fill="${p.ink}" opacity=".2"/>
-      <text x="104" y="30" text-anchor="middle" font-family="${serif}" font-size="7" letter-spacing="3.4" fill="${p.ink}" opacity=".85">${esc(series)}</text>
-      <line x1="70" y1="38" x2="138" y2="38" stroke="${p.ink}" stroke-width=".6" opacity=".45"/>
-      <g transform="translate(${104 - ms / 2},${108 - ms / 2}) scale(${ms / 100})" opacity=".95">${motif(cv.m, p.ink, cv.mw || 1.7)}</g>
-      <rect x="0" y="196" width="200" height="104" fill="${p.paper}"/>
-      <rect x="0" y="196" width="200" height="1.6" fill="${p.ac}" opacity=".22"/>
-      ${lines.map((ln, i) => `<text x="104" y="${first + i * step}" text-anchor="middle" font-family="${serif}" font-weight="700" font-size="${fs}" fill="${p.ac}" letter-spacing="-1">${esc(ln)}</text>`).join("")}
-      <text x="104" y="292" text-anchor="middle" font-family="${serif}" font-size="7.4" fill="${p.ac}" opacity=".78">${esc(shortAuthor(b.author))}</text>
-      </svg>`;
-    }
-
-    /* ---- 2) kids: 파스텔 바탕 · 동그라미 안 문양 ---- */
-    if (style === "kids") {
-      const fs = fit(lines.length >= 3 ? 23 : lines.length === 2 ? 28 : 32);
-      const step = lines.length >= 3 ? 31 : 38;
-      const last = 272, first = last - (lines.length - 1) * step;
-      const kr = 62;
-      return `<svg class="lib-cover-svg" viewBox="0 0 200 300" role="img" aria-label="${esc(b.title)} 표지">
-      <rect width="200" height="300" fill="${p.paper}"/>
-      <rect width="200" height="300" fill="${p.bg}" opacity=".2"/>
-      <circle cx="102" cy="102" r="${kr}" fill="${p.bg}"/>
-      <circle cx="102" cy="102" r="${kr - 5}" fill="none" stroke="${p.ink}" stroke-width=".8" opacity=".35"/>
-      <g transform="translate(${102 - kr * 0.84},${102 - kr * 0.84}) scale(${(kr * 1.68) / 100})" opacity=".96">${motif(cv.m, p.ink, 2)}</g>
-      <text x="102" y="188" text-anchor="middle" font-family="${serif}" font-size="6.2" letter-spacing="3" fill="${p.ac}" opacity=".6">${esc(series)}</text>
-      ${lines.map((ln, i) => `<text x="102" y="${first + i * step}" text-anchor="middle" font-family="${serif}" font-weight="700" font-size="${fs}" fill="${p.ac}" letter-spacing="-1">${esc(ln)}</text>`).join("")}
-      <text x="102" y="292" text-anchor="middle" font-family="${serif}" font-size="7.4" fill="${p.ac}" opacity=".75">${esc(shortAuthor(b.author))}</text>
-      </svg>`;
-    }
-
-    /* ---- 3) classic: 천 재질 바탕 · 금장 테두리 ---- */
-    const fs = fit(lines.length >= 3 ? 24 : lines.length === 2 ? 30 : 34);
-    const step = lines.length >= 3 ? 33 : 41;
-    const last = 246, first = last - (lines.length - 1) * step;
-    const ms = cv.ms || 104;
+    const fs = Math.max(14, Math.min(lines.length >= 3 ? 19 : lines.length === 2 ? 22 : 25, Math.floor(158 / (maxLen * 1.02))));
+    const step = Math.round(fs * 1.18);
+    const ink = sp.dark;
+    const groundY = 246;
+    const first = 52;
+    const authorY = first + (lines.length - 1) * step + 20;
+    const defs = `<defs>
+        <linearGradient id="sky${uid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="${sp.paper}"/><stop offset=".42" stop-color="${sp.sky}"/><stop offset="1" stop-color="${sp.sky}"/>
+        </linearGradient>
+        <radialGradient id="glow${uid}" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="${sp.sun}" stop-opacity=".6"/><stop offset="1" stop-color="${sp.sun}" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="vig${uid}" cx=".5" cy=".45" r=".8">
+          <stop offset=".52" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#241605" stop-opacity=".22"/>
+        </radialGradient>
+        <linearGradient id="top${uid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="${sp.paper}" stop-opacity=".82"/><stop offset="1" stop-color="${sp.paper}" stop-opacity="0"/>
+        </linearGradient>
+      </defs>`;
     return `<svg class="lib-cover-svg" viewBox="0 0 200 300" role="img" aria-label="${esc(b.title)} 표지">
       ${defs}
-      <rect width="200" height="300" fill="url(#bg${uid})"/>
-      <rect width="200" height="300" fill="url(#tx${uid})"/>
-      <rect width="200" height="300" fill="${p.ac}" opacity=".06"/>
-      <rect x="0" y="0" width="9" height="300" fill="#000" opacity=".16"/>
-      <rect x="9" y="0" width="1.2" height="300" fill="${p.ink}" opacity=".22"/>
-      <rect x="6.5" y="6.5" width="187" height="287" fill="none" stroke="${p.ink}" stroke-width=".8" opacity=".38"/>
-      <rect x="10.5" y="10.5" width="179" height="279" fill="none" stroke="${p.ink}" stroke-width=".5" opacity=".18"/>
-      <text x="104" y="30" text-anchor="middle" font-family="${serif}" font-size="7" letter-spacing="3.4" fill="${p.ink}" opacity=".85">${esc(series)}</text>
-      <line x1="68" y1="38" x2="140" y2="38" stroke="${p.ink}" stroke-width=".6" opacity=".45"/>
-      <g transform="translate(${104 - ms / 2},${86 - ms / 2}) scale(${ms / 100})" opacity=".92">${motif(cv.m, p.ink, cv.mw || 1.7)}</g>
-      <line x1="52" y1="168" x2="156" y2="168" stroke="${p.ink}" stroke-width=".7" opacity=".35"/>
-      ${lines.map((ln, i) => `<text x="104" y="${first + i * step}" text-anchor="middle" font-family="${serif}" font-weight="700" font-size="${fs}" fill="${p.ink}" letter-spacing="-1">${esc(ln)}</text>`).join("")}
-      <line x1="76" y1="256" x2="132" y2="256" stroke="${p.ink}" stroke-width=".5" opacity=".3"/>
-      <text x="104" y="270" text-anchor="middle" font-family="${serif}" font-size="8" fill="${p.ink}" opacity=".9">${esc(shortAuthor(b.author))}</text>
-      <text x="104" y="285" text-anchor="middle" font-family="system-ui,sans-serif" font-size="5.4" letter-spacing="1.6" fill="${p.ink}" opacity=".55">${esc((cat ? cat.n : "도서관").toUpperCase())}</text>
+      ${coverScene(b, sp, uid, groundY)}
+      <rect x="0" y="0" width="200" height="${Math.max(96, authorY + 16)}" fill="url(#top${uid})"/>
+      <rect x="0" y="0" width="5" height="300" fill="#000" opacity=".16"/>
+      <rect x="5" y="0" width="1" height="300" fill="${sp.paper}" opacity=".3"/>
+      <text x="100" y="26" text-anchor="middle" font-family="${serif}" font-size="5.8" letter-spacing="2.4" fill="${ink}" opacity=".78">${esc(series)}</text>
+      <line x1="76" y1="31" x2="124" y2="31" stroke="${ink}" stroke-width=".5" opacity=".42"/>
+      ${lines.map((ln, i) => `<text x="100" y="${first + i * step}" text-anchor="middle" font-family="${serif}" font-weight="700" font-size="${fs}" fill="${ink}" letter-spacing="-1" paint-order="stroke" stroke="${sp.paper}" stroke-width="2.6" stroke-opacity=".55">${esc(ln)}</text>`).join("")}
+      <line x1="72" y1="${authorY - 10}" x2="128" y2="${authorY - 10}" stroke="${ink}" stroke-width=".4" opacity=".34"/>
+      <text x="100" y="${authorY}" text-anchor="middle" font-family="${serif}" font-size="7" fill="${ink}" opacity=".86" paint-order="stroke" stroke="${sp.paper}" stroke-width="2" stroke-opacity=".45">${esc(shortAuthor(b.author))}</text>
+      <text x="100" y="292" text-anchor="middle" font-family="system-ui,sans-serif" font-size="4.8" letter-spacing="1.6" fill="${sp.paper}" opacity=".55">${esc(cat ? cat.n : "도서관")} · 삼둥올백</text>
       </svg>`;
   }
 
