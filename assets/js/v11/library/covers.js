@@ -214,8 +214,9 @@
       </g>
       ${birds}
       <svg x="0" y="${topH}" width="200" height="${sceneH}" viewBox="0 0 320 180" preserveAspectRatio="none" opacity=".98">${scene(sp)}</svg>
-      <rect x="0" y="${topH + sceneH - 2}" width="200" height="${300 - topH - sceneH + 2}" fill="${sp.land}"/>
-      <path d="M0 ${figBase - 6} C 40 ${figBase - 16} 76 ${figBase + 2} 108 ${figBase - 6} C 144 ${figBase - 15} 172 ${figBase - 2} 200 ${figBase - 8} L200 300 L0 300 Z" fill="${sp.dark}" opacity=".92"/>
+      <rect x="0" y="${topH + sceneH - 2}" width="200" height="${300 - topH - sceneH + 2}" fill="url(#gnd${uid})"/>
+      <path d="M0 ${figBase - 4} C 40 ${figBase - 14} 76 ${figBase + 4} 108 ${figBase - 4} C 144 ${figBase - 13} 172 ${figBase} 200 ${figBase - 6} L200 300 L0 300 Z" fill="${sp.land}" opacity=".75"/>
+      <path d="M0 ${figBase + 18} C 44 ${figBase + 8} 92 ${figBase + 26} 132 ${figBase + 14} C 164 ${figBase + 4} 184 ${figBase + 22} 200 ${figBase + 16} L200 300 L0 300 Z" fill="${sp.dark}" opacity=".78"/>
       <g stroke="${sp.snow}" stroke-width="1" opacity=".18" stroke-linecap="round">
         <path d="M14 ${figBase + 8} l4 -8 M22 ${figBase + 10} l3 -7 M180 ${figBase + 6} l-4 -8 M172 ${figBase + 9} l-3 -7"/>
       </g>
@@ -261,6 +262,9 @@
         </linearGradient>
         <linearGradient id="haze${uid}" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="${sp.paper}" stop-opacity="0"/><stop offset="1" stop-color="${sp.paper}" stop-opacity=".34"/>
+        </linearGradient>
+        <linearGradient id="gnd${uid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="${sp.land}"/><stop offset=".55" stop-color="${sp.dark}" stop-opacity=".9"/><stop offset="1" stop-color="${sp.dark}"/>
         </linearGradient>
       </defs>`;
     return `<svg class="lib-cover-svg" viewBox="0 0 200 300" role="img" aria-label="${esc(b.title)} 표지">
