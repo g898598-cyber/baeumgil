@@ -28,6 +28,9 @@
     "fr-peter-pan": 1,
     "fr-pinocchio": 1,
     "fr-snow-white": 1,
-    "fr-wizard-oz": 1
+    "fr-wizard-oz": 1,
+    "hr-sejong": 1,
+    "hr-yi-sunshin": 1,
+    "hr-yu-gwansun": 1
   };
 })();
