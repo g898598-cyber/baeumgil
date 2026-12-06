@@ -113,9 +113,10 @@
       "artFile": "wd-80days-art.png",
       "status": {
         "cover": "shared_review",
-        "art": "approved_source_ready_for_app_link"
+        "art": "app_linked_pending_live_visual_check"
       },
-      "appArtPath": "assets/images/lib/art/wd-80days-open-book.png"
+      "appArtPath": "assets/images/lib/art/wd-80days-open-book.png",
+      "appCommit": "d26b62dff6993f47cac230e7109affbdfcfadcf3"
     },
     {
       "id": "wd-treasure-island",
