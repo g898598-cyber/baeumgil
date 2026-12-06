@@ -181,68 +181,43 @@
 
   function coverScene(b, sp, uid, groundY) {
     const a = b.art || {};
-    const scene = a.scene || "field";
-    const water = scene === "sea" || scene === "river" || scene === "storm";
-    const nightish = a.pal === "night";
-    const h1 = groundY - 96;                 // 먼 산등성이
-    const h2 = groundY - 64;                 // 중간 언덕
+    const scene = SCENES[a.scene] || SCENES.field;
     const figs = (a.fig || []).slice(0, 2);
-    const xs = figs.length > 1 ? [62, 142] : [102];
+    const xs = figs.length > 1 ? [62, 140] : [102];
+    const topH = 112;                       // 하늘 높이(장면 그림 시작)
+    const sceneH = 112.5;                   // 320x180 → 200 폭
+    const figBase = topH + sceneH + 8;      // 장면 아래 땅
     let figSvg = "";
     if (!figs.length) {
-      const t = SCENE_FIG[scene] || "star";
-      figSvg = `<g transform="translate(102,${groundY}) scale(.6) translate(-50,-100)" opacity=".92" fill="${sp.dark}">${figure(t, sp.dark)}</g>`;
+      const t = SCENE_FIG[a.scene] || "star";
+      figSvg = `<g transform="translate(102,${figBase}) scale(.58) translate(-50,-100)" opacity=".92" fill="${sp.dark}">${figure(t, sp.dark)}</g>`;
     } else {
       figs.forEach((f, i) => {
         const sx = xs[i] != null ? xs[i] : 102;
-        const sz = Math.max(58, Math.min(106, (f.s || 46) * 1.75));
-        figSvg += `<g transform="translate(${sx},${groundY}) scale(${(sz / 100).toFixed(3)}) translate(-50,-100)" opacity="${f.o != null ? f.o : 0.96}" fill="${f.c || sp.dark}">${figure(f.t, f.c || sp.dark)}</g>`;
+        const sz = Math.max(56, Math.min(100, (f.s || 46) * 1.7));
+        figSvg += `<g transform="translate(${sx},${figBase}) scale(${(sz / 100).toFixed(3)}) translate(-50,-100)" opacity="${f.o != null ? f.o : 0.96}" fill="${f.c || sp.dark}">${figure(f.t, f.c || sp.dark)}</g>`;
       });
     }
+    const nightish = a.pal === "night";
     const birds = nightish
-      ? `<g fill="${sp.sun}" opacity=".7"><circle cx="38" cy="92" r="1.2"/><circle cx="66" cy="110" r=".9"/><circle cx="112" cy="86" r="1.3"/><circle cx="150" cy="104" r=".9"/></g>`
+      ? `<g fill="${sp.sun}" opacity=".7"><circle cx="36" cy="88" r="1.2"/><circle cx="62" cy="72" r=".9"/><circle cx="120" cy="80" r="1.3"/><circle cx="146" cy="64" r=".9"/></g>`
       : `<g fill="none" stroke="${sp.dark}" stroke-width="1.1" stroke-linecap="round" opacity=".38">
-           <path d="M28 104 q5 -5 10 0 q5 -5 10 0"/><path d="M52 92 q4 -4 8 0 q4 -4 8 0"/>
-           <path d="M136 96 q4 -4 8 0 q4 -4 8 0"/><path d="M158 84 q4 -4 8 0 q4 -4 8 0"/></g>`;
-    const stipple = (cx, cy, n, r, op) => {
-      let g = "";
-      for (let k = 0; k < n; k++) {
-        const ang = (k * 2.39996);
-        const rad = r * Math.sqrt((k + 0.5) / n);
-        g += `<circle cx="${(cx + Math.cos(ang) * rad).toFixed(1)}" cy="${(cy + Math.sin(ang) * rad * 0.45).toFixed(1)}" r="${(k % 3 ? 1.5 : 1).toFixed(1)}"/>`;
-      }
-      return `<g fill="${sp.snow}" opacity="${op}">${g}</g>`;
-    };
+           <path d="M28 92 q5 -5 10 0 q5 -5 10 0"/><path d="M54 78 q4 -4 8 0 q4 -4 8 0"/>
+           <path d="M132 84 q4 -4 8 0 q4 -4 8 0"/><path d="M154 70 q4 -4 8 0 q4 -4 8 0"/></g>`;
     return `
       <rect width="200" height="300" fill="url(#sky${uid})"/>
-      <g opacity=".85"><circle cx="166" cy="46" r="34" fill="url(#glow${uid})"/></g>
-      <circle cx="166" cy="46" r="15" fill="${sp.sun}"/>
-      ${nightish ? `<circle cx="171" cy="42" r="12.5" fill="url(#sky${uid})" opacity=".92"/>` : ""}
-      <g fill="#FFFFFF" opacity=".34">
-        <ellipse cx="54" cy="86" rx="24" ry="8"/><ellipse cx="70" cy="80" rx="14" ry="6"/>
-        <ellipse cx="128" cy="118" rx="18" ry="5.5" opacity=".65"/>
+      <circle cx="162" cy="52" r="34" fill="url(#glow${uid})"/>
+      <circle cx="162" cy="52" r="14" fill="${sp.sun}"/>
+      ${nightish ? `<circle cx="167" cy="48" r="11.5" fill="url(#sky${uid})" opacity=".92"/>` : ""}
+      <g fill="#FFFFFF" opacity=".3">
+        <ellipse cx="52" cy="96" rx="23" ry="7"/><ellipse cx="68" cy="90" rx="13" ry="5"/>
       </g>
       ${birds}
-      <path d="M0 ${h1 + 20} C 12 ${h1 + 12} 20 ${h1 - 14} 33 ${h1 - 24} C 44 ${h1 - 33} 52 ${h1 - 2} 64 ${h1 + 6} C 78 ${h1 + 16} 90 ${h1 - 26} 103 ${h1 - 34} C 115 ${h1 - 41} 124 ${h1 - 2} 138 ${h1 + 8} C 152 ${h1 + 18} 164 ${h1 - 20} 176 ${h1 - 28} C 187 ${h1 - 35} 194 ${h1 - 6} 200 ${h1 + 2} L200 300 L0 300 Z" fill="${sp.hill}"/>
-      <rect x="0" y="${h1 + 2}" width="200" height="30" fill="url(#haze${uid})"/>
-      ${stipple(100, h1 + 6, 22, 78, .13)}
-      <path d="M0 ${h2 + 16} C 34 ${h2 - 8} 66 ${h2 + 18} 102 ${h2 + 4} C 136 ${h2 - 12} 168 ${h2 + 16} 200 ${h2 + 2} L200 300 L0 300 Z" fill="${sp.land}"/>
-      ${stipple(96, h2 + 16, 24, 70, .12)}
-      ${water
-        ? `<rect x="0" y="${h2 + 26}" width="200" height="${300 - h2 - 26}" fill="${sp.water}"/>
-           <g stroke="${sp.snow}" stroke-width="1.5" opacity=".4" stroke-linecap="round" fill="none">
-             <path d="M10 ${h2 + 46} q14 -6 28 0 t28 0"/><path d="M100 ${h2 + 40} q14 -6 28 0 t28 0"/>
-             <path d="M24 ${h2 + 64} q16 -7 32 0 t32 0"/><path d="M112 ${h2 + 72} q14 -6 28 0 t28 0"/>
-             <path d="M40 ${h2 + 94} q16 -7 32 0 t32 0" opacity=".7"/>
-           </g>`
-        : `<path d="M0 ${h2 + 40} C 44 ${h2 + 20} 92 ${h2 + 46} 132 ${h2 + 30} C 164 ${h2 + 16} 184 ${h2 + 38} 200 ${h2 + 32} L200 300 L0 300 Z" fill="${sp.dark}" opacity=".55"/>`}
-      <path d="M0 ${groundY - 4} C 40 ${groundY - 16} 76 ${groundY + 2} 108 ${groundY - 6} C 144 ${groundY - 15} 172 ${groundY - 2} 200 ${groundY - 8} L200 300 L0 300 Z" fill="${sp.dark}" opacity=".9"/>
-      <g stroke="${sp.snow}" stroke-width="1" opacity=".22" stroke-linecap="round">
-        <path d="M14 ${groundY + 8} l4 -8 M22 ${groundY + 10} l3 -7 M180 ${groundY + 6} l-4 -8 M172 ${groundY + 9} l-3 -7"/>
-      </g>
-      <g opacity=".92">
-        <g transform="translate(16,${groundY - 2}) scale(.5) translate(-50,-100)" fill="${sp.dark}">${figure("pine", sp.dark)}</g>
-        <g transform="translate(186,${groundY - 8}) scale(.34) translate(-50,-100)" fill="${sp.dark}" opacity=".9">${figure("pine", sp.dark)}</g>
+      <svg x="0" y="${topH}" width="200" height="${sceneH}" viewBox="0 0 320 180" preserveAspectRatio="none" opacity=".98">${scene(sp)}</svg>
+      <rect x="0" y="${topH + sceneH - 2}" width="200" height="${300 - topH - sceneH + 2}" fill="${sp.land}"/>
+      <path d="M0 ${figBase - 6} C 40 ${figBase - 16} 76 ${figBase + 2} 108 ${figBase - 6} C 144 ${figBase - 15} 172 ${figBase - 2} 200 ${figBase - 8} L200 300 L0 300 Z" fill="${sp.dark}" opacity=".92"/>
+      <g stroke="${sp.snow}" stroke-width="1" opacity=".18" stroke-linecap="round">
+        <path d="M14 ${figBase + 8} l4 -8 M22 ${figBase + 10} l3 -7 M180 ${figBase + 6} l-4 -8 M172 ${figBase + 9} l-3 -7"/>
       </g>
       ${figSvg}
       <rect width="200" height="300" fill="url(#vig${uid})"/>
