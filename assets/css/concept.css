@@ -1,0 +1,110 @@
+/* ==========================================================
+   삼둥올백 — 개념장(고밀도 한 장) · 지문+10문항 워크시트
+   색 고정값(dense_v1): 순백 #FFFFFF · 네이비 #152245 · 형광펜 #FFEE7A
+                        표 머리글 #E8F2FB · 선 #2B3A63
+   ========================================================== */
+.cc-wrap {
+  --ccink: #152245; --cchl: #FFEE7A; --cchead: #E8F2FB; --ccline: #2B3A63;
+  color: var(--ccink);
+}
+
+/* ---------- 안내 줄 ---------- */
+.cc-lead { display: flex; flex-direction: column; gap: 3px; margin: 4px 0 10px; }
+.cc-lead-t { font-size: 16px; font-weight: 900; letter-spacing: -.4px; color: #16324A; }
+.cc-lead-d { font-size: 12px; font-weight: 700; color: #6B7B8C; line-height: 1.5; }
+
+/* ---------- 개념장 이미지 ---------- */
+.cc-paper { background: #fff; border: 1px solid #DDE6F2; border-radius: 12px; padding: 8px; box-shadow: 0 2px 10px rgba(23,45,80,.07); }
+.cc-img { display: block; width: 100%; height: auto; border-radius: 6px; }
+
+/* ---------- 개념장(표로 그린 카드) ---------- */
+.cc-card { background: #fff; padding: 10px 10px 6px; border-radius: 8px; }
+.cc-title { font-size: 25px; font-weight: 900; letter-spacing: -1px; text-align: center; margin: 2px 0 6px; color: var(--ccink); line-height: 1.2; }
+.cc-title mark { background: var(--cchl); padding: 0 3px; }
+.cc-sub { font-size: 13px; font-weight: 800; text-align: center; background: #FFF9CE; border-radius: 10px; padding: 3px 10px; display: table; margin: 0 auto 9px; }
+.cc-tb { width: 100%; border-collapse: collapse; table-layout: fixed; border: 1.5px solid var(--ccline); }
+.cc-tb th { background: var(--cchead); border: 1px solid var(--ccline); font-size: 13px; font-weight: 900; padding: 5px 3px; text-align: center; }
+.cc-tb td { border: 1px solid var(--ccline); font-size: 12px; line-height: 1.5; padding: 6px 6px; vertical-align: middle; }
+.cc-tb td ul { margin: 0; padding-left: 10px; }
+.cc-tb td li { margin: 1px 0; }
+.cc-tb td p { margin: 0; }
+.cc-tb .cc-unit { font-size: 12.5px; font-weight: 900; text-align: left; padding-left: 5px; }
+.cc-tb .cc-unit i { display: inline-block; width: 17px; height: 17px; line-height: 17px; text-align: center; border-radius: 50%; background: var(--cchl); border: 1px solid var(--ccink); font-size: 10px; font-style: normal; font-weight: 900; margin-right: 3px; }
+.cc-tb .cc-unit b { background: linear-gradient(transparent 58%, var(--cchl) 58%); }
+.cc-side { width: 100%; border-collapse: collapse; table-layout: fixed; border: 1.5px solid var(--ccline); margin-top: 7px; }
+.cc-side th { background: var(--cchead); border: 1px solid var(--ccline); font-size: 12px; font-weight: 900; width: 96px; text-align: center; padding: 5px 3px; }
+.cc-side td { border: 1px solid var(--ccline); font-size: 12px; padding: 5px 7px; line-height: 1.5; }
+.cc-side td p { margin: 0; }
+.cc-side td ul { margin: 0; padding-left: 10px; }
+.cc-pair { display: flex; gap: 7px; margin-top: 8px; }
+.cc-box { flex: 1; border: 1.5px solid var(--ccline); border-radius: 9px; padding: 9px 8px 7px; position: relative; }
+.cc-box > b { position: absolute; top: -9px; left: 10px; background: var(--cchl); border-radius: 5px; font-size: 12px; font-weight: 900; padding: 1px 8px; }
+.cc-box p, .cc-box li { font-size: 11.5px; line-height: 1.5; color: var(--ccink); margin: 0; }
+.cc-box ul { margin: 0; padding-left: 11px; }
+.cc-prac { border: 1.5px solid var(--ccline); border-radius: 9px; padding: 10px 9px 6px; margin-top: 10px; position: relative; }
+.cc-prac > b { position: absolute; top: -10px; left: 10px; background: var(--cchl); border-radius: 5px; font-size: 12.5px; font-weight: 900; padding: 1px 9px; }
+.cc-prac ol { margin: 0; padding-left: 18px; }
+.cc-prac li { font-size: 11.5px; line-height: 1.65; border-bottom: 1px solid #DCE2EC; padding: 4px 0 5px; }
+.cc-prac li:last-child { border-bottom: 0; }
+.cc-foot { display: flex; justify-content: space-between; font-size: 9px; color: #7A8398; margin-top: 7px; }
+
+/* ---------- 지문 · 10문항 (A4 3쪽) ---------- */
+.cc-page { width: 100%; box-sizing: border-box; background: #fff; color: #111; position: relative; }
+.cc-page .cc-ws-head { display: flex; justify-content: space-between; font-size: 9.6px; color: #5A5A5A; letter-spacing: .01em; padding-bottom: 12px; }
+.cc-ws-title { font-size: 25px; font-weight: 800; letter-spacing: -1px; margin: 4px 0 10px; line-height: 1.25; }
+.cc-ps { display: flex; margin: 0 0 9px; }
+.cc-ps-lb { flex: none; width: 34px; font-size: 12px; font-weight: 800; color: #152245; }
+.cc-ps p { margin: 0; font-size: 12.6px; line-height: 2.0; text-indent: 24px; }
+.cc-vocab { margin-top: 10px; }
+.cc-vocab h2 { font-size: 12.2px; font-weight: 800; margin: 0 0 5px; }
+.cc-vocab ul { list-style: none; margin: 0; padding: 0; }
+.cc-vocab li { display: flex; font-size: 10.8px; line-height: 1.62; }
+.cc-vocab li b { flex: none; width: 96px; font-weight: 700; }
+.cc-vocab li span { flex: 1; }
+.cc-ws-h { font-size: 20px; font-weight: 800; letter-spacing: -.6px; margin: 2px 0 3px; }
+.cc-ws-sub { font-size: 10.8px; color: #5A5A5A; margin: 0 0 8px; }
+.cc-q { margin-top: 11px; }
+.cc-q-h { display: flex; align-items: baseline; gap: 8px; }
+.cc-q-h b { font-size: 13px; font-weight: 800; color: #152245; }
+.cc-q-h small { font-size: 8.8px; color: #5A5A5A; font-weight: 700; }
+.cc-q-p { font-size: 11.4px; line-height: 1.7; margin: 2px 0 5px; }
+.cc-ch { list-style: none; margin: 0; padding: 0; }
+.cc-ch li { font-size: 10.2px; line-height: 1.95; }
+.cc-ch li i { font-style: normal; margin-right: 3px; }
+.cc-ch.two { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); column-gap: 10px; }
+.cc-lines span { display: block; border-bottom: 1px solid #A9A9A9; height: 21px; }
+.cc-pgnum { text-align: center; font-size: 9px; color: #5A5A5A; margin-top: 10px; }
+
+/* 미리보기: A4 한 쪽 높이(688×973px)에 맞춘다 */
+#ccWrap .sheet-scale { background: #fff; }
+#ccWrap .sheet-inner { width: 688px; transform-origin: top left; padding: 0; }
+#ccWrap .cc-page { height: 973px; overflow: hidden; }
+
+/* ---------- 인쇄 ---------- */
+.cc-sheet { width: 100%; }
+.cc-sheet .cc-page { height: auto; overflow: visible; }
+.cc-imgpage img { display: block; width: 100%; height: auto; max-height: 268mm; object-fit: contain; }
+.cc-cardpage .cc-card { padding: 0; }
+
+/* ---------- 과목·단원 화면의 버튼 ---------- */
+.cc-cta {
+  display: flex; align-items: center; gap: 11px; width: 100%; box-sizing: border-box;
+  margin: 12px 0 2px; padding: 13px 14px; border-radius: 16px; text-decoration: none;
+  background: linear-gradient(120deg, #FFFDF2, #FFFFFF 55%); border: 1.5px solid #EBD98A;
+  box-shadow: 0 2px 10px rgba(150, 120, 20, .07);
+}
+.cc-cta-ico { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #FFEE7A; display: grid; place-items: center; font-size: 17px; font-weight: 900; color: #152245; }
+.cc-cta-b { flex: 1; min-width: 0; }
+.cc-cta-b b { display: block; font-size: 15px; font-weight: 900; color: #172C4A; letter-spacing: -.3px; }
+.cc-cta-b small { display: block; font-size: 11.5px; font-weight: 700; color: #7A6A2E; margin-top: 2px; }
+.cc-cta .cc-cta-go { flex: none; color: #B79A2E; font-size: 18px; }
+
+.cc-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+  margin: 8px 0 0; padding: 12px 13px; border-radius: 14px; text-decoration: none;
+  background: #F7FAFF; border: 1.5px solid #D8E4F5;
+}
+.cc-row-ico { flex: none; width: 32px; height: 32px; border-radius: 10px; background: #E8F2FB; display: grid; place-items: center; font-size: 15px; color: #23406B; }
+.cc-row-b { flex: 1; min-width: 0; }
+.cc-row-b b { display: block; font-size: 14.5px; font-weight: 850; color: #16324A; }
+.cc-row-b small { display: block; font-size: 11.5px; font-weight: 700; color: #6B7B8C; margin-top: 2px; }

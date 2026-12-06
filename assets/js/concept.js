@@ -1,0 +1,281 @@
+/* ==========================================================
+   삼둥올백 — 개념장(고밀도 한 장) + 지문·10문항 워크시트
+   · 과목 화면의 「개념장 한 장 보기」 → #/concept/{과정}/{학년}/{과목번호}
+   · 단원 화면의 「지문 + 10문항」        → #/reading/{세트 id}
+   · 데이터: assets/js/concept-data.js (work/concept_cards 에서 생성)
+   ========================================================== */
+(function () {
+  "use strict";
+
+  var OL = window.OL;
+  if (!OL) return;
+  var esc = OL.esc;
+  var BUNDLE = window.CONCEPT_CARDS || { cards: [] };
+  var SETS = window.READING_SETS || [];
+
+  /* ---------------- 찾기 ---------------- */
+  function cardOf(gid, sname) {
+    var list = BUNDLE.cards || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].grade === gid && list[i].subject === sname) return list[i];
+    }
+    return null;
+  }
+  function setById(id) {
+    for (var i = 0; i < SETS.length; i++) if (SETS[i].id === id) return SETS[i];
+    return null;
+  }
+  function setForUnit(gid, sname, uname) {
+    for (var i = 0; i < SETS.length; i++) {
+      var s = SETS[i];
+      if (s.grade === gid && s.subject === sname && s.unit === uname) return s;
+    }
+    return null;
+  }
+
+  /* 지문·10문항을 붙이는 과목 — 국어·국사(사회)·과학·영어 */
+  var SHEET_SUBJECTS = { "국어": 1, "사회": 1, "과학": 1, "영어": 1, "영어(기초)": 1, "한국사": 1, "역사": 1, "역사·도덕": 1 };
+  function sheetSubject(sname) { return !!SHEET_SUBJECTS[sname]; }
+
+  /* ---------------- 개념장 그리기 ---------------- */
+  function cellList(v) {
+    if (Array.isArray(v)) {
+      return "<ul>" + v.map(function (x) { return x ? "<li>" + esc(x) + "</li>" : ""; }).join("") + "</ul>";
+    }
+    return String(v == null ? "" : v).split("\n").map(function (x) {
+      return x ? "<p>" + esc(x) + "</p>" : "";
+    }).join("");
+  }
+
+  function cardHTML(card) {
+    var t = card.table || { columns: [], rows: [], widths: [] };
+    var cols = t.columns || [];
+    var widths = t.widths || [];
+    var head = "<tr>" + cols.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr>";
+    var body = (t.rows || []).map(function (r, i) {
+      return "<tr>" +
+        "<td class=\"cc-unit\"><i>" + (i + 1) + "</i><b>" + esc(r[0]) + "</b></td>" +
+        r.slice(1).map(function (c) { return "<td>" + cellList(c) + "</td>"; }).join("") +
+        "</tr>";
+    }).join("");
+    var colgroup = widths.length === cols.length
+      ? "<colgroup>" + widths.map(function (w) { return "<col style=\"width:" + esc(w) + "\">"; }).join("") + "</colgroup>" : "";
+
+    var side = (card.tables || []).map(function (tb) {
+      var keyed = !!tb.keyed;
+      return "<table class=\"cc-side\"><tbody>" + (tb.rows || []).map(function (r) {
+        if (keyed) {
+          return "<tr><th>" + esc(r[0]) + "</th><td>" + cellList(r.slice(1).length === 1 ? r[1] : r.slice(1)) + "</td></tr>";
+        }
+        return "<tr><td>" + cellList(r[r.length - 1]) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    }).join("");
+
+    var box = "";
+    if (card.tip || (card.checks && card.checks.length)) {
+      box = "<div class=\"cc-pair\">" +
+        (card.tip ? "<div class=\"cc-box\"><b>TIP</b><p>" + esc(card.tip) + "</p></div>" : "") +
+        (card.checks && card.checks.length ? "<div class=\"cc-box\"><b>체크</b><ul>" + card.checks.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul></div>" : "") +
+        "</div>";
+    }
+    var prac = card.practice && card.practice.length
+      ? "<div class=\"cc-prac\"><b>연습해 보세요</b><ol>" + card.practice.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ol></div>"
+      : "";
+
+    return "<div class=\"cc-card\">" +
+      "<h1 class=\"cc-title\">" + esc(card.title_pre || "한 장으로 정리한 ") + "<mark>" + esc(card.title_hl || "") + "</mark></h1>" +
+      "<div class=\"cc-sub\">" + esc(card.subtitle || "") + "</div>" +
+      "<table class=\"cc-tb\">" + colgroup + "<thead>" + head + "</thead><tbody>" + body + "</tbody></table>" +
+      side + box + prac +
+      "<div class=\"cc-foot\"><span>삼둥올백 · " + esc(card.grade_label || "") + " " + esc(card.subject || "") + "</span><span>" + (card.unit_count || 0) + "단원 · 고밀도 개념장</span></div>" +
+      "</div>";
+  }
+
+  function imgHTML(card) {
+    var src = card.img;
+    var srcset = card.img2x ? " srcset=\"" + esc(card.img) + " 1x, " + esc(card.img2x) + " 2x\"" : "";
+    return "<img class=\"cc-img\" src=\"" + esc(src) + "\"" + srcset + " alt=\"" + esc((card.grade_label || "") + " " + (card.subject || "") + " 개념장") + "\" decoding=\"async\">";
+  }
+
+  /* ---------------- 화면 1: 개념장 보기 ---------------- */
+  function backPage(title, desc, href, label) {
+    return {
+      header: OL.headerHTML({ plain: true, title: title }),
+      body: "<div class=\"card\"><div class=\"card-title\">" + esc(title) + "</div><div class=\"card-desc\">" + esc(desc) + "</div></div>" +
+        "<div class=\"section\"><a class=\"btn primary\" href=\"" + href + "\">" + esc(label || "돌아가기") + "</a></div>",
+      section: "home", tab: false
+    };
+  }
+
+  function viewCard(courseId, gid, si) {
+    var c = OL.COURSES[courseId];
+    if (!c) return backPage("개념장", "과목을 찾지 못했어요.", "#/home", "홈으로");
+    var subjects = c.subjectsByGrade ? (c.subjectsByGrade[gid] || []) : (c.subjects || []);
+    var s = subjects[Number(si)];
+    if (!s) return backPage("개념장", "과목을 찾지 못했어요.", "#/course/" + c.id + "/" + gid, "과목으로");
+    var card = cardOf(gid, s.name);
+    var gname = ((c.grades || []).filter(function (g) { return g.id === gid; })[0] || {}).name || "";
+    if (!card) {
+      return {
+        header: OL.headerHTML({ plain: true, title: "개념장" }),
+        body: "<div class=\"card\"><div class=\"card-title\">개념장을 준비하지 못했어요</div><div class=\"card-desc\">" +
+          esc(gname + " " + s.name) + " 개념장이 아직 없습니다. 단원 목록에서 학습지를 인쇄해 주세요.</div></div>" +
+          "<div class=\"section\"><a class=\"btn primary\" href=\"#/course/" + c.id + "/" + gid + "/" + si + "\">과목으로 돌아가기</a></div>",
+        section: "home", tab: false
+      };
+    }
+    var body = "<div class=\"cc-wrap\">" +
+      "<div class=\"cc-lead\"><div class=\"cc-lead-t\">" + esc(gname) + " " + esc(s.name) + " · 개념장 한 장</div>" +
+      "<div class=\"cc-lead-d\">" + (card.img ? "표·예시·TIP·연습을 한 장에 담았습니다. 손가락으로 벌려 크게 볼 수 있어요." : "이 학년·과목은 단원 요약표로 보여 줍니다.") + "</div></div>" +
+      "<div class=\"cc-paper\">" + (card.img ? imgHTML(card) : cardHTML(card)) + "</div>" +
+      "<div class=\"action-bar\" style=\"margin:14px 0 0\">" +
+      "<a class=\"btn\" href=\"#/course/" + c.id + "/" + gid + "/" + si + "\">과목으로</a>" +
+      "<button class=\"btn\" data-act=\"cc-print\">인쇄 · PDF</button>" +
+      (card.img ? "<a class=\"btn dark\" href=\"" + esc(card.img2x || card.img) + "\" target=\"_blank\" rel=\"noopener\">크게 보기</a>" : "") +
+      "</div></div>";
+    return { header: OL.headerHTML({ plain: true, title: "개념장" }), body: body, section: "home", tab: false };
+  }
+
+  /* ---------------- 화면 2: 지문 + 10문항 ---------------- */
+  function wsHeadLine(set) {
+    return "<div class=\"cc-ws-head\"><span>" + esc(set.kind || "비문학 독해") + "</span><span>{{RIGHT}}</span></div>";
+  }
+  function passagesHTML(set) {
+    return (set.passages || []).map(function (ps) {
+      return "<div class=\"cc-ps\"><span class=\"cc-ps-lb\">[" + esc(ps.label) + "]</span><p>" + esc(ps.body) + "</p></div>";
+    }).join("");
+  }
+  function vocabHTML(set) {
+    return "<div class=\"cc-vocab\"><h2>핵심 어휘</h2><ul>" + (set.vocab || []).map(function (v) {
+      return "<li><b>" + esc(v.word) + "</b><span>" + esc(v.meaning) + "</span></li>";
+    }).join("") + "</ul></div>";
+  }
+  var MARKS = ["①", "②", "③", "④", "⑤"];
+  function questionHTML(q) {
+    var hasCh = !!(q.choices && q.choices.length);
+    var prompt = esc(q.prompt) + (hasCh ? "  (    )" : "");
+    var inner = "";
+    if (hasCh) {
+      var two = Math.max.apply(null, q.choices.map(function (c) { return c.length; })) <= 18;
+      inner = "<ol class=\"cc-ch" + (two ? " two" : "") + "\">" + q.choices.map(function (c, i) {
+        return "<li><i>" + MARKS[i] + "</i>" + esc(c) + "</li>";
+      }).join("") + "</ol>";
+    } else {
+      var n = 1;
+      if (q.type === "실생활 적용") n = 3;
+      else if (q.type === "비교·대조") n = 2;
+      else if (q.type === "설명 대상") n = 1;
+      inner = "<div class=\"cc-lines\">" + new Array(n + 1).join("<span></span>") + "</div>";
+    }
+    return "<div class=\"cc-q\"><div class=\"cc-q-h\"><b>" + (q.no < 10 ? "0" : "") + q.no + "</b><small>" + esc(q.type || "") + "</small></div>" +
+      "<p class=\"cc-q-p\">" + prompt + "</p>" + inner + "</div>";
+  }
+  function pageHTML(set, no, total, right, inner) {
+    return "<div class=\"cc-page\">" +
+      "<div class=\"cc-ws-head\"><span>" + esc(set.kind || "비문학 독해") + "</span><span>" + esc(right) + "</span></div>" +
+      inner +
+      "<div class=\"cc-pgnum\">" + no + " / " + total + "</div></div>";
+  }
+  function sheetPages(set) {
+    var qs = set.questions || [];
+    var p1 = "<h1 class=\"cc-ws-title\">" + esc(set.title) + "</h1>" + passagesHTML(set) + vocabHTML(set);
+    var p2 = "<h2 class=\"cc-ws-h\">내용과 표현을 살펴보아요</h2><p class=\"cc-ws-sub\">지문을 읽고 물음에 답하세요.</p>" +
+      qs.slice(0, 5).map(questionHTML).join("");
+    var p3 = "<h2 class=\"cc-ws-h\">생각을 넓혀 보아요</h2><p class=\"cc-ws-sub\">지문의 근거를 떠올리며 답하세요.</p>" +
+      qs.slice(5).map(questionHTML).join("");
+    return [
+      pageHTML(set, 1, 3, "읽기 지문", p1),
+      pageHTML(set, 2, 3, "문제 1~5", p2),
+      pageHTML(set, 3, 3, "문제 6~10", p3)
+    ];
+  }
+
+  function viewSheet(setId) {
+    var set = setById(setId);
+    if (!set) return null;
+    var pages = sheetPages(set);
+    var body = "<div class=\"cc-wrap\">" +
+      "<div class=\"cc-lead\"><div class=\"cc-lead-t\">" + esc(set.title) + "</div>" +
+      "<div class=\"cc-lead-d\">" + esc(set.grade_label || "") + " " + esc(set.subject || "") + " · " + esc(set.unit || "") +
+      " · 지문 + 10문항 · A4 3쪽</div></div>" +
+      "<div class=\"doc-wrap\" id=\"ccWrap\">" +
+      pages.map(function (p) { return "<div class=\"sheet-scale\"><div class=\"sheet-inner\">" + p + "</div></div>"; }).join("") +
+      "</div>" +
+      "<div class=\"action-bar\" style=\"margin:0\">" +
+      "<button class=\"btn\" data-act=\"ws-print\">" + "PDF · 인쇄</button>" +
+      "<a class=\"btn dark\" href=\"#/course/" + esc(set.course) + "/" + esc(set.grade) + "\">과목으로</a>" +
+      "</div></div>";
+    setTimeout(fit, 0);
+    return { header: OL.headerHTML({ plain: true, title: "지문 + 10문항" }), body: body, section: "home", tab: false };
+  }
+
+  function fit() {
+    var wraps = document.querySelectorAll("#ccWrap .sheet-scale");
+    for (var i = 0; i < wraps.length; i++) {
+      var w = wraps[i];
+      var inner = w.querySelector(".sheet-inner");
+      if (!inner) continue;
+      var s = w.clientWidth / 688;
+      inner.style.transform = "scale(" + s + ")";
+      w.style.height = Math.round(973 * s) + "px";
+    }
+  }
+  window.addEventListener("resize", function () { if (document.getElementById("ccWrap")) fit(); });
+
+  /* ---------------- 인쇄(개념장 · 워크시트) ---------------- */
+  var printJob = null;
+
+  function buildCardSheet(card) {
+    if (card.img) {
+      return "<section class=\"print-sheet cc-sheet\"><div class=\"cc-page cc-imgpage\">" +
+        "<img src=\"" + esc(card.img2x || card.img) + "\" alt=\"개념장\">" +
+        "</div></section>";
+    }
+    return "<section class=\"print-sheet cc-sheet\"><div class=\"cc-page cc-cardpage\">" + cardHTML(card) + "</div></section>";
+  }
+  function buildSheetSheets(set) {
+    return sheetPages(set).map(function (p) {
+      return "<section class=\"print-sheet cc-sheet\">" + p + "</section>";
+    }).join("");
+  }
+
+  function doPrint(html) {
+    var root = document.getElementById("printRoot");
+    if (!root) return;
+    root.innerHTML = html;
+    setTimeout(function () { window.print(); }, 150);
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!t) return;
+    var act = t.getAttribute("data-act");
+    if (act !== "cc-print" && act !== "ws-print") return;
+    e.preventDefault();
+    var m = (location.hash || "").replace(/^#\/?/, "").split("/");
+    if (act === "cc-print" && m[0] === "concept") {
+      var c = OL.COURSES[m[1]];
+      if (!c) return;
+      var subs = c.subjectsByGrade ? (c.subjectsByGrade[m[2]] || []) : (c.subjects || []);
+      var s = subs[Number(m[3])];
+      var card = s ? cardOf(m[2], s.name) : null;
+      if (card) doPrint(buildCardSheet(card));
+      return;
+    }
+    if (act === "ws-print" && m[0] === "reading") {
+      var set = null;
+      for (var i = 0; i < SETS.length; i++) if (SETS[i].id === m[1]) set = SETS[i];
+      if (set) doPrint(buildSheetSheets(set));
+    }
+  });
+
+  window.OLConcept = {
+    viewCard: viewCard,
+    viewSheet: viewSheet,
+    cardOf: cardOf,
+    setById: setById,
+    setForUnit: setForUnit,
+    sheetSubject: sheetSubject,
+    cardHTML: cardHTML
+  };
+})();

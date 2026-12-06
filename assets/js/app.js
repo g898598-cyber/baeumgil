@@ -831,6 +831,11 @@
         <div class="card-title">${ICONS.pencil} 학습 포인트</div>
         <div class="card-desc">${esc(s.tip)}</div>
       </div>
+      ${window.OLConcept && OLConcept.cardOf(gid, s.name) ? `<a class="cc-cta" href="#/concept/${c.id}/${gid}/${si}">
+        <span class="cc-cta-ico">${ICONS.doc}</span>
+        <span class="cc-cta-b"><b>개념장 한 장 보기</b><small>${esc(gname)} ${esc(s.name)} · 표·예시·TIP·연습을 한 장에</small></span>
+        <span class="cc-cta-go">${ICONS.chev}</span>
+      </a>` : ""}
       <div class="section" style="margin-top:12px">${units}</div>
       <div class="section"><div class="notice"><div><b>단원별로 바로 공부하세요</b><br>단원마다 <b>교재·요약 · 강의 영상 · 3문항 확인 퀴즈</b>가 붙어 있습니다. 동그라미를 누르면 ‘내 공부방’ 진도와 연결됩니다.</div></div></div>
     `;
@@ -1734,6 +1739,7 @@
     const items = quizItemsOf(u);
     const wrongs = wrongsOf(u.uid);
     const lec = lectureSources(u);
+    const ws = (window.OLConcept && OLConcept.sheetSubject(u.sname)) ? OLConcept.setForUnit(u.gid, u.sname, u.name) : null;
 
     const body = `
       <div class="course-hero" style="background:linear-gradient(140deg,${u.bg},#FFFFFF);color:${u.color};border-color:${u.color}22">
@@ -1765,6 +1771,14 @@
           <span class="subj-go">${ICONS.chev}</span></a>`
           : `<div class="step-card is-off"><span class="step-no">3</span><span class="step-body"><b>확인 퀴즈</b><small>이 단원 퀴즈는 준비 중이에요. 학습지의 연습 문제를 먼저 풀어 보세요.</small></span></div>`}
       </div>
+
+      ${ws ? `<div class="section" style="margin-top:6px">
+        <a class="cc-row" href="#/reading/${esc(ws.id)}">
+          <span class="cc-row-ico">${ICONS.doc}</span>
+          <span class="cc-row-b"><b>지문 + 10문항</b><small>${esc(ws.title)} · A4 3쪽 인쇄</small></span>
+          <span class="subj-go">${ICONS.chev}</span>
+        </a>
+      </div>` : ""}
 
       <div class="card">
         <div class="card-title">${ICONS.pencil} 학습 포인트</div>
@@ -2095,6 +2109,8 @@
       case "unit": v = viewUnitHub(parts[0], parts[1], parts[2], parts[3]); break;
       case "quiz": v = viewUnitQuiz(parts[0], parts[1], parts[2], parts[3]); break;
       case "sheet": v = viewUnitSheet(parts[0], parts[1], parts[2], parts[3]); break;
+      case "concept": v = window.OLConcept ? OLConcept.viewCard(parts[0], parts[1], parts[2]) : viewHome(); break;
+      case "reading": v = window.OLConcept ? (OLConcept.viewSheet(parts[0]) || viewHome()) : viewHome(); break;
       case "wrong": v = viewWrongRun(); break;
       case "studyroom": v = viewStudyRoom(); break;
       case "search": v = viewSearch(q.get("q") || ""); break;
@@ -2123,7 +2139,15 @@
     /* 새 모듈(영상·영어도서관·로드맵·한자·문제집)의 동작을 먼저 넘겨받는다 */
     if (window.OLH && typeof window.OLH[act] === "function") { if (window.OLH[act](t, e) !== false) return; }
 
-    if (act === "back") { const parent = route.name === "print" ? (route.parts[1] ? "#/print/" + route.parts[0] : "#/print") : route.name === "course" ? (route.parts.length > 1 ? "#/course/" + route.parts.slice(0,-1).join("/") : "#/home") : "#/home"; go(parent === location.hash ? "#/home" : parent); return; }
+    if (act === "back") {
+      let parent;
+      if (route.name === "print") parent = route.parts[1] ? "#/print/" + route.parts[0] : "#/print";
+      else if (route.name === "concept") parent = "#/course/" + route.parts[0] + "/" + route.parts[1] + "/" + route.parts[2];
+      else if (route.name === "reading") { const rs = window.OLConcept && OLConcept.setById(route.parts[0]); parent = rs ? "#/course/" + rs.course + "/" + rs.grade : "#/home"; }
+      else if (route.name === "course") parent = route.parts.length > 1 ? "#/course/" + route.parts.slice(0, -1).join("/") : "#/home";
+      else parent = "#/home";
+      go(parent === location.hash ? "#/home" : parent); return;
+    }
     if (act === "focus-search") { go("#/search?q="); setTimeout(() => { const i = el("q"); if (i) i.focus(); }, 60); return; }
 
     if (act === "install") { showInstall(); return; }

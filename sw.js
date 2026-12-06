@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v61";
+const CACHE = "samdung-olbaek-v62";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -26,6 +26,26 @@ const ASSETS = [
   "./assets/css/englab.css?v=20261205-3",
   "./assets/css/kslab.css?v=20261205-3",
   "./assets/css/videos.css?v=20261205-1",
+  "./assets/css/concept.css?v=20261206-1",
+  "./assets/js/concept-data.js?v=20261206-1",
+  "./assets/js/concept.js?v=20261206-1",
+  "./assets/concept/e1_kor.webp",
+  "./assets/concept/e1_math.webp",
+  "./assets/concept/e1_eng.webp",
+  "./assets/concept/e2_kor.webp",
+  "./assets/concept/e2_math.webp",
+  "./assets/concept/e2_eng.webp",
+  "./assets/concept/e3_kor.webp",
+  "./assets/concept/e3_math.webp",
+  "./assets/concept/e3_eng.webp",
+  "./assets/concept/e3_soc.webp",
+  "./assets/concept/e3_sci.webp",
+  "./assets/concept/e4_kor.webp",
+  "./assets/concept/e4_math.webp",
+  "./assets/concept/e4_eng.webp",
+  "./assets/concept/e4_soc.webp",
+  "./assets/concept/e4_sci.webp",
+  "./assets/images/lib/art/hi-french-revolution.jpg",
   "./assets/js/v11/learn-videos.js?v=20261205-1",
   "./assets/js/v11/videos.js?v=20261205-1",
   "./assets/js/v11/mathbank.js?v=20261205-4",
@@ -42,7 +62,7 @@ const ASSETS = [
   "./assets/js/v11/library/data/fairy.js?v=20261206-1",
   "./assets/js/v11/library/data/hero.js?v=20261206-1",
   "./assets/js/v11/library/data/korean.js?v=20261206-1",
-  "./assets/js/v11/library/data/history.js?v=20261206-2",
+  "./assets/js/v11/library/data/history.js?v=20261206-3",
   "./assets/js/v11/library/data/science.js?v=20261206-2",
   "./assets/js/v11/library/data/human.js?v=20261206-1",
   "./assets/js/v11/library/data/essay.js?v=20261206-1",
