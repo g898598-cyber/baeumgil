@@ -15,9 +15,9 @@
   var KEY_PICKS = "samdung.v12.picks.v1";
   var KEY_WRONG = "samdung.v12.wrong.v1";
   var KEY_RETRY = "samdung.v12.retry.v1";
-  var VER = "20261207-5";
+  var VER = "20261207-6";
   var A4W = 793.7, A4H = 1122.5;   /* A4 210×297mm 를 96dpi 픽셀로 */
-  var SHEET_CSS = "assets/css/v12lab.css?v=20261207-5";
+  var SHEET_CSS = "assets/css/v12lab.css?v=20261207-6";
 
   var SUBJ = {}, SUBORD = [], GRADE = {}, UNIT = {};
   (IDX.subjects || []).forEach(function (s) { SUBJ[s.id] = s; SUBORD.push(s.id); });
@@ -333,7 +333,8 @@
   function splitPassage(p) {
     var k = passPageCount(p);
     var units = (p.en && p.en.length) ? p.en : (p.paras || []);
-    if (k === 1 || units.length <= k) return units.map(function (_, i) { return [i]; });
+    if (k === 1) return [units.map(function (_, i) { return i; })];
+    if (units.length <= k) return units.map(function (_, i) { return [i]; });
     var wts = units.map(function (x) { return String(x).length; });
     var total = wts.reduce(function (a, b) { return a + b; }, 0);
     var w = k === 2 ? [1.18, 0.82] : [1.1, 1.0, 0.9];
