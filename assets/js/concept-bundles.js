@@ -4,7 +4,7 @@
    이미지: assets/concept/*.webp — 학년·과목마다 여러 장을 두고 학기·단원 묶음으로 고릅니다. */
 window.CONCEPT_BUNDLES = {
   meta: {
-    version: "2026-12-07.2",
+    version: "2026-12-07.3",
     note: "단원 묶음 개념장. 학년+과목 카드가 2장 이상이면 과목 화면과 개념장 화면에 단원 묶음 버튼이 나옵니다.",
     canvas: { w: 1024, h: 1536 }
   },
@@ -115,6 +115,100 @@ window.CONCEPT_BUNDLES = {
       semester: "1학기", range: "4개 주제", order: 1, unit_count: 4,
       img: "assets/concept/e2_int.webp", img2x: "assets/concept/e2_int@2x.webp",
       units: ["나", "자연", "마을", "세계"]
+    },
+
+    /* ---------------- 초3 국어 ---------------- */
+    {
+      id: "e3-kor-s1a", grade: "e3", grade_label: "초3", subject: "국어",
+      semester: "1학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e3_kor.webp", img2x: "assets/concept/e3_kor@2x.webp",
+      units: ["생생하게 표현해요", "분명하고 유창하게", "짜임새 있는 글, 재미와 감동이 있는 글"]
+    },
+    {
+      id: "e3-kor-s1b", grade: "e3", grade_label: "초3", subject: "국어",
+      semester: "1학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e3_kor_2.webp", img2x: "assets/concept/e3_kor_2@2x.webp",
+      units: ["중요한 내용을 찾아요", "인물에게 마음을 전해요", "자신 있게 읽고 써요"]
+    },
+    {
+      id: "e3-kor-s2a", grade: "e3", grade_label: "초3", subject: "국어",
+      semester: "2학기", range: "1~3단원", order: 3, unit_count: 3,
+      img: "assets/concept/e3_kor_3.webp", img2x: "assets/concept/e3_kor_3@2x.webp",
+      units: ["경험과 관련지으며 이해해요", "유창하게 읽고 발표해요", "정확하게 글을 써요"]
+    },
+    {
+      id: "e3-kor-s2b", grade: "e3", grade_label: "초3", subject: "국어",
+      semester: "2학기", range: "4~6단원", order: 4, unit_count: 3,
+      img: "assets/concept/e3_kor_4.webp", img2x: "assets/concept/e3_kor_4@2x.webp",
+      units: ["서로 존중하며 대화해요", "사전으로 여는 세상", "감상과 표현의 즐거움"]
+    },
+
+    /* ---------------- 초3 수학 ---------------- */
+    {
+      id: "e3-math-s1a", grade: "e3", grade_label: "초3", subject: "수학",
+      semester: "1학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e3_math.webp", img2x: "assets/concept/e3_math@2x.webp",
+      units: ["덧셈과 뺄셈", "평면도형", "나눗셈"]
+    },
+    {
+      id: "e3-math-s1b", grade: "e3", grade_label: "초3", subject: "수학",
+      semester: "1학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e3_math_2.webp", img2x: "assets/concept/e3_math_2@2x.webp",
+      units: ["곱셈", "길이와 시간", "분수와 소수"]
+    },
+    {
+      id: "e3-math-s2a", grade: "e3", grade_label: "초3", subject: "수학",
+      semester: "2학기", range: "1~3단원", order: 3, unit_count: 3,
+      img: "assets/concept/e3_math_3.webp", img2x: "assets/concept/e3_math_3@2x.webp",
+      units: ["곱셈", "나눗셈", "원"]
+    },
+    {
+      id: "e3-math-s2b", grade: "e3", grade_label: "초3", subject: "수학",
+      semester: "2학기", range: "4~6단원", order: 4, unit_count: 3,
+      img: "assets/concept/e3_math_4.webp", img2x: "assets/concept/e3_math_4@2x.webp",
+      units: ["분수", "들이와 무게", "그림그래프"]
+    },
+
+    /* ---------------- 초3 사회 ---------------- */
+    {
+      id: "e3-soc-s1", grade: "e3", grade_label: "초3", subject: "사회",
+      semester: "1학기", range: "1~2단원", order: 1, unit_count: 2,
+      img: "assets/concept/e3_soc.webp", img2x: "assets/concept/e3_soc@2x.webp",
+      units: ["우리가 사는 곳", "일상에서 만나는 과거"]
+    },
+    {
+      id: "e3-soc-s2", grade: "e3", grade_label: "초3", subject: "사회",
+      semester: "2학기", range: "1~2단원", order: 2, unit_count: 2,
+      img: "assets/concept/e3_soc_2.webp", img2x: "assets/concept/e3_soc_2@2x.webp",
+      units: ["사회 변화와 다양한 문화", "옛날과 오늘날의 생활 모습"]
+    },
+
+    /* ---------------- 초3 과학 ---------------- */
+    {
+      id: "e3-sci-s1", grade: "e3", grade_label: "초3", subject: "과학",
+      semester: "1학기", range: "1~4단원", order: 1, unit_count: 4,
+      img: "assets/concept/e3_sci.webp", img2x: "assets/concept/e3_sci@2x.webp",
+      units: ["힘과 우리 생활", "동물의 생활", "식물의 생활", "생물의 한살이"]
+    },
+    {
+      id: "e3-sci-s2", grade: "e3", grade_label: "초3", subject: "과학",
+      semester: "2학기", range: "1~4단원", order: 2, unit_count: 4,
+      img: "assets/concept/e3_sci_2.webp", img2x: "assets/concept/e3_sci_2@2x.webp",
+      units: ["물체와 물질", "지구와 바다", "소리의 성질", "감염병과 건강한 생활"]
+    },
+
+    /* ---------------- 초3 영어 ---------------- */
+    {
+      id: "e3-eng-s1", grade: "e3", grade_label: "초3", subject: "영어",
+      semester: "1학기", range: "핵심 표현", order: 1, unit_count: 4,
+      img: "assets/concept/e3_eng.webp", img2x: "assets/concept/e3_eng@2x.webp",
+      units: ["인사하기", "이름 말하기", "물건 말하기", "좋아하는 것 말하기"]
+    },
+    {
+      id: "e3-eng-s2", grade: "e3", grade_label: "초3", subject: "영어",
+      semester: "2학기", range: "핵심 표현", order: 2, unit_count: 4,
+      img: "assets/concept/e3_eng_2.webp", img2x: "assets/concept/e3_eng_2@2x.webp",
+      units: ["색깔과 모양", "가족과 사람", "기분과 상태", "시간과 날씨"]
     }
   ]
 };
