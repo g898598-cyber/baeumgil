@@ -4,7 +4,7 @@
    이미지: assets/concept/*.webp — 학년·과목마다 여러 장을 두고 학기·단원 묶음으로 고릅니다. */
 window.CONCEPT_BUNDLES = {
   meta: {
-    version: "2026-12-07.5",
+    version: "2026-12-07.6",
     note: "단원 묶음 개념장. 학년+과목 카드가 2장 이상이면 과목 화면과 개념장 화면에 단원 묶음 버튼이 나옵니다.",
     canvas: { w: 1024, h: 1536 }
   },
@@ -317,13 +317,13 @@ window.CONCEPT_BUNDLES = {
     }
     ,{
       id: "e5-kor-s2a", grade: "e5", grade_label: "초5", subject: "국어",
-      semester: "2학기", range: "1~3단원", order: 1, unit_count: 3,
+      semester: "2학기", range: "1~3단원", order: 3, unit_count: 3,
       img: "assets/concept/e5_kor_2a.webp", img2x: "assets/concept/e5_kor_2a@2x.webp",
       units: ["작품에 대한 의견을 나누어요", "올바른 문장으로 글을 써요", "표준어와 방언을 알아봐요"]
     }
     ,{
       id: "e5-kor-s2b", grade: "e5", grade_label: "초5", subject: "국어",
-      semester: "2학기", range: "4~6단원", order: 2, unit_count: 3,
+      semester: "2학기", range: "4~6단원", order: 4, unit_count: 3,
       img: "assets/concept/e5_kor_2b.webp", img2x: "assets/concept/e5_kor_2b@2x.webp",
       units: ["의견을 조정해요", "추론하며 읽어요", "작품을 감상해요"]
     }
@@ -341,13 +341,13 @@ window.CONCEPT_BUNDLES = {
     }
     ,{
       id: "e5-math-s2a", grade: "e5", grade_label: "초5", subject: "수학",
-      semester: "2학기", range: "1~3단원", order: 1, unit_count: 3,
+      semester: "2학기", range: "1~3단원", order: 3, unit_count: 3,
       img: "assets/concept/e5_math_2a.webp", img2x: "assets/concept/e5_math_2a@2x.webp",
       units: ["수의 범위와 어림하기", "분수의 곱셈", "합동과 대칭"]
     }
     ,{
       id: "e5-math-s2b", grade: "e5", grade_label: "초5", subject: "수학",
-      semester: "2학기", range: "4~6단원", order: 2, unit_count: 3,
+      semester: "2학기", range: "4~6단원", order: 4, unit_count: 3,
       img: "assets/concept/e5_math_2b.webp", img2x: "assets/concept/e5_math_2b@2x.webp",
       units: ["소수의 곱셈", "직육면체", "평균과 가능성"]
     }
@@ -401,13 +401,13 @@ window.CONCEPT_BUNDLES = {
     }
     ,{
       id: "e6-kor-s2a", grade: "e6", grade_label: "초6", subject: "국어",
-      semester: "2학기", range: "1~3단원", order: 1, unit_count: 3,
+      semester: "2학기", range: "1~3단원", order: 3, unit_count: 3,
       img: "assets/concept/e6_kor_2a.webp", img2x: "assets/concept/e6_kor_2a@2x.webp",
       units: ["깊이 있게 감상해요", "궁금한 점을 해결해요", "보거나 듣고 판단해요"]
     }
     ,{
       id: "e6-kor-s2b", grade: "e6", grade_label: "초6", subject: "국어",
-      semester: "2학기", range: "4~6단원", order: 2, unit_count: 3,
+      semester: "2학기", range: "4~6단원", order: 4, unit_count: 3,
       img: "assets/concept/e6_kor_2b.webp", img2x: "assets/concept/e6_kor_2b@2x.webp",
       units: ["소중한 우리말", "언어와 소통", "시와 이야기로 표현해요"]
     }
@@ -425,13 +425,13 @@ window.CONCEPT_BUNDLES = {
     }
     ,{
       id: "e6-math-s2a", grade: "e6", grade_label: "초6", subject: "수학",
-      semester: "2학기", range: "1~3단원", order: 1, unit_count: 3,
+      semester: "2학기", range: "1~3단원", order: 3, unit_count: 3,
       img: "assets/concept/e6_math_2a.webp", img2x: "assets/concept/e6_math_2a@2x.webp",
       units: ["분수의 나눗셈", "공간과 입체", "소수의 나눗셈"]
     }
     ,{
       id: "e6-math-s2b", grade: "e6", grade_label: "초6", subject: "수학",
-      semester: "2학기", range: "4~6단원", order: 2, unit_count: 3,
+      semester: "2학기", range: "4~6단원", order: 4, unit_count: 3,
       img: "assets/concept/e6_math_2b.webp", img2x: "assets/concept/e6_math_2b@2x.webp",
       units: ["비례식과 비례배분", "원의 둘레와 넓이", "원기둥, 원뿔, 구"]
     }
