@@ -378,12 +378,7 @@
         <span style="font-size:18px;opacity:.6">›</span></a>` : ""}
       ${(() => {
         if (!window.OLConcept || !s) return "";
-        const card = OLConcept.cardOfAny(g.id, s.n);
-        if (!card) return "";
-        return `<a class="cc-cta" href="#/concept/${g.id}/${encodeURIComponent(s.n)}">
-          <span class="cc-cta-ico">📄</span>
-          <span class="cc-cta-b"><b>개념장 한 장 보기</b><small>${esc(g.n)} ${esc(s.n)} · 표·예시·TIP·연습을 한 장에</small></span>
-          <span class="cc-cta-go">›</span></a>`;
+        return OLConcept.rangesHTML(g.id, s.n, g.n);
       })()}
       ${s && /^수학/.test(s.n) ? `<a class="v11-card" href="#/v/math" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;background:#17284f;color:#fff;border-color:#17284f">
         <span style="font-size:22px">📐</span>
