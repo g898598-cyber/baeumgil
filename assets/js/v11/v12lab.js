@@ -15,9 +15,9 @@
   var KEY_PICKS = "samdung.v12.picks.v1";
   var KEY_WRONG = "samdung.v12.wrong.v1";
   var KEY_RETRY = "samdung.v12.retry.v1";
-  var VER = "20261207-2";
+  var VER = "20261207-3";
   var A4W = 793.7, A4H = 1122.5;   /* A4 210×297mm 를 96dpi 픽셀로 */
-  var SHEET_CSS = "assets/css/v12lab.css?v=20261207-2";
+  var SHEET_CSS = "assets/css/v12lab.css?v=20261207-3";
 
   var SUBJ = {}, SUBORD = [], GRADE = {}, UNIT = {};
   (IDX.subjects || []).forEach(function (s) { SUBJ[s.id] = s; SUBORD.push(s.id); });
@@ -302,7 +302,7 @@
           p.vocab.map(function (v) { return "<dt>" + txt(v[0]) + "</dt><dd>" + txt(v[1]) + "</dd>"; }).join("") +
           "</dl></div>";
       }
-      out += sheetOpen("p", 10.6, 13.5) +
+      out += sheetOpen("p", 10.6, 16) +
         sheetHead({
           kick: whereText(), title: p.t || u.t, badge: p.kind || "지문",
           sub: (pi ? "이어서 · " : "") + u.t,
@@ -328,17 +328,22 @@
     var per = w.word ? 150 : 600;
     return Math.max(1, Math.min(3, Math.ceil(w.n / per)));
   }
-  /* 나눈 쪽마다 담을 문단(영어는 문장) 목록을 돌려줍니다. */
+  /* 나눈 쪽마다 담을 문단(영어는 문장) 목록을 돌려줍니다.
+     마지막 쪽은 해석·어휘가 함께 실리므로 앞쪽에 조금 더 담습니다. */
   function splitPassage(p) {
     var k = passPageCount(p);
     var units = (p.en && p.en.length) ? p.en : (p.paras || []);
     if (k === 1 || units.length <= k) return units.map(function (_, i) { return [i]; });
     var wts = units.map(function (x) { return String(x).length; });
     var total = wts.reduce(function (a, b) { return a + b; }, 0);
-    var pages = [], cur = [], acc = 0, aim = total / k;
+    var w = k === 2 ? [1.18, 0.82] : [1.1, 1.0, 0.9];
+    var pages = [], cur = [], acc = 0, pi = 0, aim = total * w[0];
     units.forEach(function (_, i) {
       cur.push(i); acc += wts[i];
-      if (pages.length < k - 1 && acc >= aim) { pages.push(cur); cur = []; acc = 0; }
+      if (pi < k - 1 && acc >= aim) {
+        pages.push(cur); cur = []; acc = 0; pi++;
+        aim = total * w[pi];
+      }
     });
     if (cur.length) pages.push(cur);
     return pages;
