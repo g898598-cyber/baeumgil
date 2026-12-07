@@ -4,7 +4,7 @@
    이미지: assets/concept/*.webp — 학년·과목마다 여러 장을 두고 학기·단원 묶음으로 고릅니다. */
 window.CONCEPT_BUNDLES = {
   meta: {
-    version: "2026-12-07.1",
+    version: "2026-12-07.2",
     note: "단원 묶음 개념장. 학년+과목 카드가 2장 이상이면 과목 화면과 개념장 화면에 단원 묶음 버튼이 나옵니다.",
     canvas: { w: 1024, h: 1536 }
   },
@@ -55,6 +55,66 @@ window.CONCEPT_BUNDLES = {
       semester: "1학기", range: "학교·사람들", order: 1, unit_count: 2,
       img: "assets/concept/e1_int.webp", img2x: "assets/concept/e1_int@2x.webp",
       units: ["학교", "사람들"]
+    },
+
+    /* ---------------- 초2 국어 ---------------- */
+    {
+      id: "e2-kor-s1a", grade: "e2", grade_label: "초2", subject: "국어",
+      semester: "1학기", range: "1~4단원", order: 1, unit_count: 4,
+      img: "assets/concept/e2_kor.webp", img2x: "assets/concept/e2_kor@2x.webp",
+      units: ["만나서 반가워요", "말의 재미가 솔솔", "겪은 일을 나타내요", "분위기를 살려 읽어요"]
+    },
+    {
+      id: "e2-kor-s1b", grade: "e2", grade_label: "초2", subject: "국어",
+      semester: "1학기", range: "5~8단원", order: 2, unit_count: 4,
+      img: "assets/concept/e2_kor_2.webp", img2x: "assets/concept/e2_kor_2@2x.webp",
+      units: ["마음을 짐작해요", "자신의 생각을 표현해요", "마음을 담아서 말해요", "다양한 작품을 감상해요"]
+    },
+    {
+      id: "e2-kor-s2a", grade: "e2", grade_label: "초2", subject: "국어",
+      semester: "2학기", range: "1~4단원", order: 3, unit_count: 4,
+      img: "assets/concept/e2_kor_3.webp", img2x: "assets/concept/e2_kor_3@2x.webp",
+      units: ["장면을 상상하며", "서로 존중해요", "내용을 살펴요", "마음을 전해요"]
+    },
+    {
+      id: "e2-kor-s2b", grade: "e2", grade_label: "초2", subject: "국어",
+      semester: "2학기", range: "5~8단원", order: 4, unit_count: 4,
+      img: "assets/concept/e2_kor_4.webp", img2x: "assets/concept/e2_kor_4@2x.webp",
+      units: ["바른 말로 이야기 나누어요", "매체를 경험해요", "내 생각은 이래요", "나도 작가"]
+    },
+
+    /* ---------------- 초2 수학 ---------------- */
+    {
+      id: "e2-math-s1a", grade: "e2", grade_label: "초2", subject: "수학",
+      semester: "1학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e2_math.webp", img2x: "assets/concept/e2_math@2x.webp",
+      units: ["세 자리 수", "여러 가지 도형", "덧셈과 뺄셈"]
+    },
+    {
+      id: "e2-math-s1b", grade: "e2", grade_label: "초2", subject: "수학",
+      semester: "1학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e2_math_2.webp", img2x: "assets/concept/e2_math_2@2x.webp",
+      units: ["길이 재기", "분류하기", "곱셈"]
+    },
+    {
+      id: "e2-math-s2a", grade: "e2", grade_label: "초2", subject: "수학",
+      semester: "2학기", range: "1~3단원", order: 3, unit_count: 3,
+      img: "assets/concept/e2_math_3.webp", img2x: "assets/concept/e2_math_3@2x.webp",
+      units: ["네 자리 수", "곱셈구구", "길이 재기"]
+    },
+    {
+      id: "e2-math-s2b", grade: "e2", grade_label: "초2", subject: "수학",
+      semester: "2학기", range: "4~6단원", order: 4, unit_count: 3,
+      img: "assets/concept/e2_math_4.webp", img2x: "assets/concept/e2_math_4@2x.webp",
+      units: ["시각과 시간", "표와 그래프", "규칙 찾기"]
+    },
+
+    /* ---------------- 초2 통합교과 ---------------- */
+    {
+      id: "e2-int-s1", grade: "e2", grade_label: "초2", subject: "통합교과",
+      semester: "1학기", range: "4개 주제", order: 1, unit_count: 4,
+      img: "assets/concept/e2_int.webp", img2x: "assets/concept/e2_int@2x.webp",
+      units: ["나", "자연", "마을", "세계"]
     }
   ]
 };
