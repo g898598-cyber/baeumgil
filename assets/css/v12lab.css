@@ -253,9 +253,12 @@
 /* 지문 */
 .v12-body.pass { display: flex; flex-direction: column; }
 .v12-body.pass .v12-pvocab { margin-top: auto; }
-.v12-pbody p { margin: 0 0 3mm; font-size: 1.06em; line-height: 1.95; color: #17203A; }
+.v12-pbody p { margin: 0 0 3mm; font-size: 1.06em; line-height: 1.95; color: #17203A; white-space: pre-line; }
 .v12-pbody p:last-child { margin-bottom: 0; }
 .v12-pbody .v12-eng p { font-weight: 500; }
+/* 지문이 2장일 때: 쪽 표시와 전체 해석 머리말 */
+.v12-pbody .v12-ko b { display: block; margin-bottom: .8mm; font-size: .92em; font-weight: 900; color: #17284F; }
+.v12-sheet[data-kind='p'] .v12-sh-r small { white-space: nowrap; }
 .v12-pbody .v12-ko {
   margin-top: 2mm; padding: 1.6mm 0 1.6mm 2.6mm; border-left: 1.4pt solid #C3CBD8;
   font-size: .92em; line-height: 1.8; color: #3A445A;

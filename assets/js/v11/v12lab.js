@@ -15,9 +15,9 @@
   var KEY_PICKS = "samdung.v12.picks.v1";
   var KEY_WRONG = "samdung.v12.wrong.v1";
   var KEY_RETRY = "samdung.v12.retry.v1";
-  var VER = "20261206-1";
+  var VER = "20261207-1";
   var A4W = 793.7, A4H = 1122.5;   /* A4 210×297mm 를 96dpi 픽셀로 */
-  var SHEET_CSS = "assets/css/v12lab.css?v=20261206-6";
+  var SHEET_CSS = "assets/css/v12lab.css?v=20261207-1";
 
   var SUBJ = {}, SUBORD = [], GRADE = {}, UNIT = {};
   (IDX.subjects || []).forEach(function (s) { SUBJ[s.id] = s; SUBORD.push(s.id); });
@@ -124,7 +124,7 @@
       "<div class='v12-hero'>" +
         "<div class='v12-hero-tx'>" +
           "<div class='kick'>전과목 단원 학습</div>" +
-          "<h1>311단원 · 18,660문항</h1>" +
+          "<h1>" + (IDX.unitCount || 0) + "단원 · " + (IDX.itemCount || 0).toLocaleString() + "문항</h1>" +
           "<div class='subs'>" + (IDX.subjects || []).map(function (s) { return esc(s.n); }).join(" · ") + "</div>" +
         "</div>" +
         "<img src='assets/images/v11/trio_cheer.png' alt=''>" +
@@ -293,16 +293,71 @@
     var d = CUR.d || {}, u = CUR.u;
     var p = (d.passages || {})[u.passage];
     if (!p) return "<div class='v12-empty'>이 단원의 지문이 없습니다.</div>";
-    var vocab = (p.vocab || []).length
-      ? "<div class='v12-pvocab'><b>핵심 어휘</b><dl>" +
-        p.vocab.map(function (v) { return "<dt>" + txt(v[0]) + "</dt><dd>" + txt(v[1]) + "</dd>"; }).join("") +
-        "</dl></div>" : "";
-    return sheetOpen("p", 10.6, 13.5) +
-      sheetHead({
-        kick: whereText(), title: p.t || u.t, badge: p.kind || "지문",
-        sub: u.t, right: "지문 1장"
-      }) +
-      "<div class='v12-body pass'><div class='v12-pbody'>" + passageBody(p) + "</div>" + vocab + "</div></div>";
+    var pages = splitPassage(p);
+    var out = "";
+    pages.forEach(function (pg, pi) {
+      var vocab = "";
+      if (pi === pages.length - 1 && (p.vocab || []).length) {
+        vocab = "<div class='v12-pvocab'><b>핵심 어휘</b><dl>" +
+          p.vocab.map(function (v) { return "<dt>" + txt(v[0]) + "</dt><dd>" + txt(v[1]) + "</dd>"; }).join("") +
+          "</dl></div>";
+      }
+      out += sheetOpen("p", 10.6, 13.5) +
+        sheetHead({
+          kick: whereText(), title: p.t || u.t, badge: p.kind || "지문",
+          sub: (pi ? "이어서 · " : "") + u.t,
+          right: pages.length > 1 ? "지문 " + (pi + 1) + "/" + pages.length + " · " + (pi + 1) + "쪽" : "지문 1장"
+        }) +
+        "<div class='v12-body pass'><div class='v12-pbody'>" + pageBody(p, pg, pi) + "</div>" + vocab + "</div></div>";
+    });
+    return out;
+  }
+  /* 지문이 A4 한 장을 넘으면 단어·글자 수를 보고 1쪽·2쪽으로 나눕니다. */
+  function passWeight(p) {
+    if (p.en && p.en.length) {
+      var w = 0;
+      p.en.forEach(function (l) { w += String(l).split(/\s+/).filter(Boolean).length; });
+      return { n: w, word: true };
+    }
+    var n = 0;
+    (p.paras || []).forEach(function (x) { n += String(x).length; });
+    return { n: n, word: false };
+  }
+  function passPageCount(p) {
+    var w = passWeight(p);
+    var per = w.word ? 150 : 600;
+    return Math.max(1, Math.min(3, Math.ceil(w.n / per)));
+  }
+  /* 나눈 쪽마다 담을 문단(영어는 문장) 목록을 돌려줍니다. */
+  function splitPassage(p) {
+    var k = passPageCount(p);
+    var units = (p.en && p.en.length) ? p.en : (p.paras || []);
+    if (k === 1 || units.length <= k) return units.map(function (_, i) { return [i]; });
+    var wts = units.map(function (x) { return String(x).length; });
+    var total = wts.reduce(function (a, b) { return a + b; }, 0);
+    var pages = [], cur = [], acc = 0, aim = total / k;
+    units.forEach(function (_, i) {
+      cur.push(i); acc += wts[i];
+      if (pages.length < k - 1 && acc >= aim) { pages.push(cur); cur = []; acc = 0; }
+    });
+    if (cur.length) pages.push(cur);
+    return pages;
+  }
+  function pageBody(p, idxs, pi) {
+    var last = (CUR && CUR.passPages ? CUR.passPages - 1 : 0) === pi;
+    if (p.en && p.en.length) {
+      var en = idxs.map(function (i) { return "<p>" + txt(p.en[i]) + "</p>"; }).join("");
+      var ko = "";
+      if (p.ko && last) ko = "<div class='v12-ko'><b>전체 해석</b>" + txt(p.ko) + "</div>";
+      return "<div class='v12-eng'>" + en + "</div>" + ko;
+    }
+    if (p.auto) {
+      return idxs.map(function (i) {
+        var t = txt(p.paras[i]).replace(/\s+(예를 들어|이때|이처럼)\s+/g, "<br>$1 ");
+        return "<p class='auto'>" + t + "</p>";
+      }).join("");
+    }
+    return idxs.map(function (i) { return "<p>" + txt(p.paras[i]) + "</p>"; }).join("");
   }
 
   /* ---------- ③④⑤ 문제 시트 ---------- */
@@ -497,8 +552,8 @@
         "<button type='button' data-v12='reset'>다시 풀기</button>" +
         "<button type='button' id='v12ZoomBtn' class='zoom' data-v12='zoom'>🔍 확대</button></div>";
     }
-    return "<div class='v12-stat'><b>A4 한 장</b><span>·</span><span>좌우 2단 · " +
-      (CUR.tab === "concept" ? "개념 정리" : "지문") + "</span>" +
+    return "<div class='v12-stat'><b>A4 " + (CUR.passPages > 1 ? CUR.passPages + "장" : "한 장") + "</b><span>·</span><span>좌우 2단 · " +
+      (CUR.tab === "concept" ? "개념 정리" : "지문" + (CUR.passPages > 1 ? " " + CUR.passPages + "쪽" : "")) + "</span>" +
       "<button type='button' id='v12ZoomBtn' class='zoom' data-v12='zoom'>🔍 확대</button></div>";
   }
   function actionsHTML(sub, g, sem, no) {
@@ -534,7 +589,8 @@
     var tab = "concept";
     tabList(u).forEach(function (x) { if (x.k === wantTab) tab = wantTab; });
 
-    CUR = { sub: sub, g: g, sem: sem, no: no, uid: uid, u: u, d: d, tab: tab, kind: tab, key: "", items: null, zoom: "fit", ans: false, ctx: "unit" };
+    CUR = { sub: sub, g: g, sem: sem, no: no, uid: uid, u: u, d: d, tab: tab, kind: tab, key: "", items: null, zoom: "fit", ans: false, ctx: "unit", passPages: 1 };
+    if (tab === "pass" && u.passage && (d.passages || {})[u.passage]) CUR.passPages = passPageCount(d.passages[u.passage]);
     var st = (tab === "concept" || tab === "pass") ? null : (d.sets || {})[uid + ":" + tab];
     if (st && st.items) { CUR.items = st.items; CUR.key = uid + ":" + tab; }
 

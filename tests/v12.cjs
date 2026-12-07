@@ -56,11 +56,35 @@ for (const key of Object.keys(IDX.files)) {
   Object.keys(d.units).forEach((uid) => { badges[d.units[uid].sub] = (badges[d.units[uid].sub] || 0) + 1; });
 }
 assert.equal(units, IDX.unitCount, "단원 수가 목록과 다릅니다: " + units);
-assert.equal(units, 311, "단원은 311개여야 합니다");
+assert.ok(units >= 440, "단원은 440개 이상이어야 합니다: " + units);
 assert.equal(items, IDX.itemCount, "문항 수가 목록과 다릅니다: " + items);
-assert.equal(items, 18660, "문항은 18,660개여야 합니다");
+assert.equal(items, units * 60, "문항은 단원×60이어야 합니다");
 assert.equal(Object.keys(IDX.files).length, 45, "목록의 파일 수가 45개가 아닙니다");
 assert.equal(passages, units - badges.math, "지문 수가 수학 외 단원 수와 다릅니다");
+
+/* 학년별 지문 분량 — 고등은 문학·비문학 900자/160단어 이상 */
+const MIN = { elem: [250, 55], e5: [320, 70], e6: [320, 70], m1: [500, 120], m2: [500, 120], m3: [500, 120], h1: [900, 160], h2: [900, 160], h3: [900, 160] };
+const POEM = new Set(["시", "동시", "현대시", "시조", "고전시가"]);
+for (const key of Object.keys(IDX.files)) {
+  const d = ctx.window.OLBAEK_V12[key];
+  for (const uid of Object.keys(d.units)) {
+    const u = d.units[uid];
+    if (u.sub === "math") continue;
+    const p = d.passages[u.passage];
+    const lim = MIN[u.g];
+    if (u.sub === "eng") {
+      const w = p.en.join(" ").split(/\s+/).filter(Boolean).length;
+      assert.ok(w >= lim[1], uid + ": 영어 지문 " + w + "단어 (최소 " + lim[1] + ")");
+      assert.ok(String(p.ko || "").length >= lim[1] * 2, uid + ": 영어 해석이 짧습니다");
+      assert.ok(p.vocab.length >= 4, uid + ": 영어 어휘는 4개 이상");
+    } else {
+      const chars = p.paras.join("").length;
+      const need = Math.round(lim[0] * (POEM.has(p.kind) ? 0.55 : 1));
+      assert.ok(chars >= need, uid + ": 지문 " + chars + "자 (최소 " + need + ")");
+      assert.ok(p.paras.length >= (POEM.has(p.kind) ? 2 : (u.g.startsWith("h") ? 4 : 3)), uid + ": 지문 문단 부족");
+    }
+  }
+}
 
 /* 앱 연결 확인 */
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
