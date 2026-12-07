@@ -361,7 +361,6 @@
 
 /* 넓은 화면: 1·2학기를 좌우 반으로 */
 @media (min-width: 700px) {
-  .v12-halves { grid-template-columns: 1fr 1fr; }
   .v12-subgrid { grid-template-columns: repeat(3, 1fr); }
   .v12-gradegrid { grid-template-columns: repeat(5, 1fr); }
 }
