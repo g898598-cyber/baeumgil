@@ -15,9 +15,9 @@
   var KEY_PICKS = "samdung.v12.picks.v1";
   var KEY_WRONG = "samdung.v12.wrong.v1";
   var KEY_RETRY = "samdung.v12.retry.v1";
-  var VER = "20261207-6";
+  var VER = "20261207-7";
   var A4W = 793.7, A4H = 1122.5;   /* A4 210×297mm 를 96dpi 픽셀로 */
-  var SHEET_CSS = "assets/css/v12lab.css?v=20261207-6";
+  var SHEET_CSS = "assets/css/v12lab.css?v=20261207-7";
 
   var SUBJ = {}, SUBORD = [], GRADE = {}, UNIT = {};
   (IDX.subjects || []).forEach(function (s) { SUBJ[s.id] = s; SUBORD.push(s.id); });
@@ -308,7 +308,7 @@
           sub: (pi ? "이어서 · " : "") + u.t,
           right: pages.length > 1 ? "지문 " + (pi + 1) + "/" + pages.length + " · " + (pi + 1) + "쪽" : "지문 1장"
         }) +
-        "<div class='v12-body pass'><div class='v12-pbody'>" + pageBody(p, pg, pi) + "</div>" + vocab + "</div></div>";
+        "<div class='v12-body pass'><div class='v12-pbody" + (isVerse(p) ? " verse" : "") + "'>" + pageBody(p, pg, pi) + "</div>" + vocab + "</div></div>";
     });
     return out;
   }
@@ -323,7 +323,15 @@
     (p.paras || []).forEach(function (x) { n += String(x).length; });
     return { n: n, word: false };
   }
+  var VERSE = { "시": 1, "동시": 1, "현대시": 1, "시조": 1, "고전시가": 1 };
+  function isVerse(p) { return !!(p && VERSE[p.kind]); }
+  function verseLines(p) {
+    var n = 0;
+    (p.paras || []).forEach(function (x) { n += String(x).split("\n").length + 1; });
+    return n;
+  }
   function passPageCount(p) {
+    if (isVerse(p)) return Math.max(1, Math.min(3, Math.ceil(verseLines(p) / 34)));
     var w = passWeight(p);
     var per = w.word ? 150 : 1100;
     return Math.max(1, Math.min(3, Math.ceil(w.n / per)));

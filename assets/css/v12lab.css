@@ -255,6 +255,8 @@
 .v12-body.pass .v12-pvocab { margin-top: auto; }
 .v12-pbody p { margin: 0 0 3mm; font-size: 1.06em; line-height: 1.95; color: #17203A; white-space: pre-line; }
 .v12-pbody p:last-child { margin-bottom: 0; }
+/* 시·시조: 줄과 연 사이를 조금 좁혀 한 장에 더 담습니다 */
+.v12-pbody.verse p { line-height: 1.7; margin-bottom: 1.8mm; }
 .v12-pbody .v12-eng p { font-weight: 500; }
 /* 지문이 2장일 때: 쪽 표시와 전체 해석 머리말 */
 .v12-pbody .v12-ko b { display: block; margin-bottom: .8mm; font-size: .92em; font-weight: 900; color: #17284F; }
