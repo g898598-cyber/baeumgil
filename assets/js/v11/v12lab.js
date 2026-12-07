@@ -15,9 +15,9 @@
   var KEY_PICKS = "samdung.v12.picks.v1";
   var KEY_WRONG = "samdung.v12.wrong.v1";
   var KEY_RETRY = "samdung.v12.retry.v1";
-  var VER = "20261207-4";
+  var VER = "20261207-5";
   var A4W = 793.7, A4H = 1122.5;   /* A4 210×297mm 를 96dpi 픽셀로 */
-  var SHEET_CSS = "assets/css/v12lab.css?v=20261207-4";
+  var SHEET_CSS = "assets/css/v12lab.css?v=20261207-5";
 
   var SUBJ = {}, SUBORD = [], GRADE = {}, UNIT = {};
   (IDX.subjects || []).forEach(function (s) { SUBJ[s.id] = s; SUBORD.push(s.id); });
@@ -325,7 +325,7 @@
   }
   function passPageCount(p) {
     var w = passWeight(p);
-    var per = w.word ? 150 : 600;
+    var per = w.word ? 150 : 1100;
     return Math.max(1, Math.min(3, Math.ceil(w.n / per)));
   }
   /* 나눈 쪽마다 담을 문단(영어는 문장) 목록을 돌려줍니다.
