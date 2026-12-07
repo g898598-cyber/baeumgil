@@ -4,7 +4,7 @@
    이미지: assets/concept/*.webp — 학년·과목마다 여러 장을 두고 학기·단원 묶음으로 고릅니다. */
 window.CONCEPT_BUNDLES = {
   meta: {
-    version: "2026-12-07.4",
+    version: "2026-12-07.5",
     note: "단원 묶음 개념장. 학년+과목 카드가 2장 이상이면 과목 화면과 개념장 화면에 단원 묶음 버튼이 나옵니다.",
     canvas: { w: 1024, h: 1536 }
   },
@@ -296,13 +296,180 @@ window.CONCEPT_BUNDLES = {
       id: "e4-eng-s1", grade: "e4", grade_label: "초4", subject: "영어",
       semester: "1학기", range: "핵심 표현", order: 1, unit_count: 4,
       img: "assets/concept/e4_eng.webp", img2x: "assets/concept/e4_eng@2x.webp",
-      units: ["좋아하는 것·잘하는 것", "위치 묻기", "가격 묻기", "제안하기"]
+      units: ["좋아하는 것·잘하는 것", "위치 묻기", "가격 묻기", "제안하고 답하기"]
     },
     {
       id: "e4-eng-s2", grade: "e4", grade_label: "초4", subject: "영어",
       semester: "2학기", range: "핵심 표현", order: 2, unit_count: 4,
       img: "assets/concept/e4_eng_2.webp", img2x: "assets/concept/e4_eng_2@2x.webp",
       units: ["하루 일과", "부탁과 허락", "길 묻기", "장래 희망"]
+    }    ,{
+      id: "e5-kor-s1a", grade: "e5", grade_label: "초5", subject: "국어",
+      semester: "1학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e5_kor_1a.webp", img2x: "assets/concept/e5_kor_1a@2x.webp",
+      units: ["대화를 나누어요", "체험한 일을 글로 써요", "발표하고 질문해요"]
+    }
+    ,{
+      id: "e5-kor-s1b", grade: "e5", grade_label: "초5", subject: "국어",
+      semester: "1학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e5_kor_1b.webp", img2x: "assets/concept/e5_kor_1b@2x.webp",
+      units: ["대상을 설명해요", "의논하며 토의해요", "작품을 즐겨요"]
+    }
+    ,{
+      id: "e5-kor-s2a", grade: "e5", grade_label: "초5", subject: "국어",
+      semester: "2학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e5_kor_2a.webp", img2x: "assets/concept/e5_kor_2a@2x.webp",
+      units: ["작품에 대한 의견을 나누어요", "올바른 문장으로 글을 써요", "표준어와 방언을 알아봐요"]
+    }
+    ,{
+      id: "e5-kor-s2b", grade: "e5", grade_label: "초5", subject: "국어",
+      semester: "2학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e5_kor_2b.webp", img2x: "assets/concept/e5_kor_2b@2x.webp",
+      units: ["의견을 조정해요", "추론하며 읽어요", "작품을 감상해요"]
+    }
+    ,{
+      id: "e5-math-s1a", grade: "e5", grade_label: "초5", subject: "수학",
+      semester: "1학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e5_math_1a.webp", img2x: "assets/concept/e5_math_1a@2x.webp",
+      units: ["자연수의 혼합 계산", "약수와 배수", "규칙과 대응"]
+    }
+    ,{
+      id: "e5-math-s1b", grade: "e5", grade_label: "초5", subject: "수학",
+      semester: "1학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e5_math_1b.webp", img2x: "assets/concept/e5_math_1b@2x.webp",
+      units: ["약분과 통분", "분수의 덧셈과 뺄셈", "다각형의 둘레와 넓이"]
+    }
+    ,{
+      id: "e5-math-s2a", grade: "e5", grade_label: "초5", subject: "수학",
+      semester: "2학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e5_math_2a.webp", img2x: "assets/concept/e5_math_2a@2x.webp",
+      units: ["수의 범위와 어림하기", "분수의 곱셈", "합동과 대칭"]
+    }
+    ,{
+      id: "e5-math-s2b", grade: "e5", grade_label: "초5", subject: "수학",
+      semester: "2학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e5_math_2b.webp", img2x: "assets/concept/e5_math_2b@2x.webp",
+      units: ["소수의 곱셈", "직육면체", "평균과 가능성"]
+    }
+    ,{
+      id: "e5-soc-s1", grade: "e5", grade_label: "초5", subject: "사회",
+      semester: "1학기", range: "1~2단원", order: 1, unit_count: 2,
+      img: "assets/concept/e5_soc_1.webp", img2x: "assets/concept/e5_soc_1@2x.webp",
+      units: ["국토와 우리 생활", "인권 존중과 정의로운 사회"]
+    }
+    ,{
+      id: "e5-soc-s2", grade: "e5", grade_label: "초5", subject: "사회",
+      semester: "2학기", range: "1~3단원", order: 2, unit_count: 3,
+      img: "assets/concept/e5_soc_2.webp", img2x: "assets/concept/e5_soc_2@2x.webp",
+      units: ["유적과 유물로 살펴본 옛 사람들의 생활", "달라지는 시대, 변화하는 생활 모습", "식민 통치와 저항, 전쟁이 바꾼 사회와 생활"]
+    }
+    ,{
+      id: "e5-sci-s1", grade: "e5", grade_label: "초5", subject: "과학",
+      semester: "1학기", range: "1~4단원", order: 1, unit_count: 4,
+      img: "assets/concept/e5_sci_1.webp", img2x: "assets/concept/e5_sci_1@2x.webp",
+      units: ["지층과 화석", "빛의 성질", "용해와 용액", "우리 몸의 구조와 기능"]
+    }
+    ,{
+      id: "e5-sci-s2", grade: "e5", grade_label: "초5", subject: "과학",
+      semester: "2학기", range: "1~4단원", order: 2, unit_count: 4,
+      img: "assets/concept/e5_sci_2.webp", img2x: "assets/concept/e5_sci_2@2x.webp",
+      units: ["혼합물의 분리", "날씨와 우리 생활", "열과 우리 생활", "자원과 에너지"]
+    }
+    ,{
+      id: "e5-eng-s1", grade: "e5", grade_label: "초5", subject: "영어",
+      semester: "1학기", range: "핵심 표현", order: 1, unit_count: 6,
+      img: "assets/concept/e5_eng_1.webp", img2x: "assets/concept/e5_eng_1@2x.webp",
+      units: ["출신과 소개", "허락과 부탁", "장소와 위치", "소유 묻기", "시각과 하루 일과", "여름 계획"]
+    }
+    ,{
+      id: "e5-eng-s2", grade: "e5", grade_label: "초5", subject: "영어",
+      semester: "2학기", range: "핵심 표현", order: 2, unit_count: 6,
+      img: "assets/concept/e5_eng_2.webp", img2x: "assets/concept/e5_eng_2@2x.webp",
+      units: ["경험 말하기", "좋아하는 과목", "가격 묻기", "길 묻기", "아픈 곳 말하기", "하고 싶은 일"]
+    }
+    ,{
+      id: "e6-kor-s1a", grade: "e6", grade_label: "초6", subject: "국어",
+      semester: "1학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e6_kor_1a.webp", img2x: "assets/concept/e6_kor_1a@2x.webp",
+      units: ["자신의 삶과 관련지어 읽어요", "바르게 고쳐 써요", "절차를 지키며 토론해요"]
+    }
+    ,{
+      id: "e6-kor-s1b", grade: "e6", grade_label: "초6", subject: "국어",
+      semester: "1학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e6_kor_1b.webp", img2x: "assets/concept/e6_kor_1b@2x.webp",
+      units: ["상황에 맞게 표현해요", "자신의 글쓰기 과정을 살펴봐요", "비판적으로 읽어요"]
+    }
+    ,{
+      id: "e6-kor-s2a", grade: "e6", grade_label: "초6", subject: "국어",
+      semester: "2학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e6_kor_2a.webp", img2x: "assets/concept/e6_kor_2a@2x.webp",
+      units: ["깊이 있게 감상해요", "궁금한 점을 해결해요", "보거나 듣고 판단해요"]
+    }
+    ,{
+      id: "e6-kor-s2b", grade: "e6", grade_label: "초6", subject: "국어",
+      semester: "2학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e6_kor_2b.webp", img2x: "assets/concept/e6_kor_2b@2x.webp",
+      units: ["소중한 우리말", "언어와 소통", "시와 이야기로 표현해요"]
+    }
+    ,{
+      id: "e6-math-s1a", grade: "e6", grade_label: "초6", subject: "수학",
+      semester: "1학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e6_math_1a.webp", img2x: "assets/concept/e6_math_1a@2x.webp",
+      units: ["분수의 나눗셈", "각기둥과 각뿔", "소수의 나눗셈"]
+    }
+    ,{
+      id: "e6-math-s1b", grade: "e6", grade_label: "초6", subject: "수학",
+      semester: "1학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e6_math_1b.webp", img2x: "assets/concept/e6_math_1b@2x.webp",
+      units: ["비와 비율", "여러 가지 그래프", "직육면체의 겉넓이와 부피"]
+    }
+    ,{
+      id: "e6-math-s2a", grade: "e6", grade_label: "초6", subject: "수학",
+      semester: "2학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e6_math_2a.webp", img2x: "assets/concept/e6_math_2a@2x.webp",
+      units: ["분수의 나눗셈", "공간과 입체", "소수의 나눗셈"]
+    }
+    ,{
+      id: "e6-math-s2b", grade: "e6", grade_label: "초6", subject: "수학",
+      semester: "2학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e6_math_2b.webp", img2x: "assets/concept/e6_math_2b@2x.webp",
+      units: ["비례식과 비례배분", "원의 둘레와 넓이", "원기둥, 원뿔, 구"]
+    }
+    ,{
+      id: "e6-soc-s1", grade: "e6", grade_label: "초6", subject: "사회",
+      semester: "1학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e6_soc_1.webp", img2x: "assets/concept/e6_soc_1@2x.webp",
+      units: ["평화 통일을 위한 노력, 민주화와 산업화", "민주주의와 시민 참여", "지구, 대륙, 그리고 국가들"]
+    }
+    ,{
+      id: "e6-soc-s2", grade: "e6", grade_label: "초6", subject: "사회",
+      semester: "2학기", range: "1~3단원", order: 2, unit_count: 3,
+      img: "assets/concept/e6_soc_2.webp", img2x: "assets/concept/e6_soc_2@2x.webp",
+      units: ["세계의 자연환경", "시장경제와 국가 간 거래", "지구촌 사람들"]
+    }
+    ,{
+      id: "e6-sci-s1", grade: "e6", grade_label: "초6", subject: "과학",
+      semester: "1학기", range: "1~4단원", order: 1, unit_count: 4,
+      img: "assets/concept/e6_sci_1.webp", img2x: "assets/concept/e6_sci_1@2x.webp",
+      units: ["산과 염기", "물체의 운동", "식물의 구조와 기능", "지구의 운동"]
+    }
+    ,{
+      id: "e6-sci-s2", grade: "e6", grade_label: "초6", subject: "과학",
+      semester: "2학기", range: "1~4단원", order: 2, unit_count: 4,
+      img: "assets/concept/e6_sci_2.webp", img2x: "assets/concept/e6_sci_2@2x.webp",
+      units: ["계절의 변화", "물질의 연소", "전기의 이용", "과학과 나의 진로"]
+    }
+    ,{
+      id: "e6-eng-s1", grade: "e6", grade_label: "초6", subject: "영어",
+      semester: "1학기", range: "핵심 표현", order: 1, unit_count: 6,
+      img: "assets/concept/e6_eng_1.webp", img2x: "assets/concept/e6_eng_1@2x.webp",
+      units: ["학년과 철자", "장래 희망", "날짜와 행사", "외모 묘사", "빈도 묻기", "여행 계획"]
+    }
+    ,{
+      id: "e6-eng-s2", grade: "e6", grade_label: "초6", subject: "영어",
+      semester: "2학기", range: "핵심 표현", order: 2, unit_count: 6,
+      img: "assets/concept/e6_eng_2.webp", img2x: "assets/concept/e6_eng_2@2x.webp",
+      units: ["비교하기", "감정과 이유", "경험 묻기", "의견 말하기", "제안과 의무", "초대와 축하"]
     }
   ]
 };
