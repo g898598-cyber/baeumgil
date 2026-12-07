@@ -4,7 +4,7 @@
    이미지: assets/concept/*.webp — 학년·과목마다 여러 장을 두고 학기·단원 묶음으로 고릅니다. */
 window.CONCEPT_BUNDLES = {
   meta: {
-    version: "2026-12-07.3",
+    version: "2026-12-07.4",
     note: "단원 묶음 개념장. 학년+과목 카드가 2장 이상이면 과목 화면과 개념장 화면에 단원 묶음 버튼이 나옵니다.",
     canvas: { w: 1024, h: 1536 }
   },
@@ -209,6 +209,100 @@ window.CONCEPT_BUNDLES = {
       semester: "2학기", range: "핵심 표현", order: 2, unit_count: 4,
       img: "assets/concept/e3_eng_2.webp", img2x: "assets/concept/e3_eng_2@2x.webp",
       units: ["색깔과 모양", "가족과 사람", "기분과 상태", "시간과 날씨"]
+    },
+
+    /* ---------------- 초4 국어 ---------------- */
+    {
+      id: "e4-kor-s1a", grade: "e4", grade_label: "초4", subject: "국어",
+      semester: "1학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e4_kor.webp", img2x: "assets/concept/e4_kor@2x.webp",
+      units: ["깊이 있게 읽어요", "서로 다른 의견", "자세하게 살펴요"]
+    },
+    {
+      id: "e4-kor-s1b", grade: "e4", grade_label: "초4", subject: "국어",
+      semester: "1학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e4_kor_2.webp", img2x: "assets/concept/e4_kor_2@2x.webp",
+      units: ["뜻을 파악하며 읽어요", "말과 글로 전하는 생각", "경험을 표현해요"]
+    },
+    {
+      id: "e4-kor-s2a", grade: "e4", grade_label: "초4", subject: "국어",
+      semester: "2학기", range: "1~3단원", order: 3, unit_count: 3,
+      img: "assets/concept/e4_kor_3.webp", img2x: "assets/concept/e4_kor_3@2x.webp",
+      units: ["비교하며 읽어요", "우리말 우리글", "의견을 모아서"]
+    },
+    {
+      id: "e4-kor-s2b", grade: "e4", grade_label: "초4", subject: "국어",
+      semester: "2학기", range: "4~6단원", order: 4, unit_count: 3,
+      img: "assets/concept/e4_kor_4.webp", img2x: "assets/concept/e4_kor_4@2x.webp",
+      units: ["책 속의 길을 따라", "오가는 마음", "상상의 날개"]
+    },
+
+    /* ---------------- 초4 수학 ---------------- */
+    {
+      id: "e4-math-s1a", grade: "e4", grade_label: "초4", subject: "수학",
+      semester: "1학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e4_math.webp", img2x: "assets/concept/e4_math@2x.webp",
+      units: ["큰 수", "각도", "곱셈과 나눗셈"]
+    },
+    {
+      id: "e4-math-s1b", grade: "e4", grade_label: "초4", subject: "수학",
+      semester: "1학기", range: "4~6단원", order: 2, unit_count: 3,
+      img: "assets/concept/e4_math_2.webp", img2x: "assets/concept/e4_math_2@2x.webp",
+      units: ["평면도형의 이동", "막대그래프", "규칙과 대응"]
+    },
+    {
+      id: "e4-math-s2a", grade: "e4", grade_label: "초4", subject: "수학",
+      semester: "2학기", range: "1~3단원", order: 3, unit_count: 3,
+      img: "assets/concept/e4_math_3.webp", img2x: "assets/concept/e4_math_3@2x.webp",
+      units: ["분수의 덧셈과 뺄셈", "삼각형", "소수의 덧셈과 뺄셈"]
+    },
+    {
+      id: "e4-math-s2b", grade: "e4", grade_label: "초4", subject: "수학",
+      semester: "2학기", range: "4~6단원", order: 4, unit_count: 3,
+      img: "assets/concept/e4_math_4.webp", img2x: "assets/concept/e4_math_4@2x.webp",
+      units: ["사각형", "꺾은선그래프", "다각형"]
+    },
+
+    /* ---------------- 초4 사회 ---------------- */
+    {
+      id: "e4-soc-s1", grade: "e4", grade_label: "초4", subject: "사회",
+      semester: "1학기", range: "1~3단원", order: 1, unit_count: 3,
+      img: "assets/concept/e4_soc.webp", img2x: "assets/concept/e4_soc@2x.webp",
+      units: ["지도로 만나는 우리 지역", "우리 지역의 국가유산", "경제활동과 지역 간 교류"]
+    },
+    {
+      id: "e4-soc-s2", grade: "e4", grade_label: "초4", subject: "사회",
+      semester: "2학기", range: "1~3단원", order: 2, unit_count: 3,
+      img: "assets/concept/e4_soc_2.webp", img2x: "assets/concept/e4_soc_2@2x.webp",
+      units: ["민주주의와 자치", "지역문제를 해결하고 알리는 노력", "다양한 환경과 삶의 모습"]
+    },
+
+    /* ---------------- 초4 과학 ---------------- */
+    {
+      id: "e4-sci-s1", grade: "e4", grade_label: "초4", subject: "과학",
+      semester: "1학기", range: "1~4단원", order: 1, unit_count: 4,
+      img: "assets/concept/e4_sci.webp", img2x: "assets/concept/e4_sci@2x.webp",
+      units: ["자석의 이용", "물의 상태 변화", "땅의 변화", "다양한 생물과 우리 생활"]
+    },
+    {
+      id: "e4-sci-s2", grade: "e4", grade_label: "초4", subject: "과학",
+      semester: "2학기", range: "1~4단원", order: 2, unit_count: 4,
+      img: "assets/concept/e4_sci_2.webp", img2x: "assets/concept/e4_sci_2@2x.webp",
+      units: ["밤하늘 관찰", "생물과 환경", "여러 가지 기체", "기후 변화와 우리 생활"]
+    },
+
+    /* ---------------- 초4 영어 ---------------- */
+    {
+      id: "e4-eng-s1", grade: "e4", grade_label: "초4", subject: "영어",
+      semester: "1학기", range: "핵심 표현", order: 1, unit_count: 4,
+      img: "assets/concept/e4_eng.webp", img2x: "assets/concept/e4_eng@2x.webp",
+      units: ["좋아하는 것·잘하는 것", "위치 묻기", "가격 묻기", "제안하기"]
+    },
+    {
+      id: "e4-eng-s2", grade: "e4", grade_label: "초4", subject: "영어",
+      semester: "2학기", range: "핵심 표현", order: 2, unit_count: 4,
+      img: "assets/concept/e4_eng_2.webp", img2x: "assets/concept/e4_eng_2@2x.webp",
+      units: ["하루 일과", "부탁과 허락", "길 묻기", "장래 희망"]
     }
   ]
 };
