@@ -1,12 +1,12 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v82";
+const CACHE = "samdung-olbaek-v83";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
   "./assets/css/app.css", "./assets/css/refresh.css?v=20261202-4", "./assets/css/app.css?v=20261202-1",
   "./assets/css/design.css?v=20261202-1",
   "./assets/css/upgrade.css?v=20261203-1", "./assets/css/v11.css?v=20261203-1", "./assets/fonts/PretendardVariable.woff2",
-  "./assets/js/v11/curriculum.js?v=20261207-1", "./assets/js/v11/mathgen.js?v=20261202-2",
+  "./assets/js/v11/curriculum.js?v=20261207-2", "./assets/js/v11/mathgen.js?v=20261202-2",
   "./assets/js/v11/content.js?v=20261202-2", "./assets/js/v11/characters.js?v=20261202-5",
   "./assets/js/v11/news-data.js?v=20261202-2", "./assets/js/v11/books-data.js?v=20261202-2",
   "./assets/js/v11/app.js?v=20261207-1", "./assets/js/v11/games.js?v=20261202-8", "./assets/js/v11/speech.js?v=20261202-8",
