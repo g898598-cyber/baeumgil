@@ -252,8 +252,53 @@
     }
     return best;
   }
+  function getSubjectConceptBundleCards() {
+    if (!CUR || !window.CONCEPT_BUNDLES || !window.CONCEPT_BUNDLES.cards) return [];
+    var gid = CUR.g;
+    var sname = subName(CUR.sub);
+    var semStr = (CUR.sem || 1) + "학기";
+    var list = window.CONCEPT_BUNDLES.cards;
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (c.grade === gid && c.subject === sname) {
+        if (!c.semester || c.semester === semStr) out.push(c);
+      }
+    }
+    out.sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    return out;
+  }
+  function getActiveConceptBundleCard() {
+    var cards = getSubjectConceptBundleCards();
+    if (!cards.length) return null;
+    if (CUR.activeBundleId) {
+      for (var i = 0; i < cards.length; i++) {
+        if (cards[i].id === CUR.activeBundleId) return cards[i];
+      }
+    }
+    var uTitle = (CUR.u && CUR.u.t) || "";
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].units && cards[i].units.indexOf(uTitle) >= 0) return cards[i];
+    }
+    var no = parseInt(CUR.no, 10);
+    for (var i = 0; i < cards.length; i++) {
+      var m = (cards[i].range || "").match(/(\d+)\s*~\s*(\d+)/);
+      if (m && no >= parseInt(m[1], 10) && no <= parseInt(m[2], 10)) return cards[i];
+    }
+    return cards[0];
+  }
   function conceptSheet() {
     var u = CUR.u;
+    var bcard = getActiveConceptBundleCard();
+    if (bcard && !CUR.forceTextConcept) {
+      return sheetOpen("c-img", 9.8, 13.5) +
+        "<div class='v12-concept-img-wrap'>" +
+          "<img class='v12-concept-img' src='" + esc(bcard.img) + "'" +
+          (bcard.img2x ? " srcset='" + esc(bcard.img2x) + " 2x'" : "") +
+          " alt='" + esc(bcard.grade_label + " " + bcard.subject + " " + (bcard.semester || "") + " " + (bcard.range || "") + " 개념 정리") + "' />" +
+        "</div>" +
+      "</div>";
+    }
     var blocks = [];
     (u.facts || []).forEach(function (f, i) { blocks.push({ w: factWeight(f), html: factHTML(f, i) }); });
     if (u.tip) blocks.push({ w: String(u.tip).length + 40, html: "<div class='v12-cbox tip'><b>헷갈리는 1%</b><span>" + txt(u.tip) + "</span></div>" });
@@ -562,13 +607,31 @@
   function barHTML(sub, g, sem, no) {
     var second = "";
     if (isQuiz()) second = "<button type='button' class='v12-pbtn' id='v12AnsBtn' data-v12='ans'>" + (CUR.ans ? "📝 문제지" : "📄 정답·해설") + "</button>";
+    else if (CUR.tab === "concept" && getActiveConceptBundleCard()) {
+      second = "<button type='button' class='v12-pbtn' data-v12='toggleconcept'>" + (CUR.forceTextConcept ? "🖼️ 그림 개념장" : "📝 텍스트 정리") + "</button>";
+    }
     else if (CUR.tab === "concept" && CUR.u.passage) second = "<a class='v12-pbtn' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/pass'>📄 지문</a>";
     else if (CUR.tab === "pass") second = "<a class='v12-pbtn' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/concept'>📄 개념</a>";
+    var bundleNav = "";
+    if (CUR.tab === "concept" && !CUR.forceTextConcept) {
+      var cards = getSubjectConceptBundleCards();
+      var activeCard = getActiveConceptBundleCard();
+      if (cards.length > 1 && activeCard) {
+        bundleNav = "<div class='v12-stat' style='gap:6px;flex-wrap:wrap;padding-top:4px;'>" +
+          cards.map(function (cd) {
+            var isAct = cd.id === activeCard.id;
+            return "<button type='button' data-v12='bundle' data-bid='" + esc(cd.id) + "' style='" +
+              (isAct ? "background:#1B44B8;color:#fff;border-color:#1B44B8;" : "") + "'>" +
+              esc((cd.range || cd.semester || "개념장")) + "</button>";
+          }).join("") +
+        "</div>";
+      }
+    }
     return "<div class='v12-pbar'>" +
       "<button type='button' class='v12-pbtn main' data-v12='print'>🖨️ A4 인쇄</button>" +
       second +
       "<button type='button' class='v12-pbtn png' data-v12='png' aria-label='PNG로 저장'>📥 PNG</button>" +
-    "</div>";
+    "</div>" + bundleNav;
   }
   function statHTML() {
     if (isQuiz()) {
@@ -797,17 +860,17 @@
     if (!v) return;
     printing = true;
     document.body.classList.add("v12-printmode");
+    document.body.classList.add("v12-active");
     var done = function () {
       printing = false;
-      document.body.classList.remove("v12-printmode");
       window.removeEventListener("afterprint", done);
     };
     window.addEventListener("afterprint", done);
-    /* 화면에 이미 그려진 시트를 인쇄합니다. 숨겼다가 새로 넣지 않으므로 백지가 나오지 않습니다. */
+    /* 안드로이드 인쇄 스풀러가 뜨기 전 클래스가 풀리지 않도록 v12-active / v12-printmode를 유지합니다. */
     requestAnimationFrame(function () {
       setTimeout(function () {
         try { window.print(); } catch (e) { toast("이 브라우저에서는 인쇄를 열 수 없어요. 📥 PNG로 저장해 주세요."); }
-        setTimeout(done, 1500);
+        setTimeout(function () { printing = false; }, 1500);
       }, 60);
     });
   }
@@ -946,6 +1009,7 @@
   /* ---------------- 라우터 ---------------- */
   var seq = 0;
   function render(parts, q) {
+    document.body.classList.add("v12-active");
     seq++;
     var my = seq;
     var a = parts[1] || "";
@@ -996,6 +1060,25 @@
       e.preventDefault();
       if (!CUR) return;
       CUR.ans = !CUR.ans;
+      renderViewer();
+      return;
+    }
+    if (act === "toggleconcept") {
+      e.preventDefault();
+      if (!CUR) return;
+      CUR.forceTextConcept = !CUR.forceTextConcept;
+      var hold = document.getElementById("v12Hold");
+      if (hold) hold.innerHTML = barHTML(CUR.sub, CUR.g, CUR.sem, CUR.no) + statHTML();
+      renderViewer();
+      return;
+    }
+    if (act === "bundle") {
+      e.preventDefault();
+      if (!CUR) return;
+      CUR.activeBundleId = t.getAttribute("data-bid");
+      CUR.forceTextConcept = false;
+      var hold = document.getElementById("v12Hold");
+      if (hold) hold.innerHTML = barHTML(CUR.sub, CUR.g, CUR.sem, CUR.no) + statHTML();
       renderViewer();
       return;
     }

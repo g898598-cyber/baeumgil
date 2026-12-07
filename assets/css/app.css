@@ -602,7 +602,7 @@ svg { display: block; }
 
 @media print {
   html, body { background: #fff !important; }
-  #app, .tabbar, .toast { display: none !important; }
+  body:not(.v12-active):not(.v12-printmode) #app, .tabbar, .toast { display: none !important; }
   #printRoot { display: block !important; }
   .print-sheet {
     width: 100%; page-break-after: always; break-after: page;

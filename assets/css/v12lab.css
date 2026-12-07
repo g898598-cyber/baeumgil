@@ -367,6 +367,24 @@
   .v12-gradegrid { grid-template-columns: repeat(5, 1fr); }
 }
 
+/* 개념 이미지 시트 */
+.v12-sheet[data-kind='c-img'] {
+  padding: 4mm !important;
+  justify-content: center;
+  align-items: center;
+}
+.v12-concept-img-wrap {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.v12-concept-img {
+  max-width: 100%; max-height: 100%;
+  width: auto; height: auto;
+  object-fit: contain;
+  display: block;
+}
+
 /* ==========================================================
    인쇄 — 화면에 이미 그려진 A4 시트를 그대로 찍습니다.
    (숨긴 영역을 새로 넣지 않으므로 안드로이드에서도 백지가 나오지 않습니다)
@@ -377,17 +395,20 @@
   html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
 
   /* 앱 프레임(최대 480px)을 풀어야 A4 192mm 시트가 축소되지 않고 그대로 찍힙니다 */
-  body.v12-printmode #app {
+  body.v12-printmode #app, body.v12-active #app {
     display: block !important; max-width: none !important; width: auto !important;
     margin: 0 !important; padding: 0 !important; min-height: 0 !important;
     background: #fff !important; box-shadow: none !important; position: static !important;
   }
   body.v12-printmode .v11,
-  body.v12-printmode .v11-host {
+  body.v12-printmode .v11-host,
+  body.v12-active .v11,
+  body.v12-active .v11-host {
     display: block !important; width: auto !important; max-width: none !important;
     padding: 0 !important; margin: 0 !important; background: #fff !important; box-shadow: none !important;
   }
-  body.v12-printmode .v11-main { display: block !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }
+  body.v12-printmode .v11-main,
+  body.v12-active .v11-main { display: block !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }
 
   body.v12-printmode .v11-top,
   body.v12-printmode .v11-tabs,
@@ -400,34 +421,54 @@
   body.v12-printmode .v12-whead,
   body.v12-printmode .skip-link,
   body.v12-printmode .toast,
-  body.v12-printmode #printRoot { display: none !important; }
+  body.v12-printmode #printRoot,
+  body.v12-active .v11-top,
+  body.v12-active .v11-tabs,
+  body.v12-active .v11-bot,
+  body.v12-active .v12-hold,
+  body.v12-active .v12-actions,
+  body.v12-active .v12-done,
+  body.v12-active .v12-unav,
+  body.v12-active .v12-crumb,
+  body.v12-active .v12-whead,
+  body.v12-active .skip-link,
+  body.v12-active .toast,
+  body.v12-active #printRoot { display: none !important; }
 
-  body.v12-printmode .v12-viewer {
+  body.v12-printmode .v12-viewer,
+  body.v12-active .v12-viewer {
     display: block !important; padding: 0 !important; margin: 0 !important;
     background: #fff !important; border: 0 !important; border-radius: 0 !important;
     overflow: visible !important;
   }
   /* 인쇄 지면과 똑같은 크기로: A4 210×297mm - 여백 10·9mm = 내용 192×277mm */
-  body.v12-printmode .v12-sheetwrap {
+  body.v12-printmode .v12-sheetwrap,
+  body.v12-active .v12-sheetwrap {
     position: static !important; width: auto !important; height: auto !important;
     margin: 0 !important; overflow: visible !important; box-shadow: none !important; border-radius: 0 !important;
     break-after: page; page-break-after: always;
   }
-  body.v12-printmode .v12-sheetwrap:last-child { break-after: auto; page-break-after: auto; }
-  body.v12-printmode .v12-sheet {
+  body.v12-printmode .v12-sheetwrap:last-child,
+  body.v12-active .v12-sheetwrap:last-child { break-after: auto; page-break-after: auto; }
+  body.v12-printmode .v12-sheet,
+  body.v12-active .v12-sheet {
     position: static !important; transform: none !important;
     width: 192mm !important; height: 277mm !important;
     padding: 0 !important; margin: 0 !important;
     border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
     overflow: hidden !important;
   }
-  body.v12-printmode .v12-sheet * { box-shadow: none !important; }
+  body.v12-printmode .v12-sheet *,
+  body.v12-active .v12-sheet * { box-shadow: none !important; }
 
   /* 아이가 화면에서 고른 표시는 인쇄에 남기지 않습니다 (깨끗한 문제지) */
-  body.v12-printmode .v12-sq .ch button {
+  body.v12-printmode .v12-sq .ch button,
+  body.v12-active .v12-sq .ch button {
     background: none !important; color: #1A2230 !important;
     text-decoration: none !important; font-weight: 400 !important;
   }
-  body.v12-printmode .v12-sq .ch button i { color: #1A2230 !important; }
-  body.v12-printmode .v12-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.v12-printmode .v12-sq .ch button i,
+  body.v12-active .v12-sq .ch button i { color: #1A2230 !important; }
+  body.v12-printmode .v12-sheet *,
+  body.v12-active .v12-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
