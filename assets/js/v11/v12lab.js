@@ -15,7 +15,7 @@
   var KEY_PICKS = "samdung.v12.picks.v1";
   var KEY_WRONG = "samdung.v12.wrong.v1";
   var KEY_RETRY = "samdung.v12.retry.v1";
-  var VER = "20261207-1";
+  var VER = "20261207-2";
   var A4W = 793.7, A4H = 1122.5;   /* A4 210×297mm 를 96dpi 픽셀로 */
   var SHEET_CSS = "assets/css/v12lab.css?v=20261207-2";
 
@@ -430,6 +430,13 @@
         return false;
       }
       var b = sheet.querySelector(".v12-body");
+      if (!b) return false;
+      /* 지문은 flex 로 높이를 채우므로 안쪽 본문 높이로 넘침을 봅니다 */
+      if (sheet.getAttribute("data-kind") === "p") {
+        var pb = b.querySelector(".v12-pbody"), pv = b.querySelector(".v12-pvocab");
+        var need = (pb ? pb.scrollHeight : 0) + (pv ? pv.offsetHeight + 10 : 0);
+        return need > b.clientHeight + 1;
+      }
       return !!(b && (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1));
     }
     /* 빈 공간이 남으면 조금씩 키워 A4 한 장을 채웁니다 */

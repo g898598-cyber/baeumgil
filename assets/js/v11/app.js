@@ -232,7 +232,7 @@
   }
 
   const SUB_ICON = { "국어": "📖", "수학": "➗", "영어": "🔤", "과학": "🔬", "사회": "🌏", "도덕": "🤝", "역사": "🏛️", "음악": "🎵", "미술": "🎨", "체육": "⚽", "통합교과": "🧩", "한글": "가", "수·연산": "➗", "영어(파닉스)": "🔤", "영어(기초)": "🔤", "영어(심화)": "🔤", "동화·독서": "📚" };
-  /* v12 전과목 단원(311단원) 화면으로 이어지는 5과목 */
+  /* v12 전과목 단원 화면으로 이어지는 5과목 */
   const V12SUB = { "국어": "kor", "수학": "math", "영어": "eng", "사회": "soc", "과학": "sci" };
   function v12sub(name) { const k = String(name || "").replace(/\(.*\)/, "").trim(); return V12SUB[k] || ""; }
   function paintHome() {
@@ -980,7 +980,7 @@
           </div>` : ""}
           <div class="v11-muted" style="margin:9px 0 5px;font-weight:800;color:var(--ink)">전과목 단원 학습</div>
           <div class="v11-src">
-            <a href="#/v12"><b>단원</b>311단원 · 18,660문항</a>
+            <a href="#/v12"><b>단원</b>${window.OLBAEK_V12_INDEX ? window.OLBAEK_V12_INDEX.unitCount + "단원 · " + window.OLBAEK_V12_INDEX.itemCount.toLocaleString() + "문항" : "전과목 단원"}</a>
             <a href="#/v12/wrong"><b>오답</b>전과목 오답 노트 ${window.OLV12 ? window.OLV12.wrongCount() : 0}건</a>
           </div>
         </div>
