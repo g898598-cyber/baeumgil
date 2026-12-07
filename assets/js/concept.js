@@ -11,6 +11,7 @@
   if (!OL) return;
   var esc = OL.esc;
   var BUNDLE = window.CONCEPT_CARDS || { cards: [] };
+  var BUNCH = window.CONCEPT_BUNDLES || { cards: [] };
   var SETS = window.READING_SETS || [];
 
   /* ---------------- 찾기 ---------------- */
@@ -20,6 +21,37 @@
       if (list[i].grade === gid && list[i].subject === sname) return list[i];
     }
     return null;
+  }
+  /* 단원 묶음 카드(학기·단원 범위별 여러 장) — 학기 → 순서대로 */
+  function bundleCards(gid, sname) {
+    var out = [];
+    var list = BUNCH.cards || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].grade === gid && list[i].subject === sname) out.push(list[i]);
+    }
+    out.sort(function (a, b) {
+      return (a.order || 0) - (b.order || 0);
+    });
+    return out;
+  }
+  /* 학년+과목의 개념장 목록. 묶음 카드가 있으면 그것만, 없으면 기존 한 장 카드 */
+  function cardsOf(gid, sname) {
+    var b = bundleCards(gid, sname);
+    if (b.length) return b;
+    var c = cardOf(gid, sname);
+    return c ? [c] : [];
+  }
+  function cardById(id) {
+    var i;
+    for (i = 0; i < (BUNCH.cards || []).length; i++) if (BUNCH.cards[i].id === id) return BUNCH.cards[i];
+    for (i = 0; i < (BUNDLE.cards || []).length; i++) if (BUNDLE.cards[i].id === id) return BUNDLE.cards[i];
+    return null;
+  }
+  function cardLabel(c) {
+    return c && c.semester ? (c.semester + " " + (c.range || "")) : "개념장 한 장";
+  }
+  function cardHref(gid, sname, c) {
+    return "#/concept/" + gid + "/" + encodeURIComponent(sname) + (c && c.id ? "/" + encodeURIComponent(c.id) : "");
   }
   function setById(id) {
     for (var i = 0; i < SETS.length; i++) if (SETS[i].id === id) return SETS[i];
@@ -43,6 +75,34 @@
   };
   function cardOfAny(gid, sname) {
     return cardOf(gid, sname) || (ALIAS[sname] ? cardOf(gid, ALIAS[sname]) : null);
+  }
+  function cardsOfAny(gid, sname) {
+    var list = cardsOf(gid, sname);
+    if (list.length) return list;
+    return ALIAS[sname] ? cardsOf(gid, ALIAS[sname]) : [];
+  }
+  /* 과목 화면에 붙는 개념장 입구 — 1장이면 지금처럼, 여러 장이면 단원 묶음 버튼 */
+  function rangesHTML(gid, sname, gname) {
+    var list = cardsOfAny(gid, sname);
+    if (!list.length) return "";
+    var ico = OL.ICONS && OL.ICONS.doc ? OL.ICONS.doc : "▤";
+    var go = OL.ICONS && OL.ICONS.chev ? OL.ICONS.chev : "›";
+    var gn = gname || gid;
+    if (list.length === 1) {
+      var c0 = list[0];
+      return "<a class=\"cc-cta\" href=\"" + cardHref(gid, sname, c0) + "\">" +
+        "<span class=\"cc-cta-ico\">" + ico + "</span>" +
+        "<span class=\"cc-cta-b\"><b>개념장 한 장 보기</b><small>" + esc(gn) + " " + esc(sname) + " · " + esc(cardLabel(c0)) + "</small></span>" +
+        "<span class=\"cc-cta-go\">" + go + "</span></a>";
+    }
+    var chips = list.map(function (c) {
+      return "<a class=\"cc-chip\" href=\"" + cardHref(gid, sname, c) + "\">" +
+        (c.semester ? "<b>" + esc(c.semester) + "</b>" : "") + esc(c.range || "개념장") + "</a>";
+    }).join("");
+    return "<div class=\"cc-bundle-box\">" +
+      "<div class=\"cc-bundle-t\"><span class=\"cc-cta-ico\">" + ico + "</span>" +
+      "<span class=\"cc-cta-b\"><b>개념장 보기</b><small>" + esc(gn) + " " + esc(sname) + " · 단원 묶음 " + list.length + "장</small></span></div>" +
+      "<div class=\"cc-bundle-chips\">" + chips + "</div></div>";
   }
   function gradeOf(gid) {
     var C = window.OLC;
@@ -135,7 +195,7 @@
   function imgHTML(card) {
     var src = card.img;
     var srcset = card.img2x ? " srcset=\"" + esc(card.img) + " 1x, " + esc(card.img2x) + " 2x\"" : "";
-    var img = "<img class=\"cc-img\" src=\"" + esc(src) + "\"" + srcset + " alt=\"" + esc((card.grade_label || "") + " " + (card.subject || "") + " 개념장") + "\" decoding=\"async\">";
+    var img = "<img class=\"cc-img\" src=\"" + esc(src) + "\"" + srcset + " alt=\"" + esc((card.grade_label || "") + " " + (card.subject || "") + " " + cardLabel(card) + " 개념장") + "\" decoding=\"async\">";
     return "<a class=\"cc-img-link\" href=\"" + esc(card.img2x || card.img) + "\" target=\"_blank\" rel=\"noopener\" aria-label=\"개념장 크게 보기\">" + img + "</a>";
   }
 
@@ -149,11 +209,14 @@
     };
   }
 
-  function viewCard(gid, rawSubject) {
+  function viewCard(gid, rawSubject, cardId) {
     var sname = decode(rawSubject);
     var g = gradeOf(gid);
     var gname = g ? g.n : gid;
-    var card = cardOfAny(gid, sname);
+    var list = cardsOfAny(gid, sname);
+    var card = null;
+    if (cardId) card = cardById(decode(cardId));
+    if (!card || list.indexOf(card) < 0) card = list.length ? list[0] : null;
     var back = backHref(gid, sname);
     if (!card) {
       return {
@@ -164,9 +227,14 @@
         section: "home", tab: false
       };
     }
+    var chips = list.length > 1 ? "<div class=\"cc-bundle-chips cc-bundle-chips--view\">" + list.map(function (c) {
+      return "<a class=\"cc-chip" + (c.id === card.id ? " on" : "") + "\" href=\"" + cardHref(gid, sname, c) + "\">" +
+        (c.semester ? "<b>" + esc(c.semester) + "</b>" : "") + esc(c.range || "개념장") + "</a>";
+    }).join("") + "</div>" : "";
     var body = "<div class=\"cc-wrap\">" +
-      "<div class=\"cc-lead\"><div class=\"cc-lead-t\">" + esc(gname) + " " + esc(sname) + " · 개념장 한 장</div>" +
+      "<div class=\"cc-lead\"><div class=\"cc-lead-t\">" + esc(gname) + " " + esc(sname) + " · " + esc(cardLabel(card)) + "</div>" +
       "<div class=\"cc-lead-d\">" + (card.img ? "표·예시·TIP·연습을 한 장에 담았습니다. 그림을 누르면 크게 볼 수 있어요." : "단원별 핵심 개념·예시·확인 포인트를 한 장에 담았습니다.") + "</div></div>" +
+      chips +
       "<div class=\"cc-paper\">" + (card.img ? imgHTML(card) : cardHTML(card)) + "</div>" +
       "<div class=\"action-bar\" style=\"margin:14px 0 0\">" +
       "<a class=\"btn\" href=\"" + back + "\">과목으로</a>" +
@@ -289,7 +357,7 @@
     e.preventDefault();
     var m = (location.hash || "").replace(/^#\/?/, "").split("/");
     if (act === "cc-print" && m[0] === "concept") {
-      var card = cardOfAny(m[1], decode(m[2]));
+      var card = (m[3] && cardById(decode(m[3]))) || cardOfAny(m[1], decode(m[2]));
       if (card) doPrint(buildCardSheet(card));
       return;
     }
@@ -305,6 +373,11 @@
     viewSheet: viewSheet,
     cardOf: cardOf,
     cardOfAny: cardOfAny,
+    cardsOf: cardsOf,
+    cardsOfAny: cardsOfAny,
+    cardById: cardById,
+    cardLabel: cardLabel,
+    rangesHTML: rangesHTML,
     backHref: backHref,
     setById: setById,
     setForUnit: setForUnit,

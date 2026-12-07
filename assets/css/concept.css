@@ -110,3 +110,21 @@
 .cc-row-b small { display: block; font-size: 11.5px; font-weight: 700; color: #6B7B8C; margin-top: 2px; }
 
 .cc-img-link { display: block; }
+
+/* ---------- 단원 묶음 개념장 (학기·단원별 여러 장) ---------- */
+.cc-bundle-box {
+  margin: 12px 0 2px; padding: 13px 14px; border-radius: 14px;
+  background: linear-gradient(120deg, #FFFDF2, #FFFFFF 55%); border: 1.5px solid #EBD98A;
+  box-shadow: 0 2px 10px rgba(150, 120, 20, .07);
+}
+.cc-bundle-t { display: flex; align-items: center; gap: 11px; }
+.cc-bundle-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.cc-bundle-chips--view { margin: 10px 0 0; }
+.cc-chip {
+  display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+  padding: 8px 12px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid #D8E4F5;
+  font-size: 12.5px; font-weight: 800; color: #22385C; letter-spacing: -.2px;
+}
+.cc-chip b { font-size: 12px; font-weight: 900; color: #FFFFFF; background: #6C8FC7; border-radius: 999px; padding: 2px 6px; }
+.cc-chip.on { background: #FFF3B8; border-color: #E0C34B; color: #5A4300; }
+.cc-chip.on b { background: #B79A2E; }

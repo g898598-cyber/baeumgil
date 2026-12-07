@@ -831,11 +831,7 @@
         <div class="card-title">${ICONS.pencil} 학습 포인트</div>
         <div class="card-desc">${esc(s.tip)}</div>
       </div>
-      ${window.OLConcept && OLConcept.cardOfAny(gid, s.name) ? `<a class="cc-cta" href="#/concept/${gid}/${encodeURIComponent(s.name)}">
-        <span class="cc-cta-ico">${ICONS.doc}</span>
-        <span class="cc-cta-b"><b>개념장 한 장 보기</b><small>${esc(gname)} ${esc(s.name)} · 표·예시·TIP·연습을 한 장에</small></span>
-        <span class="cc-cta-go">${ICONS.chev}</span>
-      </a>` : ""}
+      ${window.OLConcept ? OLConcept.rangesHTML(gid, s.name, gname) : ""}
       <div class="section" style="margin-top:12px">${units}</div>
       <div class="section"><div class="notice"><div><b>단원별로 바로 공부하세요</b><br>단원마다 <b>교재·요약 · 강의 영상 · 3문항 확인 퀴즈</b>가 붙어 있습니다. 동그라미를 누르면 ‘내 공부방’ 진도와 연결됩니다.</div></div></div>
     `;
@@ -2114,7 +2110,7 @@
       case "unit": v = viewUnitHub(parts[0], parts[1], parts[2], parts[3]); break;
       case "quiz": v = viewUnitQuiz(parts[0], parts[1], parts[2], parts[3]); break;
       case "sheet": v = viewUnitSheet(parts[0], parts[1], parts[2], parts[3]); break;
-      case "concept": v = window.OLConcept ? OLConcept.viewCard(parts[0], parts[1]) : viewHome(); break;
+      case "concept": v = window.OLConcept ? OLConcept.viewCard(parts[0], parts[1], parts[2]) : viewHome(); break;
       case "read10": v = window.OLConcept ? (OLConcept.viewSheet(parts[0]) || viewHome()) : viewHome(); break;
       case "wrong": v = viewWrongRun(); break;
       case "studyroom": v = viewStudyRoom(); break;
