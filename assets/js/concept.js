@@ -233,7 +233,7 @@
     }).join("") + "</div>" : "";
     var body = "<div class=\"cc-wrap\">" +
       "<div class=\"cc-lead\"><div class=\"cc-lead-t\">" + esc(gname) + " " + esc(sname) + " · " + esc(cardLabel(card)) + "</div>" +
-      "<div class=\"cc-lead-d\">" + (card.img ? "표·예시·TIP·연습을 한 장에 담았습니다. 그림을 누르면 크게 볼 수 있어요." : "단원별 핵심 개념·예시·확인 포인트를 한 장에 담았습니다.") + "</div></div>" +
+      "<div class=\"cc-lead-d\">" + (card.img ? "단원 핵심 개념·자료·개념 체크를 한 장에 담았습니다. 그림을 누르면 크게 볼 수 있어요." : "단원별 핵심 개념·예시·확인 포인트를 한 장에 담았습니다.") + "</div></div>" +
       chips +
       "<div class=\"cc-paper\">" + (card.img ? imgHTML(card) : cardHTML(card)) + "</div>" +
       "<div class=\"action-bar\" style=\"margin:14px 0 0\">" +
