@@ -15,9 +15,9 @@
   var KEY_PICKS = "samdung.v12.picks.v1";
   var KEY_WRONG = "samdung.v12.wrong.v1";
   var KEY_RETRY = "samdung.v12.retry.v1";
-  var VER = "20261207-3";
+  var VER = "20261207-4";
   var A4W = 793.7, A4H = 1122.5;   /* A4 210×297mm 를 96dpi 픽셀로 */
-  var SHEET_CSS = "assets/css/v12lab.css?v=20261207-3";
+  var SHEET_CSS = "assets/css/v12lab.css?v=20261207-4";
 
   var SUBJ = {}, SUBORD = [], GRADE = {}, UNIT = {};
   (IDX.subjects || []).forEach(function (s) { SUBJ[s.id] = s; SUBORD.push(s.id); });
@@ -337,12 +337,17 @@
     var wts = units.map(function (x) { return String(x).length; });
     var total = wts.reduce(function (a, b) { return a + b; }, 0);
     var w = k === 2 ? [1.18, 0.82] : [1.1, 1.0, 0.9];
-    var pages = [], cur = [], acc = 0, pi = 0, aim = total * w[0];
+    var wsum = w.reduce(function (a, b) { return a + b; }, 0);
+    var pages = [], cur = [], acc = 0, pi = 0;
+    function threshold(i) {
+      var s = 0;
+      for (var j = 0; j <= i; j++) s += w[j];
+      return total * s / wsum;
+    }
     units.forEach(function (_, i) {
       cur.push(i); acc += wts[i];
-      if (pi < k - 1 && acc >= aim) {
+      if (pi < k - 1 && acc >= threshold(pi)) {
         pages.push(cur); cur = []; acc = 0; pi++;
-        aim = total * w[pi];
       }
     });
     if (cur.length) pages.push(cur);
