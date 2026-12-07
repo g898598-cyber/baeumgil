@@ -266,9 +266,9 @@
 
         <section class="h2-today">
           <div class="eyebrow">오늘도 올백 도전!</div>
-          <h1>${t.units >= t.target ? "오늘 목표를 채웠어요!" : (esc(who()) + " 님, " + esc(gname(g)) + " 공부 시작!")}</h1>
+          <h1>전과목 올백이 쏟아진다!!</h1>
           <p>${esc(gname(g))} · ${sem}학기 · 오늘 ${t.units}단원 완료</p>
-          <img class="h2-char" src="assets/images/v11/trio_cheer.png" alt="">
+          <img class="h2-char" src="assets/images/v11/trio_cheer.png" alt="공부를 응원하는 삼둥이 캐릭터">
           <div class="h2-bar"><i style="width:${Math.max(6, pct)}%"></i></div>
           <div class="meta">오늘의 학습 진행률 ${pct}% · 목표 ${t.target}단원</div>
           <a class="h2-cta" href="${startAt}">${t.units ? "이어서 공부하기" : "공부 시작하기"} ›</a>
@@ -643,11 +643,11 @@
       <section class="v11-sec">
         <div class="gl-hero">
           <div><h2>게임랜드</h2><p>직접 조작하는 게임 5종 · 점수와 최고기록 저장</p></div>
-          <img src="assets/images/v11/trio_cheer.png" alt="">
+          <img src="assets/images/v11/trio_cheer.png" alt="게임랜드에서 응원하는 삼둥이 캐릭터">
         </div>
         <div class="gl-list">
           ${land.map((x) => `<div class="gl-item">
-            <span class="gl-thumb" style="background:${x.bg}"><img src="assets/images/v11/${x.ch}.png" alt=""></span>
+            <span class="gl-thumb" style="background:${x.bg}"><img src="assets/images/v11/${x.ch}.png" alt="${esc(x.name)} 게임 캐릭터"></span>
             <div><b>${esc(x.name)}</b><small>${esc(x.sub)}</small>${x.best ? `<div class="best">최고 ${x.best}점</div>` : ""}</div>
             <button class="gl-play" data-olg="play" data-id="${x.id}">플레이</button>
           </div>`).join("")}
