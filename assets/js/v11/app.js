@@ -326,6 +326,7 @@
           <div class="h2-sec-head"><h2>공부 도구 · 소식</h2><a href="#/v/news">뉴스 ›</a></div>
           <div class="h2-links">
             <a href="https://samdungolbaek.blogspot.com/" target="_blank" rel="noopener">✍️ 개념정리 블로그</a>
+            <a href="https://www.youtube.com/@삼둥올백" target="_blank" rel="noopener">📺 삼둥올백 유튜브</a>
             <a href="${startAt}">✏️ 문제풀이</a>
             <a href="#/english">🔤 영어도서관</a>
             <a href="#/roadmap">🗓️ 학습 로드맵</a>
