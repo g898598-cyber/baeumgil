@@ -29,8 +29,18 @@
     "fr-pinocchio": 1,
     "fr-snow-white": 1,
     "fr-wizard-oz": 1,
+    "hi-dangun": 1,
+    "hr-helen-keller": 1,
+    "hr-jeong-yakyong": 1,
+    "hr-lincoln": 1,
+    "hr-marie-curie": 1,
+    "hr-mlk": 1,
+    "hr-nightengale": 1,
     "hr-sejong": 1,
     "hr-yi-sunshin": 1,
-    "hr-yu-gwansun": 1
+    "hr-yu-gwansun": 1,
+    "kr-wings": 1,
+    "sh-tokki": 1,
+    "wd-80days": 1
   };
 })();
