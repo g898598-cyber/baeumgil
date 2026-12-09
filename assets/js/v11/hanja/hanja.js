@@ -65,8 +65,8 @@
         '<div class="lb-hero-ch"><img class="lb-ch" src="assets/images/lib/girl-study.png" alt="한자를 공부하는 삼둥이" width="86" height="88"></div></section>' +
       '<div class="hj-grades">' + ORDER.map(function (lv) {
         return '<a class="hj-gcard" href="#/v/hanja/' + gkey(lv) + '">' +
-          '<span class="hj-gtag">' + lv + '</span><b>' + list(lv).length + "자</b>" +
-          "<small>" + esc(SUB[lv] || "") + "</small>" +
+          '<span class="hj-gtag">' + lv + '</span>' +
+          '<span class="hj-gtxt"><b>' + list(lv).length + '자</b><small>' + esc(SUB[lv] || "") + '</small></span>' +
           '<span class="hj-go">보기 ›</span></a>';
       }).join("") + "</div>" +
       '<div class="hj-note">' +
