@@ -11,8 +11,66 @@
   const meta = () => {
     const s = OL.store;
     if (!s.rm) s.rm = { name: "", grade: "초6", goal: "", unit: "week", track: "일반고 진학" };
+    if (!s.rm.start) s.rm.start = "19:00";
+    if (!s.rm.end) s.rm.end = "22:00";
+    if (!s.rm.slot) s.rm.slot = 40;
     return s.rm;
   };
+
+  /* 시간 지정: 프리셋과 시간 선택 */
+  const TIME_PRESETS = [
+    ["종일", "09:00", "21:00"],
+    ["방과 후 · 오후", "15:00", "22:00"],
+    ["저녁", "19:00", "22:00"],
+    ["아침", "06:00", "08:00"],
+    ["주말 오전", "10:00", "13:00"]
+  ];
+  const SLOT_LENS = [20, 30, 40, 50, 60, 90];
+  const DAYS = ["월", "화", "수", "목", "금", "토"];
+  const TASK = {
+    kids: { "한글": "글자 익히기 · 따라 쓰기", "수": "숫자 놀이 · 세기", "영어": "동요 · 알파벳", "놀이": "놀이 활동" },
+    elem: { "수학": "개념 + 문제 10문항", "영어": "단어 + 듣기", "국어": "교과서 읽기 + 독서", "과학": "개념 + 실험 정리", "사회": "교과서 정리 · 용어" },
+    mid: { "수학": "개념 + 유형 문제", "영어": "본문 + 단어", "국어": "지문 독해", "과학": "개념 + 문제", "사회": "교과서 정리" },
+    high: { "수학": "개념 + 기출", "영어": "독해 + 어휘", "국어": "문학 · 독서", "탐구": "개념 + 문제", "생활·진로": "기록 · 정리" }
+  };
+  function taskOf(cid, name) {
+    const t = TASK[cid] || TASK.elem;
+    if (t[name]) return t[name];
+    const k = Object.keys(t).find((x) => name.indexOf(x) === 0 || x.indexOf(name) === 0);
+    return k ? t[k] : "개념 + 문제";
+  }
+  function toMin(v) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || ""));
+    if (!m) return null;
+    const h = Math.min(23, Number(m[1])), mi = Math.min(59, Number(m[2]));
+    return h * 60 + mi;
+  }
+  function fmtMin(v) {
+    const h = Math.floor(v / 60), m = v % 60;
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+  }
+  function timeRange(m) {
+    let a = toMin(m.start), b = toMin(m.end);
+    if (a == null) a = 9 * 60;
+    if (b == null) b = 21 * 60;
+    if (b <= a) b = Math.min(a + 60, 23 * 60 + 50);
+    return [a, b];
+  }
+  function timeSlots(m) {
+    const r = timeRange(m), a = r[0], b = r[1];
+    let len = Number(m.slot) || 40;
+    if (SLOT_LENS.indexOf(len) < 0) len = 40;
+    const out = [];
+    for (let t = a; t < b && out.length < 14; t += len + 10) {
+      const e = Math.min(t + len, b);
+      out.push({ from: fmtMin(t), to: fmtMin(e), len: e - t });
+    }
+    return out;
+  }
+  function timeLabel(m) {
+    const r = timeRange(m);
+    return "시간 지정 " + fmtMin(r[0]) + " ~ " + fmtMin(r[1]);
+  }
 
   const GRADES = [
     ["유치", "kids", "k"], ["초1", "elem", "e1"], ["초2", "elem", "e2"], ["초3", "elem", "e3"],
@@ -85,7 +143,61 @@
   }
 
   /* -------- 표 만들기 -------- */
+  /* 시간 지정: 시작~종료 시간 안에서 수업(과목)과 휴식 칸을 배치한 주간 시간표 */
+  function timePlan(o) {
+    const rows = o.subjects;
+    const slots = timeSlots(o.m);
+    const cells = {};
+    rows.forEach((s) => { cells[s.name] = { n: 0, min: 0 }; });
+    const grid = DAYS.map((d, di) => slots.map((sl, i) => {
+      const s = rows[(i + di) % rows.length];
+      const c = cells[s.name];
+      if (c) { c.n++; c.min += sl.len; }
+      return { s, sl };
+    }));
+    return { slots, grid, cells };
+  }
+
+  function timeTableHTML(o, forPrint) {
+    const plan = timePlan(o);
+    const slots = plan.slots;
+    const daily = slots.reduce((n, s) => n + s.len, 0);
+    const timetable = `<div class="rm-table-wrap"><table class="rm">
+      <thead><tr><th style="width:74px">시간</th>${DAYS.map((d) => `<th>${d}</th>`).join("")}</tr></thead>
+      <tbody>
+        ${slots.map((sl, i) => `<tr>
+          <td class="sj" style="font-size:10.5px">${sl.from}~${sl.to}</td>
+          ${plan.grid.map((col) => {
+            const c = col[i];
+            return `<td>${esc(c.s.name)}<br><span style="color:#5b6f88;font-size:10.5px">${esc(taskOf(o.cid, c.s.name))}</span></td>`;
+          }).join("")}
+        </tr>`).join("")}
+      </tbody></table></div>`;
+    const perSubject = o.subjects.map((s) => ({ s, c: plan.cells[s.name] || { n: 0, min: 0 } }));
+    const summary = `<div class="rm-table-wrap"><table class="rm">
+      <thead><tr><th style="width:74px">과목</th><th style="width:86px">주당 시간</th><th style="width:86px">하루 평균</th><th>학습 내용</th></tr></thead>
+      <tbody>
+        ${perSubject.map(({ s, c }) => `<tr>
+          <td class="sj" style="color:${s.color}">${esc(s.name)}</td>
+          <td style="text-align:center;font-weight:800">${c.min}분</td>
+          <td style="text-align:center">${Math.round(c.min / DAYS.length)}분</td>
+          <td style="font-size:10.5px;color:#5b6f88">${esc(taskOf(o.cid, s.name))} · 하루 ${Math.round(c.n / DAYS.length * 10) / 10}회</td>
+        </tr>`).join("")}
+        <tr>
+          <td class="sj">합계</td>
+          <td style="text-align:center;font-weight:900">${daily * DAYS.length}분</td>
+          <td style="text-align:center;font-weight:900">${daily}분</td>
+          <td style="font-size:10.5px;color:#5b6f88">${slots.length}칸 · 평균 ${slots.length ? Math.round(daily / slots.length) : 0}분 (${slots.length > 1 ? "10분 휴식 포함" : "한 칸"})</td>
+        </tr>
+      </tbody></table></div>`;
+    return `<div class="rm-time-head">지정 시간 <b>${timeRange(o.m).map(fmtMin).join(" ~ ")}</b> · 하루 <b>${daily}분</b> · ${DAYS.length}일 기준 주 ${daily * DAYS.length}분</div>
+      ${timetable}
+      <div class="rm-sub">과목별 시간 배분 (지정 시간 기준)</div>
+      ${summary}`;
+  }
+
   function tableHTML(o, forPrint) {
+    if (o.m.unit === "time") return timeTableHTML(o, forPrint);
     const labels = periodLabels(o.m.unit);
     const rows = subjectRows(o);
     const points = o.subjects.map((s) => [
@@ -164,15 +276,16 @@
 
   function resultHTML(o) {
     const m = o.m;
-    const unitName = { day: "일별", week: "주별", month: "달별", year: "년도별" }[m.unit];
+    const unitName = { time: "시간 지정", day: "일별", week: "주별", month: "달별", year: "년도별" }[m.unit];
     const goal = m.goal || "목표 미입력";
+    const subTitle = m.unit === "time" ? "지정 시간 학습 시간표" : `과목별 ${unitName} 계획`;
     return `<div class="rm-out" id="rmOut">
       <div class="rm-head">
         <h2>${esc(m.name || "우리 아이")} · ${esc(o.label)} ${unitName} 로드맵</h2>
         <p>${esc(o.course.name)} · ${esc(o.gradeObj ? o.gradeObj.name : o.label)} · ${esc(m.track || "일반고 진학")}</p>
-        <div class="rm-badge"><span>목표 · ${esc(goal)}</span><span>과목 ${o.subjects.length}</span><span>${esc(unitName)}</span></div>
+        <div class="rm-badge"><span>목표 · ${esc(goal)}</span><span>과목 ${o.subjects.length}</span><span>${esc(unitName)}</span>${m.unit === "time" ? `<span>${esc(timeRange(m).map(fmtMin).join(" ~ "))}</span>` : ""}</div>
       </div>
-      <div class="rm-sub">과목별 ${unitName} 계획</div>
+      <div class="rm-sub">${esc(subTitle)}</div>
       ${tableHTML(o, false)}
       ${m.unit === "week" || m.unit === "day" ? `<div class="rm-sub">요일별 학습 스케줄 (가장 많이 쓰는 3일)</div>${weekTT(o)}` : ""}
       ${cardsHTML(o)}
@@ -199,10 +312,30 @@
         <div class="field"><label for="rmGoal">목표 한 줄 (대학·직업·다짐)</label>
           <input id="rmGoal" type="text" placeholder="예: 서울대 사범대 · 국어 교사" value="${esc(m.goal)}" /></div>
         <div class="field"><label>단위</label>
-          <div class="seg" id="rmSeg">
-            ${[["day", "일별"], ["week", "주별"], ["month", "달별"], ["year", "년도별"]].map(([k, n]) => `<button type="button" data-act="rm-unit" data-u="${k}" class="${m.unit === k ? "is-on" : ""}">${n}</button>`).join("")}
+          <div class="seg seg5" id="rmSeg">
+            ${[["time", "시간 지정"], ["day", "일별"], ["week", "주별"], ["month", "달별"], ["year", "년도별"]].map(([k, n]) => `<button type="button" data-act="rm-unit" data-u="${k}" class="${m.unit === k ? "is-on" : ""}">${n}</button>`).join("")}
           </div>
         </div>
+        ${m.unit === "time" ? `<div class="field"><label>시간 지정</label>
+          <div class="rm-time" id="rmTime">
+            <div class="presets">
+              ${TIME_PRESETS.map(([n, s, e]) => `<button type="button" data-act="rm-time" data-s="${s}" data-e="${e}" class="${m.start === s && m.end === e ? "is-on" : ""}">${n} ${s}~${e}</button>`).join("")}
+            </div>
+            <div class="row">
+              <label>시작 시간<input type="time" id="rmStart" value="${esc(m.start)}" step="600" /></label>
+              <label>종료 시간<input type="time" id="rmEnd" value="${esc(m.end)}" step="600" /></label>
+            </div>
+            <div class="row">
+              <label>한 칸 길이
+                <select id="rmSlot">${SLOT_LENS.map((v) => `<option value="${v}" ${Number(m.slot) === v ? "selected" : ""}>${v}분</option>`).join("")}</select>
+              </label>
+              <label>쉬는 시간
+                <select id="rmBreak" disabled><option>10분 (고정)</option></select>
+              </label>
+            </div>
+            <div class="hint">지정한 시간 안에서 과목을 번갈아 넣은 주간 시간표가 만들어집니다. (월~토)</div>
+          </div>
+        </div>` : ""}
         <button class="rm-go" data-act="rm-go">로드맵 만들기</button>
       </div>
 
@@ -213,12 +346,12 @@
 
   function printCustomRoadmap(o) {
     const m = o.m;
-    const unitName = { day: "일별", week: "주별", month: "달별", year: "년도별" }[m.unit];
+    const unitName = { time: "시간 지정", day: "일별", week: "주별", month: "달별", year: "년도별" }[m.unit];
     const goal = m.goal || "목표 미입력";
     const head = `<div class="rm-print">
       <div style="border:2px solid #17324f;border-radius:8px;padding:9px 12px;margin-bottom:9px">
         <div style="font-size:20px;font-weight:900;letter-spacing:-.6px">${esc(m.name || "우리 아이")} · ${esc(o.label)} ${unitName} 로드맵</div>
-        <div style="font-size:11px;font-weight:700;color:#3b4f68;margin-top:2px">${esc(o.course.name)} · ${esc(m.track || "")} · 목표: ${esc(goal)}</div>
+        <div style="font-size:11px;font-weight:700;color:#3b4f68;margin-top:2px">${esc(o.course.name)} · ${esc(m.track || "")} · 목표: ${esc(goal)}${m.unit === "time" ? ` · ${esc(timeRange(m).map(fmtMin).join(" ~ "))}` : ""}</div>
       </div>
       ${tableHTML(o, true)}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
@@ -239,7 +372,7 @@
     OL.printCustom({
       id: "roadmap", subject: "로드맵", grade: o.label, stage: o.cid, tone: "#17324f",
       title: (m.name || "우리 아이") + " " + o.label + " " + unitName + " 로드맵",
-      sub: (o.course.name || "") + " · " + (m.track || "") + " · 목표 " + goal,
+      sub: (o.course.name || "") + " · " + (m.track || "") + " · 목표 " + goal + (m.unit === "time" ? " · " + timeRange(m).map(fmtMin).join(" ~ ") : ""),
       sections: [{ t: "html", html: head }]
     });
   }
@@ -254,11 +387,24 @@
     if (grade) m.grade = grade.value;
     if (track) m.track = track.value;
     if (goal) m.goal = goal.value.trim();
+    const start = document.getElementById("rmStart");
+    const end = document.getElementById("rmEnd");
+    const slot = document.getElementById("rmSlot");
+    if (start && start.value) m.start = start.value;
+    if (end && end.value) m.end = end.value;
+    if (slot && slot.value) m.slot = Number(slot.value);
     OL.save();
   }
 
   Object.assign(window.OLH, {
     "rm-unit": (t) => { readForm(); meta().unit = t.dataset.u; OL.save(); OL.render(); return true; },
+    "rm-time": (t) => {
+      const m = meta();
+      m.unit = "time";
+      m.start = t.dataset.s;
+      m.end = t.dataset.e;
+      OL.save(); OL.render(); return true;
+    },
     "rm-go": () => {
       readForm();
       OL.render();

@@ -1,6 +1,6 @@
 /* ==========================================================
    삼둥올백 v11 — 새 앱 화면
-   홈 · 학년/학기/단원 · 교재/개념정리/문제 · 학습게임 · 뉴스 · 도서관 · 로그인
+   홈 · 학년/학기/단원 · 교재/개념정리/문제 · 뉴스 · 도서관 · 로그인
    ========================================================== */
 (function () {
   "use strict";
@@ -18,7 +18,7 @@
     if (cap) document.body.classList.add("v11-inapp");
   } catch (e) { }
 
-  const DEF = { role: "guest", name: "", grade: "e6", sem: 1, kids: [], active: 0, seen: {}, game: {}, recent: [] };
+  const DEF = { role: "guest", name: "", grade: "e6", sem: 1, kids: [], active: 0, seen: {}, recent: [] };
   const CHAR_IDS = ["him", "baram", "samdung"];
   const FIRSTS = ["첫째", "둘째", "셋째", "넷째", "다섯째"];
   /* 기기에 남아 있는 가족 실명은 일반 호칭으로 바꿉니다. (유니코드 값으로 검사해 이름 글자를 코드에 두지 않습니다) */
@@ -34,7 +34,7 @@
       const raw = localStorage.getItem(KEY);
       if (!raw) return JSON.parse(JSON.stringify(DEF));
       const out = Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(raw));
-      if (out.game && out.game.char && CHAR_IDS.indexOf(out.game.char) < 0) out.game.char = "baram";
+      delete out.game;
       if (Array.isArray(out.kids)) out.kids = out.kids.map((k, i) => Object.assign({}, k, { name: safeKidName(k.name, i) }));
       if (JSON.stringify(out) !== JSON.stringify(Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(raw)))) {
         try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) { }
@@ -87,7 +87,6 @@
   function label(gid) { const g = C.grade(gid); return g ? g.full : ""; }
 
   /* ---------------- 라우팅 ---------------- */
-  let timer = null;
   function go(hash) { if (location.hash === hash) { render(); } else location.hash = hash; }
   function back() { history.length > 1 ? history.back() : go("#/v/home"); }
 
@@ -111,7 +110,6 @@
       if (name === "home" || !name) return paintHome();
       if (name === "course") return paintGrade(p[1] || me().grade, Number(p[2] || 0), null);
       if (name === "unit") return paintGrade(p[1] || me().grade, 0, null);
-      if (name === "quiz" || name === "bank") return paintGame();
       if (name === "books" || name === "library") return paintLibrary();
       if (name === "studyroom") return paintMe();
       return false;
@@ -123,7 +121,6 @@
     if (a === "home") return paintHome();
     if (a === "grade") return paintGrade(p[2] || me().grade, Number(p[3] || 0), p[4] ? Number(p[4]) : null, Number(p[5] || 0));
     if (a === "unit") return paintUnit(p[2], p[3] || "text", q);
-    if (a === "game") return paintGame();
     if (a === "news") return paintNews();
     if (a === "library" || a === "book") {
       if (window.OLLIB && window.OLLIB.render && window.OLLIB.render(p, q)) return true;
@@ -143,7 +140,6 @@
     const items = [
       ["home", "홈", "⌂", "#/v/home"],
       ["grade", "공부", "▤", "#/v/grade/" + me().grade],
-      ["game", "게임", "🎮", "#/v/game"],
       ["library", "도서관", "📚", "#/v/library"],
       ["me", "내 정보", "☺", "#/v/me"]
     ];
@@ -221,16 +217,6 @@
     return next || pool[0];
   }
 
-  function rankList() {
-    const base = [
-      { n: "김ㅇㅇ", s: 1240 }, { n: "이ㅇㅇ", s: 1080 }, { n: "박ㅇㅇ", s: 960 }
-    ];
-    const mine = S.game && S.game.best ? { n: (who()[0] || "나") + "ㅇㅇ", s: S.game.best, me: true } : null;
-    const all = mine ? base.concat([mine]) : base;
-    all.sort((a, b) => b.s - a.s);
-    return all.slice(0, 3).concat(mine && all.indexOf(mine) > 2 ? [mine] : []);
-  }
-
   const SUB_ICON = { "국어": "📖", "수학": "➗", "영어": "🔤", "과학": "🔬", "사회": "🌏", "도덕": "🤝", "역사": "🏛️", "음악": "🎵", "미술": "🎨", "체육": "⚽", "통합교과": "🧩", "한글": "가", "수·연산": "➗", "영어(파닉스)": "🔤", "영어(기초)": "🔤", "영어(심화)": "🔤", "동화·독서": "📚" };
   /* v12 전과목 단원 화면으로 이어지는 5과목 */
   const V12SUB = { "국어": "kor", "수학": "math", "영어": "eng", "사회": "soc", "과학": "sci" };
@@ -279,12 +265,6 @@
           <div class="h2-grid">${tiles}</div>
         </section>
 
-        <a class="h2-banner" href="#/v/game">
-          <span style="font-size:24px">🎮</span>
-          <span><b>게임으로 공부하자!</b><small>5종 미니게임 · 최고기록 저장</small></span
-          ><span class="go">게임랜드 입장 →</span>
-        </a>
-
         <section class="h2-sec">
           <div class="h2-sec-head"><h2>추천 학습 콘텐츠</h2></div>
           <div class="h2-cards">
@@ -309,18 +289,6 @@
             <button class="go" data-v="unit-open" data-id="${rec.id}">공부하기</button>
           </div>
         </section>` : ""}
-
-        <section class="h2-sec">
-          <div class="h2-sec-head"><h2>학습게임 랭킹</h2><a href="#/v/game">게임하기 ›</a></div>
-          <div class="v11-card">
-            <div class="v11-rank">
-              ${rankList().map((r, i) => `<div class="v11-rank-row ${r.me ? "me" : ""}">
-                <span class="v11-rank-no ${i === 0 ? "n1" : i === 1 ? "n2" : i === 2 ? "n3" : ""}">${i + 1}</span>
-                <b>${esc(r.n)}</b>${r.me ? '<span class="v11-pill gold">내 기록</span>' : ""}
-                <span class="sc">${r.s.toLocaleString()}점</span></div>`).join("")}
-            </div>
-          </div>
-        </section>
 
         <section class="h2-sec">
           <div class="h2-sec-head"><h2>공부 도구 · 소식</h2><a href="#/v/news">뉴스 ›</a></div>
@@ -623,202 +591,8 @@
       </div>`).join("")}</div>`;
   }
 
-  /* ---------------- 학습게임 ---------------- */
+  /* ---------------- 화면 상태 (뉴스 탭 · 도서관 언어) ---------------- */
   let G = null;
-  function rankData() {
-    const base = [{ n: "김ㅇㅇ", s: 1240, u: "중1 수학" }, { n: "이ㅇㅇ", s: 1080, u: "초6 수학" }, { n: "박ㅇㅇ", s: 960, u: "중2 영어" }];
-    const mine = S.game && S.game.best ? [{ n: (who()[0] || "나") + "ㅇㅇ", s: S.game.best, u: (S.game.bestUnit || "내 기록"), me: true }] : [];
-    return base.concat(mine).sort((a, b) => b.s - a.s).slice(0, 5);
-  }
-  function paintGame() {
-    if (G && G.on) return gameScreen();
-    if (G && G.state === "result") return gameResult();
-    const g = me().grade;
-    const subs = C.subjects(g);
-    const sel = (G && G.setup) || { si: 0, unit: "all", char: (S.game && S.game.char) || "baram" };
-    G = { setup: sel, state: "setup" };
-    const units = C.units(g, sel.si);
-    const ranks = rankData();
-    const land = (window.OLGAMES && window.OLGAMES.list) ? window.OLGAMES.list() : [];
-    const landHTML = land.length ? `
-      <section class="v11-sec">
-        <div class="gl-hero">
-          <div><h2>게임랜드</h2><p>직접 조작하는 게임 5종 · 점수와 최고기록 저장</p></div>
-          <img src="assets/images/v11/trio_cheer.png" alt="게임랜드에서 응원하는 삼둥이 캐릭터">
-        </div>
-        <div class="gl-list">
-          ${land.map((x) => `<div class="gl-item">
-            <span class="gl-thumb" style="background:${x.bg}"><img src="assets/images/v11/${x.ch}.png" alt="${esc(x.name)} 게임 캐릭터"></span>
-            <div><b>${esc(x.name)}</b><small>${esc(x.sub)}</small>${x.best ? `<div class="best">최고 ${x.best}점</div>` : ""}</div>
-            <button class="gl-play" data-olg="play" data-id="${x.id}">플레이</button>
-          </div>`).join("")}
-        </div>
-      </section>` : "";
-    const body = `
-      ${landHTML}
-      <div class="v11-sec"><div class="v11-h"><h2>문제 배틀</h2><small>10문제 · 콤보</small></div></div>
-      <section class="v11-game-hero">
-        <h2>학습게임 · 삼둥 배틀</h2>
-        <p>${esc(gname(g))} 문제를 맞히며 보스를 물리쳐요</p>
-        <div class="chars">${CH.pose(sel.char === "him" ? "him_cheer" : sel.char === "baram" ? "baram_best" : "trio_cheer", 84)}</div>
-      </section>
-
-      <div class="v11-sec">
-        <div class="v11-h"><h2>1~3등 랭킹</h2><small>항상 표시</small></div>
-        <div class="v11-card"><div class="v11-rank">
-          ${ranks.map((r, i) => `<div class="v11-rank-row ${r.me ? "me" : ""}">
-            <span class="v11-rank-no ${i === 0 ? "n1" : i === 1 ? "n2" : i === 2 ? "n3" : ""}">${i + 1}</span>
-            <b>${esc(r.n)}</b><span class="v11-muted">${esc(r.u || "")}</span>
-            <span class="sc">${r.s.toLocaleString()}</span></div>`).join("")}
-        </div></div>
-      </div>
-
-      <div class="v11-sec">
-        <div class="v11-h"><h2>캐릭터 선택</h2></div>
-        <div class="v11-charpick">
-          ${[["him", "힘", "공격"], ["baram", "바람", "속도"], ["samdung", "삼둥", "콤보"]].map(([id, n, st]) =>
-      `<button class="${sel.char === id ? "on" : ""}" data-v="g-char" data-c="${id}">${CH.pose(id === "him" ? "him_cheer" : id === "baram" ? "baram_best" : "trio_cheer", 44)}<b>${n}</b><small>${st}</small></button>`).join("")}
-        </div>
-      </div>
-
-      <div class="v11-sec">
-        <div class="v11-h"><h2>과목 · 단원</h2></div>
-        <div class="v11-subjs">
-          ${subs.map((s, i) => `<button class="v11-subj ${sel.si === i ? "on" : ""}" data-v="g-sub" data-i="${i}">${esc(s.n)}</button>`).join("")}
-        </div>
-        <select class="v11-select" data-v="g-unit">
-          <option value="all" ${sel.unit === "all" ? "selected" : ""}>전체 단원 (섞어서)</option>
-          ${units.map((u) => `<option value="${u.id}" ${sel.unit === u.id ? "selected" : ""}>${u.no}. ${esc(u.t)}</option>`).join("")}
-        </select>
-      </div>
-
-      <div class="v11-sec">
-        <button class="v11-btn primary" style="width:100%;height:46px;font-size:15px" data-v="g-start">⚔️ 게임 시작 (10문제)</button>
-        <div class="v11-muted" style="text-align:center;margin-top:6px">맞히면 공격 · 틀리면 피해 · 연속 정답은 콤보 보너스</div>
-      </div>`;
-    return shell(body, { tab: "game", back: false, title: "학습게임" });
-  }
-
-  function gameQuestions(setup) {
-    const g = me().grade;
-    const pool = [];
-    if (setup.unit !== "all") {
-      const u = C.unit(setup.unit);
-      if (u) [1, 2, 3].forEach((lv) => C.problems(u, lv).forEach((it) => pool.push(Object.assign({ uid: u.id, unit: u.t }, it))));
-    } else {
-      C.units(g, setup.si).forEach((u) => C.problems(u, 2).forEach((it) => pool.push(Object.assign({ uid: u.id, unit: u.t }, it))));
-    }
-    // 게임에는 보기가 짧은 문항을 우선 (390px 화면 가독성)
-    const maxLen = (it) => Math.max.apply(null, it.ch.map((c) => String(c).length));
-    pool.sort((a, b) => (maxLen(a) - maxLen(b)) || (Math.random() - 0.5));
-    const shortPool = pool.filter((x) => maxLen(x) <= 26);
-    const use = shortPool.length >= 10 ? shortPool : pool;
-    for (let i = use.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = use[i]; use[i] = use[j]; use[j] = t; }
-    const seen = {}, out = [];
-    use.forEach((x) => { if (!seen[x.q] && out.length < 10) { seen[x.q] = 1; out.push(x); } });
-    return out;
-  }
-
-  function startGame() {
-    const setup = (G && G.setup) || { si: 0, unit: "all", char: "baram" };
-    const qs = gameQuestions(setup);
-    if (!qs.length) return;
-    S.game = S.game || {};
-    S.game.char = setup.char; save();
-    G = { on: true, qs, i: 0, hp: 100, ehp: 100, combo: 0, maxCombo: 0, score: 0, picked: null, revealed: false, left: 15, timer: null, setup, correct: 0 };
-    tickTimer();
-    render();
-  }
-  function tickTimer() {
-    if (timer) clearInterval(timer);
-    timer = setInterval(() => {
-      if (!G || !G.on || G.revealed) return;
-      G.left -= 0.25;
-      if (G.left <= 0) { answer(-1); }
-      else { const bar = document.querySelector("[data-timer]"); if (bar) bar.style.width = Math.max(0, (G.left / 15) * 100) + "%"; }
-    }, 250);
-  }
-  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
-
-  function answer(idx) {
-    if (!G || !G.on || G.revealed) return;
-    const it = G.qs[G.i];
-    G.picked = idx; G.revealed = true;
-    const ok = idx === it.a;
-    if (ok) {
-      G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.correct++;
-      const dmg = 12 + Math.min(18, G.combo * 3) + (G.i === 9 ? 10 : 0);
-      G.ehp = Math.max(0, G.ehp - dmg);
-      G.score += 60 + Math.min(60, G.combo * 6) + Math.round(G.left * 2);
-    } else {
-      G.combo = 0;
-      G.hp = Math.max(0, G.hp - 16);
-    }
-    render();
-  }
-
-  function gameScreen() {
-    const it = G.qs[G.i];
-    const pct = Math.max(0, (G.left / 15) * 100);
-    const foe = G.i === 9 ? "👑" : "👾";
-    const body = `
-      <div class="v11-battle">
-        <div class="stage"><span>STAGE ${G.i + 1} / 10 ${G.i === 9 ? "· BOSS" : ""}</span><span>콤보 ${G.combo}</span></div>
-        <div class="v11-hp enemy"><span class="lbl">적</span><div class="track"><i style="width:${G.ehp}%"></i></div><span style="font-size:10px">${G.ehp}</span></div>
-        <div class="v11-field">
-          <div class="me">${CH.pose(G.setup.char === "him" ? (G.revealed ? (G.picked === it.a ? "him_best" : "him_cry") : "him_cheer") : G.setup.char === "baram" ? (G.revealed ? (G.picked === it.a ? "baram_best" : "baram_wow") : "baram_best") : "trio_cheer", 74)}</div>
-          ${G.combo >= 2 ? `<div class="v11-combo">${G.combo} COMBO!</div>` : ""}
-          <div class="foe" style="font-size:${G.i === 9 ? 62 : 52}px;line-height:1">${foe}</div>
-        </div>
-        <div class="v11-hp"><span class="lbl">나</span><div class="track"><i style="width:${G.hp}%"></i></div><span style="font-size:10px">${G.hp}</span></div>
-        <div style="height:8px"></div>
-        <div class="v11-qcard">
-          <div class="v11-timer"><i data-timer style="width:${pct}%"></i></div>
-          <div class="q">${esc(it.q)}</div>
-          <div class="v11-gopts">
-            ${it.ch.map((c, i) => {
-      let cls = "";
-      if (G.revealed) cls = i === it.a ? "ok" : i === G.picked ? "no" : "";
-      return `<button class="${cls}" data-v="g-answer" data-i="${i}" ${G.revealed ? "disabled" : ""}>${esc(c)}</button>`;
-    }).join("")}
-          </div>
-          ${G.revealed ? `<div class="v11-feedback ${G.picked === it.a ? "ok" : "no"}" style="margin-top:7px">
-            <b>${G.picked === it.a ? "공격 성공! +" + (60 + Math.min(60, G.combo * 6)) + "점" : G.picked < 0 ? "시간 초과!" : "빗나감!"}</b><br>${esc(it.ex || "")}</div>
-          <div style="margin-top:7px"><button class="v11-btn primary" style="width:100%;height:36px" data-v="g-next">${G.i === 9 ? "결과 보기" : "다음 문제 ›"}</button></div>` : ""}
-        </div>
-      </div>`;
-    return shell(body, { tab: "game", back: true, title: "삼둥 배틀" });
-  }
-
-  function gameResult() {
-    const r = G.result;
-    const acc = Math.round((r.correct / r.total) * 100);
-    const ranks = rankData();
-    const myRank = ranks.findIndex((x) => x.me) + 1;
-    const body = `
-      <div class="v11-card v11-result">
-        ${CH.pose(r.correct >= 7 ? "baram_best" : "him_cheer", 80)}
-        <h2>${r.correct >= 9 ? "보스 격파!" : r.correct >= 6 ? "잘 싸웠어요!" : "한 번 더!"}</h2>
-        <div class="sc">${r.score.toLocaleString()}점</div>
-        <div class="v11-stat">
-          <div>정답<b>${r.correct}/${r.total}</b></div>
-          <div>정확도<b>${acc}%</b></div>
-          <div>최대 콤보<b>${r.maxCombo}</b></div>
-        </div>
-        ${myRank ? `<div class="v11-pill gold" style="margin-top:8px">현재 ${myRank}등</div>` : ""}
-      </div>
-      <div class="v11-sec">
-        <div class="v11-h"><h2>랭킹</h2><small>1~3등</small></div>
-        <div class="v11-card"><div class="v11-rank">
-          ${ranks.slice(0, 3).map((x, i) => `<div class="v11-rank-row"><span class="v11-rank-no ${i === 0 ? "n1" : i === 1 ? "n2" : "n3"}">${i + 1}</span><b>${esc(x.n)}</b><span class="sc">${x.s.toLocaleString()}</span></div>`).join("")}
-        </div></div>
-      </div>
-      <div class="v11-sec">
-        <button class="v11-btn primary" style="width:100%" data-v="g-again">다시 도전</button>
-        <button class="v11-btn" style="width:100%;margin-top:6px" data-v="g-setup">단원 바꾸기</button>
-      </div>`;
-    return shell(body, { tab: "game", back: true, title: "게임 결과" });
-  }
 
   /* ---------------- 뉴스 ---------------- */
   function paintNews() {
@@ -971,7 +745,6 @@
         <div class="v11-card">
           <div class="v11-stat">
             <div>최근 학습<b>${(S.recent || []).length}단원</b></div>
-            <div>게임 최고<b>${(S.game && S.game.best) || 0}점</b></div>
             <div>읽은 책<b>${(S.read || []).length}권</b></div>
           </div>
           <div class="v11-muted" style="margin-top:6px">기록은 이 기기에 저장됩니다.</div>
@@ -990,7 +763,6 @@
       <div class="v11-sec">
         <div class="v11-src">
           <a href="#/v/library"><b>책</b>도서관</a>
-          <a href="#/v/game"><b>게임</b>학습게임</a>
           <a href="https://samdungolbaek.blogspot.com/" target="_blank" rel="noopener"><b>블로그</b>개념정리</a>
           <a href="#/studyroom"><b>기존</b>내 공부방</a>
         </div>
@@ -1230,27 +1002,6 @@
     }
     if (act === "quiz-retry") { if (QZ) { QZ.i = 0; QZ.picks = []; QZ.done = false; } render(); return; }
 
-    /* 게임 */
-    if (act === "g-char") { G.setup.char = t.dataset.c; render(); return; }
-    if (act === "g-sub") { G.setup.si = Number(t.dataset.i); G.setup.unit = "all"; render(); return; }
-    if (act === "g-start") { startGame(); return; }
-    if (act === "g-answer") { answer(Number(t.dataset.i)); return; }
-    if (act === "g-next") {
-      if (G.i >= G.qs.length - 1) {
-        stopTimer();
-        const r = { score: G.score, correct: G.correct, total: G.qs.length, maxCombo: G.maxCombo, char: G.setup.char };
-        S.game = S.game || {}; S.game.best = Math.max(S.game.best || 0, r.score); S.game.plays = (S.game.plays || 0) + 1;
-        const cu = C.unit(G.setup.unit); S.game.bestUnit = cu ? cu.t : gname(me().grade) + " 전체";
-        S.recent = S.recent || []; if (cu && !S.recent.includes(cu.id)) S.recent.push(cu.id);
-        reward(Math.round(r.score / 10), cu ? cu.id : null);
-        G = { state: "result", result: r };
-        render();
-      } else { G.i++; G.revealed = false; G.picked = null; G.left = 15; tickTimer(); render(); }
-      return;
-    }
-    if (act === "g-again") { G = { setup: G && G.result ? G.setup : (G.setup || { si: 0, unit: "all", char: "baram" }), state: "setup" }; startGame(); return; }
-    if (act === "g-setup") { stopTimer(); G = { state: "setup", setup: (G && G.setup) || { si: 0, unit: "all", char: "baram" } }; render(); return; }
-
     /* 뉴스 */
     if (act === "news-tab") { G = G || {}; G.newsTab = t.dataset.t; render(); return; }
     /* 도서관 */
@@ -1289,7 +1040,6 @@
       else S.sem = Number(t.value);
       save(); go("#/v/me");
     }
-    if (act === "g-unit") { if (G && G.setup) { G.setup.unit = t.value; } }
   });
 
   document.addEventListener("submit", function (e) {
@@ -1352,7 +1102,6 @@
   /* ---------------- 안드로이드 시스템 뒤로가기 ---------------- */
   function olback() {
     try {
-      if (window.OLGAMES && document.querySelector(".olg-wrap")) { window.OLGAMES.close(); return "handled"; }
       const bot = document.querySelector(".v11-bot-panel:not([hidden])");
       if (bot) { bot.hidden = true; return "handled"; }
       const sheet = document.querySelector(".sheet-backdrop");
