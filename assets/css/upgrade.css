@@ -376,8 +376,8 @@
     font-size: 13px; font-weight: 800; color: var(--ink2); cursor: pointer; letter-spacing: -.03em;
   }
   .field .seg button.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
-  .field .seg.seg5 { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 5px; }
-  .field .seg.seg5 button { font-size: 12px; padding: 9px 0; letter-spacing: -.04em; }
+  .field .seg.seg5 { display: flex; gap: 5px; }
+  .field .seg.seg5 button { flex: 1 1 0; min-width: 0; font-size: 12px; padding: 9px 0; letter-spacing: -.06em; white-space: nowrap; }
   .rm-time { background: #f7faff; border: 1px solid #dbe6f5; border-radius: 12px; padding: 10px; }
   .rm-time .presets { display: flex; flex-wrap: wrap; gap: 5px; }
   .rm-time .presets button {

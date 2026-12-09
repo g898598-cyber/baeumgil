@@ -29,9 +29,9 @@
   const DAYS = ["월", "화", "수", "목", "금", "토"];
   const TASK = {
     kids: { "한글": "글자 익히기 · 따라 쓰기", "수": "숫자 놀이 · 세기", "영어": "동요 · 알파벳", "놀이": "놀이 활동" },
-    elem: { "수학": "개념 + 문제 10문항", "영어": "단어 + 듣기", "국어": "교과서 읽기 + 독서", "과학": "개념 + 실험 정리", "사회": "교과서 정리 · 용어" },
-    mid: { "수학": "개념 + 유형 문제", "영어": "본문 + 단어", "국어": "지문 독해", "과학": "개념 + 문제", "사회": "교과서 정리" },
-    high: { "수학": "개념 + 기출", "영어": "독해 + 어휘", "국어": "문학 · 독서", "탐구": "개념 + 문제", "생활·진로": "기록 · 정리" }
+    elem: { "수학": "개념 + 문제 10문항", "영어": "단어 + 듣기", "국어": "교과서 읽기 + 독서", "과학": "개념 + 실험 정리", "사회": "교과서 정리 · 용어", "예체능": "실기 · 감상 정리", "음악": "감상 · 리듬", "미술": "그리기 · 작품", "체육": "기록 · 활동" },
+    mid: { "수학": "개념 + 유형 문제", "영어": "본문 + 단어", "국어": "지문 독해", "과학": "개념 + 문제", "사회": "교과서 정리", "예체능": "실기 · 감상 정리" },
+    high: { "수학": "개념 + 기출", "영어": "독해 + 어휘", "국어": "문학 · 독서", "탐구": "개념 + 문제", "생활·진로": "기록 · 정리", "예체능": "실기 · 감상 정리" }
   };
   function taskOf(cid, name) {
     const t = TASK[cid] || TASK.elem;
@@ -175,19 +175,19 @@
       </tbody></table></div>`;
     const perSubject = o.subjects.map((s) => ({ s, c: plan.cells[s.name] || { n: 0, min: 0 } }));
     const summary = `<div class="rm-table-wrap"><table class="rm">
-      <thead><tr><th style="width:74px">과목</th><th style="width:86px">주당 시간</th><th style="width:86px">하루 평균</th><th>학습 내용</th></tr></thead>
+      <thead><tr><th style="width:74px">과목</th><th style="width:74px">주당 시간</th><th style="width:62px">주당 횟수</th><th>학습 내용</th></tr></thead>
       <tbody>
         ${perSubject.map(({ s, c }) => `<tr>
           <td class="sj" style="color:${s.color}">${esc(s.name)}</td>
           <td style="text-align:center;font-weight:800">${c.min}분</td>
-          <td style="text-align:center">${Math.round(c.min / DAYS.length)}분</td>
-          <td style="font-size:10.5px;color:#5b6f88">${esc(taskOf(o.cid, s.name))} · 하루 ${Math.round(c.n / DAYS.length * 10) / 10}회</td>
+          <td style="text-align:center">${c.n}회</td>
+          <td style="font-size:10.5px;color:#5b6f88">${esc(taskOf(o.cid, s.name))}</td>
         </tr>`).join("")}
         <tr>
           <td class="sj">합계</td>
           <td style="text-align:center;font-weight:900">${daily * DAYS.length}분</td>
-          <td style="text-align:center;font-weight:900">${daily}분</td>
-          <td style="font-size:10.5px;color:#5b6f88">${slots.length}칸 · 평균 ${slots.length ? Math.round(daily / slots.length) : 0}분 (${slots.length > 1 ? "10분 휴식 포함" : "한 칸"})</td>
+          <td style="text-align:center;font-weight:900">${slots.length * DAYS.length}회</td>
+          <td style="font-size:10.5px;color:#5b6f88">하루 ${slots.length}칸 · ${daily}분 (${slots.length > 1 ? "10분 휴식 포함" : "한 칸"})</td>
         </tr>
       </tbody></table></div>`;
     return `<div class="rm-time-head">지정 시간 <b>${timeRange(o.m).map(fmtMin).join(" ~ ")}</b> · 하루 <b>${daily}분</b> · ${DAYS.length}일 기준 주 ${daily * DAYS.length}분</div>
