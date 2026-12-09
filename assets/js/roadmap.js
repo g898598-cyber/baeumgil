@@ -199,8 +199,10 @@
       </tbody></table></div>`;
     return `<div class="rm-time-head">지정 시간 <b>${timeRange(o.m).map(fmtMin).join(" ~ ")}</b> · 하루 <b>${daily}분</b> · ${DAYS.length}일 기준 주 ${daily * DAYS.length}분</div>
       ${timetable}
-      <div class="rm-sub">과목별 시간 배분 (지정 시간 기준)</div>
-      ${summary}`;
+      <div class="rm-time-sum" style="break-inside:avoid;page-break-inside:avoid">
+        <div class="rm-sub">과목별 시간 배분 (지정 시간 기준)</div>
+        ${summary}
+      </div>`;
   }
 
   function tableHTML(o, forPrint) {
