@@ -131,6 +131,8 @@
     if (a === "math") { if (window.OLMATH && window.OLMATH.render(p, q)) return true; }
     if (a === "eng") { if (window.OLENG && window.OLENG.render(p, q)) return true; }
     if (a === "kor" || a === "soc" || a === "sci") { if (window.OLKS && window.OLKS.render(p, q)) return true; }
+    if (a === "hanja") { if (window.OLHANJA && window.OLHANJA.render(p, q)) return true; }
+    if (a === "en-library" || a === "en-book") { if (window.OLENLIB && window.OLENLIB.render(p, q)) return true; }
     if (a === "search") return paintSearch(q.get("q") || "");
     return paintHome();
   }
@@ -231,14 +233,14 @@
     const streak = streakCount();
     const pct = Math.min(100, Math.round((t.units / t.target) * 100));
     const startAt = rec ? "#/v/unit/" + rec.id : "#/v/grade/" + g;
-    const tiles = subs.map((sb, i) => {
+    const tiles = subs.slice(0, 4).map((sb, i) => {
       const v12 = v12sub(sb.n);
       const href = v12 ? "#/v12/" + v12 : `#/v/grade/${g}/${i}`;
-      return `<a class="h2-tile" href="${href}"><b>${SUB_ICON[sb.n] || "📘"}</b><span>${esc(sb.n)}</span></a>`;
+      const sub = sb.n === "사회" ? "<small class=\"h2-tsub\">국사</small>" : "";
+      return `<a class="h2-tile" href="${href}"><b>${SUB_ICON[sb.n] || "📘"}</b><span>${esc(sb.n)}</span>${sub}</a>`;
     }).join("")
-      + `<a class="h2-tile" href="#/v/library"><b>📚</b><span>도서관</span></a>
-         <a class="h2-tile" href="#/print"><b>🖨️</b><span>학습지</span></a>
-         <button class="h2-tile" data-v="tutor"><b>🤖</b><span>AI 선생님</span></button>`;
+      + `<a class="h2-tile" href="#/v/hanja"><b class="h2-hanja">漢</b><span>한자</span></a>
+         <a class="h2-tile" href="#/v/en-library"><b>📚</b><span>영어도서관</span></a>`;
     const body = `
       <div class="h2-home">
         <div class="h2-top">
@@ -263,7 +265,7 @@
 
         <section class="h2-sec">
           <div class="h2-sec-head"><h2>무엇을 공부할까요?</h2><a href="#/v/grade/${g}">전체 ›</a></div>
-          <div class="h2-grid">${tiles}</div>
+          <div class="h2-grid h2-grid6">${tiles}</div>
         </section>
 
         <section class="h2-sec">
