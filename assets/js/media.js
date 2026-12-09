@@ -242,7 +242,7 @@
       el.classList.toggle("is-on", state.on);
       const pill = el.closest ? el.closest(".music-pill") : null;
       if (pill) pill.classList.toggle("is-on", state.on);
-      el.setAttribute("aria-label", TRACKS[state.i].t + (state.on ? " — 배경음악 끄기" : " — 배경음악 켜기"));
+      el.setAttribute("aria-label", "음악감상 — " + TRACKS[state.i].t + (state.on ? " · 끄기" : " · 켜기"));
       if (el.hasAttribute("data-bgm-hold")) el.title = "뮤직티 · " + TRACKS[state.i].t + " (" + (state.i + 1) + "/" + TRACKS.length + ")";
     });
     document.querySelectorAll("[data-track-row]").forEach((row) => {
@@ -289,24 +289,13 @@
   }
   hookSay();
 
-  /* 첫 터치·클릭에서 바로 재생 (모바일 자동재생 정책) */
-  function armUnlock() {
-    const unlock = () => {
-      if (!state.started) { load(true); }
-      else if (state.on) { /* 이미 재생 중 */ }
-      window.removeEventListener("pointerdown", unlock, true);
-      window.removeEventListener("keydown", unlock, true);
-    };
-    window.addEventListener("pointerdown", unlock, true);
-    window.addEventListener("keydown", unlock, true);
-    /* 진입 시 자동 재생 시도(정책상 막히면 위 첫 터치에서 시작) */
-    setTimeout(() => { if (!state.started) { try { play(); } catch (e) { } } }, 350);
-  }
-
+  /* 2026-12-09 · 앱에 들어와도 음악은 켜지 않는다.
+     위쪽 [♪ 음악감상] 버튼을 눌렀을 때만 재생·정지합니다.
+     (예전에는 진입 350ms 뒤 자동 재생, 첫 터치·키 입력에서도 저절로 켜졌습니다 — 그 두 가지를 없앴습니다.) */
   const saved = (() => {
     try { const s = JSON.parse(localStorage.getItem("baeumgil.v1") || "{}"); return s; } catch (e) { return {}; }
   })();
-  if (saved.bgm === "off") { state.started = true; } else { armUnlock(); }
+  if (saved.bgm === "off") { state.started = true; }
 
   function rememberOff() {
     try {

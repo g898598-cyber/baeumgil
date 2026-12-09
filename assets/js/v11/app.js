@@ -147,15 +147,16 @@
       `<a href="${href}" ${active === k ? 'aria-current="true"' : ""}><b>${ic}</b><span>${n}</span></a>`).join("")}</nav>`;
   }
   /* ---------- 배경음악 버튼 (뮤직티 정식 발매 5곡) ----------
-     상단 헤더: [♪ 곡명 ⏭] · 홈 상단: 작은 음표 버튼(길게 누르면 다음 곡) */
+     상단 헤더: [♪ 음악감상 ⏭] · 홈 상단: 작은 음표 버튼(길게 누르면 다음 곡)
+     2026-12-09 · 글자는 곡 이름 대신 항상 '음악감상' — 곡이 바뀔 때마다 헤더 폭이 흔들리지 않게 */
   const BGM_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/></svg>';
   function bgmMini(cls) {
     const m = window.OLMedia;
     const on = !!(m && m.bgm.on);
     const nm = m ? (m.TRACKS[m.bgm.i].s || m.TRACKS[m.bgm.i].t) : "음악";
-    return `<button class="v11-bgm ${cls || ""}${on ? " is-on" : ""}" data-act="bgm-toggle" data-bgm-hold="1" type="button" aria-pressed="${on}" aria-label="배경음악 켜기·끄기" title="뮤직티 · ${esc(nm)}">
+    return `<button class="v11-bgm ${cls || ""}${on ? " is-on" : ""}" data-act="bgm-toggle" data-bgm-hold="1" type="button" aria-pressed="${on}" aria-label="음악감상 — 배경음악 켜기·끄기" title="뮤직티 · ${esc(nm)}">
       <span class="v11-bgm__ico">${BGM_ICO}</span>
-      <span class="v11-bgm__nm" data-bgm-name>${esc(nm)}</span>
+      <span class="v11-bgm__nm">음악감상</span>
       <span class="v11-bgm__eq" aria-hidden="true"><i></i><i></i><i></i></span>
     </button>`;
   }
