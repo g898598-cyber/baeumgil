@@ -270,22 +270,7 @@
         <section class="h2-sec">
           <div class="h2-sec-head"><h2>무엇을 공부할까요?</h2><a href="#/v/grade/${g}">전체 ›</a></div>
           <div class="h2-grid">${tiles}</div>
-        </section>
-
-        <section class="h2-sec">
-          <div class="h2-sec-head"><h2>추천 학습 콘텐츠</h2></div>
-          <div class="h2-cards">
-            <a class="h2-card" href="#/english">
-              <span class="tag">AI 영어책</span>
-              <b>오늘의 영어책 읽기</b>
-              <small>문장별 발음 듣기 · 단어 4개</small>
-            </a>
-            <a class="h2-card" href="#/print">
-              <span class="tag">오늘의 학습지</span>
-              <b>A4 학습지 출력</b>
-              <small>단원별 문제 · 개념 정리</small>
-            </a>
-          </div>
+          <a class="h2-schedule" href="#/roadmap"><b>🗓️</b><span>스케줄 짜기</span><i>›</i></a>
         </section>
 
         ${rec ? `<section class="h2-sec">
