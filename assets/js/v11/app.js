@@ -227,20 +227,24 @@
   function paintHome() {
     const g = me().grade, sem = me().sem || 1;
     const rec = recUnit();
-    const subs = C.subjects(g).slice(0, 5);
     const t = todayInfo();
     const xp = S.xp || 0;
     const streak = streakCount();
     const pct = Math.min(100, Math.round((t.units / t.target) * 100));
     const startAt = rec ? "#/v/unit/" + rec.id : "#/v/grade/" + g;
-    const tiles = subs.slice(0, 4).map((sb, i) => {
-      const v12 = v12sub(sb.n);
-      const href = v12 ? "#/v12/" + v12 : `#/v/grade/${g}/${i}`;
-      const sub = sb.n === "사회" ? "<small class=\"h2-tsub\">국사</small>" : "";
-      return `<a class="h2-tile" href="${href}"><b>${SUB_ICON[sb.n] || "📘"}</b><span>${esc(sb.n)}</span>${sub}</a>`;
-    }).join("")
-      + `<a class="h2-tile" href="#/v/hanja"><b class="h2-hanja">漢</b><span>한자</span></a>
-         <a class="h2-tile" href="#/v/en-library"><b>📚</b><span>영어도서관</span></a>`;
+    /* 홈 8버튼 — 원래 4열 2행 그리드 그대로
+       국어 · 수학 · 국사(작은 글씨 '사회') · 과학 / 영어 · 한자 · 도서관 · 영어도서관 */
+    const tileHTML = (href, icon, label, sub, iconCls) =>
+      `<a class="h2-tile" href="${href}"><b${iconCls ? ` class="${iconCls}"` : ""}>${icon}</b><span>${label}</span>${sub ? `<small class="h2-tsub">${sub}</small>` : ""}</a>`;
+    const tiles =
+      tileHTML("#/v12/kor", "📖", "국어") +
+      tileHTML("#/v12/math", "➗", "수학") +
+      tileHTML("#/v12/soc", "🌏", "국사", "사회") +
+      tileHTML("#/v12/sci", "🔬", "과학") +
+      tileHTML("#/v12/eng", "🔤", "영어") +
+      tileHTML("#/v/hanja", "漢", "한자", "", "h2-hanja") +
+      tileHTML("#/v/library", "📚", "도서관") +
+      tileHTML("#/v/en-library", "📗", "영어도서관");
     const body = `
       <div class="h2-home">
         <div class="h2-top">
@@ -265,7 +269,7 @@
 
         <section class="h2-sec">
           <div class="h2-sec-head"><h2>무엇을 공부할까요?</h2><a href="#/v/grade/${g}">전체 ›</a></div>
-          <div class="h2-grid h2-grid6">${tiles}</div>
+          <div class="h2-grid">${tiles}</div>
         </section>
 
         <section class="h2-sec">
