@@ -49,6 +49,13 @@
     const h = Math.floor(v / 60), m = v % 60;
     return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
   }
+  /* 00:00 ~ 23:30, 30분 단위 */
+  const TIME_OPTS = Array.from({ length: 48 }, (_, i) => fmtMin(i * 30));
+  function timeSelect(id, value) {
+    const v = toMin(value) == null ? "" : fmtMin(Math.round(toMin(value) / 30) * 30);
+    const list = TIME_OPTS.indexOf(v) >= 0 ? TIME_OPTS : (v ? TIME_OPTS.concat([v]).sort() : TIME_OPTS);
+    return `<select id="${id}">${list.map((t) => `<option value="${t}" ${t === v ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+  }
   function timeRange(m) {
     let a = toMin(m.start), b = toMin(m.end);
     if (a == null) a = 9 * 60;
@@ -322,8 +329,8 @@
               ${TIME_PRESETS.map(([n, s, e]) => `<button type="button" data-act="rm-time" data-s="${s}" data-e="${e}" class="${m.start === s && m.end === e ? "is-on" : ""}">${n} ${s}~${e}</button>`).join("")}
             </div>
             <div class="row">
-              <label>시작 시간<input type="time" id="rmStart" value="${esc(m.start)}" step="600" /></label>
-              <label>종료 시간<input type="time" id="rmEnd" value="${esc(m.end)}" step="600" /></label>
+              <label>시작 시간${timeSelect("rmStart", m.start)}</label>
+              <label>종료 시간${timeSelect("rmEnd", m.end)}</label>
             </div>
             <div class="row">
               <label>한 칸 길이
