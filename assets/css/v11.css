@@ -514,7 +514,7 @@ body.v11-inapp .topbar { padding-top: calc(10px + env(safe-area-inset-top, 0px))
   height: 28px; padding: 0 9px; border-radius: 999px;
   border: 1px solid var(--line); background: #fff; color: var(--ink2);
   font-size: 11px; font-weight: 700; letter-spacing: -.01em;
-  max-width: 132px; min-width: 44px; flex: 0 1 auto;
+  max-width: 132px; min-width: 44px; flex: 0 0 auto;
   -webkit-tap-highlight-color: transparent;
 }
 .v11-bgm .v11-bgm__ico { display: inline-flex; width: 14px; height: 14px; flex: none; }
