@@ -86,7 +86,7 @@
       r: [
         ["Prologue: A Poet's Condition", "Yun Dong-ju was born in 1917 and wrote his poems in the years when Japan ruled Korea. In his famous prologue he says he wants to write poetry and to become a poet only if he can keep his own conscience clean, so he looks at the sky and stars at night."],
         ["A Star I Remember", "In one poem he wonders at the star he loved as a child and at the name he has not earned. The poems are gentle, but they carry a hard weight: to live under an unjust power and still say that a person's heart is not a great sin."],
-        ["Self-Portrait and an Early Goodbye", "In \u201cSelf-Portrait\u201d he walks a path between the moon and the mountains. He dies in prison in 1945 at the age of twenty-eight, months before independence. His father carried his book. It has been read by almost every Korean student since."]
+        ["Self-Portrait and an Early Goodbye", "In \u201cSelf-Portrait\u201d he walks a path between the moon and the mountains. He dies in prison in 1945 at the age of twenty-eight, months before independence. His friends published his poems after his death, and almost every Korean student has read them since."]
       ],
       w: [["conscience", "양심"], ["prologue", "서문"], ["star", "별"], ["shame", "부끄러움"]],
       s: "The book is small and its voice is humble, but it shows what honesty costs under pressure. He did not write loudly; he wrote without lying."

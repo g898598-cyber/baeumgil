@@ -183,8 +183,8 @@
       t: "The Wings", a: "Yi Sang", lv: "B2",
       i: "A lonely city man in 1936 spends his days in his room, and wonders whether freedom is a window.",
       r: [
-        ["A Room with a Basin", "The narrator lives in a rented room in Seoul. He draws the window and the washbasin and writes down numbers about himself: thirty machines, thirty-one days. He does not go out unless the room pushes him out."],
-        ["The House of Others", "The man who rents the room is called \u201cthe wise man.\u201d His wife brings food, and the narrator counts the days he has eaten. His wife also works, in the day, outside the room, and he says he is free because he has no night shirt."],
+        ["A Room with a Basin", "The narrator lives in a rented room in Seoul. He calls himself a genius turned into a stuffed specimen: something to be looked at, not to live. He draws the window and the washbasin and counts the days he stays inside."],
+        ["The House of Others", "The man who rents the room is called \u201cthe wise man.\u201d His wife brings food, and the narrator counts the meals he has eaten. While she works outside all day, he stays in the room and jokes that he is free, because he owns no evening dress."],
         ["A Step into the Street", "One morning he decides to leave. He walks out onto the street, which feels like a place he has never seen. The story ends on the edge of that walk. It is a strange, short text, and it opened Korean literature to a new kind of writing."]
       ],
       w: [["basin", "세면대"], ["window", "창문"], ["freedom", "자유"], ["strange", "이상한"]],
