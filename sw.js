@@ -5,7 +5,7 @@ const ASSETS = [
   "./", "./index.html", "./manifest.json",
   "./assets/css/app.css", "./assets/css/refresh.css?v=20261202-4", "./assets/css/app.css?v=20261202-1",
   "./assets/css/design.css?v=20261202-1",
-  "./assets/css/upgrade.css?v=20261210-1", "./assets/css/v11.css?v=20261209-1", "./assets/fonts/PretendardVariable.woff2",
+  "./assets/css/upgrade.css?v=20261210-2", "./assets/css/v11.css?v=20261209-1", "./assets/fonts/PretendardVariable.woff2",
   "./assets/js/v11/curriculum.js?v=20261207-3", "./assets/js/v11/mathgen.js?v=20261202-2",
   "./assets/js/v11/content.js?v=20261202-2", "./assets/js/v11/characters.js?v=20261202-5",
   "./assets/js/v11/news-data.js?v=20261202-2", "./assets/js/v11/books-data.js?v=20261202-2",
