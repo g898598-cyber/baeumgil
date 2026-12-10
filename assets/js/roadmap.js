@@ -14,6 +14,9 @@
     if (!s.rm.start) s.rm.start = "19:00";
     if (!s.rm.end) s.rm.end = "22:00";
     if (!s.rm.slot) s.rm.slot = 40;
+    if (s.rm.brk == null) s.rm.brk = 10;
+    if (!Array.isArray(s.rm.meals) || !s.rm.meals.length) s.rm.meals = MEAL_DEF.map(([k, f, t]) => ({ key: k, on: true, from: f, to: t }));
+    if (!Array.isArray(s.rm.ex)) s.rm.ex = [];
     return s.rm;
   };
 
@@ -26,6 +29,8 @@
     ["주말 오전", "10:00", "13:00"]
   ];
   const SLOT_LENS = [20, 30, 40, 50, 60, 90];
+  /* 밥 먹는 시간 기본값 (아침 · 점심 · 저녁) */
+  const MEAL_DEF = [["아침", "07:30", "08:10"], ["점심", "12:00", "13:00"], ["저녁", "18:00", "19:00"]];
   const DAYS = ["월", "화", "수", "목", "금", "토"];
   const TASK = {
     kids: { "한글": "글자 익히기 · 따라 쓰기", "수": "숫자 놀이 · 세기", "영어": "동요 · 알파벳", "놀이": "놀이 활동" },
@@ -63,20 +68,96 @@
     if (b <= a) b = Math.min(a + 60, 23 * 60 + 50);
     return [a, b];
   }
-  function timeSlots(m) {
+  /* 매 식사·휴식·예외 일정 ---------------------------------------------- */
+  const ALL_DAYS = [0, 1, 2, 3, 4, 5];
+  const BREAK_LENS = [0, 5, 10, 15, 20, 30];
+
+  function mealList(m) {
+    const src = Array.isArray(m.meals) ? m.meals : [];
+    m.meals = MEAL_DEF.map(([k, f, t]) => {
+      const e = src.find((x) => x && x.key === k) || null;
+      return { key: k, on: !(e && e.on === false), from: (e && e.from) || f, to: (e && e.to) || t };
+    });
+    return m.meals;
+  }
+  function exList(m) {
+    const src = Array.isArray(m.ex) ? m.ex : [];
+    m.ex = src.filter((x) => x && typeof x === "object").map((x, i) => ({
+      id: x.id || "ex" + i,
+      title: x.title == null ? "" : String(x.title),
+      from: x.from || "16:30",
+      to: x.to || "18:00",
+      days: (Array.isArray(x.days) && x.days.length ? x.days.filter((d) => ALL_DAYS.indexOf(d) >= 0) : ALL_DAYS.slice())
+    }));
+    return m.ex;
+  }
+  /* 지정 시간 안에서 비워 둘 시간대(식사·예외 일정) */
+  function blockList(m) {
     const r = timeRange(m), a = r[0], b = r[1];
-    let len = Number(m.slot) || 40;
-    if (SLOT_LENS.indexOf(len) < 0) len = 40;
     const out = [];
-    for (let t = a; t < b && out.length < 14; t += len + 10) {
-      const e = Math.min(t + len, b);
-      out.push({ from: fmtMin(t), to: fmtMin(e), len: e - t });
+    const push = (kind, id, label, s, e, days) => {
+      const s2 = Math.max(a, s), e2 = Math.min(b, e);
+      if (e2 > s2) out.push({ kind, id, label, from: s2, to: e2, days });
+    };
+    mealList(m).forEach((mn) => {
+      if (!mn.on) return;
+      const s = toMin(mn.from), e = toMin(mn.to);
+      if (s == null || e == null || e <= s) return;
+      push("meal", "meal-" + mn.key, "🍚 " + mn.key + " 식사", s, e, ALL_DAYS.slice());
+    });
+    exList(m).forEach((x) => {
+      const s = toMin(x.from), e = toMin(x.to);
+      if (s == null || e == null || e <= s) return;
+      push("ex", x.id, "📌 " + (x.title || "예외 일정"), s, e, x.days.slice());
+    });
+    return out.sort((p, q) => p.from - q.from || p.to - q.to);
+  }
+  /* 시간표의 한 줄: 식사·예외 시간은 그 칸으로 비우고, 남는 시간만 공부 칸으로 나눈다 */
+  function planRows(m) {
+    const r = timeRange(m), a = r[0], b = r[1];
+    const blocks = blockList(m);
+    const cuts = [a, b];
+    blocks.forEach((bl) => { cuts.push(bl.from, bl.to); });
+    const uniq = Array.from(new Set(cuts.filter((t) => t >= a && t <= b))).sort((x, y) => x - y);
+    const slot = SLOT_LENS.indexOf(Number(m.slot)) >= 0 ? Number(m.slot) : 40;
+    const brk = BREAK_LENS.indexOf(Number(m.brk)) >= 0 ? Number(m.brk) : 10;
+    const rows = [];
+    for (let i = 0; i < uniq.length - 1 && rows.length < 90; i++) {
+      const s = uniq[i], e = uniq[i + 1];
+      if (e <= s) continue;
+      const cover = blocks.filter((bl) => bl.from <= s && bl.to >= e);
+      if (cover.length) { rows.push({ from: s, to: e, kind: "block", blocks: cover }); continue; }
+      let t = s;
+      while (t < e && rows.length < 90) {
+        const ce = Math.min(t + slot, e);
+        rows.push({ from: t, to: ce, kind: "study" });
+        t = ce;
+        if (t >= e || brk <= 0) continue;
+        const be = Math.min(t + brk, e);
+        rows.push({ from: t, to: be, kind: "break" });
+        t = be;
+      }
     }
-    return out;
+    return { rows, blocks };
+  }
+  /* 일별 표에서 그 날·그 시간에 걸치는 식사·예외 일정 */
+  function blockAt(m, di, from, to) {
+    const s = toMin(from), e = toMin(to);
+    if (s == null || e == null) return null;
+    return blockList(m).find((bl) => bl.days.indexOf(di) >= 0 && bl.from < e && bl.to > s) || null;
   }
   function timeLabel(m) {
     const r = timeRange(m);
     return "시간 지정 " + fmtMin(r[0]) + " ~ " + fmtMin(r[1]);
+  }
+
+  /* 10분 단위 시간 고르기 (식사·예외 일정) */
+  const TIME_OPTS10 = Array.from({ length: 144 }, (_, i) => fmtMin(i * 10));
+  function timeOpts10(value) {
+    const raw = toMin(value);
+    const v = raw == null ? "" : fmtMin(Math.round(raw / 10) * 10);
+    const list = TIME_OPTS10.indexOf(v) >= 0 ? TIME_OPTS10 : (v ? TIME_OPTS10.concat([v]).sort() : TIME_OPTS10);
+    return list.map((t) => `<option value="${t}" ${t === v ? "selected" : ""}>${t}</option>`).join("");
   }
 
   const GRADES = [
@@ -152,35 +233,70 @@
   /* -------- 표 만들기 -------- */
   /* 시간 지정: 시작~종료 시간 안에서 수업(과목)과 휴식 칸을 배치한 주간 시간표 */
   function timePlan(o) {
-    const rows = o.subjects;
-    const slots = timeSlots(o.m);
+    const built = planRows(o.m);
+    const rows = built.rows, blocks = built.blocks;
+    const subs = o.subjects;
     const cells = {};
-    rows.forEach((s) => { cells[s.name] = { n: 0, min: 0 }; });
-    const grid = DAYS.map((d, di) => slots.map((sl, i) => {
-      const s = rows[(i + di) % rows.length];
+    subs.forEach((s) => { cells[s.name] = { n: 0, min: 0 }; });
+    const turn = DAYS.map((_, di) => di % subs.length);
+    const dayMin = DAYS.map(() => 0);
+    const dayBlock = DAYS.map(() => 0);
+    const grid = DAYS.map((d, di) => rows.map((r) => {
+      if (r.kind === "block") {
+        const hit = r.blocks.find((bl) => bl.days.indexOf(di) >= 0);
+        if (hit) { dayBlock[di]++; return { kind: hit.kind, label: hit.label }; }
+      } else if (r.kind === "break") {
+        return { kind: "break", label: "☕ 휴식" };
+      }
+      const s = subs[turn[di]++ % subs.length];
       const c = cells[s.name];
-      if (c) { c.n++; c.min += sl.len; }
-      return { s, sl };
+      if (c) { c.n++; c.min += r.to - r.from; }
+      dayMin[di] += r.to - r.from;
+      return { kind: "study", s };
     }));
-    return { slots, grid, cells };
+    return { rows, blocks, grid, cells, dayMin, dayBlock };
   }
 
-  function timeTableHTML(o, forPrint) {
-    const plan = timePlan(o);
-    const slots = plan.slots;
-    const daily = slots.reduce((n, s) => n + s.len, 0);
-    const timetable = `<div class="rm-table-wrap"><table class="rm">
+  function timeCellHTML(c, o) {
+    if (c.kind === "meal") return `<td class="rm-cell-meal">${esc(c.label)}</td>`;
+    if (c.kind === "ex") return `<td class="rm-cell-ex">${esc(c.label)}</td>`;
+    if (c.kind === "break") return `<td class="rm-cell-rest">${esc(c.label)}</td>`;
+    return `<td>${esc(c.s.name)}<br><span style="color:#5b6f88;font-size:10.5px">${esc(taskOf(o.cid, c.s.name))}</span></td>`;
+  }
+
+  function timeTableBlock(o, plan, from, count) {
+    const slice = plan.rows.slice(from, from + count);
+    return `<div class="rm-table-wrap"><table class="rm">
       <thead><tr><th style="width:74px">시간</th>${DAYS.map((d) => `<th>${d}</th>`).join("")}</tr></thead>
       <tbody>
-        ${slots.map((sl, i) => `<tr>
-          <td class="sj" style="font-size:10.5px">${sl.from}~${sl.to}</td>
-          ${plan.grid.map((col) => {
-            const c = col[i];
-            return `<td>${esc(c.s.name)}<br><span style="color:#5b6f88;font-size:10.5px">${esc(taskOf(o.cid, c.s.name))}</span></td>`;
-          }).join("")}
+        ${slice.map((r, k) => `<tr${r.kind === "study" ? "" : ` class="rm-block-row"`}>
+          <td class="sj" style="font-size:10.5px">${fmtMin(r.from)}~${fmtMin(r.to)}</td>
+          ${plan.grid.map((col) => timeCellHTML(col[from + k], o)).join("")}
         </tr>`).join("")}
       </tbody></table></div>`;
+  }
+
+  /* 시간 지정 표를 머리·표(여러 장)·요약으로 나눠 만든다 (인쇄는 표를 장마다 끊어 쪽 넘김) */
+  function timeParts(o, chunkSize) {
+    const m = o.m;
+    const plan = timePlan(o);
+    const total = plan.dayMin.reduce((n, v) => n + v, 0);
+    const avg = Math.round(total / DAYS.length);
+    const brk = BREAK_LENS.indexOf(Number(m.brk)) >= 0 ? Number(m.brk) : 10;
+    const chips = [];
+    mealList(m).forEach((mn) => { if (mn.on) chips.push(`<span class="rm-chip meal">🍚 ${esc(mn.key)} ${esc(mn.from)}~${esc(mn.to)}</span>`); });
+    chips.push(`<span class="rm-chip rest">☕ 휴식 ${brk ? brk + "분" : "없음"}</span>`);
+    exList(m).forEach((x) => {
+      const days = x.days.length === ALL_DAYS.length ? "매일" : x.days.map((d) => DAYS[d]).join("·");
+      chips.push(`<span class="rm-chip ex">📌 ${esc(x.title || "예외 일정")} ${esc(x.from)}~${esc(x.to)} · ${esc(days)}</span>`);
+    });
+    const head = `<div class="rm-time-head">지정 시간 <b>${timeRange(m).map(fmtMin).join(" ~ ")}</b> · 공부 하루 평균 <b>${avg}분</b> · 월~토 주 <b>${total}분</b></div>
+      <div class="rm-chips">${chips.join("")}</div>`;
+    const size = chunkSize || plan.rows.length || 1;
+    const blocks = [];
+    for (let i = 0; i < plan.rows.length; i += size) blocks.push(timeTableBlock(o, plan, i, size));
     const perSubject = o.subjects.map((s) => ({ s, c: plan.cells[s.name] || { n: 0, min: 0 } }));
+    const totalCells = perSubject.reduce((n, x) => n + x.c.n, 0);
     const summary = `<div class="rm-table-wrap"><table class="rm">
       <thead><tr><th style="width:74px">과목</th><th style="width:74px">주당 시간</th><th style="width:62px">주당 횟수</th><th>학습 내용</th></tr></thead>
       <tbody>
@@ -192,19 +308,23 @@
         </tr>`).join("")}
         <tr>
           <td class="sj">합계</td>
-          <td style="text-align:center;font-weight:900">${daily * DAYS.length}분</td>
-          <td style="text-align:center;font-weight:900">${slots.length * DAYS.length}회</td>
-          <td style="font-size:10.5px;color:#5b6f88">하루 ${slots.length}칸 · ${daily}분 (${slots.length > 1 ? "10분 휴식 포함" : "한 칸"})</td>
+          <td style="text-align:center;font-weight:900">${total}분</td>
+          <td style="text-align:center;font-weight:900">${totalCells}회</td>
+          <td style="font-size:10.5px;color:#5b6f88">하루 평균 ${avg}분 · 식사·예외 시간은 비움</td>
         </tr>
       </tbody></table></div>`;
-    return `<div class="rm-time-head">지정 시간 <b>${timeRange(o.m).map(fmtMin).join(" ~ ")}</b> · 하루 <b>${daily}분</b> · ${DAYS.length}일 기준 주 ${daily * DAYS.length}분</div>
-      ${timetable}
+    const tail = `<div class="rm-day-line">요일별 공부 시간 · ${DAYS.map((d, i) => `${d} <b>${plan.dayMin[i]}분</b>`).join(" · ")}</div>
       <div class="rm-time-sum" style="break-inside:avoid;page-break-inside:avoid">
         <div class="rm-sub">과목별 시간 배분 (지정 시간 기준)</div>
         ${summary}
       </div>`;
+    return { head, blocks, tail, total, avg };
   }
 
+  function timeTableHTML(o) {
+    const p = timeParts(o);
+    return `${p.head}${p.blocks.join("")}${p.tail}`;
+  }
   function tableHTML(o, forPrint) {
     if (o.m.unit === "time") return timeTableHTML(o, forPrint);
     const labels = periodLabels(o.m.unit);
@@ -222,6 +342,9 @@
             <td class="sj">${esc(time)}</td>
             ${labels.map((d, di) => {
               if (d === "토" && i > 2) return `<td style="background:#fbfbfc;color:#8a97a8;text-align:center">주간 정리 · 휴식</td>`;
+              const tf = String(time).split("~")[0], tt = String(time).split("~")[1];
+              const bl = blockAt(o.m, DAYS.indexOf(d), tf, tt);
+              if (bl) return `<td class="${bl.kind === "meal" ? "rm-cell-meal" : "rm-cell-ex"}">${esc(bl.label)}</td>`;
               const sub = rows[i % rows.length];
               return `<td>${esc(sub.name)}<br><span style="color:#5b6f88;font-size:10.5px">${esc(task)}</span></td>`;
             }).join("")}
@@ -254,6 +377,9 @@
       ${slots.slice(0, 5).map(([time, task], i) => `<div class="tt-t">${esc(time.split("~")[0])}</div>
         ${days.map((d, di) => {
           if (i === 3 && d === "수") return `<div class="tt-c rest">학원·휴식</div>`;
+          const tf = String(time).split("~")[0], tt = String(time).split("~")[1];
+          const bl = blockAt(o.m, DAYS.indexOf(d), tf, tt);
+          if (bl) return `<div class="tt-c rest">${esc(bl.label)}</div>`;
           const s = rows[(i + di) % rows.length];
           return `<div class="tt-c">${esc(s.name)}<br><span style="font-size:9.5px;color:#6a7d95">${esc(task)}</span></div>`;
         }).join("")}`).join("")}
@@ -292,7 +418,7 @@
       <div class="rm-head">
         <h2>${esc(m.name || "우리 아이")} · ${esc(o.label)} ${unitName} 로드맵</h2>
         <p>${esc(o.course.name)} · ${esc(o.gradeObj ? o.gradeObj.name : o.label)} · ${esc(m.track || "일반고 진학")}</p>
-        <div class="rm-badge"><span>목표 · ${esc(goal)}</span><span>과목 ${o.subjects.length}</span><span>${esc(unitName)}</span>${m.unit === "time" ? `<span>${esc(timeRange(m).map(fmtMin).join(" ~ "))}</span>` : ""}</div>
+        <div class="rm-badge"><span>목표 · ${esc(goal)}</span><span>과목 ${o.subjects.length}</span><span>${esc(unitName)}</span>${m.unit === "time" ? `<span>${esc(timeRange(m).map(fmtMin).join(" ~ "))}</span><span>🍚 식사 ${mealList(m).filter((x) => x.on).length}</span>${exList(m).length ? `<span>📌 예외 ${exList(m).length}</span>` : ""}` : ""}</div>
       </div>
       <div class="rm-sub">${esc(subTitle)}</div>
       ${tableHTML(o, false)}
@@ -339,10 +465,36 @@
                 <select id="rmSlot">${SLOT_LENS.map((v) => `<option value="${v}" ${Number(m.slot) === v ? "selected" : ""}>${v}분</option>`).join("")}</select>
               </label>
               <label>쉬는 시간
-                <select id="rmBreak" disabled><option>10분 (고정)</option></select>
+                <select id="rmBreak">${BREAK_LENS.map((v) => `<option value="${v}" ${Number(m.brk) === v ? "selected" : ""}>${v ? v + "분" : "없음"}</option>`).join("")}</select>
               </label>
             </div>
-            <div class="hint">지정한 시간 안에서 과목을 번갈아 넣은 주간 시간표가 만들어집니다. (월~토)</div>
+            <div class="rm-meals">
+              <div class="rm-mini-h">🍚 밥 먹는 시간 <span>그 시간은 공부 대신 식사 칸</span></div>
+              ${mealList(m).map((mn) => `<div class="rm-meal-row ${mn.on ? "" : "is-off"}">
+                <label class="rm-chk"><input type="checkbox" id="rmMealOn_${mn.key}" data-act="rm-meal-on" ${mn.on ? "checked" : ""} /><span>${mn.key}</span></label>
+                <select id="rmMealFrom_${mn.key}" class="rm-t" aria-label="${mn.key} 시작 시간">${timeOpts10(mn.from)}</select>
+                <span class="rm-wave">~</span>
+                <select id="rmMealTo_${mn.key}" class="rm-t" aria-label="${mn.key} 종료 시간">${timeOpts10(mn.to)}</select>
+              </div>`).join("")}
+            </div>
+            <div class="rm-ex">
+              <div class="rm-mini-h">📌 예외 일정 <span>학원·과외·운동</span></div>
+              ${exList(m).map((x, i) => `<div class="rm-ex-item">
+                <input type="text" class="rm-ex-title" value="${esc(x.title)}" placeholder="예: 수학 학원 · 영어 과외 · 태권도" />
+                <div class="rm-ex-times">
+                  <select class="rm-ex-from rm-t" aria-label="예외 시작 시간">${timeOpts10(x.from)}</select>
+                  <span class="rm-wave">~</span>
+                  <select class="rm-ex-to rm-t" aria-label="예외 종료 시간">${timeOpts10(x.to)}</select>
+                  <button type="button" class="rm-ex-del" data-act="rm-ex-del" data-i="${i}" aria-label="예외 일정 삭제">✕</button>
+                </div>
+                <div class="rm-ex-days">
+                  ${DAYS.map((d, di) => `<button type="button" data-act="rm-ex-day" data-i="${i}" data-d="${di}" class="${x.days.indexOf(di) >= 0 ? "is-on" : ""}">${d}</button>`).join("")}
+                  <button type="button" data-act="rm-ex-day" data-i="${i}" data-all="1" class="rm-ex-all ${x.days.length === ALL_DAYS.length ? "is-on" : ""}">매일</button>
+                </div>
+              </div>`).join("")}
+              <button type="button" class="rm-ex-add" data-act="rm-ex-add">＋ 예외 시간 추가</button>
+            </div>
+            <div class="hint">지정한 시간 안에서 식사·예외 일정 시간은 비우고 나머지에 공부 과목을 넣어 주간 시간표를 만듭니다. (월~토)</div>
           </div>
         </div>` : ""}
         <button class="rm-go" data-act="rm-go">로드맵 만들기</button>
@@ -357,13 +509,11 @@
     const m = o.m;
     const unitName = { time: "시간 지정", day: "일별", week: "주별", month: "달별", year: "년도별" }[m.unit];
     const goal = m.goal || "목표 미입력";
-    const head = `<div class="rm-print">
-      <div style="border:2px solid #17324f;border-radius:8px;padding:9px 12px;margin-bottom:9px">
+    const titleBox = `<div style="border:2px solid #17324f;border-radius:8px;padding:9px 12px;margin-bottom:9px">
         <div style="font-size:20px;font-weight:900;letter-spacing:-.6px">${esc(m.name || "우리 아이")} · ${esc(o.label)} ${unitName} 로드맵</div>
         <div style="font-size:11px;font-weight:700;color:#3b4f68;margin-top:2px">${esc(o.course.name)} · ${esc(m.track || "")} · 목표: ${esc(goal)}${m.unit === "time" ? ` · ${esc(timeRange(m).map(fmtMin).join(" ~ "))}` : ""}</div>
-      </div>
-      ${tableHTML(o, true)}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
+      </div>`;
+    const foot = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
         <div style="border:1.3px solid #333;border-radius:6px;padding:7px 9px">
           <div style="font-size:11px;font-weight:900;color:#17324f;margin-bottom:3px">공부 비율 (권장)</div>
           ${ratioHTML(o)}
@@ -376,13 +526,25 @@
       <div style="border:1.3px solid #333;border-radius:6px;padding:7px 9px;margin-top:8px">
         <div style="font-size:11px;font-weight:900;color:#17324f;margin-bottom:3px">주말 포커스</div>
         <div style="font-size:10.5px;line-height:1.7">토 · 이번 주 취약 단원 다시 풀기 / 오답 노트 20분 　 일 · 다음 주 예습과 교과서 훑기 / 한 주 돌아보기</div>
-      </div>
-    </div>`;
+      </div>`;
+    /* 시간 지정은 표가 길어지므로 20줄씩 끊어 쪽을 넘긴다 */
+    const parts = m.unit === "time" ? timeParts(o, 20) : null;
+    let sections;
+    if (parts) {
+      sections = [{ t: "html", html: `<div class="rm-print">${titleBox}${parts.head}${parts.blocks[0] || ""}</div>` }]
+        .concat(parts.blocks.slice(1).map((html) => ({ t: "html", html: `<div class="rm-print">${html}</div>` })))
+        .concat([
+          { t: "html", html: `<div class="rm-print">${parts.tail}</div>` },
+          { t: "html", html: `<div class="rm-print">${foot}</div>` }
+        ]);
+    } else {
+      sections = [{ t: "html", html: `<div class="rm-print">${titleBox}${tableHTML(o, true)}${foot}</div>` }];
+    }
     OL.printCustom({
       id: "roadmap", subject: "로드맵", grade: o.label, stage: o.cid, tone: "#17324f",
       title: (m.name || "우리 아이") + " " + o.label + " " + unitName + " 로드맵",
       sub: (o.course.name || "") + " · " + (m.track || "") + " · 목표 " + goal + (m.unit === "time" ? " · " + timeRange(m).map(fmtMin).join(" ~ ") : ""),
-      sections: [{ t: "html", html: head }]
+      sections: sections
     });
   }
 
@@ -402,7 +564,46 @@
     if (start && start.value) m.start = start.value;
     if (end && end.value) m.end = end.value;
     if (slot && slot.value) m.slot = Number(slot.value);
+    const brk = document.getElementById("rmBreak");
+    if (brk) m.brk = Number(brk.value) || 0;
+    if (document.getElementById("rmTime")) {
+      m.meals = mealList(m).map((mn) => {
+        const on = document.getElementById("rmMealOn_" + mn.key);
+        const f = document.getElementById("rmMealFrom_" + mn.key);
+        const t = document.getElementById("rmMealTo_" + mn.key);
+        return {
+          key: mn.key,
+          on: on ? !!on.checked : mn.on,
+          from: (f && f.value) || mn.from,
+          to: (t && t.value) || mn.to
+        };
+      });
+      if (document.querySelector(".rm-ex")) {
+        const prev = exList(m);
+        m.ex = Array.from(document.querySelectorAll(".rm-ex-item")).map((it, i) => {
+          const p = prev[i] || {};
+          const title = it.querySelector(".rm-ex-title");
+          const f = it.querySelector(".rm-ex-from");
+          const t = it.querySelector(".rm-ex-to");
+          const days = Array.from(it.querySelectorAll(".rm-ex-days button[data-d].is-on")).map((b) => Number(b.dataset.d)).sort();
+          return {
+            id: p.id || "ex" + i,
+            title: title ? title.value.trim() : (p.title || ""),
+            from: (f && f.value) || p.from || "16:30",
+            to: (t && t.value) || p.to || "18:00",
+            days: days.length ? days : (p.days && p.days.length ? p.days : ALL_DAYS.slice())
+          };
+        });
+      }
+    }
     OL.save();
+  }
+
+  /* 폼을 다시 그려도 보던 자리를 유지한다 */
+  function keepScroll(fn) {
+    const y = window.scrollY || window.pageYOffset || 0;
+    fn();
+    window.scrollTo(0, y);
   }
 
   Object.assign(window.OLH, {
@@ -423,7 +624,40 @@
       return true;
     },
     "rm-print": () => { readForm(); printCustomRoadmap(info()); return true; },
-    "rm-share": () => { OL.toast("인쇄 · PDF로 저장한 뒤 이미지로 쓸 수 있어요"); return true; }
+    "rm-share": () => { OL.toast("인쇄 · PDF로 저장한 뒤 이미지로 쓸 수 있어요"); return true; },
+    /* 밥 먹는 시간 켜기/끄기 · 예외 일정 추가/삭제/요일 */
+    "rm-meal-on": () => { readForm(); keepScroll(() => OL.render()); return true; },
+    "rm-ex-add": () => {
+      readForm();
+      exList(meta()).push({ id: "ex" + Date.now().toString(36), title: "", from: "16:30", to: "18:00", days: ALL_DAYS.slice() });
+      OL.save();
+      OL.render();
+      const titles = document.querySelectorAll(".rm-ex-title");
+      if (titles.length) titles[titles.length - 1].focus({ preventScroll: false });
+      return true;
+    },
+    "rm-ex-del": (t) => {
+      readForm();
+      exList(meta()).splice(Number(t.dataset.i), 1);
+      OL.save();
+      keepScroll(() => OL.render());
+      return true;
+    },
+    "rm-ex-day": (t) => {
+      readForm();
+      const x = exList(meta())[Number(t.dataset.i)];
+      if (x) {
+        if (t.dataset.all === "1") x.days = ALL_DAYS.slice();
+        else {
+          const d = Number(t.dataset.d);
+          const next = x.days.indexOf(d) >= 0 ? x.days.filter((v) => v !== d) : x.days.concat([d]).sort();
+          x.days = next.length ? next : x.days;
+        }
+      }
+      OL.save();
+      keepScroll(() => OL.render());
+      return true;
+    }
   });
 
   window.OLRoadmap = { view, info, tableHTML, printCustomRoadmap };
