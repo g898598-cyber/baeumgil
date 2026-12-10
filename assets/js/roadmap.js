@@ -284,9 +284,14 @@
     const avg = Math.round(total / DAYS.length);
     const brk = BREAK_LENS.indexOf(Number(m.brk)) >= 0 ? Number(m.brk) : 10;
     const chips = [];
-    mealList(m).forEach((mn) => { if (mn.on) chips.push(`<span class="rm-chip meal">🍚 ${esc(mn.key)} ${esc(mn.from)}~${esc(mn.to)}</span>`); });
+    const inBlocks = plan.blocks;
+    const inRange = (kind, id) => inBlocks.some((b) => b.kind === kind && b.id === id);
+    mealList(m).forEach((mn) => {
+      if (mn.on && inRange("meal", "meal-" + mn.key)) chips.push(`<span class="rm-chip meal">🍚 ${esc(mn.key)} ${esc(mn.from)}~${esc(mn.to)}</span>`);
+    });
     chips.push(`<span class="rm-chip rest">☕ 휴식 ${brk ? brk + "분" : "없음"}</span>`);
     exList(m).forEach((x) => {
+      if (!inRange("ex", x.id)) return;
       const days = x.days.length === ALL_DAYS.length ? "매일" : x.days.map((d) => DAYS[d]).join("·");
       chips.push(`<span class="rm-chip ex">📌 ${esc(x.title || "예외 일정")} ${esc(x.from)}~${esc(x.to)} · ${esc(days)}</span>`);
     });
@@ -414,11 +419,14 @@
     const unitName = { time: "시간 지정", day: "일별", week: "주별", month: "달별", year: "년도별" }[m.unit];
     const goal = m.goal || "목표 미입력";
     const subTitle = m.unit === "time" ? "지정 시간 학습 시간표" : `과목별 ${unitName} 계획`;
+    const tBlocks = m.unit === "time" ? blockList(m) : [];
+    const mealCnt = tBlocks.filter((b) => b.kind === "meal").length;
+    const exCnt = tBlocks.filter((b) => b.kind === "ex").length;
     return `<div class="rm-out" id="rmOut">
       <div class="rm-head">
         <h2>${esc(m.name || "우리 아이")} · ${esc(o.label)} ${unitName} 로드맵</h2>
         <p>${esc(o.course.name)} · ${esc(o.gradeObj ? o.gradeObj.name : o.label)} · ${esc(m.track || "일반고 진학")}</p>
-        <div class="rm-badge"><span>목표 · ${esc(goal)}</span><span>과목 ${o.subjects.length}</span><span>${esc(unitName)}</span>${m.unit === "time" ? `<span>${esc(timeRange(m).map(fmtMin).join(" ~ "))}</span><span>🍚 식사 ${mealList(m).filter((x) => x.on).length}</span>${exList(m).length ? `<span>📌 예외 ${exList(m).length}</span>` : ""}` : ""}</div>
+        <div class="rm-badge"><span>목표 · ${esc(goal)}</span><span>과목 ${o.subjects.length}</span><span>${esc(unitName)}</span>${m.unit === "time" ? `<span>${esc(timeRange(m).map(fmtMin).join(" ~ "))}</span>${mealCnt ? `<span>🍚 식사 ${mealCnt}</span>` : ""}${exCnt ? `<span>📌 예외 ${exCnt}</span>` : ""}` : ""}</div>
       </div>
       <div class="rm-sub">${esc(subTitle)}</div>
       ${tableHTML(o, false)}
