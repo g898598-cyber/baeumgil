@@ -237,10 +237,10 @@
   /* 사진 표지(assets/images/lib/cover/{id}.jpg)가 준비된 책은 사진을, 아니면 SVG를 그립니다. */
   function hasPhoto(b) {
     const set = (window.OLLIB && window.OLLIB.COVERED) || {};
-    return !!b.img || !!set[b.id];
+    return (b.img && b.img !== `assets/images/lib/art/${b.id}.jpg`) || !!set[b.id];
   }
   function coverPhoto(b) {
-    return `<img class="lb-cv-img" src="${b.img || `assets/images/lib/cover/${b.id}.jpg`}" alt="${esc(b.title)} 표지" loading="lazy" decoding="async">` +
+    return `<img class="lb-cv-img" src="${b.img && b.img !== `assets/images/lib/art/${b.id}.jpg` ? b.img : `assets/images/lib/cover/${b.id}.jpg`}" alt="${esc(b.title)} 표지" loading="lazy" decoding="async">` +
       `<span class="lb-cv-tt">${esc(b.title)}</span>`;
   }
 
