@@ -946,3 +946,62 @@
     if (AB.on && location.hash.indexOf("/audio") < 0) abStopAll();
   });
 })();
+/* 오디오북 파일(mp3)이 있는 책은 그 파일을 재생합니다. */
+(function () {
+  function audioBook() {
+    var m = location.hash.match(/book\/([^/]+)\/audio/);
+    return m && window.OLLIB ? window.OLLIB.byId(decodeURIComponent(m[1])) : null;
+  }
+  function sync(a) {
+    var btn = document.querySelector('[data-ab="play"]');
+    if (btn) btn.textContent = a && !a.paused ? "⏸" : "▶";
+    var now = document.querySelector(".ab-now");
+    if (now) now.textContent = a && !a.paused ? "오디오북을 듣고 있어요" : "재생 버튼을 눌러 오디오북을 들어 보세요";
+  }
+  function inject() {
+    var b = audioBook();
+    if (!b || !b.audio) return;
+    var player = document.querySelector(".ab-player");
+    if (!player || player.querySelector(".ab-file")) return;
+    var a = document.createElement("audio");
+    a.className = "ab-file";
+    a.controls = true;
+    a.preload = "metadata";
+    a.src = b.audio;
+    a.style.cssText = "width:100%;margin-top:14px";
+    a.addEventListener("play", function () { sync(a); });
+    a.addEventListener("pause", function () { sync(a); });
+    a.addEventListener("ended", function () { sync(a); });
+    player.appendChild(a);
+    var note = document.querySelector(".ab-note");
+    if (note) note.textContent = "🎧 오디오북 파일(mp3)로 재생합니다. 큰 재생 버튼이나 아래 재생 막대를 눌러 들어 보세요.";
+    sync(a);
+  }
+  document.addEventListener("click", function (e) {
+    var b = audioBook();
+    if (!b || !b.audio || !e.target.closest) return;
+    var btn = e.target.closest("[data-ab]");
+    if (!btn) return;
+    var act = btn.getAttribute("data-ab");
+    if (["play", "stop", "ch", "prev", "next", "rate"].indexOf(act) < 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    inject();
+    var a = document.querySelector(".ab-file");
+    if (!a) return;
+    if (act === "play") { if (a.paused) a.play(); else a.pause(); }
+    else if (act === "stop") { a.pause(); a.currentTime = 0; }
+    else if (act === "prev") { a.currentTime = Math.max(0, a.currentTime - 10); }
+    else if (act === "next") { a.currentTime = Math.min(a.duration || a.currentTime + 10, a.currentTime + 10); }
+    else if (act === "rate") { a.playbackRate = a.playbackRate >= 1.5 ? 0.8 : Math.round((a.playbackRate + 0.25) * 100) / 100; btn.textContent = a.playbackRate + "x"; }
+    else if (act === "ch") { a.currentTime = 0; a.play(); }
+    sync(a);
+  }, true);
+  window.addEventListener("hashchange", function () {
+    var a = document.querySelector(".ab-file");
+    if (a && !audioBook()) a.pause();
+    setTimeout(inject, 50);
+    setTimeout(inject, 300);
+  });
+  new MutationObserver(inject).observe(document.body, { childList: true, subtree: true });
+})();
