@@ -958,7 +958,7 @@
     var now = document.querySelector('[data-ab="now"]');
     if (now) now.textContent = a && !a.paused ? "오디오북을 듣고 있어요" : "재생 버튼을 눌러 오디오북을 들어 보세요";
   }
-  function inject() {
+  function fmt(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); } function segTexts(b) { var x = [b.intro || (b.title + " 이야기를 시작합니다.")]; (b.plot || []).forEach(function (p) { x.push(p); }); if (b.theme) x.push(b.theme); x.push("이야기는 여기까지입니다. 오늘 들은 이야기를 떠올리며, 마음에 남은 장면을 한 번 더 생각해 보세요."); return x; } function chapters(b) { var w = segTexts(b).map(function (t) { return Math.max(1, String(t).replace(/\s/g, "").length); }); var total = w.reduce(function (a, c) { return a + c; }, 0) || 1; var acc = 0; return w.map(function (n) { var start = acc / total; acc += n; return { start: start, end: acc / total }; }); } function chapterAt(b, a) { var cs = chapters(b); if (!a || !a.duration || !isFinite(a.duration)) return 0; var r = a.currentTime / a.duration; for (var i = 0; i < cs.length; i++) if (r < cs[i].end) return i; return cs.length - 1; } function paintChapters(b, a) { if (!b || !a || !a.duration || !isFinite(a.duration)) return; var cs = chapters(b); var cur = chapterAt(b, a); document.querySelectorAll("[data-ab-ch]").forEach(function (li, i) { li.classList.toggle("on", i === cur); var small = li.querySelector("small"); if (small && cs[i]) small.textContent = fmt((cs[i].end - cs[i].start) * a.duration); }); var badge = document.querySelector(".ab-badges span"); if (badge) badge.textContent = "🎧 " + fmt(a.duration); var sub = document.querySelector('[data-ab="sub"]'); if (sub) sub.textContent = (cur + 1) + "장 / " + cs.length + "장 · " + fmt(a.currentTime) + " / " + fmt(a.duration); var bar = document.querySelector('[data-ab="prog"]'); if (bar) bar.style.width = Math.min(100, a.currentTime / a.duration * 100) + "%"; } function play(a) { var p = a.play(); if (p && p.catch) p.catch(function () { a.load(); var q = a.play(); if (q && q.catch) q.catch(function () { sync(a); }); }); } function seekChapter(b, a, i) { var cs = chapters(b); i = Math.max(0, Math.min(cs.length - 1, i)); var go = function () { if (a.duration && isFinite(a.duration)) a.currentTime = Math.max(0, Math.min(a.duration - 0.2, cs[i].start * a.duration + 0.01)); play(a); paintChapters(b, a); }; if (a.readyState >= 1) go(); else { a.addEventListener("loadedmetadata", go, { once: true }); a.load(); } } function inject() { {
     var b = audioBook();
     if (!b || !b.audio) return;
     var player = document.querySelector(".ab-player");
@@ -966,12 +966,12 @@
     var a = document.createElement("audio");
     a.className = "ab-file";
     a.controls = true;
-    a.preload = "metadata";
-    a.src = b.audio;
+    a.preload = "auto"; a.setAttribute("playsinline", "");
+    a.src = encodeURI(b.audio);
     a.style.cssText = "width:100%;flex:1 1 100%;margin-top:14px"; player.style.flexWrap = "wrap";
     a.addEventListener("play", function () { sync(a); });
     a.addEventListener("pause", function () { sync(a); });
-    a.addEventListener("ended", function () { sync(a); });
+    a.addEventListener("ended", function () { sync(a); paintChapters(b, a); }); a.addEventListener("loadedmetadata", function () { paintChapters(b, a); }); a.addEventListener("timeupdate", function () { paintChapters(b, a); }); a.addEventListener("error", function () { var now = document.querySelector('[data-ab="now"]'); if (now) now.textContent = "오디오 파일을 불러오지 못했어요. 다시 눌러 주세요."; sync(a); });
     player.appendChild(a);
     var note = document.querySelector(".ab .lb-note");
     if (note) note.textContent = "🎧 오디오북 파일(mp3)로 재생합니다. 큰 재생 버튼이나 아래 재생 막대를 눌러 들어 보세요.";
@@ -989,12 +989,12 @@
     inject();
     var a = document.querySelector(".ab-file");
     if (!a) return;
-    if (act === "play") { if (a.paused) a.play(); else a.pause(); }
-    else if (act === "stop") { a.pause(); a.currentTime = 0; }
-    else if (act === "prev") { a.currentTime = Math.max(0, a.currentTime - 10); }
-    else if (act === "next") { a.currentTime = Math.min(a.duration || a.currentTime + 10, a.currentTime + 10); }
+    if (act === "play") { if (a.paused) play(a); else a.pause(); }
+    else if (act === "stop") { a.pause(); a.currentTime = 0; paintChapters(b, a); }
+    else if (act === "prev") { seekChapter(b, a, chapterAt(b, a) - 1); }
+    else if (act === "next") { seekChapter(b, a, chapterAt(b, a) + 1); }
     else if (act === "rate") { a.playbackRate = a.playbackRate >= 1.5 ? 0.8 : Math.round((a.playbackRate + 0.25) * 100) / 100; btn.textContent = a.playbackRate + "x"; }
-    else if (act === "ch") { a.currentTime = 0; a.play(); }
+    else if (act === "ch") { seekChapter(b, a, Number(t.dataset.i) || 0); }
     sync(a);
   }, true);
   window.addEventListener("hashchange", function () {
