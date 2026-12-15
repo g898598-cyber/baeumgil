@@ -968,7 +968,7 @@
     a.controls = true;
     a.preload = "metadata";
     a.src = b.audio;
-    a.style.cssText = "width:100%;margin-top:14px";
+    a.style.cssText = "width:100%;flex:1 1 100%;margin-top:14px"; player.style.flexWrap = "wrap";
     a.addEventListener("play", function () { sync(a); });
     a.addEventListener("pause", function () { sync(a); });
     a.addEventListener("ended", function () { sync(a); });
