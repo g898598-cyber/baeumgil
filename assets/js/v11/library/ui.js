@@ -953,9 +953,9 @@
     return m && window.OLLIB ? window.OLLIB.byId(decodeURIComponent(m[1])) : null;
   }
   function sync(a) {
-    var btn = document.querySelector('[data-ab="play"]');
+    var btn = document.querySelector('[data-lib="ab-play"]');
     if (btn) btn.textContent = a && !a.paused ? "⏸" : "▶";
-    var now = document.querySelector(".ab-now");
+    var now = document.querySelector('[data-ab="now"]');
     if (now) now.textContent = a && !a.paused ? "오디오북을 듣고 있어요" : "재생 버튼을 눌러 오디오북을 들어 보세요";
   }
   function inject() {
@@ -973,16 +973,16 @@
     a.addEventListener("pause", function () { sync(a); });
     a.addEventListener("ended", function () { sync(a); });
     player.appendChild(a);
-    var note = document.querySelector(".ab-note");
+    var note = document.querySelector(".ab .lb-note");
     if (note) note.textContent = "🎧 오디오북 파일(mp3)로 재생합니다. 큰 재생 버튼이나 아래 재생 막대를 눌러 들어 보세요.";
     sync(a);
   }
   document.addEventListener("click", function (e) {
     var b = audioBook();
     if (!b || !b.audio || !e.target.closest) return;
-    var btn = e.target.closest("[data-ab]");
+    var btn = e.target.closest("[data-lib]");
     if (!btn) return;
-    var act = btn.getAttribute("data-ab");
+    var act = (btn.getAttribute("data-lib") || "").replace("ab-", "");
     if (["play", "stop", "ch", "prev", "next", "rate"].indexOf(act) < 0) return;
     e.preventDefault();
     e.stopPropagation();
