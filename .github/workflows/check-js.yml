@@ -1,0 +1,10 @@
+name: check-js
+on: [push, workflow_dispatch]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check
+        run: |
+          for f in sw.js assets/js/v11/app.js assets/js/v11/library/*.js assets/js/v11/library/data/*.js; do echo "== $f"; node --check "$f" || exit 1; done
