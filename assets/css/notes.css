@@ -28,6 +28,23 @@
 }
 .v12-sheet.nt .nt-pill.pk { background: var(--nt-pink); color: var(--nt-pink-ink); border-color: #F6C8D6; }
 .v12-sheet.nt .nt-pill.bl { background: var(--nt-blue); color: var(--nt-blue-ink); border-color: #BEDCF2; }
+.v12-sheet.nt .nt-pill.gr { background: var(--nt-mint); color: var(--nt-mint-ink); border-color: #BFE8CF; }
+
+/* ---------- 좌우 2단: 정확히 50:50, 세로 중간선은 종이 정중앙 ---------- */
+.v12-sheet.nt .v12-cols {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  column-gap: 0 !important;
+  position: relative;
+}
+.v12-sheet.nt .v12-col { padding: 0 3.4mm !important; border: 0 !important; }
+.v12-sheet.nt .v12-col:first-child { padding-left: 0 !important; padding-right: 3.4mm !important; }
+.v12-sheet.nt .v12-col:last-child { padding-left: 3.4mm !important; padding-right: 0 !important; }
+.v12-sheet.nt .v12-cols::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+  width: .5pt; margin-left: -.25pt; background: #C3CBD8;
+  transform: none; pointer-events: none;
+}
 .v12-sheet.nt .nt-hrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 4mm; margin-top: 1.2mm; }
 .v12-sheet.nt .nt-hrow h1 {
   margin: 0; font-size: 1.6em; font-weight: 900; letter-spacing: -.035em; line-height: 1.2; color: #14182A;
@@ -143,6 +160,30 @@
 
 /* ---------- 노트 장 이동 칩 ---------- */
 .nt-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 2px 0; }
+/* 단원 고르기(요점정리 화면) — 학기별로 묶어 번호와 단원 이름을 함께 */
+.nt-ug { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; }
+.nt-ug > b {
+  flex: none; font-size: 11.5px; font-weight: 900; color: #2E2350; background: #EDE6FA;
+  border: 1px solid #C9B8EE; border-radius: 8px; padding: 5px 8px; line-height: 1.2; margin-top: 0;
+}
+.nt-ug .nt-chips { padding-top: 0; flex: 1; min-width: 0; }
+.nt-chips button.nt-unit {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  max-width: 47%; text-align: left; padding: 5px 9px;
+}
+.nt-chips button.nt-unit b { font-size: 11.5px; font-weight: 900; line-height: 1.2; }
+.nt-chips button.nt-unit span { font-size: 11px; font-weight: 600; line-height: 1.25; color: #4B5268; }
+.nt-chips button.nt-unit.on span { color: #EDE6FA; }
+.nt-chips a.nt-unit {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  max-width: 47%; text-align: left; padding: 5px 9px; text-decoration: none;
+  font-size: 12px; font-weight: 800; color: #2E2350; background: #EDE6FA;
+  border: 1px solid #C9B8EE; border-radius: 99px; line-height: 1.3;
+}
+.nt-chips a.nt-unit b { font-size: 11.5px; font-weight: 900; line-height: 1.2; }
+.nt-chips a.nt-unit span { font-size: 11px; font-weight: 600; line-height: 1.25; color: #4B5268; }
+.nt-chips a.nt-unit.on { background: #5B3FA6; border-color: #5B3FA6; color: #fff; }
+.nt-chips a.nt-unit.on span { color: #EDE6FA; }
 .nt-chips button {
   font: inherit; font-size: 12px; font-weight: 800; color: #2E2350; background: #EDE6FA;
   border: 1px solid #C9B8EE; border-radius: 99px; padding: 4px 10px; line-height: 1.3;

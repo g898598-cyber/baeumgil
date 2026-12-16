@@ -1,18 +1,19 @@
 /* ==========================================================
-   삼둥올백 — 요점정리 학습노트(노란 형광펜 · 좌우 2단 · 2~3장)
+   삼둥올백 — 요점정리 학습노트(노란 형광펜 · 좌우 2단)
    · 자료: assets/js/v11/notes-data.js (window.OLBAEK_NOTES)
-   · 대표님 승인 모델(#65588, 2026-12-16): 따뜻한 손글씨 학습노트 느낌
+   · 단원 하나 = 1장(핵심 개념) + 2장(자료·정리·체크). 단원끼리 섞지 않습니다.
+     (2026-12-16 대표님 지시 #60917·#60946·#60958·#60970)
+   · 대표님 승인 모델(#65588): 따뜻한 손글씨 학습노트 느낌
      — 연한 파스텔 제목 띠, 노란 형광펜 핵심, 자료로 이해하기,
        핵심 정리(✓), 개념 체크(①②③④)
    · A4 한 장 = .v12-sheet (인쇄·화면 동일). 글자 크기는 v12lab의 fitSheet가 맞춥니다.
-   · 중·고등은 불필요한 그림 없이 글과 표로만 채웁니다.
+   · 초1~4는 그림 개념장(concept-bundles.js)을 그대로 씁니다.
    ========================================================== */
 (function () {
   "use strict";
   var OL = window.OL;
   if (!OL) return;
   var D = window.OLBAEK_NOTES || { notes: [] };
-  var NOTES = D.notes || [];
 
   var NAMES = { kor: "국어", math: "수학", eng: "영어", soc: "사회", sci: "과학", his: "역사", csat: "수능" };
   var ALIAS = {
@@ -26,6 +27,15 @@
     "역사": "his", "한국사": "his", "역사·도덕": "his", "사회·역사": "his", "세계사": "his", "동아시아사": "his",
     "수능": "csat", "수능·모평": "csat", "모의고사": "csat"
   };
+  var GRADE_NAMES = { k: "유치", e1: "초1", e2: "초2", e3: "초3", e4: "초4", e5: "초5", e6: "초6",
+    m1: "중1", m2: "중2", m3: "중3", h1: "고1", h2: "고2", h3: "고3", elem: "초등 기초" };
+  function gradeName(g) {
+    var C = window.OLC;
+    if (C && C.grades) {
+      for (var i = 0; i < C.grades.length; i++) if (C.grades[i].id === g) return C.grades[i].n;
+    }
+    return GRADE_NAMES[g] || g;
+  }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
@@ -48,46 +58,93 @@
     if (/사회|지리|윤리|경제|정치/.test(s)) return "soc";
     return "";
   }
+
+  /* ---------------- 노트 정리(파생값 채우기) ---------------- */
+  var NOTES = (D.notes || []).map(function (n) {
+    var m = {}, k;
+    for (k in n) if (Object.prototype.hasOwnProperty.call(n, k)) m[k] = n[k];
+    if (!m.unit) m.unit = (m.units && m.units[0]) || m.title || "";
+    if (!m.units) m.units = m.unit ? [m.unit] : [];
+    if (m.sem == null) m.sem = null;
+    if (m.no == null) m.no = null;
+    m.range = m.range || (m.sem != null ? (m.sem + "학기 " + m.no + "단원") : (m.title || ""));
+    m.kicker = m.kicker || (gradeName(m.g) + " · " + (NAMES[m.sub] || m.sub));
+    m.part = m.part || 1;
+    m.np = m.np || 1;
+    m.pt = m.pt || (m.np > 1 ? (m.part === 1 ? "핵심 개념" : "자료와 정리") : (m.range || "핵심 개념"));
+    m.ep = m.ep != null ? m.ep : (m.sem != null ? m.sem * 100 + m.no : 900);
+    return m;
+  }).sort(function (a, b) { return (a.ep - b.ep) || (a.part - b.part); });
+
   function byGradeKey(g, k) {
-    return NOTES.filter(function (n) { return n.g === g && n.sub === k; })
-      .sort(function (a, b) { return (a.ep || 1) - (b.ep || 1); });
+    return NOTES.filter(function (n) { return n.g === g && n.sub === k; });
   }
-  /* 학년 + 과목 이름(별칭 포함) → 노트 목록
-     · '역사'처럼 따로 부르는 과목은 tag:'his' 장만, '사회'는 사회 장 전부 */
+  /* 학년 + 과목 이름(별칭 포함) → 그 과목의 단원 노트 전부 */
   function list(g, sname) {
     var k = key(sname);
     if (!k) return [];
-    var out = [];
     if (k === "his") {
+      var out = [];
       NOTES.forEach(function (n) {
-        if (n.g === g && (n.sub === "his" || (Array.isArray(n.tags) && n.tags.indexOf("his") >= 0))) out.push(n);
+        if (n.g !== g) return;
+        if (n.sub === "his" || (Array.isArray(n.tags) && n.tags.indexOf("his") >= 0)) out.push(n);
       });
-    } else {
-      out = byGradeKey(g, k);
-      /* 중1·중2는 '사회·역사' 교육과정이라 '사회'로 들어와도 역사 노트를 보여 줍니다 */
-      if (!out.length) {
-        NOTES.forEach(function (n) {
-          if (n.g === g && (n.sub === "his" || (Array.isArray(n.tags) && n.tags.indexOf("his") >= 0))) out.push(n);
-        });
-      }
+      return out;
     }
-    return out.sort(function (a, b) { return (a.ep || 1) - (b.ep || 1); });
+    return byGradeKey(g, k);
   }
   function has(g, sname) { return list(g, sname).length > 0; }
   function byId(id) {
     for (var i = 0; i < NOTES.length; i++) if (NOTES[i].id === id) return NOTES[i];
     return null;
   }
-  function forUnit(g, sname, unitTitle) {
+  /* 단원 목록 — 학기·단원 번호 순서. 같은 단원의 여러 장은 parts 로 묶습니다. */
+  function unitList(g, sname) {
+    var arr = list(g, sname), out = [], map = {};
+    arr.forEach(function (n) {
+      var uid = n.sem == null ? ("legacy:" + n.id) : (n.sem + "-" + n.no);
+      if (!map[uid]) {
+        map[uid] = { sem: n.sem, no: n.no, unit: n.unit, id: n.id, n: 0, parts: [] };
+        out.push(map[uid]);
+      }
+      map[uid].n++;
+      map[uid].parts.push(n);
+    });
+    return out;
+  }
+  function unitCount(g, sname) { return unitList(g, sname).length; }
+  /* 선택(sel = {id, sem, no, unit}) → 그 단원의 장들 */
+  function resolve(g, sname, sel) {
+    sel = sel || {};
     var arr = list(g, sname);
-    if (!arr.length) return null;
-    if (unitTitle) {
-      for (var i = 0; i < arr.length; i++) {
-        var us = arr[i].units || [];
-        for (var j = 0; j < us.length; j++) if (us[j] === unitTitle) return arr[i];
+    if (!arr.length) return [];
+    if (sel.id) {
+      var one = byId(sel.id);
+      if (one && one.g === g) {
+        if (one.sem == null) return [one];
+        var same = arr.filter(function (x) { return x.sem === one.sem && x.no === one.no; });
+        return same.length ? same : [one];
       }
     }
-    return arr[0];
+    var m = [];
+    if (sel.sem != null && sel.no != null) {
+      m = arr.filter(function (x) { return x.sem === sel.sem && x.no === sel.no; });
+      if (m.length) return m;
+    }
+    if (sel.unit) {
+      m = arr.filter(function (x) { return x.unit === sel.unit; });
+      if (m.length) return m;
+    }
+    var legacy = arr.filter(function (x) { return x.sem == null; });
+    if (legacy.length) return legacy;
+    var u0 = arr[0].unit;
+    return arr.filter(function (x) { return x.unit === u0; });
+  }
+  function pagesOf(g, sname, sel) { return resolve(g, sname, sel).length; }
+  /* 옛 이름 호환 */
+  function forUnit(g, sname, unitTitle) {
+    var r = resolve(g, sname, { unit: unitTitle });
+    return r.length ? r[0] : null;
   }
 
   /* ---------------- 그리기 ---------------- */
@@ -166,16 +223,19 @@
   function sheetHTML(n, idx, total) {
     var left = (n.secs || []).map(secHTML).join("");
     var right = dataHTML(n.data) + sumHTML(n.sum) + chkHTML(n.chk);
-    var loose = weightOf(n) < 1250 ? " nt-loose" : "";
-    return "<div class='v12-sheet nt" + loose + "' data-kind='n' data-fs0='" + (n.fs0 || 9.2) + "' data-maxfs='" + (n.fsmax || 12.4) + "' style='--fs:" + (n.fs0 || 9.2) + "pt'>" +
+    var loose = weightOf(n) < 1600 ? " nt-loose" : "";
+    var fsm = n.fsmax || (/^h/.test(n.g) ? 11.8 : 12.6);
+    var sub = NAMES[n.sub] || n.sub;
+    return "<div class='v12-sheet nt" + loose + "' data-kind='n' data-fs0='" + (n.fs0 || 8.6) + "' data-maxfs='" + fsm + "' style='--fs:" + (n.fs0 || 8.6) + "pt'>" +
       "<header class='nt-head'>" +
         "<div class='nt-pills'>" +
           "<span class='nt-pill pk'>" + esc(n.kicker) + "</span>" +
           (n.range ? "<span class='nt-pill bl'>" + esc(n.range) + "</span>" : "") +
+          (total > 1 ? "<span class='nt-pill gr'>" + esc(n.pt) + "</span>" : "") +
         "</div>" +
         "<div class='nt-hrow'>" +
           "<h1>" + esc(n.title) + "</h1>" +
-          "<div class='nt-stamp'>개념정리<small>" + esc(NAMES[n.sub] || n.sub) + " · " + idx + "/" + total + "장</small></div>" +
+          "<div class='nt-stamp'>개념정리<small>" + esc(sub) + " · " + idx + "/" + total + "장</small></div>" +
         "</div>" +
         (n.lead ? "<p class='nt-lead'>" + hlt(n.lead) + "</p>" : "") +
       "</header>" +
@@ -185,33 +245,33 @@
       "</div></div>" +
     "</div>";
   }
-  /* 노트 여러 장(2~3장)을 모두 이어서 그립니다 — 화면 = 인쇄 */
-  function sheetsHTML(g, sname, onlyId, unitTitle) {
-    var arr = list(g, sname);
-    if (!arr.length) return "";
-    if (onlyId) {
-      var one = byId(onlyId);
-      if (one && arr.indexOf(one) >= 0) arr = [one];
-    }
-    return arr.map(function (n) {
-      var idx = list(g, sname).indexOf(n) + 1;
-      return sheetHTML(n, idx, list(g, sname).length);
-    }).join("");
+  /* 그 단원의 장만 그립니다. sel 이 없으면 첫 단원(옛 수능 노트는 그대로 전부) */
+  function sheetsHTML(g, sname, sel, unitTitle) {
+    if (typeof sel === "string" || sel == null) sel = unitTitle != null ? { unit: unitTitle, id: sel || "" } : { id: sel || "" };
+    var pick = resolve(g, sname, sel);
+    if (!pick.length) return "";
+    return pick.map(function (n) { return sheetHTML(n, n.part || 1, n.np || 1); }).join("");
   }
-  function chipsHTML(g, sname, activeId) {
-    var arr = list(g, sname);
-    if (arr.length < 2) return "";
-    return "<div class='nt-chips'>" + arr.map(function (n, i) {
-      return "<button type='button' data-v12='notepage' data-i='" + i + "'" + (n.id === activeId ? " class='on'" : "") + ">" +
-        (i + 1) + "장 · " + esc(n.range || n.title) + "</button>";
+  /* 단원 안의 1장·2장 칩 */
+  function chipsHTML(g, sname, sel) {
+    var pick = resolve(g, sname, sel);
+    if (pick.length < 2) return "";
+    var activeId = (sel && sel.id) || "";
+    return "<div class='nt-chips'>" + pick.map(function (n, i) {
+      return "<button type='button' data-v12='notepage' data-act='nt-jump' data-i='" + i + "'" + (n.id === activeId || (!activeId && i === 0) ? " class='on'" : "") + ">" +
+        (i + 1) + "장 · " + esc(n.pt || (n.range || n.title)) + "</button>";
     }).join("") + "</div>";
   }
-  function pageCount(g, sname) { return list(g, sname).length; }
+  function pageCount(g, sname) {
+    var arr = list(g, sname);
+    if (!arr.length) return 0;
+    return resolve(g, sname, {}).length;
+  }
   /* 다른 화면(개념장 보기)에서 쓰는 입구 문구 */
   function labelOf(g, sname) {
     var arr = list(g, sname);
     if (!arr.length) return "";
-    return (NAMES[arr[0].sub] || sname) + " 요점정리 " + arr.length + "장";
+    return (NAMES[arr[0].sub] || sname) + " 요점정리 " + unitCount(g, sname) + "단원";
   }
 
   window.OLNOTES = {
@@ -220,11 +280,16 @@
     list: list,
     byId: byId,
     forUnit: forUnit,
+    unitList: unitList,
+    unitCount: unitCount,
+    resolve: resolve,
+    pagesOf: pagesOf,
     sheetsHTML: sheetsHTML,
     sheetHTML: sheetHTML,
     chipsHTML: chipsHTML,
     pageCount: pageCount,
     labelOf: labelOf,
-    nameOf: function (k) { return NAMES[k] || k; }
+    nameOf: function (k) { return NAMES[k] || k; },
+    gradeName: gradeName
   };
 })();

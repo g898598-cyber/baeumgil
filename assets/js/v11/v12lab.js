@@ -338,7 +338,10 @@
     /* 중·고등 요점정리 — 노란 형광펜 학습노트 2~3장 (2026-12-16 대표님 승인 모형) */
     if (window.OLNOTES && !CUR.forceTextConcept) {
       var nsub = subName(CUR.sub);
-      if (OLNOTES.has(CUR.g, nsub)) return OLNOTES.sheetsHTML(CUR.g, nsub, CUR.noteId || "");
+      if (OLNOTES.has(CUR.g, nsub)) {
+        /* 지금 보고 있는 그 단원의 요점정리만 — 다른 단원은 절대 섞지 않습니다 */
+        return OLNOTES.sheetsHTML(CUR.g, nsub, { id: CUR.noteId || "", unit: u.t, sem: CUR.sem, no: CUR.no });
+      }
     }
     /* 초1~4 그림 개념장 — '초등 기초'에서도 학년별 개념장이 바로 보이게 */
     if (CUR.g === "elem" && !CUR.forceTextConcept) {
@@ -680,7 +683,7 @@
   function barHTML(sub, g, sem, no) {
     var second = "";
     if (isQuiz()) second = "<button type='button' class='v12-pbtn' id='v12AnsBtn' data-v12='ans'>" + (CUR.ans ? "📝 문제지" : "📄 정답·해설") + "</button>";
-    else if (CUR.tab === "concept" && getActiveConceptBundleCard()) {
+    else if (CUR.tab === "concept" && getActiveConceptBundleCard() && !(window.OLNOTES && OLNOTES.has(CUR.g, subName(CUR.sub)))) {
       second = "<button type='button' class='v12-pbtn' data-v12='toggleconcept'>" + (CUR.forceTextConcept ? "🖼️ 그림 개념장" : "📝 텍스트 정리") + "</button>";
     }
     else if (CUR.tab === "concept" && CUR.u.passage) second = "<a class='v12-pbtn' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/pass'>📄 지문</a>";
@@ -690,8 +693,7 @@
     if (CUR.tab === "concept" && window.OLNOTES && !CUR.forceTextConcept) {
       var nsn = subName(CUR.sub);
       if (OLNOTES.has(CUR.g, nsn)) {
-        var nact = CUR.noteId || (OLNOTES.forUnit(CUR.g, nsn, (CUR.u && CUR.u.t) || "") || {}).id;
-        noteNav = OLNOTES.chipsHTML(CUR.g, nsn, nact);
+        noteNav = OLNOTES.chipsHTML(CUR.g, nsn, { id: CUR.noteId || "", unit: (CUR.u && CUR.u.t) || "", sem: CUR.sem, no: CUR.no });
       }
     }
     /* 초1~4 학년별 그림 개념장 고르기 */
@@ -713,7 +715,7 @@
       }
     }
     var bundleNav = "";
-    if (CUR.tab === "concept" && !CUR.forceTextConcept) {
+    if (CUR.tab === "concept" && !CUR.forceTextConcept && !(window.OLNOTES && OLNOTES.has(CUR.g, subName(CUR.sub)))) {
       var cards = getSubjectConceptBundleCards();
       var activeCard = getActiveConceptBundleCard();
       if (cards.length > 1 && activeCard) {
@@ -743,7 +745,7 @@
     }
     var pages = 1;
     if (CUR.tab === "concept" && window.OLNOTES && !CUR.forceTextConcept) {
-      var ncnt = OLNOTES.pageCount(CUR.g, subName(CUR.sub));
+      var ncnt = OLNOTES.pagesOf(CUR.g, subName(CUR.sub), { id: CUR.noteId || "", unit: (CUR.u && CUR.u.t) || "", sem: CUR.sem, no: CUR.no });
       if (ncnt) pages = ncnt;
     }
     return "<div class='v12-stat'><b>A4 " + (pages > 1 ? pages + "장" : (CUR.passPages > 1 ? CUR.passPages + "장" : "한 장")) + "</b><span>·</span><span>좌우 2단 · " +

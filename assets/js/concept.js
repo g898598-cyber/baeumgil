@@ -82,17 +82,18 @@
     if (list.length) return list;
     return ALIAS[sname] ? cardsOf(gid, ALIAS[sname]) : [];
   }
-  /* 과목 화면에 붙는 개념장 입구 — 1장이면 지금처럼, 여러 장이면 단원 묶음 버튼 */
+  /* 과목 화면에 붙는 개념장 입구 — 요점정리가 있으면 단원별 요점정리로,
+     없으면(초1~4) 지금처럼 그림 개념장으로 */
   function rangesHTML(gid, sname, gname) {
+    if (window.OLNOTES && OLNOTES.has(gid, sname)) {
+      var uc = OLNOTES.unitCount(gid, sname);
+      return "<a class='cc-cta' href='#/concept/" + gid + "/" + encodeURIComponent(sname) + "'>" +
+        "<span class='cc-cta-ico'>▤</span>" +
+        "<span class='cc-cta-b'><b>단원별 요점정리 보기</b><small>" + esc(gname || gid) + " " + esc(sname) + " · " + uc + "단원 · 단원마다 2장(핵심 개념·자료와 정리)</small></span>" +
+        "<span class='cc-cta-go'>›</span></a>";
+    }
     var list = cardsOfAny(gid, sname);
     if (!list.length) {
-      /* 그림 개념장이 없으면 중·고등 요점정리(노란 형광펜 학습노트)로 */
-      if (window.OLNOTES && OLNOTES.has(gid, sname)) {
-        return "<a class='cc-cta' href='#/concept/" + gid + "/" + encodeURIComponent(sname) + "'>" +
-          "<span class='cc-cta-ico'>▤</span>" +
-          "<span class='cc-cta-b'><b>요점정리 보기</b><small>" + esc(gname || gid) + " " + esc(sname) + " · 학습노트 " + OLNOTES.pageCount(gid, sname) + "장</small></span>" +
-          "<span class='cc-cta-go'>›</span></a>";
-      }
       return "";
     }
     var ico = OL.ICONS && OL.ICONS.doc ? OL.ICONS.doc : "▤";
@@ -209,23 +210,53 @@
     return "<a class=\"cc-img-link\" href=\"" + esc(card.img2x || card.img) + "\" target=\"_blank\" rel=\"noopener\" aria-label=\"개념장 크게 보기\">" + img + "</a>";
   }
 
-  /* ---------------- 화면 0: 중·고등 요점정리(노란 형광펜 2~3장) ---------------- */
+  /* ---------------- 화면 0: 단원별 요점정리(노란 형광펜 · 단원마다 2장) ---------------- */
+  function unitsHTML(gid, sname, active) {
+    var units = OLNOTES.unitList(gid, sname);
+    if (!units.length) return "";
+    var sems = [], bySem = {};
+    units.forEach(function (u) {
+      var k = (u.sem == null ? "" : u.sem + "학기") || "단원";
+      if (!bySem[k]) { bySem[k] = []; sems.push(k); }
+      bySem[k].push(u);
+    });
+    var enc = encodeURIComponent(sname);
+    return sems.map(function (sk) {
+      var chips = bySem[sk].map(function (u) {
+        var on = active && active.id === u.id;
+        return "<a class='nt-unit" + (on ? " on" : "") + "' href='#/concept/" + gid + "/" + enc + "/" + encodeURIComponent(u.id) + "'>" +
+          "<b>" + (u.no != null ? u.no + "단원" : esc(u.unit)) + "</b>" +
+          (u.no != null ? "<span>" + esc(u.unit) + "</span>" : "") + "</a>";
+      }).join("");
+      return "<div class='nt-ug'><b>" + esc(sk) + "</b><div class='nt-chips'>" + chips + "</div></div>";
+    }).join("");
+  }
   function notesPage(gid, sname, gname, cardId) {
     var arr = OLNOTES.list(gid, sname);
-    var n = arr.length;
-    var only = "";
-    var m = /^nt(\d+)$/.exec(cardId || "");
-    var active = m ? Math.max(0, Math.min(n - 1, parseInt(m[1], 10) - 1)) : 0;
-    if (m) only = arr[active].id;
-    var chips = n > 1 ? "<div class='nt-chips'>" + arr.map(function (c, i) {
-      return "<button type='button' data-act='nt-jump' data-i='" + i + "'" + (i === active ? " class='on'" : "") + ">" +
-        (i + 1) + "장 · " + esc(c.range || c.title) + "</button>";
-    }).join("") + "</div>" : "";
+    if (!arr.length) return null;
+    var units = OLNOTES.unitList(gid, sname);
+    var cid = decode(cardId || "");
+    var sel = {};
+    if (cid) {
+      if (/^nt\d+$/.test(cid)) {
+        var ui = Math.max(0, Math.min(units.length - 1, parseInt(cid.slice(2), 10) - 1));
+        if (units[ui]) sel = { id: units[ui].id };
+      } else {
+        sel = { id: cid };
+      }
+    }
+    var pick = OLNOTES.resolve(gid, sname, sel);
+    var cur = pick[0] || arr[0];
+    var act = null;
+    units.forEach(function (u) { if (!act && u.parts.indexOf(cur) >= 0) act = u; });
+    act = act || units[0];
+    var pageChips = pick.length > 1 ? OLNOTES.chipsHTML(gid, sname, { id: cur.id }) : "";
     var body = "<div class='cc-wrap'>" +
-      "<div class='cc-lead'><div class='cc-lead-t'>" + esc(gname) + " " + esc(sname) + " · 요점정리 " + n + "장</div>" +
-      "<div class='cc-lead-d'>핵심 내용(노란 형광펜) · 자료로 이해하기 · 핵심 정리 · 개념 체크를 A4 " + n + "장에 담았습니다.</div></div>" +
-      chips +
-      "<div class='v12-viewer' id='v12Viewer' style='margin-top:10px'>" + OLNOTES.sheetsHTML(gid, sname, only) + "</div>" +
+      "<div class='cc-lead'><div class='cc-lead-t'>" + esc(gname) + " " + esc(sname) + " · 단원별 요점정리 " + units.length + "단원</div>" +
+      "<div class='cc-lead-d'>원하는 단원을 누르면 <b>그 단원의 요점정리만</b> 나옵니다. 단원마다 1장(핵심 개념) · 2장(자료와 정리 · 개념 체크) 두 장이에요.</div></div>" +
+      unitsHTML(gid, sname, act) +
+      pageChips +
+      "<div class='v12-viewer' id='v12Viewer' style='margin-top:10px'>" + OLNOTES.sheetsHTML(gid, sname, { id: cur.id }) + "</div>" +
       "<div class='action-bar' style='margin:14px 0 0'>" +
         "<a class='btn' href='" + backHref(gid, sname) + "'>과목으로</a>" +
         "<button class='btn' data-act='nt-print'>인쇄 · PDF</button>" +
