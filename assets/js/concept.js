@@ -65,10 +65,11 @@
     return null;
   }
 
-  /* v11 교육과정의 과목 이름이 개념장 이름과 다를 때 */
+  /* v11 교육과정의 과목 이름이 개념장 이름과 다를 때
+     (역사를 '사회'로 덮던 치환은 2026-12-16 복구 — 역사는 역사 요점정리로 이어집니다) */
   var ALIAS = {
     "수·연산": "수 개념", "영어(파닉스)": "영어", "동화·독서": "놀이·동화",
-    "사회·역사": "사회", "통합과학": "과학", "통합사회·한국사": "한국사",
+    "통합과학": "과학",
     "국어(문학)": "국어", "국어(독서)": "국어", "수학II": "수학", "영어II": "영어",
     "과학(물리·화학)": "과학", "과학(생명과학I)": "과학",
     "사회(생활과 윤리·한국지리)": "사회", "사회(한국지리·세계사)": "사회"
@@ -84,7 +85,16 @@
   /* 과목 화면에 붙는 개념장 입구 — 1장이면 지금처럼, 여러 장이면 단원 묶음 버튼 */
   function rangesHTML(gid, sname, gname) {
     var list = cardsOfAny(gid, sname);
-    if (!list.length) return "";
+    if (!list.length) {
+      /* 그림 개념장이 없으면 중·고등 요점정리(노란 형광펜 학습노트)로 */
+      if (window.OLNOTES && OLNOTES.has(gid, sname)) {
+        return "<a class='cc-cta' href='#/concept/" + gid + "/" + encodeURIComponent(sname) + "'>" +
+          "<span class='cc-cta-ico'>▤</span>" +
+          "<span class='cc-cta-b'><b>요점정리 보기</b><small>" + esc(gname || gid) + " " + esc(sname) + " · 학습노트 " + OLNOTES.pageCount(gid, sname) + "장</small></span>" +
+          "<span class='cc-cta-go'>›</span></a>";
+      }
+      return "";
+    }
     var ico = OL.ICONS && OL.ICONS.doc ? OL.ICONS.doc : "▤";
     var go = OL.ICONS && OL.ICONS.chev ? OL.ICONS.chev : "›";
     var gn = gname || gid;
@@ -199,6 +209,31 @@
     return "<a class=\"cc-img-link\" href=\"" + esc(card.img2x || card.img) + "\" target=\"_blank\" rel=\"noopener\" aria-label=\"개념장 크게 보기\">" + img + "</a>";
   }
 
+  /* ---------------- 화면 0: 중·고등 요점정리(노란 형광펜 2~3장) ---------------- */
+  function notesPage(gid, sname, gname, cardId) {
+    var arr = OLNOTES.list(gid, sname);
+    var n = arr.length;
+    var only = "";
+    var m = /^nt(\d+)$/.exec(cardId || "");
+    var active = m ? Math.max(0, Math.min(n - 1, parseInt(m[1], 10) - 1)) : 0;
+    if (m) only = arr[active].id;
+    var chips = n > 1 ? "<div class='nt-chips'>" + arr.map(function (c, i) {
+      return "<button type='button' data-act='nt-jump' data-i='" + i + "'" + (i === active ? " class='on'" : "") + ">" +
+        (i + 1) + "장 · " + esc(c.range || c.title) + "</button>";
+    }).join("") + "</div>" : "";
+    var body = "<div class='cc-wrap'>" +
+      "<div class='cc-lead'><div class='cc-lead-t'>" + esc(gname) + " " + esc(sname) + " · 요점정리 " + n + "장</div>" +
+      "<div class='cc-lead-d'>핵심 내용(노란 형광펜) · 자료로 이해하기 · 핵심 정리 · 개념 체크를 A4 " + n + "장에 담았습니다.</div></div>" +
+      chips +
+      "<div class='v12-viewer' id='v12Viewer' style='margin-top:10px'>" + OLNOTES.sheetsHTML(gid, sname, only) + "</div>" +
+      "<div class='action-bar' style='margin:14px 0 0'>" +
+        "<a class='btn' href='" + backHref(gid, sname) + "'>과목으로</a>" +
+        "<button class='btn' data-act='nt-print'>인쇄 · PDF</button>" +
+      "</div></div>";
+    setTimeout(function () { if (window.OLV12 && OLV12.postSheets) OLV12.postSheets(); }, 0);
+    return { header: OL.headerHTML({ plain: true, title: "요점정리" }), body: body, section: "home", tab: false };
+  }
+
   /* ---------------- 화면 1: 개념장 보기 ---------------- */
   function backPage(title, desc, href, label) {
     return {
@@ -213,6 +248,7 @@
     var sname = decode(rawSubject);
     var g = gradeOf(gid);
     var gname = g ? g.n : gid;
+    if (window.OLNOTES && OLNOTES.has(gid, sname)) return notesPage(gid, sname, gname, cardId ? decode(cardId) : "");
     var list = cardsOfAny(gid, sname);
     var card = null;
     if (cardId) card = cardById(decode(cardId));
@@ -353,6 +389,24 @@
     var t = e.target.closest ? e.target.closest("[data-act]") : null;
     if (!t) return;
     var act = t.getAttribute("data-act");
+    if (act === "nt-print") {
+      e.preventDefault();
+      document.body.classList.add("v12-active", "v12-printmode");
+      setTimeout(function () {
+        try { window.print(); } catch (err) { }
+        setTimeout(function () { document.body.classList.remove("v12-printmode", "v12-active"); }, 1500);
+      }, 100);
+      return;
+    }
+    if (act === "nt-jump") {
+      e.preventDefault();
+      var ji = Number(t.getAttribute("data-i") || 0);
+      var jw = document.querySelectorAll("#v12Viewer .v12-sheetwrap");
+      if (jw[ji]) window.scrollTo(0, Math.max(0, jw[ji].getBoundingClientRect().top + window.pageYOffset - 90));
+      Array.prototype.forEach.call(t.parentNode.querySelectorAll("button"), function (b) { b.classList.remove("on"); });
+      t.classList.add("on");
+      return;
+    }
     if (act !== "cc-print" && act !== "ws-print") return;
     e.preventDefault();
     var m = (location.hash || "").replace(/^#\/?/, "").split("/");
@@ -370,6 +424,7 @@
 
   window.OLConcept = {
     viewCard: viewCard,
+    notesPage: notesPage,
     viewSheet: viewSheet,
     cardOf: cardOf,
     cardOfAny: cardOfAny,

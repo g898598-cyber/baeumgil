@@ -185,6 +185,7 @@
     var body =
       crumbs(["<a href='#/v12'>전과목</a>", "<a href='#/v12/" + sub + "'>" + esc(subName(sub)) + "</a>", "<b>" + esc(gradeName(g)) + "</b>"]) +
       "<div class='v12-gradepills'>" + pills + "</div>" +
+      extraLinks(sub, g) +
       "<div class='v12-split-head'><div><b>" + esc(subName(sub)) + " · " + esc(gradeName(g)) + "</b>" +
         "<small>1학기 " + countOf(sub, g, 1) + "단원 · 2학기 " + countOf(sub, g, 2) + "단원</small></div>" +
         "<a class='v12-subjump' href='#/v12'>과목 바꾸기 ›</a></div>" +
@@ -252,6 +253,51 @@
     }
     return best;
   }
+  /* ---------- 초1~4 그림 개념장(승인본 46장) 연결 ----------
+     v12의 '초등 기초'는 초1~4를 한 덩어리로 보므로, [개념] 탭에서
+     초1·초2·초3·초4 그림 개념장을 골라 볼 수 있게 학년 칩을 둡니다. */
+  var ELEMG = ["e1", "e2", "e3", "e4"];
+  var ELEMG_NAME = { e1: "초1", e2: "초2", e3: "초3", e4: "초4" };
+  var KEY_ELEMG = "samdung.v12.elemg.v1";
+  function elemG() {
+    var v = ls(KEY_ELEMG, "e1");
+    return ELEMG.indexOf(v) >= 0 ? v : "e1";
+  }
+  function bundleCardsOf(gid, sname) {
+    var out = [];
+    var list = (window.CONCEPT_BUNDLES && window.CONCEPT_BUNDLES.cards) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].grade === gid && list[i].subject === sname) out.push(list[i]);
+    out.sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    return out;
+  }
+  function singleCardOf(gid, sname) {
+    var list = (window.CONCEPT_CARDS && window.CONCEPT_CARDS.cards) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].grade === gid && list[i].subject === sname) return list[i];
+    return null;
+  }
+  function elemCardsWithGrade() {
+    var out = { cards: [], grade: "" };
+    if (!CUR) return out;
+    var sname = subName(CUR.sub);
+    var gid = elemG();
+    out.cards = bundleCardsOf(gid, sname);
+    out.grade = gid;
+    if (!out.cards.length) {
+      var one = singleCardOf(gid, sname === "영어" ? "영어(기초)" : sname);
+      if (one && one.img) out.cards = [one];
+    }
+    if (!out.cards.length) {
+      /* 그 학년에 그 과목 그림 개념장이 없으면(초1·초2 사회·과학) 있는 학년 것으로 */
+      var alt = ["e3", "e4", "e2"];
+      for (var k = 0; k < alt.length && !out.cards.length; k++) {
+        if (alt[k] === gid) continue;
+        out.cards = bundleCardsOf(alt[k], sname);
+        if (out.cards.length) out.grade = alt[k];
+      }
+    }
+    return out;
+  }
+  function elemCards() { return elemCardsWithGrade().cards; }
   function getSubjectConceptBundleCards() {
     if (!CUR || !window.CONCEPT_BUNDLES || !window.CONCEPT_BUNDLES.cards) return [];
     var gid = CUR.g;
@@ -289,6 +335,33 @@
   }
   function conceptSheet() {
     var u = CUR.u;
+    /* 중·고등 요점정리 — 노란 형광펜 학습노트 2~3장 (2026-12-16 대표님 승인 모형) */
+    if (window.OLNOTES && !CUR.forceTextConcept) {
+      var nsub = subName(CUR.sub);
+      if (OLNOTES.has(CUR.g, nsub)) return OLNOTES.sheetsHTML(CUR.g, nsub, CUR.noteId || "");
+    }
+    /* 초1~4 그림 개념장 — '초등 기초'에서도 학년별 개념장이 바로 보이게 */
+    if (CUR.g === "elem" && !CUR.forceTextConcept) {
+      var ec = elemCards();
+      if (ec.length) {
+        var eact = null, ei;
+        for (ei = 0; ei < ec.length; ei++) if (ec[ei].id === CUR.activeBundleId) eact = ec[ei];
+        if (!eact) {
+          var eno = parseInt(CUR.no, 10);
+          for (ei = 0; ei < ec.length; ei++) {
+            var em = (ec[ei].range || "").match(/(\d+)\s*~\s*(\d+)/);
+            if (em && eno >= parseInt(em[1], 10) && eno <= parseInt(em[2], 10)) { eact = ec[ei]; break; }
+          }
+        }
+        if (!eact) eact = ec[0];
+        return sheetOpen("c-img", 9.8, 13.5) +
+          "<div class='v12-concept-img-wrap'>" +
+            "<img class='v12-concept-img' src='" + esc(eact.img) + "'" +
+            (eact.img2x ? " srcset='" + esc(eact.img2x) + " 2x'" : "") +
+            " alt='" + esc((eact.grade_label || ELEMG_NAME[elemG()] || "") + " " + (eact.subject || subName(CUR.sub)) + " " + (eact.semester || "") + " " + (eact.range || "") + " 그림 개념장") + "' />" +
+          "</div></div>";
+      }
+    }
     var bcard = getActiveConceptBundleCard();
     if (bcard && !CUR.forceTextConcept) {
       return sheetOpen("c-img", 9.8, 13.5) +
@@ -612,6 +685,33 @@
     }
     else if (CUR.tab === "concept" && CUR.u.passage) second = "<a class='v12-pbtn' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/pass'>📄 지문</a>";
     else if (CUR.tab === "pass") second = "<a class='v12-pbtn' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/concept'>📄 개념</a>";
+    /* 중·고등 요점정리 장 이동 */
+    var noteNav = "";
+    if (CUR.tab === "concept" && window.OLNOTES && !CUR.forceTextConcept) {
+      var nsn = subName(CUR.sub);
+      if (OLNOTES.has(CUR.g, nsn)) {
+        var nact = CUR.noteId || (OLNOTES.forUnit(CUR.g, nsn, (CUR.u && CUR.u.t) || "") || {}).id;
+        noteNav = OLNOTES.chipsHTML(CUR.g, nsn, nact);
+      }
+    }
+    /* 초1~4 학년별 그림 개념장 고르기 */
+    var elemNav = "";
+    if (CUR.tab === "concept" && CUR.g === "elem" && !CUR.forceTextConcept) {
+      var ecs = elemCards();
+      if (ecs.length) {
+        var eg = elemCardsWithGrade().grade;
+        elemNav = "<div class='v12-stat' style='gap:6px;flex-wrap:wrap;padding-top:4px;'>" +
+          ELEMG.map(function (id) {
+            return "<button type='button' data-v12='elemg' data-g='" + id + "' style='" +
+              (id === elemG() ? "background:#1B44B8;color:#fff;border-color:#1B44B8;" : "") + "'>" +
+              ELEMG_NAME[id] + " 개념장</button>";
+          }).join("") +
+          (eg && eg !== elemG()
+            ? "<span style='font-size:12px;font-weight:700;color:#8A5A00'>" + ELEMG_NAME[elemG()] + "에는 " + esc(subName(CUR.sub)) + " 그림 개념장이 없어 " + ELEMG_NAME[eg] + " 개념장을 보여 줘요</span>"
+            : "") +
+        "</div>";
+      }
+    }
     var bundleNav = "";
     if (CUR.tab === "concept" && !CUR.forceTextConcept) {
       var cards = getSubjectConceptBundleCards();
@@ -631,7 +731,7 @@
       "<button type='button' class='v12-pbtn main' data-v12='print'>🖨️ A4 인쇄</button>" +
       second +
       "<button type='button' class='v12-pbtn png' data-v12='png' aria-label='PNG로 저장'>📥 PNG</button>" +
-    "</div>" + bundleNav;
+    "</div>" + noteNav + elemNav + bundleNav;
   }
   function statHTML() {
     if (isQuiz()) {
@@ -641,7 +741,12 @@
         "<button type='button' data-v12='reset'>다시 풀기</button>" +
         "<button type='button' id='v12ZoomBtn' class='zoom' data-v12='zoom'>🔍 확대</button></div>";
     }
-    return "<div class='v12-stat'><b>A4 " + (CUR.passPages > 1 ? CUR.passPages + "장" : "한 장") + "</b><span>·</span><span>좌우 2단 · " +
+    var pages = 1;
+    if (CUR.tab === "concept" && window.OLNOTES && !CUR.forceTextConcept) {
+      var ncnt = OLNOTES.pageCount(CUR.g, subName(CUR.sub));
+      if (ncnt) pages = ncnt;
+    }
+    return "<div class='v12-stat'><b>A4 " + (pages > 1 ? pages + "장" : (CUR.passPages > 1 ? CUR.passPages + "장" : "한 장")) + "</b><span>·</span><span>좌우 2단 · " +
       (CUR.tab === "concept" ? "개념 정리" : "지문" + (CUR.passPages > 1 ? " " + CUR.passPages + "쪽" : "")) + "</span>" +
       "<button type='button' id='v12ZoomBtn' class='zoom' data-v12='zoom'>🔍 확대</button></div>";
   }
@@ -855,7 +960,6 @@
   /* ---------------- 인쇄: 화면에 보이는 A4 시트를 그대로 ---------------- */
   var printing = false;
   function doPrint() {
-    if (!CUR) return;
     var v = document.getElementById("v12Viewer");
     if (!v) return;
     printing = true;
@@ -1008,6 +1112,71 @@
 
   /* ---------------- 라우터 ---------------- */
   var seq = 0;
+  /* ==========================================================
+     수능·모평 — 고3 화면에서 바로 들어가는 수능 대비
+     (과거 v11 '고등 > 수능·모평' 과정·개념장 h3-csat 복구)
+     ========================================================== */
+  var CSAT_AREAS = [
+    { n: "국어", d: "독서 · 문학 · 화법과 작문 · 언어와 매체", m: "45문항 · 80분" },
+    { n: "수학", d: "확률과 통계 / 미적분 / 기하 중 택1", m: "30문항 · 100분" },
+    { n: "영어", d: "듣기 17문항 + 읽기 28문항", m: "45문항 · 70분" },
+    { n: "한국사", d: "필수 응시 · 등급만 반영", m: "20문항 · 30분" },
+    { n: "탐구", d: "사회·과학탐구 2과목 (또는 직업탐구)", m: "과목당 20문항 · 30분" }
+  ];
+  function paintCsat() {
+    CUR = null;
+    var notes = (window.OLNOTES && window.OLNOTES.has("h3", "수능")) ? window.OLNOTES.sheetsHTML("h3", "수능") : "";
+    var rows = CSAT_AREAS.map(function (a, i) {
+      return "<div class='v12-u'><span class='no'>" + (i + 1) + "</span>" +
+        "<span class='tx'><b>" + esc(a.n) + "</b><small>" + esc(a.d) + "</small></span>" +
+        "<span class='meta'><i class='q'>" + esc(a.m) + "</i></span></div>";
+    }).join("");
+    var body =
+      crumbs(["<a href='#/v12'>전과목</a>", "<a href='#/v12/kor/h3'>고3</a>", "<b>수능·모평</b>"]) +
+      "<div class='v12-split-head'><div><b>🎯 수능·모평</b><small>영역별 문항·시간과 요점정리 " + (notes ? (window.OLNOTES.pageCount("h3", "수능") + "장") : "준비 중") + "</small></div>" +
+        "<a class='v12-subjump' href='#/v12'>과목 바꾸기 ›</a></div>" +
+      "<section class='v12-half a'><header><b>수능 영역</b><span>5개 영역</span></header><div class='v12-ulist'>" + rows + "</div></section>" +
+      "<section class='v12-half b'><header><b>모평·수능 흐름</b><span>6월 · 9월 · 11월</span></header><div class='v12-ulist'>" +
+        [["6월 모의평가", "실제 수능과 가장 비슷한 첫 시험 — 약점 파악"],
+         ["9월 모의평가", "수능 출제 기관이 내는 마지막 모평 — 목표 등급 점검"],
+         ["11월 수능", "셋째 주 목요일에 실시 — 시간 배분·마킹 연습"],
+         ["EBS 수능특강 · 수능완성", "수능과 연계되는 교재 — 지문·자료 우선 정리"]].map(function (r, i) {
+          return "<div class='v12-u'><span class='no'>" + (i + 1) + "</span><span class='tx'><b>" + esc(r[0]) + "</b><small>" + esc(r[1]) + "</small></span><span class='meta'><i class='g'>·</i></span></div>";
+        }).join("") + "</div></section>" +
+      "<div class='v12-actions'><a class='v12-btn' href='https://www.ebsi.co.kr' target='_blank' rel='noopener'>EBSi 수능강의</a>" +
+        "<a class='v12-btn' href='https://www.suneung.re.kr' target='_blank' rel='noopener'>평가원 수능 안내</a>" +
+        "<button type='button' class='v12-btn' data-v12='print'>🖨️ A4 인쇄</button></div>" +
+      (notes ? "<div class='v12-viewer' id='v12Viewer'>" + notes + "</div>" : "");
+    shell(body, { tab: "grade", back: true, title: "수능·모평" });
+    if (notes) postSheets();
+    return true;
+  }
+
+  /* 학년 화면 위쪽 바로가기 — 역사·수능 */
+  function extraLinks(sub, g) {
+    var out = "";
+    if (window.OLNOTES && sub === "soc" && OLNOTES.has(g, "역사")) {
+      var hn = g === "h1" ? "한국사" : (g === "h3" ? "세계사" : "역사");
+      out += "<a class='v12-wronglink' href='#/concept/" + g + "/" + encodeURIComponent(hn) + "'>" +
+        "<span class='ico'>🏛️</span><span><b>" + esc(hn) + " 요점정리</b><small>" +
+        esc(gradeName(g)) + " " + esc(hn) + " · 노란 형광펜 학습노트 " + OLNOTES.pageCount(g, "역사") + "장</small></span><span class='go'>›</span></a>";
+    }
+    if (g === "h3") {
+      out += "<a class='v12-wronglink' href='#/v12/csat'><span class='ico'>🎯</span><span><b>수능·모평</b><small>고3 수능 대비 · 영역별 전략과 요점정리" +
+        (window.OLNOTES && OLNOTES.has("h3", "수능") ? " " + OLNOTES.pageCount("h3", "수능") + "장" : "") + "</small></span><span class='go'>›</span></a>";
+    }
+    if (g === "elem") {
+      out += "<div class='v12-stat' style='gap:6px;flex-wrap:wrap;padding:2px 0 8px'>" +
+        ELEMG.map(function (id) {
+          return "<button type='button' data-v12='elemg' data-g='" + id + "' style='" +
+            (id === elemG() ? "background:#1B44B8;color:#fff;border-color:#1B44B8;" : "") + "'>" +
+            ELEMG_NAME[id] + " 개념장</button>";
+        }).join("") +
+        "<span style='font-size:12px;font-weight:700;color:#5A6685'>단원 [개념]에서 그림 개념장을 봐요</span></div>";
+    }
+    return out;
+  }
+
   function render(parts, q) {
     document.body.classList.add("v12-active");
     seq++;
@@ -1015,6 +1184,7 @@
     var a = parts[1] || "";
     if (!a) { paintSubjects(); return true; }
     if (a === "wrong") { paintWrong(parts[2] || ""); return true; }
+    if (a === "csat") { paintCsat(); return true; }
     if (a === "retry") {
       var cur = ls(KEY_RETRY, null);
       if (!cur || !cur.items || !cur.items.length) {
@@ -1070,6 +1240,28 @@
       var hold = document.getElementById("v12Hold");
       if (hold) hold.innerHTML = barHTML(CUR.sub, CUR.g, CUR.sem, CUR.no) + statHTML();
       renderViewer();
+      return;
+    }
+    if (act === "elemg") {
+      e.preventDefault();
+      var eg = t.getAttribute("data-g");
+      if (ELEMG.indexOf(eg) >= 0) lsave(KEY_ELEMG, eg);
+      if (CUR) { CUR.activeBundleId = ""; }
+      rerender();
+      return;
+    }
+    if (act === "notepage") {
+      e.preventDefault();
+      if (!CUR) return;
+      var ni = Number(t.getAttribute("data-i") || 0);
+      var wraps = document.querySelectorAll("#v12Viewer .v12-sheetwrap");
+      var tw = wraps[ni];
+      if (tw) {
+        var top = tw.getBoundingClientRect().top + window.pageYOffset - holderTop() - 10;
+        window.scrollTo(0, Math.max(0, top));
+      }
+      Array.prototype.forEach.call(t.parentNode.querySelectorAll("button"), function (b) { b.classList.remove("on"); });
+      t.classList.add("on");
       return;
     }
     if (act === "bundle") {
@@ -1140,6 +1332,7 @@
     buildRetry: buildRetry,
     printDoc: function () { return doPrint(); },
     fitSheet: fitSheet,
+    postSheets: postSheets,
     keys: { picks: KEY_PICKS, wrong: KEY_WRONG, retry: KEY_RETRY }
   };
 })();
