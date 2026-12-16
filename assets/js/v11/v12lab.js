@@ -1161,7 +1161,7 @@
       var hn = g === "h1" ? "한국사" : (g === "h3" ? "세계사" : "역사");
       out += "<a class='v12-wronglink' href='#/concept/" + g + "/" + encodeURIComponent(hn) + "'>" +
         "<span class='ico'>🏛️</span><span><b>" + esc(hn) + " 요점정리</b><small>" +
-        esc(gradeName(g)) + " " + esc(hn) + " · 노란 형광펜 학습노트 " + OLNOTES.pageCount(g, "역사") + "장</small></span><span class='go'>›</span></a>";
+        esc(gradeName(g)) + " " + esc(hn) + " · 단원별 노란 형광펜 학습노트 " + OLNOTES.unitCount(g, "역사") + "단원</small></span><span class='go'>›</span></a>";
     }
     if (g === "h3") {
       out += "<a class='v12-wronglink' href='#/v12/csat'><span class='ico'>🎯</span><span><b>수능·모평</b><small>고3 수능 대비 · 영역별 전략과 요점정리" +
