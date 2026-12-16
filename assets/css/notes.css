@@ -65,13 +65,7 @@
 /* ---------- 왼쪽: 단원별 정리 ---------- */
 .v12-sheet.nt .nt-sec { margin-bottom: 2.6mm; }
 .v12-sheet.nt .nt-sec:last-child { margin-bottom: 0; }
-.v12-sheet.nt .nt-sec-h { display: flex; align-items: center; gap: 1.6mm; }
-.v12-sheet.nt .nt-sec-h i {
-  flex: none; font-style: normal; width: 5.4mm; height: 5.4mm; border-radius: 50%;
-  border: 1pt solid #C1466F; color: #B23A63; background: #fff;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: .66em; font-weight: 900; line-height: 1;
-}
+.v12-sheet.nt .nt-sec-h { display: flex; align-items: center; }
 .v12-sheet.nt .nt-sec-h b {
   flex: 1; min-width: 0; font-size: 1.02em; font-weight: 900; letter-spacing: -.02em;
   background: var(--nt-lilac); color: #2E2350; border-radius: 1.2mm; padding: .5mm 2mm;
@@ -103,11 +97,7 @@
 .v12-sheet.nt .nt-ditem { margin-bottom: 2mm; }
 .v12-sheet.nt .nt-ditem:last-child { margin-bottom: 0; }
 .v12-sheet.nt .nt-dt {
-  display: flex; align-items: center; gap: 1.4mm; font-size: .9em; font-weight: 800; color: #1F3350; margin-bottom: .8mm;
-}
-.v12-sheet.nt .nt-dt i {
-  flex: none; font-style: normal; font-size: .78em; font-weight: 900; color: #1F5A8C;
-  border: .6pt solid #8FBBDD; border-radius: .8mm; padding: 0 1.1mm; line-height: 1.6; background: #F5FAFF;
+  display: flex; align-items: center; font-size: .9em; font-weight: 800; color: #1F3350; margin-bottom: .8mm;
 }
 .v12-sheet.nt .nt-tb {
   width: 100%; border-collapse: collapse; table-layout: fixed;

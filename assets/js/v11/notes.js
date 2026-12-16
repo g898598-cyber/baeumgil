@@ -168,7 +168,7 @@
   /* ---------------- 그리기 ---------------- */
   function secHTML(s, i) {
     return "<div class='nt-sec'>" +
-      "<div class='nt-sec-h'><i>" + (i + 1) + "</i><b>" + esc(s.t) + "</b></div>" +
+      "<div class='nt-sec-h'><b>" + esc(s.t) + "</b></div>" +
       (s.hl ? "<p class='nt-hl'>" + hlt(s.hl) + "</p>" : "") +
       ((s.pts || []).length ? "<ul class='nt-pts'>" + s.pts.map(function (p) { return "<li>" + hlt(p) + "</li>"; }).join("") + "</ul>" : "") +
       (s.tip ? "<div class='nt-tip'><b>주의</b><span>" + hlt(s.tip) + "</span></div>" : "") +
@@ -190,7 +190,7 @@
       "<div class='nt-data-h'>자료로 이해하기</div>" +
       items.map(function (d, i) {
         return "<div class='nt-ditem'>" +
-          "<div class='nt-dt'><i>" + (i + 1) + "</i>" + esc(d.t) + "</div>" +
+          "<div class='nt-dt'>" + esc(d.t) + "</div>" +
           (d.rows && d.rows.length ? tableHTML(d) : "") +
           (d.flow ? "<div class='nt-flow'>" + d.flow.map(function (f) { return "<span>" + hlt(f) + "</span>"; }).join("<em>→</em>") + "</div>" : "") +
           (d.note ? "<p class='nt-dnote'>" + hlt(d.note) + "</p>" : "") +
