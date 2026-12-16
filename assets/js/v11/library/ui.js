@@ -642,7 +642,7 @@
   const AB_RATES = [0.9, 1, 1.15, 1.3];
   function abBridge() { const b = window.AndroidTTS; return b && typeof b.speakRate === "function" ? b : null; }
   function abSegs(b) {
-    const out = [{ k: "intro", title: "들어가며", text: `${b.title}. ${b.author}. ${b.era}의 이야기입니다. 지금부터 줄거리와 교훈을 들려 드릴게요.` }];
+    const out = [{ k: "intro", title: "들어가며", text: `${b.title}. ${b.author}. ${b.era}의 이야기입니다. 지금부터 이 책의 이야기를 들려 드릴게요.` }];
     b.plot.forEach((e, i) => out.push({ k: "plot", i: i, title: e.h, text: `${e.h}. ${e.p}` }));
     out.push({ k: "theme", title: "주제와 교훈", text: `이 이야기가 남기는 교훈입니다. ${b.theme.sum} ${(b.theme.points || []).join(" ")}` });
     out.push({ k: "end", title: "마치며", text: `${b.title}, 여기까지 들었습니다. 오늘도 좋은 책 한 권과 함께하세요.` });
