@@ -91,44 +91,39 @@
     }));
     return m.ex;
   }
-  /* 지정 시간 안에서 비워 둘 시간대(식사·예외 일정) */
+  /* 식사·예외 일정(체크한 것 전부) — 지정 시간과 관계없이 실제 시각 그대로 잡는다.
+     예전에는 지정 시간 밖의 식사·예외 일정을 잘라 없애 버려서(18:00~19:00 저녁 + 지정 19:00~22:00)
+     만들기를 눌러도 표에 전혀 나오지 않았다. */
   function blockList(m) {
-    const r = timeRange(m), a = r[0], b = r[1];
     const out = [];
     const push = (kind, id, label, s, e, days) => {
-      const s2 = Math.max(a, s), e2 = Math.min(b, e);
-      if (e2 > s2) out.push({ kind, id, label, from: s2, to: e2, days });
+      if (s == null || e == null || e <= s) return;
+      out.push({ kind, id, label, from: s, to: e, days });
     };
     mealList(m).forEach((mn) => {
       if (!mn.on) return;
-      const s = toMin(mn.from), e = toMin(mn.to);
-      if (s == null || e == null || e <= s) return;
-      push("meal", "meal-" + mn.key, "🍚 " + mn.key + " 식사", s, e, ALL_DAYS.slice());
+      push("meal", "meal-" + mn.key, "🍚 " + mn.key + " 식사", toMin(mn.from), toMin(mn.to), ALL_DAYS.slice());
     });
     exList(m).forEach((x) => {
-      const s = toMin(x.from), e = toMin(x.to);
-      if (s == null || e == null || e <= s) return;
-      push("ex", x.id, "📌 " + (x.title || "예외 일정"), s, e, x.days.slice());
+      push("ex", x.id, "📌 " + (x.title || "예외 일정"), toMin(x.from), toMin(x.to), x.days.slice());
     });
     return out.sort((p, q) => p.from - q.from || p.to - q.to);
   }
-  /* 시간표의 한 줄: 식사·예외 시간은 그 칸으로 비우고, 남는 시간만 공부 칸으로 나눈다 */
+  /* 시간표의 한 줄: 식사·예외 시간은 그 칸으로 비우고, 남는 시간만 공부 칸으로 나눈다.
+     식사·예외 일정이 시간 지정(공부 시간) 밖에 있어도 표에서 빠지지 않고 자기 줄로 나오고,
+     시간 지정 밖의 빈 시간에는 공부 과목을 넣지 않는다. */
   function planRows(m) {
     const r = timeRange(m), a = r[0], b = r[1];
     const blocks = blockList(m);
     const cuts = [a, b];
     blocks.forEach((bl) => { cuts.push(bl.from, bl.to); });
-    const uniq = Array.from(new Set(cuts.filter((t) => t >= a && t <= b))).sort((x, y) => x - y);
+    const pts = Array.from(new Set(cuts.filter((t) => t >= 0 && t <= 24 * 60))).sort((x, y) => x - y);
     const slot = SLOT_LENS.indexOf(Number(m.slot)) >= 0 ? Number(m.slot) : 40;
     const brk = BREAK_LENS.indexOf(Number(m.brk)) >= 0 ? Number(m.brk) : 10;
     const rows = [];
-    for (let i = 0; i < uniq.length - 1 && rows.length < 90; i++) {
-      const s = uniq[i], e = uniq[i + 1];
-      if (e <= s) continue;
-      const cover = blocks.filter((bl) => bl.from <= s && bl.to >= e);
-      if (cover.length) { rows.push({ from: s, to: e, kind: "block", blocks: cover }); continue; }
+    const pushStudy = (s, e) => {
       let t = s;
-      while (t < e && rows.length < 90) {
+      while (t < e && rows.length < 200) {
         const ce = Math.min(t + slot, e);
         rows.push({ from: t, to: ce, kind: "study" });
         t = ce;
@@ -137,7 +132,16 @@
         rows.push({ from: t, to: be, kind: "break" });
         t = be;
       }
+    };
+    for (let i = 0; i < pts.length - 1 && rows.length < 200; i++) {
+      const s = pts[i], e = pts[i + 1];
+      if (e <= s) continue;
+      const cover = blocks.filter((bl) => bl.from <= s && bl.to >= e);
+      if (cover.length) { rows.push({ from: s, to: e, kind: "block", blocks: cover }); continue; }
+      /* 지정 시간 밖의 빈 시간은 줄로 그리지 않는다 (공부 과목이 들어가지 않게) */
+      if (s >= a && e <= b) pushStudy(s, e);
     }
+    rows.sort((p, q) => p.from - q.from || p.to - q.to);
     return { rows, blocks };
   }
   /* 일별 표에서 그 날·그 시간에 걸치는 식사·예외 일정 */
@@ -235,6 +239,7 @@
   function timePlan(o) {
     const built = planRows(o.m);
     const rows = built.rows, blocks = built.blocks;
+    const wr = timeRange(o.m);
     const subs = o.subjects;
     const cells = {};
     subs.forEach((s) => { cells[s.name] = { n: 0, min: 0 }; });
@@ -245,6 +250,8 @@
       if (r.kind === "block") {
         const hit = r.blocks.find((bl) => bl.days.indexOf(di) >= 0);
         if (hit) { dayBlock[di]++; return { kind: hit.kind, label: hit.label }; }
+        /* 이 요일에는 없는 예외 일정 → 시간 지정 밖이면 빈 칸, 안이면 공부 칸 */
+        if (r.from < wr[0] || r.to > wr[1]) return { kind: "out", label: "" };
       } else if (r.kind === "break") {
         return { kind: "break", label: "☕ 휴식" };
       }
@@ -261,6 +268,7 @@
     if (c.kind === "meal") return `<td class="rm-cell-meal">${esc(c.label)}</td>`;
     if (c.kind === "ex") return `<td class="rm-cell-ex">${esc(c.label)}</td>`;
     if (c.kind === "break") return `<td class="rm-cell-rest">${esc(c.label)}</td>`;
+    if (c.kind === "out") return `<td style="background:#fbfbfc;color:#c3cfdd;text-align:center">·</td>`;
     return `<td>${esc(c.s.name)}<br><span style="color:#5b6f88;font-size:10.5px">${esc(taskOf(o.cid, c.s.name))}</span></td>`;
   }
 
@@ -296,6 +304,7 @@
       chips.push(`<span class="rm-chip ex">📌 ${esc(x.title || "예외 일정")} ${esc(x.from)}~${esc(x.to)} · ${esc(days)}</span>`);
     });
     const head = `<div class="rm-time-head">지정 시간 <b>${timeRange(m).map(fmtMin).join(" ~ ")}</b> · 공부 하루 평균 <b>${avg}분</b> · 월~토 주 <b>${total}분</b></div>
+      ${total === 0 ? `<div class="hint" style="color:#a3407c;font-weight:800">지정 시간이 식사·예외 일정으로 가득 차 공부 칸이 없습니다. 시간 지정을 넓히거나 식사·예외 시간을 줄여 주세요.</div>` : ""}
       <div class="rm-chips">${chips.join("")}</div>`;
     const size = chunkSize || plan.rows.length || 1;
     const blocks = [];
