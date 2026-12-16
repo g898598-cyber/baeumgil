@@ -256,12 +256,13 @@
     try { if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop(); } catch (e) { }
     try { if (window.OLSAY && window.OLSAY.stopStream) window.OLSAY.stopStream(); } catch (e) { }
   }
-  /* 기기 음성이 없거나 실패하면 인터넷 음성 스트림으로 이어서 읽습니다. */
+  /* 기기 음성이 없거나 실패하면 인터넷 음성 스트림으로 이어서 읽습니다.
+     속도는 OLSAY가 영어 기준(1.0배)으로 되돌려 재생하므로 여기서는 1.0(보통 속도)을 넘깁니다. */
   function sayStream(text, epoch) {
     if (!(window.OLSAY && window.OLSAY.streamSay)) { speaking = false; return false; }
     speaking = true;
     const ok = window.OLSAY.streamSay(text, {
-      lang: "en-US", rate: 0.86,
+      lang: "en-US", rate: 1,
       onend: function () { if (epoch === sayEpoch) speaking = false; },
       onerror: function () { if (epoch === sayEpoch) speaking = false; }
     });

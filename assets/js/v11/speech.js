@@ -95,12 +95,28 @@
   }
 
   /* ==========================================================
-     인터넷 음성(TTS) 스트림 (2026-12-16 추가)
+     인터넷 음성(TTS) 스트림 (2026-12-16 추가 / 같은 날 속도·연결 손봄)
      · 기기에 음성이 없거나(안드로이드 웹뷰·인앱브라우저) speechSynthesis가
        실패하는 환경에서 도서관 한글·영어책 오디오를 재생하기 위한 대체 경로입니다.
-     · 구글 번역 음성을 170자 이하 조각으로 나누어 <audio>로 이어서 재생합니다.
+     · 구글 번역 음성을 170자 이하 조각으로 나누어 <audio> 두 개로 번갈아 재생하고,
+       다음 조각은 앞 조각을 읽는 동안 미리 받아 두어 문장 사이가 끊기지 않게 잇습니다.
      · 기기 음성(speechSynthesis·AndroidTTS)이 정상이면 이 경로는 쓰지 않습니다.
      ========================================================== */
+  /* 구글 번역 음성은 원래 낮은 속도(한국어 1.0배 ≈ 초당 6자)로 읽습니다.
+     기기 음성용으로 낮춰 둔 배속(0.82~0.95)을 여기에 그대로 쓰면 엿가락처럼 늘어지므로,
+     스트림에서는 언어별 기준 속도로 되돌려 계산합니다.
+       · 한국어: 1.0배 선택 → 1.10배 (또렷한 정상 낭독 속도)
+       · 영어  : 1.0배 선택 → 1.00배 (원어민 보통 속도)
+     1.2배·1.5배를 고르면 그만큼 더 빨라지고, 아무리 느리게 골라도 1.0배 아래로는 내리지 않습니다. */
+  const STREAM_BASE = { ko: 1.10, en: 1.00 };
+  const STREAM_MIN = { ko: 1.02, en: 0.98 };
+  function streamRate(requested, lang) {
+    const k = String(lang || "ko").slice(0, 2).toLowerCase() === "en" ? "en" : "ko";
+    const want = Number(requested);
+    const rel = isFinite(want) && want > 0 ? want : 1;
+    const r = STREAM_BASE[k] * rel;
+    return Math.max(STREAM_MIN[k], Math.min(2, Math.round(r * 100) / 100));
+  }
   let deviceBroken = false;
   function voicesOf() {
     try {
@@ -151,11 +167,12 @@
     return out.filter(function (x) { return !!(x && x.length); });
   }
 
-  const stream = { frame: null, audio: null, waiting: null, epoch: 0, chunks: [], idx: 0, opts: null, alt: false, gap: null };
+  const stream = { frame: null, audios: [], waiting: null, epoch: 0, chunks: [], idx: 0, opts: null, alt: false, turn: 0, rate: 1 };
   /* 구글 번역 음성은 다른 사이트의 Referer가 붙으면 404를 돌려줍니다.
-     그래서 Referer를 보내지 않는(no-referrer) 숨은 같은 출처 iframe 안에서 오디오를 재생합니다. */
+     그래서 Referer를 보내지 않는(no-referrer) 숨은 같은 출처 iframe 안에서 오디오를 재생합니다.
+     조각을 미리 받아 곧바로 이어 붙일 수 있게 <audio>를 두 개 만듭니다. */
   function whenAudio(cb) {
-    if (stream.audio) { cb(stream.audio); return; }
+    if (stream.audios.length >= 2) { cb(stream.audios[0], stream.audios[1]); return; }
     stream.waiting = stream.waiting || [];
     stream.waiting.push(cb);
     if (stream.frame) return;
@@ -165,30 +182,33 @@
     f.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden;pointer-events:none";
     f.srcdoc = '<!doctype html><html><head><meta name="referrer" content="no-referrer"></head><body></body></html>';
     f.onload = function () {
-      let a = null;
+      const made = [];
       try {
-        a = new f.contentWindow.Audio();
-        a.preload = "auto";
-        a.setAttribute("playsinline", "");
-      } catch (e) { a = null; }
-      stream.audio = a;
+        for (let i = 0; i < 2; i++) {
+          const a = new f.contentWindow.Audio();
+          a.preload = "auto";
+          a.setAttribute("playsinline", "");
+          made.push(a);
+        }
+      } catch (e) { made.length = 0; }
+      stream.audios = made;
       const q = stream.waiting || []; stream.waiting = [];
-      for (let i = 0; i < q.length; i++) { try { q[i](a); } catch (e) { } }
+      for (let i = 0; i < q.length; i++) { try { q[i](made[0] || null, made[1] || null); } catch (e) { } }
     };
     stream.frame = f;
     (document.body || document.documentElement).appendChild(f);
   }
   function stopStream() {
     stream.epoch++;
-    clearTimeout(stream.gap); stream.gap = null;
-    const a = stream.audio;
-    if (a) {
+    stream.chunks = []; stream.idx = 0; stream.opts = null; stream.alt = false;
+    for (let i = 0; i < stream.audios.length; i++) {
+      const a = stream.audios[i];
+      if (!a) continue;
       try {
         a.onended = null; a.onerror = null;
         a.pause(); a.removeAttribute("src"); a.load();
       } catch (e) { }
     }
-    stream.chunks = []; stream.idx = 0; stream.opts = null; stream.alt = false;
   }
   function ttsUrl(text, lang, alt) {
     const tl = String(lang || "ko").slice(0, 2).toLowerCase() || "ko";
@@ -197,6 +217,7 @@
       ? "https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=" + tl + "&q=" + q
       : "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + tl + "&q=" + q;
   }
+  /* 지금 조각을 재생하고, 다음 조각은 재생하는 동안 미리 받아 둡니다. */
   function streamPlay(epoch, tries) {
     if (epoch !== stream.epoch) return;
     const o = stream.opts || {};
@@ -204,31 +225,54 @@
       if (typeof o.onend === "function") { try { o.onend(); } catch (e) { } }
       return;
     }
-    whenAudio(function (a) {
+    whenAudio(function (a0, a1) {
       if (epoch !== stream.epoch) return;
-      if (!a) {
+      if (!a0 || !a1) {
         stream.epoch++;
         if (typeof o.onerror === "function") { try { o.onerror(); } catch (e) { } }
         return;
       }
-      const rate = Math.max(0.5, Math.min(2, Number(o.rate) || 1));
-      try { a.defaultPlaybackRate = rate; a.playbackRate = rate; } catch (e) { }
-      a.onended = function () {
+      const cur = stream.turn % 2 === 0 ? a0 : a1;
+      const nxt = stream.turn % 2 === 0 ? a1 : a0;
+      const idx = stream.idx;
+      const want = ttsUrl(stream.chunks[idx], o.lang, stream.alt);
+      try {
+        if (cur.getAttribute("src") !== want) cur.setAttribute("src", want);   /* 미리 받아 둔 조각이면 그대로 씁니다 */
+        cur.defaultPlaybackRate = stream.rate;
+        cur.playbackRate = stream.rate;
+      } catch (e) { }
+      cur.onended = function () {
         if (epoch !== stream.epoch) return;
-        stream.idx++; stream.alt = false;
-        stream.gap = setTimeout(function () { streamPlay(epoch, 0); }, 120);
+        stream.idx++;
+        if (stream.idx >= stream.chunks.length) {
+          if (typeof o.onend === "function") { try { o.onend(); } catch (e) { } }
+          return;
+        }
+        stream.turn = 1 - stream.turn;
+        streamPlay(epoch, 0);   /* 미리 받아 둔 다음 조각으로 곧바로 이어서 */
       };
-      a.onerror = function () {
+      cur.onerror = function () {
         if (epoch !== stream.epoch) return;
         if (!stream.alt) { stream.alt = true; streamPlay(epoch, 0); return; }
         stream.epoch++;
-        try { a.pause(); } catch (e) { }
+        try { cur.pause(); } catch (e) { }
         if (typeof o.onerror === "function") { try { o.onerror(); } catch (e) { } }
       };
-      a.src = ttsUrl(stream.chunks[stream.idx], o.lang, stream.alt);
-      try { a.playbackRate = rate; } catch (e) { }
+      /* 다음 조각을 미리 받아 두어 문장과 문장 사이가 끊기지 않게 합니다. */
+      if (idx + 1 < stream.chunks.length) {
+        const nextSrc = ttsUrl(stream.chunks[idx + 1], o.lang, stream.alt);
+        try {
+          if (nxt.getAttribute("src") !== nextSrc) {
+            nxt.onended = null; nxt.onerror = null;
+            nxt.setAttribute("src", nextSrc);
+            nxt.load();
+          }
+          nxt.defaultPlaybackRate = stream.rate;
+          nxt.playbackRate = stream.rate;
+        } catch (e) { }
+      }
       let p = null;
-      try { p = a.play(); } catch (e) { p = null; }
+      try { p = cur.play(); } catch (e) { p = null; }
       if (p && typeof p.catch === "function") {
         p.catch(function () {
           if (epoch !== stream.epoch) return;
@@ -255,7 +299,8 @@
     if (!chunks.length) return false;
     stopStream();
     const epoch = stream.epoch;
-    stream.chunks = chunks; stream.idx = 0; stream.opts = o; stream.alt = false;
+    stream.chunks = chunks; stream.idx = 0; stream.opts = o; stream.alt = false; stream.turn = 0;
+    stream.rate = streamRate(o.rate, o.lang);   /* 기기 음성용 느린 배속을 그대로 쓰지 않습니다 */
     streamPlay(epoch, 0);
     return true;
   }
@@ -269,6 +314,7 @@
     supported: function () { return !!bridge() || "speechSynthesis" in window; },
     canDevice: canDevice,
     markDeviceBad: markDeviceBad,
+    streamRate: streamRate,
     streamSay: streamSay,
     stopStream: stopStream
   };

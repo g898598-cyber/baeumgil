@@ -130,9 +130,9 @@
       return ok;
     }
     if (!(window.OLSAY && window.OLSAY.canDevice && window.OLSAY.canDevice(lang))) {
-      return speakStream(t, lang, rate, btn, epoch);
+      return speakStream(t, lang, 1, btn, epoch);
     }
-    if (!("speechSynthesis" in window)) return speakStream(t, lang, rate, btn, epoch);
+    if (!("speechSynthesis" in window)) return speakStream(t, lang, 1, btn, epoch);
     const synth = window.speechSynthesis;
     const u = new SpeechSynthesisUtterance(t);
     u.lang = lang; u.rate = rate; u.pitch = 1;
@@ -145,7 +145,7 @@
       if (fellBack || epoch !== speakEpoch) return; fellBack = true;
       try { synth.cancel(); } catch (e) { }
       if (window.OLSAY && window.OLSAY.markDeviceBad) window.OLSAY.markDeviceBad();
-      speakStream(t, lang, rate, btn, epoch);
+      speakStream(t, lang, 1, btn, epoch);
     };
     const wd = setTimeout(() => { if (!started && epoch === speakEpoch) fallback(); }, 1500);
     u.onstart = () => { started = true; clearTimeout(wd); };
@@ -701,7 +701,9 @@
   function abStreamSay(text, lang, rate, epoch) {
     if (!(window.OLSAY && window.OLSAY.streamSay)) { ttsHint(); AB.on = false; abPaint(); return; }
     const ok = window.OLSAY.streamSay(text, {
-      lang: lang, rate: 0.95 * (Number(rate) || 1),
+      /* 인터넷 음성은 OLSAY가 언어별 기준 속도(한국어 1.10배)로 되돌려 재생합니다.
+         여기서는 화면의 ×0.9/×1.0/×1.15/×1.3 선택만 그대로 넘깁니다. */
+      lang: lang, rate: Number(rate) || 1,
       onend: () => { if (epoch !== AB.epoch || !AB.on) return; abStep(1); },
       onerror: () => { if (epoch !== AB.epoch) return; AB.on = false; AB.part = 0; abStopVoice(); abPaint(); ttsHint(); }
     });
