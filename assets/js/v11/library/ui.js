@@ -465,7 +465,7 @@
         </section>
 
         <section class="lb-sec">
-          <div class="lb-h"><h2>줄거리</h2><a href="#/v/book/${b.id}/read">읽기 화면</a></div>
+          <div class="lb-h"><h2>이야기 목차</h2><a href="#/v/book/${b.id}/read">읽기 화면</a></div>
           <div class="lb-plot">${b.plot.map((e, i) => `<article id="ev${i}">
             <h3><i>${i + 1}</i>${esc(e.h)}</h3>
             ${String(e.p).split("\n").map((x) => `<p>${esc(x)}</p>`).join("")}
@@ -797,7 +797,7 @@
             <small>삼둥 오디오북</small>
             <h1>${esc(b.title)}</h1>
             <p>${esc(b.author)}</p>
-            <div class="ab-badges"><span>🎧 약 ${mmss(total)}</span><span>${segs.length}장</span><span>줄거리 · 교훈</span></div>
+            <div class="ab-badges"><span>🎧 약 ${mmss(total)}</span><span>${segs.length}장</span></div>
           </div>
         </div>
 
