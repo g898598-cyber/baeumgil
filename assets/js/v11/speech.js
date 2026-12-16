@@ -89,8 +89,175 @@
   }
 
   function stop() {
+    stopStream();
     try { const b = bridge(); if (b && typeof b.stop === "function") b.stop(); } catch (e) { }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
+  }
+
+  /* ==========================================================
+     인터넷 음성(TTS) 스트림 (2026-12-16 추가)
+     · 기기에 음성이 없거나(안드로이드 웹뷰·인앱브라우저) speechSynthesis가
+       실패하는 환경에서 도서관 한글·영어책 오디오를 재생하기 위한 대체 경로입니다.
+     · 구글 번역 음성을 170자 이하 조각으로 나누어 <audio>로 이어서 재생합니다.
+     · 기기 음성(speechSynthesis·AndroidTTS)이 정상이면 이 경로는 쓰지 않습니다.
+     ========================================================== */
+  let deviceBroken = false;
+  function voicesOf() {
+    try {
+      const s = window.speechSynthesis;
+      return s && typeof s.getVoices === "function" ? (s.getVoices() || []) : [];
+    } catch (e) { return []; }
+  }
+  /* 이 기기에서 지금 언어를 기기 음성으로 읽을 수 있는지 */
+  function canDevice(lang) {
+    if (bridge()) return true;
+    if (deviceBroken) return false;
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") return false;
+    const want = String(lang || "ko").slice(0, 2).toLowerCase();
+    return voicesOf().some(function (v) {
+      return String(v.lang || "").toLowerCase().replace("_", "-").indexOf(want) === 0;
+    });
+  }
+  function markDeviceBad() { deviceBroken = true; }
+
+  function chunksOf(text, maxLen) {
+    const LIM = maxLen || 170;
+    const src = String(text || "").replace(/\s+/g, " ").trim();
+    if (!src) return [];
+    const sents = src.match(/[^.!?。？！]+[.!?。？！]*|[.!?。？！]+/g) || [src];
+    const out = [];
+    let cur = "";
+    function put(s) {
+      s = String(s || "").trim(); if (!s) return;
+      if (s.length > LIM) {
+        if (cur) { out.push(cur); cur = ""; }
+        let rest = s;
+        while (rest.length > LIM) {
+          const head = rest.slice(0, LIM);
+          let cut = Math.max(head.lastIndexOf(", "), head.lastIndexOf("，"), head.lastIndexOf(" "), head.lastIndexOf(". "));
+          if (cut < LIM * 0.4) cut = LIM;
+          out.push(rest.slice(0, cut).trim());
+          rest = rest.slice(cut).trim();
+        }
+        if (rest) cur = rest;
+      } else if (cur && (cur.length + 1 + s.length) > LIM) {
+        out.push(cur); cur = s;
+      } else {
+        cur = cur ? cur + " " + s : s;
+      }
+    }
+    sents.forEach(put);
+    if (cur) out.push(cur);
+    return out.filter(function (x) { return !!(x && x.length); });
+  }
+
+  const stream = { frame: null, audio: null, waiting: null, epoch: 0, chunks: [], idx: 0, opts: null, alt: false, gap: null };
+  /* 구글 번역 음성은 다른 사이트의 Referer가 붙으면 404를 돌려줍니다.
+     그래서 Referer를 보내지 않는(no-referrer) 숨은 같은 출처 iframe 안에서 오디오를 재생합니다. */
+  function whenAudio(cb) {
+    if (stream.audio) { cb(stream.audio); return; }
+    stream.waiting = stream.waiting || [];
+    stream.waiting.push(cb);
+    if (stream.frame) return;
+    const f = document.createElement("iframe");
+    f.setAttribute("aria-hidden", "true");
+    f.setAttribute("tabindex", "-1");
+    f.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden;pointer-events:none";
+    f.srcdoc = '<!doctype html><html><head><meta name="referrer" content="no-referrer"></head><body></body></html>';
+    f.onload = function () {
+      let a = null;
+      try {
+        a = new f.contentWindow.Audio();
+        a.preload = "auto";
+        a.setAttribute("playsinline", "");
+      } catch (e) { a = null; }
+      stream.audio = a;
+      const q = stream.waiting || []; stream.waiting = [];
+      for (let i = 0; i < q.length; i++) { try { q[i](a); } catch (e) { } }
+    };
+    stream.frame = f;
+    (document.body || document.documentElement).appendChild(f);
+  }
+  function stopStream() {
+    stream.epoch++;
+    clearTimeout(stream.gap); stream.gap = null;
+    const a = stream.audio;
+    if (a) {
+      try {
+        a.onended = null; a.onerror = null;
+        a.pause(); a.removeAttribute("src"); a.load();
+      } catch (e) { }
+    }
+    stream.chunks = []; stream.idx = 0; stream.opts = null; stream.alt = false;
+  }
+  function ttsUrl(text, lang, alt) {
+    const tl = String(lang || "ko").slice(0, 2).toLowerCase() || "ko";
+    const q = encodeURIComponent(text);
+    return alt
+      ? "https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=" + tl + "&q=" + q
+      : "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + tl + "&q=" + q;
+  }
+  function streamPlay(epoch, tries) {
+    if (epoch !== stream.epoch) return;
+    const o = stream.opts || {};
+    if (stream.idx >= stream.chunks.length) {
+      if (typeof o.onend === "function") { try { o.onend(); } catch (e) { } }
+      return;
+    }
+    whenAudio(function (a) {
+      if (epoch !== stream.epoch) return;
+      if (!a) {
+        stream.epoch++;
+        if (typeof o.onerror === "function") { try { o.onerror(); } catch (e) { } }
+        return;
+      }
+      const rate = Math.max(0.5, Math.min(2, Number(o.rate) || 1));
+      try { a.defaultPlaybackRate = rate; a.playbackRate = rate; } catch (e) { }
+      a.onended = function () {
+        if (epoch !== stream.epoch) return;
+        stream.idx++; stream.alt = false;
+        stream.gap = setTimeout(function () { streamPlay(epoch, 0); }, 120);
+      };
+      a.onerror = function () {
+        if (epoch !== stream.epoch) return;
+        if (!stream.alt) { stream.alt = true; streamPlay(epoch, 0); return; }
+        stream.epoch++;
+        try { a.pause(); } catch (e) { }
+        if (typeof o.onerror === "function") { try { o.onerror(); } catch (e) { } }
+      };
+      a.src = ttsUrl(stream.chunks[stream.idx], o.lang, stream.alt);
+      try { a.playbackRate = rate; } catch (e) { }
+      let p = null;
+      try { p = a.play(); } catch (e) { p = null; }
+      if (p && typeof p.catch === "function") {
+        p.catch(function () {
+          if (epoch !== stream.epoch) return;
+          if ((tries || 0) < 2) {
+            setTimeout(function () { streamPlay(epoch, (tries || 0) + 1); }, 250);
+          } else if (typeof o.onerror === "function") {
+            stream.epoch++;
+            try { o.onerror(); } catch (e) { }
+          }
+        });
+      }
+    });
+  }
+  function streamSay(text, opts) {
+    const src = String(text || "").replace(/\s+/g, " ").trim();
+    if (!src) return false;
+    const o = opts || {};
+    let chunks = chunksOf(src, 170);
+    const repeat = Math.max(1, Math.min(5, Number(o.repeat || 1)));
+    if (repeat > 1) {
+      const one = chunks; chunks = [];
+      for (let i = 0; i < repeat; i++) chunks = chunks.concat(one);
+    }
+    if (!chunks.length) return false;
+    stopStream();
+    const epoch = stream.epoch;
+    stream.chunks = chunks; stream.idx = 0; stream.opts = o; stream.alt = false;
+    streamPlay(epoch, 0);
+    return true;
   }
 
   window.OLSAY = {
@@ -99,6 +266,10 @@
     stop: stop,
     langOf: langOf,
     last: function () { return lastSpoken; },
-    supported: function () { return !!bridge() || "speechSynthesis" in window; }
+    supported: function () { return !!bridge() || "speechSynthesis" in window; },
+    canDevice: canDevice,
+    markDeviceBad: markDeviceBad,
+    streamSay: streamSay,
+    stopStream: stopStream
   };
 })();

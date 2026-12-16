@@ -243,30 +243,68 @@
           (i === total - 1 ? '<a class="lb-btn primary" href="#/v/en-book/' + b.id + '">다 읽었어요</a>'
             : '<a class="lb-btn primary" href="#/v/en-book/' + b.id + '/read?i=' + (i + 1) + '">다음 ›</a>') +
         "</div>" +
-        '<p class="lb-note">영어 본문은 기기의 음성 합성(TTS)으로 읽어 줍니다. 읽던 장은 자동으로 저장됩니다.</p>' +
+        '<p class="lb-note">영어 본문은 기기 음성으로 읽어 주며, 기기 음성이 없으면 인터넷 음성으로 자동으로 읽어 줍니다. 읽던 장은 자동으로 저장됩니다.</p>' +
       "</div>", { tab: "home", back: true, title: b.title });
   }
 
   /* ---------------- 영어 읽어 주기 ---------------- */
-  let speaking = false;
+  let speaking = false, sayEpoch = 0;
   function stop() {
+    sayEpoch++;
     speaking = false;
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
     try { if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop(); } catch (e) { }
+    try { if (window.OLSAY && window.OLSAY.stopStream) window.OLSAY.stopStream(); } catch (e) { }
+  }
+  /* 기기 음성이 없거나 실패하면 인터넷 음성 스트림으로 이어서 읽습니다. */
+  function sayStream(text, epoch) {
+    if (!(window.OLSAY && window.OLSAY.streamSay)) { speaking = false; return false; }
+    speaking = true;
+    const ok = window.OLSAY.streamSay(text, {
+      lang: "en-US", rate: 0.86,
+      onend: function () { if (epoch === sayEpoch) speaking = false; },
+      onerror: function () { if (epoch === sayEpoch) speaking = false; }
+    });
+    if (!ok) speaking = false;
+    return ok;
   }
   function say(text) {
     stop();
-    if (!("speechSynthesis" in window)) return;
-    const u = new SpeechSynthesisUtterance(String(text));
+    const t = String(text || "");
+    if (!t.trim()) return;
+    const epoch = sayEpoch;
+    if (window.AndroidTTS && typeof window.AndroidTTS.speakRate === "function") {
+      speaking = true;
+      if (window.OLSAY) window.OLSAY.say(t, { lang: "en-US", rate: 0.86 });
+      return;
+    }
+    if (!(window.OLSAY && window.OLSAY.canDevice && window.OLSAY.canDevice("en-US"))) { sayStream(t, epoch); return; }
+    if (!("speechSynthesis" in window)) { sayStream(t, epoch); return; }
+    const u = new SpeechSynthesisUtterance(t);
     u.lang = "en-US"; u.rate = 0.86; u.pitch = 1;
     const vs = window.speechSynthesis.getVoices() || [];
     const en = vs.filter(function (v) { return /^en/i.test(v.lang); });
     const pick = en.find(function (v) { return /en[-_]US/i.test(v.lang); }) || en[0];
     if (pick) u.voice = pick;
     speaking = true;
-    u.onend = function () { speaking = false; };
-    u.onerror = function () { speaking = false; };
-    window.speechSynthesis.speak(u);
+    let started = false, fellBack = false;
+    const fallback = function () {
+      if (fellBack || epoch !== sayEpoch) return; fellBack = true;
+      try { window.speechSynthesis.cancel(); } catch (e) { }
+      if (window.OLSAY && window.OLSAY.markDeviceBad) window.OLSAY.markDeviceBad();
+      sayStream(t, epoch);
+    };
+    const wd = setTimeout(function () { if (!started && epoch === sayEpoch && speaking) fallback(); }, 1500);
+    u.onstart = function () { started = true; clearTimeout(wd); };
+    u.onend = function () { clearTimeout(wd); if (epoch === sayEpoch) speaking = false; };
+    u.onerror = function (ev) {
+      clearTimeout(wd);
+      if (epoch !== sayEpoch) return;
+      const er = ev && ev.error;
+      if (er === "interrupted" || er === "canceled") { speaking = false; return; }
+      fallback();
+    };
+    try { window.speechSynthesis.speak(u); } catch (e) { fallback(); }
   }
 
   /* ---------------- 라우팅 ---------------- */

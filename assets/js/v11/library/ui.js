@@ -80,44 +80,85 @@
   function day() { const d = new Date(); return d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0"); }
 
   /* ---------------- TTS ---------------- */
-  let speaking = null;
+  let speaking = null, speakEpoch = 0;
   function stopSpeak() {
+    speakEpoch++;
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
     try { if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop(); } catch (e) { }
+    try { if (window.OLSAY && window.OLSAY.stopStream) window.OLSAY.stopStream(); } catch (e) { }
     speaking = null;
     const b = document.querySelector('[data-lib="tts"]'); if (b) b.classList.remove("on");
   }
   function ttsHint() {
     const n = document.createElement("div");
     n.className = "lb-toast";
-    n.textContent = "이 기기에서 음성을 찾지 못했어요. 설정에서 음성 합성(TTS)을 켜 주세요.";
+    n.textContent = "소리를 재생하지 못했어요. 전화기 볼륨과 인터넷 연결을 확인해 주세요.";
     document.body.appendChild(n);
     setTimeout(() => n.remove(), 2600);
   }
+  /* 기기 음성(speechSynthesis)이 없거나 실패하면 인터넷 음성 스트림으로 이어서 읽습니다. */
+  function speakStream(text, lang, rate, btn, epoch) {
+    if (!(window.OLSAY && window.OLSAY.streamSay)) { ttsHint(); return false; }
+    speaking = btn; if (btn) btn.classList.add("on");
+    const ok = window.OLSAY.streamSay(text, {
+      lang: lang, rate: rate,
+      onend: () => {
+        if (epoch !== speakEpoch) return;
+        if (speaking === btn) speaking = null;
+        if (btn) btn.classList.remove("on");
+      },
+      onerror: () => {
+        if (epoch !== speakEpoch) return;
+        if (speaking === btn) speaking = null;
+        if (btn) btn.classList.remove("on");
+        ttsHint();
+      }
+    });
+    if (!ok) { speaking = null; if (btn) btn.classList.remove("on"); }
+    return ok;
+  }
   function speak(text, btn) {
     stopSpeak();
-    if (window.OLSAY) {
-      const ok = window.OLSAY.say(text, { rate: Number(S.rate) || 0.9 });
+    const t = String(text || "");
+    const lang = window.OLSAY && window.OLSAY.langOf ? window.OLSAY.langOf(t) : "ko-KR";
+    const rate = Number(S.rate) || 0.9;
+    const epoch = speakEpoch;
+    if (window.AndroidTTS && typeof window.AndroidTTS.speakRate === "function") {
+      const ok = window.OLSAY ? window.OLSAY.say(t, { rate: rate }) : false;
       speaking = btn; if (btn) btn.classList.add("on");
       if (btn) setTimeout(() => btn.classList.remove("on"), 1400);
       return ok;
     }
-    if (!("speechSynthesis" in window)) { ttsHint(); return false; }
+    if (!(window.OLSAY && window.OLSAY.canDevice && window.OLSAY.canDevice(lang))) {
+      return speakStream(t, lang, rate, btn, epoch);
+    }
+    if (!("speechSynthesis" in window)) return speakStream(t, lang, rate, btn, epoch);
     const synth = window.speechSynthesis;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "ko-KR"; u.rate = Number(S.rate) || 0.95; u.pitch = 1;
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = lang; u.rate = rate; u.pitch = 1;
     const voices = synth.getVoices() || [];
-    const ko = voices.find((v) => /ko[-_]?KR/i.test(v.lang)) || voices.find((v) => /^ko/i.test(v.lang));
-    if (ko) u.voice = ko;
-    let failed = false;
-    u.onend = () => { speaking = null; if (btn) btn.classList.remove("on"); };
-    u.onerror = (ev) => {
-      failed = true; speaking = null; if (btn) btn.classList.remove("on");
-      if (ev && ev.error && ev.error !== "interrupted" && ev.error !== "canceled") ttsHint();
+    const want = lang.slice(0, 2).toLowerCase();
+    const v = voices.find((x) => String(x.lang || "").toLowerCase().replace("_", "-") === lang.toLowerCase()) || voices.find((x) => String(x.lang || "").toLowerCase().indexOf(want) === 0);
+    if (v) u.voice = v;
+    let started = false, fellBack = false;
+    const fallback = () => {
+      if (fellBack || epoch !== speakEpoch) return; fellBack = true;
+      try { synth.cancel(); } catch (e) { }
+      if (window.OLSAY && window.OLSAY.markDeviceBad) window.OLSAY.markDeviceBad();
+      speakStream(t, lang, rate, btn, epoch);
     };
-    try { synth.speak(u); } catch (e) { ttsHint(); return false; }
+    const wd = setTimeout(() => { if (!started && epoch === speakEpoch) fallback(); }, 1500);
+    u.onstart = () => { started = true; clearTimeout(wd); };
+    u.onend = () => { clearTimeout(wd); if (epoch !== speakEpoch) return; speaking = null; if (btn) btn.classList.remove("on"); };
+    u.onerror = (ev) => {
+      clearTimeout(wd);
+      if (epoch !== speakEpoch) return;
+      speaking = null; if (btn) btn.classList.remove("on");
+      if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return;
+      fallback();
+    };
+    try { synth.speak(u); } catch (e) { fallback(); return true; }
     speaking = btn; if (btn) btn.classList.add("on");
-    if (!voices.length) setTimeout(() => { if (failed) ttsHint(); }, 700);
     return true;
   }
   O.speak = speak;
@@ -609,6 +650,7 @@
     clearTimeout(AB.timer); AB.timer = null;
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
     try { const b = abBridge(); if (b && b.stop) b.stop(); } catch (e) { }
+    try { if (window.OLSAY && window.OLSAY.stopStream) window.OLSAY.stopStream(); } catch (e) { }
   }
   function abStopAll() { AB.on = false; abStopVoice(); abPaint(); }
   // Dramatic audiobook delivery only; original text and shared TTS are unchanged.
@@ -656,6 +698,15 @@
     if (/[!?！？]$/.test(t)) {rate*=1.03;pitch*=1.04;}
     return {rate:Math.max(0.65,Math.min(1.5,rate*AB.rate)),pitch:Math.max(0.7,Math.min(1.4,pitch)),pause:/[!?！？]$/.test(t)?330:230};
   }
+  function abStreamSay(text, lang, rate, epoch) {
+    if (!(window.OLSAY && window.OLSAY.streamSay)) { ttsHint(); AB.on = false; abPaint(); return; }
+    const ok = window.OLSAY.streamSay(text, {
+      lang: lang, rate: 0.95 * (Number(rate) || 1),
+      onend: () => { if (epoch !== AB.epoch || !AB.on) return; abStep(1); },
+      onerror: () => { if (epoch !== AB.epoch) return; AB.on = false; AB.part = 0; abStopVoice(); abPaint(); ttsHint(); }
+    });
+    if (!ok) { ttsHint(); AB.on = false; abPaint(); }
+  }
   function abSay() {
     abStopVoice();
     const s=AB.segs[AB.i]; if(!s)return;
@@ -667,12 +718,21 @@
       AB.timer=setTimeout(()=>{if(AB.on)abStep(1);},abSecs(s,AB.rate)*1000);
       return;
     }
-    if(!("speechSynthesis" in window)){ttsHint();AB.on=false;abPaint();return;}
-    const synth=window.speechSynthesis;
-    const parts=abParts(s.text,O.byId(AB.id));
     const epoch=AB.epoch;
     const lang=window.OLSAY&&window.OLSAY.langOf?window.OLSAY.langOf(text):"ko-KR";
+    // 기기 음성이 없으면(웹뷰·인앱브라우저 등) 인터넷 음성 스트림으로 바로 읽습니다.
+    if(!(window.OLSAY&&window.OLSAY.canDevice&&window.OLSAY.canDevice(lang))){ abStreamSay(text,lang,AB.rate,epoch); return; }
+    if(!("speechSynthesis" in window)){ abStreamSay(text,lang,AB.rate,epoch); return; }
+    const synth=window.speechSynthesis;
+    const parts=abParts(s.text,O.byId(AB.id));
     const voices=(synth.getVoices()||[]).filter(v=>String(v.lang||"").toLowerCase().slice(0,2)===lang.toLowerCase().slice(0,2));
+    let started=false, fellBack=false;
+    function fallback(){
+      if(fellBack||!AB.on||epoch!==AB.epoch)return; fellBack=true;
+      try{synth.cancel();}catch(e){}
+      if(window.OLSAY&&window.OLSAY.markDeviceBad)window.OLSAY.markDeviceBad();
+      abStreamSay(text,lang,AB.rate,epoch);
+    }
     function next(){
       if(!AB.on||epoch!==AB.epoch)return;
       const p=parts[AB.part];
@@ -680,11 +740,13 @@
       const d=abDelivery(p),u=new SpeechSynthesisUtterance(p.text);
       u.lang=lang;u.rate=d.rate;u.pitch=d.pitch;
       if(voices.length)u.voice=voices[p.role==="narrator"||voices.length===1?0:1+Math.max(0,p.who)%(voices.length-1)];
+      u.onstart=()=>{started=true;};
       u.onend=()=>{if(!AB.on||epoch!==AB.epoch)return;AB.part++;AB.timer=setTimeout(next,d.pause);};
-      u.onerror=()=>{if(!AB.on||epoch!==AB.epoch)return;AB.on=false;abStopVoice();abPaint();ttsHint();};
-      try{synth.speak(u);}catch(e){AB.on=false;abPaint();ttsHint();}
+      u.onerror=(ev)=>{if(!AB.on||epoch!==AB.epoch)return;const er=ev&&ev.error;if(er==="interrupted"||er==="canceled")return;fallback();};
+      try{synth.speak(u);}catch(e){fallback();}
     }
     next();
+    setTimeout(()=>{if(!started&&AB.on&&epoch===AB.epoch)fallback();},1500);
   }
   function abStep(d) {
     const n = AB.i + d;
@@ -760,7 +822,7 @@
           <a class="lb-btn" href="#/v/book/${b.id}">책 정보</a>
           <button class="lb-btn" data-lib="ab-stop">■ 멈춤</button>
         </div>
-        <p class="lb-note">기기의 음성 합성(TTS)으로 낭독합니다. 지원되는 브라우저에서는 대사와 내레이션의 음색·속도·쉼을 달리하며, 기기별 음성 차이가 있습니다. 소리가 나지 않으면 휴대폰의 음성 합성 설정을 확인해 주세요. 화면을 닫거나 다른 화면으로 가면 재생이 멈춥니다.</p>
+        <p class="lb-note">기기 음성 합성이 없는 환경에서는 인터넷 음성으로 자동으로 낭독합니다. 지원되는 브라우저에서는 대사와 내레이션의 음색·속도·쉼을 달리하며, 기기별 음성 차이가 있습니다. 화면을 닫거나 다른 화면으로 가면 재생이 멈춥니다.</p>
       </div>
     `, { tab: "home", back: true, title: "오디오북" });
     abPaint();
