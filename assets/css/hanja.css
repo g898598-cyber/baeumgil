@@ -65,18 +65,22 @@
 .hj-gsec .lb-h { margin-bottom: 5px; }
 .hj-glance { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
 .hj-gcell {
-  height: var(--gh, 56px); min-width: 0; padding: 2px 2px 1px;
+  height: var(--gh, 56px); min-width: 0; padding: 2px 1px 1px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
   border: 1px solid #E8E2D2; border-radius: 9px; background: #FFFEFB; overflow: hidden;
 }
 .hj-gcell b {
+  display: block; flex: none;
   font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; font-size: var(--gc, 26px);
-  font-weight: 700; color: #17202E; line-height: 1.08;
+  font-weight: 700; color: #17202E; line-height: 1;
 }
 .hj-gcell span {
-  display: block; font-size: var(--gf, 10px); font-weight: 800; color: #3E3527;
-  line-height: 1.14; text-align: center; word-break: keep-all;
+  display: block; flex: none; font-size: var(--gf, 10px); font-weight: 800; color: #3E3527;
+  line-height: 1.12; text-align: center; word-break: keep-all;
 }
+/* 2줄 훈음(金·北·韓 등) — 한자를 조금 줄여 두 줄이 칸 안에 다 들어가게 (#61219) */
+.hj-gcell.two b { font-size: calc(var(--gc, 26px) * .80); }
+.hj-gcell.two span { line-height: 1.08; }
 .hj-gpager { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; }
 .hj-gpb {
   min-width: 30px; height: 30px; padding: 0 8px; border: 1px solid #E3DAC4; border-radius: 9px;
@@ -105,49 +109,43 @@ body.hj-glance-on .v11-bot-btn { display: none !important; }
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 
-/* ② 따라쓰기 표 */
+/* ② 따라쓰기 — 한자+음·뜻+회색 따라쓰기 칸, 좌우 2단 (#61219) */
 .hj-help { margin: 0 0 8px; font-size: 11.5px; color: #6B6553; }
-.hj-table { border-top: 1.4px solid #3E3527; border-left: 1px solid #D8CFB8; border-radius: 3px; overflow: hidden; }
-.hj-row {
-  display: grid; grid-template-columns: 56px minmax(0, 1fr) 72px;
-  grid-template-areas: "char info boxes" "char desc boxes";
-  border-bottom: 1px solid #D8CFB8;
+.hj-wlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.hj-witem {
+  min-width: 0; padding: 5px 5px 5px; border: 1px solid #E8E2D2; border-radius: 11px;
+  background: #FFFEFB;
 }
-.hj-cell-char {
-  grid-area: char; display: grid; place-items: center; align-content: center; gap: 2px;
-  border: 0; border-right: 1px solid #D8CFB8; background: #FFFDF6; padding: 6px 2px; cursor: pointer;
+.hj-whead { display: flex; align-items: center; gap: 6px; min-width: 0; margin-bottom: 4px; }
+.hj-wchar {
+  flex: none; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 7px;
+  background: #FFFDF6; display: grid; place-items: center; cursor: pointer;
 }
-.hj-cell-char b {
-  font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; font-size: 30px; line-height: 1;
-  color: #17202E; font-weight: 700;
+.hj-wchar b {
+  font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; font-size: 27px; line-height: 1;
+  font-weight: 700; color: #17202E;
 }
-.hj-cell-char small { font-size: 8.5px; color: #A7997A; letter-spacing: -.2px; }
-.hj-cell-info {
-  grid-area: info; padding: 7px 8px 2px; display: flex; flex-direction: column; gap: 0;
-  border-right: 1px solid #E4DCC6; font-size: 11px; line-height: 1.45; color: #2E2A22;
+.hj-whun {
+  flex: 1; min-width: 0; font-size: 11px; font-weight: 800; line-height: 1.32; color: #2E2A22;
+  word-break: keep-all;
 }
-.hj-cell-info span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hj-cell-info .hj-ya { color: #8C8271; font-size: 10.5px; }
-.hj-cell-info .hj-bu { margin-top: 3px; font-size: 10px; color: #7E7359; }
-.hj-cell-desc {
-  grid-area: desc; padding: 3px 8px 8px; border-right: 1px solid #E4DCC6;
-  font-size: 10px; line-height: 1.5; color: #6B6353;
-}
-.hj-cell-desc i { font-style: normal; color: #B79A5B; margin-right: 3px; }
-.hj-boxes { grid-area: boxes; display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: #FFFDF7; }
-.hj-box {
-  position: relative; min-width: 0; min-height: 0; border-left: 1px solid #E4DCC6; border-top: 1px solid #F0E9D8;
+.hj-tboxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hj-tbox {
+  position: relative; display: block; aspect-ratio: 1 / 1; min-width: 0; overflow: hidden;
+  border: 1px solid #E4DCC6; margin-left: -1px; background-color: #FFFDF7;
   background-image:
     repeating-linear-gradient(90deg, #D9C79C 0 2px, transparent 2px 5px),
     repeating-linear-gradient(0deg, #D9C79C 0 2px, transparent 2px 5px);
   background-size: 100% 1px, 1px 100%;
   background-position: 0 50%, 50% 0;
   background-repeat: no-repeat;
+  container-type: size;
 }
-.hj-box:nth-child(1), .hj-box:nth-child(2) { border-top: 0; }
-.hj-box i {
+.hj-tbox:first-child { margin-left: 0; }
+.hj-tbox i {
   position: absolute; inset: 0; display: grid; place-items: center; font-style: normal;
-  font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; font-size: 17px; color: rgba(150,120,70,.24);
+  font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; font-size: 21px; font-size: 64cqh;
+  line-height: 1; color: rgba(96, 92, 84, .30);
 }
 .hj-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .hj-actions .lb-btn { text-decoration: none; }
@@ -223,20 +221,63 @@ body.hj-write-open { overflow: hidden; }
 .hj-wfoot .lb-btn { flex: 1; text-align: center; padding: 0 8px; }
 .hj-wcnt { font-size: 11px; color: #948C7A; min-width: 44px; }
 
-/* 인쇄용 */
+/* 인쇄용 — 모드별 시트 (#61219) */
 #printRoot.hj-print-on { display: none; }
-.hj-sheet { background: #fff; color: #000; padding: 0; }
+.hj-sheet { background: #fff; color: #000; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .hj-sheet .hj-shead { border-bottom: 1.6pt solid #000; padding-bottom: 6px; margin-bottom: 10px; }
 .hj-sheet .hj-shead span { font-size: 8pt; letter-spacing: .04em; }
 .hj-sheet .hj-shead h1 { font-size: 16pt; margin: 2px 0 4px; }
 .hj-sheet .hj-shead p { font-size: 9pt; margin: 0; }
-.hj-sheet .hj-table { border-top: 1.2pt solid #000; }
-.hj-sheet .hj-row { grid-template-columns: 15mm minmax(0, 1fr) 26mm; break-inside: avoid; }
-.hj-sheet .hj-cell-char b { font-size: 26pt; }
-.hj-sheet .hj-cell-desc { font-size: 7.6pt; }
-.hj-sheet .hj-cell-info { font-size: 8.4pt; }
-.hj-sheet .hj-box i { display: none; }
 .hj-sheet .hj-sfoot { margin-top: 6px; font-size: 7.5pt; color: #444; }
+
+/* ① 전체 한자(해설) 인쇄 */
+.hj-sheet-full .hj-pcards { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; }
+.hj-sheet-full .hj-pcard {
+  position: relative; display: grid; grid-template-columns: 11mm minmax(0, 1fr); gap: 0 2mm;
+  align-items: center; border: 0.5pt solid #B9B09C; border-radius: 1.4mm; padding: 1.5mm 2mm 1.8mm;
+  break-inside: avoid; page-break-inside: avoid;
+}
+.hj-sheet-full .hj-pno { position: absolute; top: 0.8mm; right: 1.4mm; font-size: 6pt; color: #888; }
+.hj-sheet-full .hj-pchar {
+  grid-row: span 2; font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; font-weight: 700;
+  font-size: 21pt; line-height: 1; text-align: center; color: #111;
+}
+.hj-sheet-full .hj-pcinfo b { display: block; font-size: 8.8pt; font-weight: 800; line-height: 1.3; }
+.hj-sheet-full .hj-pcinfo small { display: block; font-size: 6.8pt; color: #555; }
+.hj-sheet-full .hj-pdesc { grid-column: 1 / -1; margin: 1.2mm 0 0; font-size: 7pt; line-height: 1.4; color: #333; }
+
+/* ② 한눈에 보기 인쇄 — 한자+음·뜻만, 50자 = A4 1장, 페이지 가득 채움 */
+.hj-sheet-glance { display: flex; flex-direction: column; height: 272mm; overflow: hidden; break-after: page; page-break-after: always; }
+.hj-sheet-glance[data-last="1"] { break-after: auto; page-break-after: auto; }
+.hj-phead { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1pt solid #000; padding-bottom: 1mm; margin-bottom: 1.6mm; }
+.hj-phead b { font-size: 11pt; font-weight: 800; }
+.hj-phead span { font-size: 7.5pt; color: #444; }
+.hj-pgrid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2mm; }
+.hj-pcell {
+  min-width: 0; min-height: 0; border: 0.5pt solid #B9B09C; border-radius: 1.2mm; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.4mm;
+  container-type: size;
+}
+.hj-pcell b {
+  display: block; flex: none; font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; font-weight: 700;
+  font-size: 44pt; font-size: min(62cqh, 47cqw); line-height: 1; color: #111;
+}
+.hj-pcell span {
+  display: block; flex: none; font-size: 10pt; font-size: min(13cqh, 12cqw); font-weight: 800;
+  line-height: 1.1; text-align: center; word-break: keep-all; margin-top: 0.4mm;
+}
+.hj-pcell.two b { font-size: 36pt; font-size: min(50cqh, 44cqw); }
+.hj-pcell.two span { font-size: 8.6pt; font-size: min(10.5cqh, 10.5cqw); line-height: 1.08; }
+.hj-pfoot { display: flex; justify-content: space-between; font-size: 6.8pt; color: #555; padding-top: 1mm; }
+
+/* ③ 따라쓰기 인쇄 — 설명 없이 한자+음·뜻+회색 따라쓰기 칸, 좌우 2단 */
+.hj-sheet-write .hj-pwlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4mm 2.2mm; }
+.hj-sheet-write .hj-pwitem { border: 0.5pt solid #B9B09C; border-radius: 1.2mm; padding: 0.8mm 1mm 1mm; break-inside: avoid; page-break-inside: avoid; }
+.hj-sheet-write .hj-pwhead { display: flex; align-items: center; gap: 1.6mm; margin-bottom: 0.8mm; min-width: 0; }
+.hj-sheet-write .hj-pchar { flex: none; font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; font-weight: 700; font-size: 16pt; line-height: 1; color: #111; }
+.hj-sheet-write .hj-pwhead span { font-size: 8.6pt; font-weight: 800; line-height: 1.2; }
+.hj-sheet-write .hj-tbox { aspect-ratio: auto; height: 18mm; border: 0.5pt solid #B9B09C; background-color: #fff; }
+.hj-sheet-write .hj-tbox i { font-size: 12mm; color: rgba(110, 106, 98, .32); }
 
 @media print {
   @page { size: A4 portrait; margin: 12mm; }
