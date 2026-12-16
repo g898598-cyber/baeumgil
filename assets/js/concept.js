@@ -89,7 +89,7 @@
       var uc = OLNOTES.unitCount(gid, sname);
       return "<a class='cc-cta' href='#/concept/" + gid + "/" + encodeURIComponent(sname) + "'>" +
         "<span class='cc-cta-ico'>▤</span>" +
-        "<span class='cc-cta-b'><b>단원별 요점정리 보기</b><small>" + esc(gname || gid) + " " + esc(sname) + " · " + uc + "단원 · 단원마다 2장(핵심 개념·자료와 정리)</small></span>" +
+        "<span class='cc-cta-b'><b>단원별 요점정리 보기</b><small>" + esc(gname || gid) + " " + esc(sname) + " · " + uc + "단원 · 단원별 핵심 정리(1장, 개념이 많으면 2장)</small></span>" +
         "<span class='cc-cta-go'>›</span></a>";
     }
     var list = cardsOfAny(gid, sname);
@@ -210,7 +210,7 @@
     return "<a class=\"cc-img-link\" href=\"" + esc(card.img2x || card.img) + "\" target=\"_blank\" rel=\"noopener\" aria-label=\"개념장 크게 보기\">" + img + "</a>";
   }
 
-  /* ---------------- 화면 0: 단원별 요점정리(노란 형광펜 · 단원마다 2장) ---------------- */
+  /* ---------------- 화면 0: 단원별 요점정리(노란 형광펜 · 단원별 핵심 정리 1장, 개념이 많으면 2장) ---------------- */
   function unitsHTML(gid, sname, active) {
     var units = OLNOTES.unitList(gid, sname);
     if (!units.length) return "";
@@ -253,7 +253,7 @@
     var pageChips = pick.length > 1 ? OLNOTES.chipsHTML(gid, sname, { id: cur.id }) : "";
     var body = "<div class='cc-wrap'>" +
       "<div class='cc-lead'><div class='cc-lead-t'>" + esc(gname) + " " + esc(sname) + " · 단원별 요점정리 " + units.length + "단원</div>" +
-      "<div class='cc-lead-d'>원하는 단원을 누르면 <b>그 단원의 요점정리만</b> 나옵니다. 단원마다 1장(핵심 개념) · 2장(자료와 정리 · 개념 체크) 두 장이에요.</div></div>" +
+      "<div class='cc-lead-d'>원하는 단원을 누르면 <b>그 단원의 요점정리만</b> 나옵니다. 단원별 핵심 정리(1장, 개념이 많으면 2장)예요.</div></div>" +
       unitsHTML(gid, sname, act) +
       pageChips +
       "<div class='v12-viewer' id='v12Viewer' style='margin-top:10px'>" + OLNOTES.sheetsHTML(gid, sname, { id: cur.id }) + "</div>" +
