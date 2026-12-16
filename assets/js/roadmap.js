@@ -272,15 +272,26 @@
     return `<td>${esc(c.s.name)}<br><span style="color:#5b6f88;font-size:10.5px">${esc(taskOf(o.cid, c.s.name))}</span></td>`;
   }
 
+  /* 표 줄 목록 — 시간이 비는 구간(지정 시간 밖)에는 안내 줄을 끼운다 */
+  function tableRowList(plan) {
+    const list = [];
+    plan.rows.forEach((r, k) => {
+      if (k > 0 && r.from > plan.rows[k - 1].to) list.push({ gap: [plan.rows[k - 1].to, r.from] });
+      list.push({ k });
+    });
+    return list;
+  }
   function timeTableBlock(o, plan, from, count) {
-    const slice = plan.rows.slice(from, from + count);
+    const list = tableRowList(plan).slice(from, from + count);
     return `<div class="rm-table-wrap"><table class="rm">
       <thead><tr><th style="width:74px">시간</th>${DAYS.map((d) => `<th>${d}</th>`).join("")}</tr></thead>
       <tbody>
-        ${slice.map((r, k) => `<tr${r.kind === "study" ? "" : ` class="rm-block-row"`}>
+        ${list.map((it) => it.gap
+          ? `<tr class="rm-gap-row"><td colspan="7">지정 시간 밖 · ${fmtMin(it.gap[0])}~${fmtMin(it.gap[1])}</td></tr>`
+          : (() => { const r = plan.rows[it.k]; return `<tr${r.kind === "study" ? "" : ` class="rm-block-row"`}>
           <td class="sj" style="font-size:10.5px">${fmtMin(r.from)}~${fmtMin(r.to)}</td>
-          ${plan.grid.map((col) => timeCellHTML(col[from + k], o)).join("")}
-        </tr>`).join("")}
+          ${plan.grid.map((col) => timeCellHTML(col[it.k], o)).join("")}
+        </tr>`; })()).join("")}
       </tbody></table></div>`;
   }
 
@@ -306,9 +317,10 @@
     const head = `<div class="rm-time-head">지정 시간 <b>${timeRange(m).map(fmtMin).join(" ~ ")}</b> · 공부 하루 평균 <b>${avg}분</b> · 월~토 주 <b>${total}분</b></div>
       ${total === 0 ? `<div class="hint" style="color:#a3407c;font-weight:800">지정 시간이 식사·예외 일정으로 가득 차 공부 칸이 없습니다. 시간 지정을 넓히거나 식사·예외 시간을 줄여 주세요.</div>` : ""}
       <div class="rm-chips">${chips.join("")}</div>`;
-    const size = chunkSize || plan.rows.length || 1;
+    const listLen = tableRowList(plan).length;
+    const size = chunkSize || listLen || 1;
     const blocks = [];
-    for (let i = 0; i < plan.rows.length; i += size) blocks.push(timeTableBlock(o, plan, i, size));
+    for (let i = 0; i < listLen; i += size) blocks.push(timeTableBlock(o, plan, i, size));
     const perSubject = o.subjects.map((s) => ({ s, c: plan.cells[s.name] || { n: 0, min: 0 } }));
     const totalCells = perSubject.reduce((n, x) => n + x.c.n, 0);
     const summary = `<div class="rm-table-wrap"><table class="rm">
@@ -433,8 +445,13 @@
     const exCnt = tBlocks.filter((b) => b.kind === "ex").length;
     return `<div class="rm-out" id="rmOut">
       <div class="rm-head">
-        <h2>${esc(m.name || "우리 아이")} · ${esc(o.label)} ${unitName} 로드맵</h2>
-        <p>${esc(o.course.name)} · ${esc(o.gradeObj ? o.gradeObj.name : o.label)} · ${esc(m.track || "일반고 진학")}</p>
+        <div class="rm-head-top">
+          <div>
+            <h2>${esc(m.name || "우리 아이")} · ${esc(o.label)} ${unitName} 로드맵</h2>
+            <p>${esc(o.course.name)} · ${esc(o.gradeObj ? o.gradeObj.name : o.label)} · ${esc(m.track || "일반고 진학")}</p>
+          </div>
+          <button type="button" class="rm-a4" data-act="rm-print" aria-label="A4 한 장으로 인쇄">🖨 A4 인쇄</button>
+        </div>
         <div class="rm-badge"><span>목표 · ${esc(goal)}</span><span>과목 ${o.subjects.length}</span><span>${esc(unitName)}</span>${m.unit === "time" ? `<span>${esc(timeRange(m).map(fmtMin).join(" ~ "))}</span>${mealCnt ? `<span>🍚 식사 ${mealCnt}</span>` : ""}${exCnt ? `<span>📌 예외 ${exCnt}</span>` : ""}` : ""}</div>
       </div>
       <div class="rm-sub">${esc(subTitle)}</div>
@@ -522,6 +539,55 @@
     return { header: OL.headerHTML({ plain: true, title: "로드맵" }), body, section: "home" };
   }
 
+  /* A4 인쇄용 셀 (글자·패딩을 인쇄 전용 CSS로 조절) */
+  function printCellHTML(o, c) {
+    if (c.kind === "meal") return `<td class="rm-cell-meal">${esc(c.label)}</td>`;
+    if (c.kind === "ex") return `<td class="rm-cell-ex">${esc(c.label)}</td>`;
+    if (c.kind === "break") return `<td class="rm-cell-rest">☕ 휴식</td>`;
+    if (c.kind === "out") return `<td class="rm-cell-out">·</td>`;
+    return `<td><b>${esc(c.s.name)}</b><em>${esc(taskOf(o.cid, c.s.name))}</em></td>`;
+  }
+  /* 시간 지정 시간표를 A4 한 장에 한눈에 — 시간 + 월~토 7열 전체(토요일까지 안 잘림), 줄이 많으면 글자를 줄여 한 장에 맞춤 */
+  function printTimePages(o) {
+    const m = o.m;
+    const plan = timePlan(o);
+    const wr = timeRange(m);
+    const total = plan.dayMin.reduce((n, v) => n + v, 0);
+    const avg = Math.round(total / DAYS.length);
+    const brk = BREAK_LENS.indexOf(Number(m.brk)) >= 0 ? Number(m.brk) : 10;
+    const list = tableRowList(plan);
+    const n = list.length;
+    const chunk = n <= 15 ? 15 : n <= 21 ? 21 : n <= 27 ? 27 : 44;
+    const density = n <= 15 ? "s1" : n <= 21 ? "s2" : n <= 27 ? "s3" : "s4";
+    const info = [`지정 시간 <b>${fmtMin(wr[0])} ~ ${fmtMin(wr[1])}</b>`, `공부 하루 평균 <b>${avg}분</b>`, `월~토 주 <b>${total}분</b>`];
+    mealList(m).forEach((mn) => { if (mn.on) info.push(`🍚 ${esc(mn.key)} ${esc(mn.from)}~${esc(mn.to)}`); });
+    info.push(`☕ 휴식 ${brk ? brk + "분" : "없음"}`);
+    exList(m).forEach((x) => {
+      const days = x.days.length === ALL_DAYS.length ? "매일" : x.days.map((d) => DAYS[d]).join("·");
+      info.push(`📌 ${esc(x.title || "예외 일정")} ${esc(x.from)}~${esc(x.to)} ${esc(days)}`);
+    });
+    const tableOf = (items) => `<table class="rm rm-pt-table">
+      <colgroup><col class="c-t" />${DAYS.map(() => `<col />`).join("")}</colgroup>
+      <thead><tr><th>시간</th>${DAYS.map((d) => `<th>${d}</th>`).join("")}</tr></thead>
+      <tbody>${items.map((it) => it.gap
+        ? `<tr class="rm-gap-row"><td colspan="7">지정 시간 밖 · ${fmtMin(it.gap[0])}~${fmtMin(it.gap[1])}</td></tr>`
+        : (() => { const r = plan.rows[it.k]; return `<tr class="${r.kind === "study" ? "" : "rm-block-row"}"><td class="sj">${fmtMin(r.from)}~${fmtMin(r.to)}</td>${plan.grid.map((col) => printCellHTML(o, col[it.k])).join("")}</tr>`; })()).join("")}</tbody>
+    </table>`;
+    const ratio = RATIO[o.cid] || RATIO.elem;
+    const foot = `<div class="rm-pt-foot">요일별 공부 시간 · ${DAYS.map((d, i) => `${d} <b>${plan.dayMin[i]}분</b>`).join(" · ")}</div>
+      <div class="rm-pt-foot">과목별 주당 시간 · ${o.subjects.map((s) => { const c = plan.cells[s.name] || { n: 0, min: 0 }; return `${esc(s.name)} <b>${c.min}분</b>(${c.n}회)`; }).join(" · ")} · 합계 <b>${total}분</b></div>
+      <div class="rm-pt-foot">공부 비율(권장) · ${ratio.map(([nm, p]) => `${esc(nm)} ${p}%`).join(" · ")}${total === 0 ? " · <b>지정 시간이 식사·예외 일정으로 가득 차 공부 칸이 없습니다.</b>" : ""}</div>`;
+    const pages = [];
+    const all = Math.max(list.length, 1);
+    for (let i = 0; i < all; i += chunk) {
+      const items = list.slice(i, i + chunk);
+      const first = i === 0;
+      const last = i + chunk >= all;
+      pages.push(`<div class="rm-print rm-pt rm-pr-${density}">${first ? `<div class="rm-pt-info">${info.join(" <i>·</i> ")}</div>` : ""}${tableOf(items)}${last ? foot : ""}</div>`);
+    }
+    return pages.map((html) => ({ t: "html", html }));
+  }
+
   function printCustomRoadmap(o) {
     const m = o.m;
     const unitName = { time: "시간 지정", day: "일별", week: "주별", month: "달별", year: "년도별" }[m.unit];
@@ -544,19 +610,10 @@
         <div style="font-size:11px;font-weight:900;color:#17324f;margin-bottom:3px">주말 포커스</div>
         <div style="font-size:10.5px;line-height:1.7">토 · 이번 주 취약 단원 다시 풀기 / 오답 노트 20분 　 일 · 다음 주 예습과 교과서 훑기 / 한 주 돌아보기</div>
       </div>`;
-    /* 시간 지정은 표가 길어지므로 20줄씩 끊어 쪽을 넘긴다 */
-    const parts = m.unit === "time" ? timeParts(o, 20) : null;
-    let sections;
-    if (parts) {
-      sections = [{ t: "html", html: `<div class="rm-print">${titleBox}${parts.head}${parts.blocks[0] || ""}</div>` }]
-        .concat(parts.blocks.slice(1).map((html) => ({ t: "html", html: `<div class="rm-print">${html}</div>` })))
-        .concat([
-          { t: "html", html: `<div class="rm-print">${parts.tail}</div>` },
-          { t: "html", html: `<div class="rm-print">${foot}</div>` }
-        ]);
-    } else {
-      sections = [{ t: "html", html: `<div class="rm-print">${titleBox}${tableHTML(o, true)}${foot}</div>` }];
-    }
+    /* 시간 지정: 시간 + 월~토 7열 전체를 A4 한 장에 한눈에 담는다 (아주 길 때만 다음 장) */
+    const sections = m.unit === "time"
+      ? printTimePages(o)
+      : [{ t: "html", html: `<div class="rm-print">${titleBox}${tableHTML(o, true)}${foot}</div>` }];
     OL.printCustom({
       id: "roadmap", subject: "로드맵", grade: o.label, stage: o.cid, tone: "#17324f",
       title: (m.name || "우리 아이") + " " + o.label + " " + unitName + " 로드맵",
@@ -626,6 +683,7 @@
   Object.assign(window.OLH, {
     "rm-unit": (t) => { readForm(); meta().unit = t.dataset.u; OL.save(); OL.render(); return true; },
     "rm-time": (t) => {
+      readForm();
       const m = meta();
       m.unit = "time";
       m.start = t.dataset.s;
@@ -636,7 +694,13 @@
       readForm();
       OL.render();
       const out = document.getElementById("rmOut");
-      if (out && out.scrollIntoView) out.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (out) {
+        /* 스티키 상단바에 제목·🖨 A4 인쇄 버튼이 가리지 않게 그 높이만큼 띄운다 */
+        const bar = document.querySelector(".topbar");
+        const off = (bar ? bar.getBoundingClientRect().height : 0) + 8;
+        const y = out.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - off;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
       OL.toast("로드맵을 만들었어요");
       return true;
     },
@@ -678,4 +742,43 @@
   });
 
   window.OLRoadmap = { view, info, tableHTML, printCustomRoadmap };
+
+  /* 새 버전이 배포되면 열려 있던 로드맵 화면도 새 코드로 바로 바뀌게 한다.
+     (폰에서 앱을 안 닫고 쓰면 옛 roadmap.js가 그대로 남아 수정이 안 보이는 일이 있어서)
+     로드맵 화면(#/roadmap)일 때만 동작하며, sw.js의 CACHE 버전(samdung-olbaek-vN)과 비교한다. */
+  const APP_BUILD = 163;
+  let updBusy = false, updReloaded = false, updLast = 0;
+  function checkFreshBuild(force) {
+    if (updBusy || updReloaded || !window.fetch) return;
+    if (!/^#\/roadmap(?:\/|\?|$)/.test(location.hash || "")) return;
+    const now = Date.now();
+    if (!force && now - updLast < 45000) return;
+    updLast = now; updBusy = true;
+    fetch("sw.js?ts=" + now, { cache: "no-store" })
+      .then((r) => (r && r.ok ? r.text() : ""))
+      .then((txt) => {
+        updBusy = false;
+        const mm = /samdung-olbaek-v(\d+)/.exec(txt || "");
+        if (mm && Number(mm[1]) > APP_BUILD && !updReloaded) {
+          const v = Number(mm[1]);
+          /* 같은 버전으로 막 새로고침했는데도 옛 코드면(부분 배포 등) 다시 새로고침하지 않는다 — 무한 반복 방지 */
+          let dup = false;
+          try {
+            const prev = JSON.parse(sessionStorage.getItem("rm-upd-v") || "null");
+            if (prev && prev.v === v && Date.now() - prev.t < 60000) dup = true;
+            else sessionStorage.setItem("rm-upd-v", JSON.stringify({ v, t: Date.now() }));
+          } catch (e) {}
+          if (!dup) {
+            updReloaded = true;
+            try { if (document.getElementById("rmName")) readForm(); } catch (e) {}
+            location.reload();
+          }
+        }
+      })
+      .catch(() => { updBusy = false; });
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkFreshBuild(false); });
+  window.addEventListener("pageshow", () => checkFreshBuild(false));
+  window.addEventListener("hashchange", () => checkFreshBuild(true));
+  setTimeout(() => checkFreshBuild(true), 1500);
 })();

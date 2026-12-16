@@ -465,7 +465,75 @@
   .tt-week .tt-c.rest { background: #f7f8fa; color: #8a97a8; font-weight: 600; }
   .rm-actions { display: flex; gap: 8px; margin-top: 14px; }
   .rm-actions button { flex: 1; padding: 12px; border-radius: 11px; font-size: 13.5px; font-weight: 850; cursor: pointer; }
+  /* 로드맵 결과 상단: A4 인쇄 버튼 */
+  .rm-head-top { display: flex; align-items: flex-start; gap: 8px; }
+  .rm-head-top > div { flex: 1; min-width: 0; }
+  .rm-a4 {
+    flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 9px 12px; border-radius: 10px;
+    border: 1.5px solid #fff; background: #fff; color: #14305a; font-size: 12.5px; font-weight: 900;
+    letter-spacing: -.02em; cursor: pointer; white-space: nowrap; font-family: inherit;
+    box-shadow: 0 2px 8px rgba(0,0,0,.22);
+  }
+  .rm-a4:active { transform: translateY(1px); }
+  table.rm tr.rm-gap-row td { background: #fbfcfe; color: #8a97a8; font-size: 10.5px; font-weight: 800; text-align: center; border-top: 1px dashed #cfdcf0; border-bottom: 1px dashed #cfdcf0; }
 }
+
+/* ---------- 로드맵: A4 한 장 인쇄(시간 지정 시간표) ---------- */
+.rm-print { color: #111; }
+.rm-print .rm-pt-info {
+  border: 1.4px solid #17324f; border-radius: 5px; padding: 5px 8px;
+  font-size: 10px; font-weight: 700; line-height: 1.45; color: #17324f; margin: 0 0 5px;
+}
+.rm-print .rm-pt-info b { font-weight: 900; }
+.rm-print .rm-pt-info i { font-style: normal; color: #8a97a8; margin: 0 2px; }
+.rm-print table.rm-pt-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0; min-width: 0; }
+.rm-print table.rm-pt-table col.c-t { width: 64px; }
+.rm-print table.rm-pt-table th, .doc .rm-print table.rm-pt-table th {
+  background: #e8eff9; color: #17324f; font-weight: 900; text-align: center;
+  border: 1px solid #7f93ad; padding: 3px 2px; font-size: 10px; line-height: 1.2;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.rm-print table.rm-pt-table td, .doc .rm-print table.rm-pt-table td {
+  border: 1px solid #9fb0c6; padding: 3px 3px; text-align: center; vertical-align: middle;
+  font-size: 9.6px; line-height: 1.28; color: #111; letter-spacing: -.03em; word-break: keep-all; overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.rm-print table.rm-pt-table td.sj { font-size: 8.8px; font-weight: 800; color: #17324f; background: #f4f8fe; white-space: nowrap; padding: 2px 1px; }
+.rm-print table.rm-pt-table td b { display: block; font-weight: 900; color: #17324f; }
+.rm-print table.rm-pt-table td em { display: block; font-style: normal; font-size: 8.2px; font-weight: 600; color: #5b6f88; line-height: 1.25; margin-top: 1px; }
+.rm-print table.rm-pt-table td.rm-cell-meal { background: #ffeccb !important; color: #7a4700 !important; font-weight: 900; }
+.rm-print table.rm-pt-table td.rm-cell-ex { background: #e6dcff !important; color: #3d2190 !important; font-weight: 900; }
+.rm-print table.rm-pt-table td.rm-cell-rest { background: #f1f4f8 !important; color: #7d8ba0 !important; font-weight: 700; font-size: 8.6px; }
+.rm-print table.rm-pt-table td.rm-cell-out { background: #fbfbfc !important; color: #b9c5d4 !important; }
+.rm-print table.rm-pt-table tr.rm-block-row td.sj { background: #f1f4f8; }
+.rm-print table.rm-pt-table tr.rm-gap-row td {
+  background: #fff !important; color: #7d8ba0; font-size: 8.6px; font-weight: 800; padding: 2px 4px; letter-spacing: 0;
+  border-left: 1px solid #9fb0c6; border-right: 1px solid #9fb0c6; border-top: 0; border-bottom: 1px dashed #b8c5d6;
+}
+.rm-print .rm-pt-foot { font-size: 9.4px; color: #24405f; line-height: 1.5; margin-top: 3px; }
+.rm-print .rm-pt-foot b { color: #17324f; font-weight: 900; }
+/* 줄 수에 맞춘 밀도: 줄이 많을수록 글자·패딩을 줄여 A4 한 장에 맞춘다 */
+.rm-print.rm-pr-s1 .rm-pt-info { font-size: 11.2px; padding: 7px 10px; }
+.rm-print.rm-pr-s1 .rm-pt-foot { font-size: 10.6px; margin-top: 4px; }
+.rm-print.rm-pr-s1 table.rm-pt-table th { font-size: 12.4px; padding: 5px 2px; }
+.rm-print.rm-pr-s1 table.rm-pt-table td { font-size: 12.6px; padding: 7px 5px; line-height: 1.32; }
+.rm-print.rm-pr-s1 table.rm-pt-table td em { font-size: 10.2px; margin-top: 2px; }
+.rm-print.rm-pr-s1 table.rm-pt-table td.sj { font-size: 11.2px; padding: 5px 1px; }
+.rm-print.rm-pr-s1 table.rm-pt-table td.rm-cell-rest { font-size: 11px; }
+.rm-print.rm-pr-s1 table.rm-pt-table tr.rm-gap-row td { font-size: 10.5px; padding: 4px 4px; }
+.rm-print.rm-pr-s2 table.rm-pt-table td { font-size: 10.4px; padding: 4px 4px; }
+.rm-print.rm-pr-s2 table.rm-pt-table td em { font-size: 8.8px; }
+.rm-print.rm-pr-s2 table.rm-pt-table td.sj { font-size: 9.4px; }
+.rm-print.rm-pr-s3 table.rm-pt-table td { font-size: 8.9px; padding: 2px 2px; line-height: 1.22; }
+.rm-print.rm-pr-s3 table.rm-pt-table td em { font-size: 7.5px; }
+.rm-print.rm-pr-s3 table.rm-pt-table td.sj { font-size: 8.2px; }
+.rm-print.rm-pr-s4 table.rm-pt-table td { font-size: 8.8px; padding: 2px 2px; line-height: 1.2; }
+.rm-print.rm-pr-s4 table.rm-pt-table td em { display: none; }
+.rm-print.rm-pr-s4 table.rm-pt-table td.sj { font-size: 8.2px; padding: 1.5px 1px; }
+.rm-print.rm-pr-s4 table.rm-pt-table th { padding: 2.5px 2px; font-size: 9.4px; }
+.rm-print.rm-pr-s4 table.rm-pt-table td.rm-cell-rest { font-size: 8px; }
+.rm-print.rm-pr-s4 table.rm-pt-table tr.rm-gap-row td { font-size: 8.2px; padding: 1.5px 4px; }
+.rm-print.rm-pr-s3 table.rm-pt-table tr.rm-gap-row td { font-size: 7.8px; padding: 1px 4px; }
 
 /* ---------- 인쇄 문서: 인포그래픽 · 시험지 ---------- */
 .doc .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 6px; }
