@@ -1,6 +1,10 @@
 /* ==========================================================
    삼둥올백 — 한자 급수별 (8급~4급)
-   · 급수 선택 → ① 전체 한자 타이포그래피 ② 따라쓰기 표(+손글씨) ③ 유튜브 영상
+   2026-12-16 개편 (대표님 지시 #61166)
+   · 원본 유지: ① 전체 한자(훈음·부수·총획·뜻풀이 설명) · 따라쓰기 · 크게 쓰기 · 인쇄
+   · 맨 위 3버튼: 전체 한자(해설) · 한눈에 보기(음·뜻) · 따라쓰기 (+ 인쇄 / PDF)
+   · 한눈에 보기: 50자 = 한 장, 많으면 2장 이상 페이지 넘김
+   · 유튜브 영상 3편은 목록 아래쪽으로
    ========================================================== */
 (function () {
   "use strict";
@@ -42,6 +46,7 @@
 
   function list(lv) { return G[lv] || []; }
   function gkey(lv) { return lv.replace("급", ""); }
+  function hunLines(h) { return String(h || "").split(" · "); }
 
   function shell(html, opts) {
     if (window.OLV11 && window.OLV11.shell) return window.OLV11.shell(html, opts);
@@ -52,10 +57,22 @@
     return true;
   }
 
-  function hunLines(h) { return String(h || "").split(" · "); }
+  function toast(msg) {
+    if (window.OLV11 && window.OLV11.toast) return window.OLV11.toast(msg);
+    let el = document.getElementById("hj-toast");
+    if (!el) { el = document.createElement("div"); el.id = "hj-toast"; el.className = "hj-toast"; document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("on"); }, 2600);
+  }
+
+  /* 보기 상태 — 모드(전체 한자 / 한눈에 보기 / 따라쓰기) · 한눈에 보기 페이지 */
+  const S = { mode: "full", lv: "", gpage: 0 };
+  const GLANCE_COLS = 5, GLANCE_PER = 50; /* 5열 × 10줄 = 50자 한 장 */
 
   /* ---------------- 급수 선택 ---------------- */
   function paintHome() {
+    document.body.classList.remove("hj-glance-on");
     const total = ORDER.reduce(function (n, lv) { return n + list(lv).length; }, 0);
     return shell(
       '<section class="lb-hero hj-hero"><div class="lb-hero-tx">' +
@@ -72,50 +89,164 @@
       '<div class="hj-note">' +
         "<b>이렇게 공부해요</b>" +
         "<ol><li>급수를 고르면 그 급수의 <b>모든 한자</b>가 카드로 나옵니다.</li>" +
-        "<li><b>따라쓰기 표</b>에서 글자를 손가락으로 따라 써 봅니다. (초기화 버튼 있음)</li>" +
-        "<li>아래 <b>유튜브 영상</b>으로 노래하며 한 번 더 익힙니다.</li></ol>" +
+        "<li>맨 위 <b>전체 한자·한눈에 보기·따라쓰기</b> 버튼으로 보기 방식을 바꿉니다.</li>" +
+        "<li><b>따라쓰기</b>에서 글자를 손가락으로 따라 써 봅니다. (초기화 버튼 있음)</li></ol>" +
         "<p>훈음·부수·총획은 (사)한국어문회 배정한자 자료를 따랐습니다.</p></div>",
       { tab: "home", back: true, title: "한자" });
   }
 
+  /* ---------------- ① 전체 한자(해설) — 원본 그대로 ---------------- */
+  function fullHTML(lv) {
+    const rows = list(lv);
+    return '<section class="lb-sec"><div class="lb-h"><h2>① 전체 한자</h2><small>' + rows.length + "자</small></div>" +
+      '<div class="hj-cards">' + rows.map(function (x, i) {
+        return '<article class="hj-card"><span class="hj-no">' + (i + 1) + '</span><b class="hj-char">' + esc(x.c) + "</b>" +
+          '<div class="hj-cinfo"><b>' + hunLines(x.h).map(esc).join(" · ") + "</b>" +
+          '<small>부수 ' + esc(x.r) + " · 총 " + x.st + "획" + (x.y ? " · 약자 " + esc(x.y) : "") + "</small></div>" +
+          '<p class="hj-desc">' + esc(x.d) + "</p></article>";
+      }).join("") + "</div></section>";
+  }
+
+  /* ---------------- ② 따라쓰기 — 원본 그대로 (인쇄 버튼은 위쪽으로 이동) ---------------- */
+  function writeHTML(lv) {
+    const rows = list(lv);
+    return '<section class="lb-sec"><div class="lb-h"><h2>② 따라쓰기</h2><small>손가락으로 써 보세요</small></div>' +
+      '<p class="hj-help">표의 <b>글자를 누르면</b> 크게 쓰는 칸이 열립니다. 칸마다 십자 점선을 따라 써 보세요.</p>' +
+      '<div class="hj-table">' + rows.map(function (x) {
+        return '<div class="hj-row">' +
+          '<button class="hj-cell-char" data-hj="write" data-c="' + esc(x.c) + '"><b>' + esc(x.c) + "</b><small>쓰기</small></button>" +
+          '<div class="hj-cell-info">' + hunLines(x.h).map(function (l) { return "<span>" + esc(l) + "</span>"; }).join("") +
+            (x.y ? '<span class="hj-ya">(' + esc(x.y) + ")</span>" : "") +
+            '<span class="hj-bu">' + esc(x.r) + " " + x.st + "획</span></div>" +
+          '<div class="hj-cell-desc"><i>※</i>' + esc(x.d) + "</div>" +
+          '<div class="hj-boxes">' + [0, 1, 2, 3].map(function () {
+            return '<span class="hj-box"><i>' + esc(x.c) + "</i></span>";
+          }).join("") + "</div></div>";
+      }).join("") + "</div>" +
+      '<div class="hj-actions"><a class="lb-btn" href="#/v/hanja/' + gkey(lv) + '/write">✍ 크게 쓰기 (한 글자씩)</a></div></section>';
+  }
+
+  /* ---------------- 한눈에 보기 (음·뜻만) — 50자 한 장 ---------------- */
+  function glanceTotal(lv) { return Math.max(1, Math.ceil(list(lv).length / GLANCE_PER)); }
+
+  function glanceHTML(lv) {
+    const rows = list(lv);
+    const total = glanceTotal(lv);
+    if (S.gpage < 0) S.gpage = 0;
+    if (S.gpage > total - 1) S.gpage = total - 1;
+    const slice = rows.slice(S.gpage * GLANCE_PER, (S.gpage + 1) * GLANCE_PER);
+    let html = '<section class="lb-sec hj-gsec">' +
+      '<div class="lb-h hj-gh"><h2>한눈에 보기</h2><small>' + esc(lv) + " " + rows.length + "자 · 음·뜻만" +
+        (total > 1 ? " · " + (S.gpage + 1) + "/" + total + "장" : "") + "</small></div>" +
+      '<div class="hj-glance" data-hj-glance>' + slice.map(function (x) {
+        return '<div class="hj-gcell"><b>' + esc(x.c) + "</b><span>" +
+          hunLines(x.h).map(esc).join("<br>") + "</span></div>";
+      }).join("") + "</div>";
+    if (total > 1) {
+      html += '<div class="hj-gpager">' +
+        '<button class="hj-gpb" data-hj="gpage" data-p="' + (S.gpage - 1) + '"' + (S.gpage <= 0 ? " disabled" : "") + ' aria-label="이전 장">‹</button>';
+      for (let i = 0; i < total; i++) {
+        html += '<button class="hj-gpb' + (i === S.gpage ? " on" : "") + '" data-hj="gpage" data-p="' + i + '"' +
+          (i === S.gpage ? ' aria-current="page"' : "") + ">" + (i + 1) + "</button>";
+      }
+      html += '<button class="hj-gpb" data-hj="gpage" data-p="' + (S.gpage + 1) + '"' + (S.gpage >= total - 1 ? " disabled" : "") + ' aria-label="다음 장">›</button>' +
+        "</div>";
+    }
+    return html + "</section>";
+  }
+
+  /* 한눈에 보기 칸 높이 — 390×844에서 50자가 한 화면에 모두 들어오게 맞춘다 */
+  function fitGlance() {
+    const grid = document.querySelector("[data-hj-glance]");
+    if (!grid) return;
+    const tabs = document.querySelector(".v11-tabs");
+    const tabH = tabs ? tabs.getBoundingClientRect().height : 0;
+    const gridTop = grid.getBoundingClientRect().top + window.scrollY;
+    const pager = document.querySelector(".hj-gpager");
+    const pagerH = pager ? pager.getBoundingClientRect().height + 8 : 0;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const avail = vh - tabH - gridTop - pagerH - 10;
+    const rows = Math.ceil(GLANCE_PER / GLANCE_COLS);
+    const gap = 3;
+    let cellH = Math.floor((avail - gap * (rows - 1)) / rows);
+    cellH = Math.max(40, Math.min(cellH, 76));
+    grid.style.setProperty("--gh", cellH + "px");
+    const cell = grid.querySelector(".hj-gcell");
+    if (cell) {
+      const cw = cell.getBoundingClientRect().width || 70;
+      const ch = Math.max(14, Math.min(cw * 0.42, cellH * 0.46));
+      const fh = Math.max(8.5, Math.min(cw * 0.15, cellH * 0.19, 11.5));
+      grid.style.setProperty("--gc", ch.toFixed(1) + "px");
+      grid.style.setProperty("--gf", fh.toFixed(1) + "px");
+    }
+  }
+
   /* ---------------- 급수 화면 ---------------- */
+  function renderMode() {
+    const host = document.querySelector("[data-hj-host]");
+    if (!host) return;
+    const lv = S.lv;
+    if (S.mode === "glance") host.innerHTML = glanceHTML(lv);
+    else if (S.mode === "write") host.innerHTML = writeHTML(lv);
+    else host.innerHTML = fullHTML(lv);
+    document.querySelectorAll(".hj-mode").forEach(function (b) {
+      const on = b.dataset.mode === S.mode;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    /* 한눈에 보기에서는 떠 있는 봇교사 캐릭터가 마지막 칸을 가리지 않게 잠시 숨김 (위쪽 봇교사 버튼은 그대로) */
+    document.body.classList.toggle("hj-glance-on", S.mode === "glance");
+    if (S.mode === "glance") {
+      fitGlance();
+      requestAnimationFrame(fitGlance);
+      setTimeout(fitGlance, 80);
+    }
+  }
+
+  function setMode(m) {
+    if (!m) return;
+    if (m === S.mode) { window.scrollTo(0, 0); return; }
+    S.mode = m;
+    if (m === "glance") S.gpage = 0;
+    renderMode();
+    window.scrollTo(0, 0);
+  }
+
+  function gotoGlance(p) {
+    const total = glanceTotal(S.lv);
+    const np = Math.min(Math.max(0, p), total - 1);
+    if (np === S.gpage) return;
+    S.gpage = np;
+    renderMode();
+    window.scrollTo(0, 0);
+  }
+
   function paintGrade(lv) {
     const rows = list(lv);
     if (!rows.length) return paintHome();
+    S.lv = lv;
+    if (["full", "glance", "write"].indexOf(S.mode) < 0) S.mode = "full";
+    if (S.gpage > glanceTotal(lv) - 1) S.gpage = 0;
     const vids = VIDS[lv] || [];
     const body =
       '<div class="hj-top">' +
         '<div class="hj-chips">' + ORDER.map(function (x) {
           return '<a class="v11-sem ' + (x === lv ? "on" : "") + '" href="#/v/hanja/' + gkey(x) + '">' + x + "</a>";
         }).join("") + "</div>" +
-        '<p class="hj-lead"><b>' + lv + "</b> 배정한자 <b>" + rows.length + "자</b> · " + esc(SUB[lv] || "") + " · 훈음·부수·총획</p>" +
+        '<div class="hj-modebar" role="tablist" aria-label="한자 보기 방식">' +
+          '<button type="button" role="tab" class="hj-mode' + (S.mode === "full" ? " on" : "") + '" data-hj="mode" data-mode="full" aria-selected="' + (S.mode === "full") + '"><b>전체 한자</b><small>해설·뜻풀이</small></button>' +
+          '<button type="button" role="tab" class="hj-mode' + (S.mode === "glance" ? " on" : "") + '" data-hj="mode" data-mode="glance" aria-selected="' + (S.mode === "glance") + '"><b>한눈에 보기</b><small>음·뜻만 한 장</small></button>' +
+          '<button type="button" role="tab" class="hj-mode' + (S.mode === "write" ? " on" : "") + '" data-hj="mode" data-mode="write" aria-selected="' + (S.mode === "write") + '"><b>따라쓰기</b><small>손가락으로 쓰기</small></button>' +
+        "</div>" +
+        '<div class="hj-utilbar">' +
+          '<p class="hj-lead"><b>' + lv + "</b> 배정한자 <b>" + rows.length + "자</b> · " + esc(SUB[lv] || "") + "</p>" +
+          '<button type="button" class="hj-util" data-hj="print" aria-label="인쇄용으로 보기">🖨 인쇄</button>' +
+          '<button type="button" class="hj-util" data-hj="download" aria-label="PDF 다운로드">⬇ PDF</button>' +
+        "</div>" +
       "</div>" +
+      '<div class="hj-modehost" data-hj-host></div>' +
 
-      '<section class="lb-sec"><div class="lb-h"><h2>① 전체 한자</h2><small>' + rows.length + "자</small></div>" +
-        '<div class="hj-cards">' + rows.map(function (x, i) {
-          return '<article class="hj-card"><span class="hj-no">' + (i + 1) + '</span><b class="hj-char">' + esc(x.c) + "</b>" +
-            '<div class="hj-cinfo"><b>' + hunLines(x.h).map(esc).join(" · ") + "</b>" +
-            '<small>부수 ' + esc(x.r) + " · 총 " + x.st + "획" + (x.y ? " · 약자 " + esc(x.y) : "") + "</small></div>" +
-            '<p class="hj-desc">' + esc(x.d) + "</p></article>";
-        }).join("") + "</div></section>" +
-
-      '<section class="lb-sec"><div class="lb-h"><h2>② 따라쓰기</h2><small>손가락으로 써 보세요</small></div>' +
-        '<p class="hj-help">표의 <b>글자를 누르면</b> 크게 쓰는 칸이 열립니다. 칸마다 십자 점선을 따라 써 보세요.</p>' +
-        '<div class="hj-table">' + rows.map(function (x) {
-          return '<div class="hj-row">' +
-            '<button class="hj-cell-char" data-hj="write" data-c="' + esc(x.c) + '"><b>' + esc(x.c) + "</b><small>쓰기</small></button>" +
-            '<div class="hj-cell-info">' + hunLines(x.h).map(function (l) { return "<span>" + esc(l) + "</span>"; }).join("") +
-              (x.y ? '<span class="hj-ya">(' + esc(x.y) + ")</span>" : "") +
-              '<span class="hj-bu">' + esc(x.r) + " " + x.st + "획</span></div>" +
-            '<div class="hj-cell-desc"><i>※</i>' + esc(x.d) + "</div>" +
-            '<div class="hj-boxes">' + [0, 1, 2, 3].map(function () {
-              return '<span class="hj-box"><i>' + esc(x.c) + "</i></span>";
-            }).join("") + "</div></div>";
-        }).join("") + "</div>" +
-        '<div class="hj-actions"><button class="lb-btn" data-hj="print">🖨 인쇄용으로 보기</button>' +
-          '<a class="lb-btn" href="#/v/hanja/' + gkey(lv) + '/write">✍ 크게 쓰기 (한 글자씩)</a></div></section>' +
-
-      '<section class="lb-sec"><div class="lb-h"><h2>③ 유튜브 영상</h2><small>' + lv + " 학습</small></div>" +
+      '<section class="lb-sec"><div class="lb-h"><h2>유튜브 영상</h2><small>' + lv + " 학습</small></div>" +
         '<div class="hj-vids">' + vids.map(function (v) {
           return '<article class="hj-vcard"><button class="hj-vplay" data-hj="yt" data-id="' + esc(v.id) + '" aria-label="' + esc(v.t) + ' 영상 재생">' +
             '<img src="https://i.ytimg.com/vi/' + esc(v.id) + '/mqdefault.jpg" alt="" loading="lazy" decoding="async">' +
@@ -124,7 +255,9 @@
             '<a class="hj-vlink" href="https://www.youtube.com/watch?v=' + esc(v.id) + '" target="_blank" rel="noopener">YouTube에서 열기 ↗</a></article>';
         }).join("") + "</div>" +
         '<p class="lb-note">영상은 이 화면에서 바로 재생됩니다. 재생이 안 되면 유튜브 앱에서 같은 제목으로 찾아 주세요.</p></section>';
-    return shell(body, { tab: "home", back: true, title: "한자 " + lv });
+    const ok = shell(body, { tab: "home", back: true, title: "한자 " + lv });
+    renderMode();
+    return ok;
   }
 
   /* ---------------- 따라쓰기 표(인쇄용 시트) ---------------- */
@@ -150,6 +283,229 @@
     setTimeout(function () { window.print(); }, 120);
   }
   window.addEventListener("afterprint", function () { document.body.classList.remove("hj-print-mode"); });
+
+  /* ==========================================================
+     다운로드 — 급수 한자 전체를 A4 1~2장 PDF 로 (한 장 요약)
+     ========================================================== */
+  const A4 = { w: 1654, h: 2339 }; /* 200dpi A4 */
+
+  function fitText(ctx, text, maxW, size, weight, family) {
+    let s = size;
+    do {
+      ctx.font = (weight ? weight + " " : "") + s + "px " + family;
+      if (ctx.measureText(text).width <= maxW) break;
+      s -= 2;
+    } while (s > 8);
+    return s;
+  }
+
+  /* 훈음을 최대 두 줄로 (「 · 」 기준) */
+  function hunLines2(h) {
+    const parts = hunLines(h);
+    if (parts.length <= 2) return parts;
+    return [parts[0], parts.slice(1).join(" · ")];
+  }
+
+  function drawSheets(lv, rows) {
+    const W = A4.w, H = A4.h, M = 76;
+    const gridTop = 262, gridBottom = H - 132;
+    const gw = W - M * 2, gh = gridBottom - gridTop;
+    const n = rows.length;
+    const maxRows = Math.max(4, Math.floor(gh / 150));
+    let cols = 0, pages = 1, rowsPerPage = 0;
+    const tryCols = [5, 6, 7, 8, 9, 10, 11, 12];
+    for (let i = 0; i < tryCols.length; i++) {
+      const c = tryCols[i], r = Math.ceil(n / c);
+      if (r <= maxRows) { cols = c; rowsPerPage = r; pages = 1; break; }
+    }
+    if (!cols) {
+      /* 두 장에 담되 칸이 가장 큰 배치 (가로·세로가 고르게) */
+      let best = 0;
+      for (let i = 0; i < tryCols.length; i++) {
+        const c = tryCols[i], r = Math.ceil(n / c), rp = Math.ceil(r / 2);
+        if (rp > 16) continue;
+        const w = gw / c, h = gh / rp;
+        const score = Math.min(w, h);
+        if (score > best) { best = score; cols = c; rowsPerPage = rp; pages = 2; }
+      }
+      if (!cols) { cols = 12; rowsPerPage = maxRows; pages = 2; }
+    }
+    if (!cols) { cols = 12; rowsPerPage = maxRows; pages = Math.ceil(Math.ceil(n / 12) / maxRows); }
+
+    const cw = gw / cols, ch = gh / rowsPerPage;
+    const images = [];
+    const perPage = cols * rowsPerPage;
+    for (let pg = 0; pg < pages; pg++) {
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+      /* 머리 */
+      ctx.fillStyle = "#1E2430";
+      ctx.font = "800 60px 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif";
+      ctx.textBaseline = "alphabetic";
+      ctx.textAlign = "left";
+      ctx.fillText("삼둥올백 · 한자 " + lv, M, 118);
+      ctx.font = "700 30px 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif";
+      ctx.fillStyle = "#8A7F66"; ctx.textAlign = "right";
+      ctx.fillText(rows.length + "자" + (pages > 1 ? " · " + (pg + 1) + "/" + pages : ""), W - M, 116);
+      ctx.textAlign = "left";
+      ctx.font = "500 26px 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif";
+      ctx.fillStyle = "#7E7359";
+      ctx.fillText("한국어문회 배정한자 · 훈음 · 부수 · 총획", M, 166);
+      ctx.strokeStyle = "#3E3527"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(M, 194); ctx.lineTo(W - M, 194); ctx.stroke();
+      /* 표 */
+      const slice = rows.slice(pg * perPage, (pg + 1) * perPage);
+      const charFam = "'Nanum Myeongjo', 'Noto Serif KR', serif";
+      const sansFam = "'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < slice.length; i++) {
+        const x = slice[i];
+        const cx = M + (i % cols) * cw, cy = gridTop + Math.floor(i / cols) * ch;
+        const mx = cx + cw / 2;
+        ctx.strokeStyle = "#D8CFB8"; ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx, cy, cw, ch);
+        /* 훈음 — 길면 「 · 」에서 두 줄로 나눠 읽기 좋게 */
+        const hun = hunLines(x.h).join(" · ");
+        const baseH = Math.min(cw * 0.185, 34);
+        const maxW = cw - 26;
+        let hLines = [hun], hs = baseH;
+        ctx.font = "800 " + baseH + "px " + sansFam;
+        if (ctx.measureText(hun).width > maxW) {
+          const parts = hunLines2(x.h);
+          if (parts.length > 1) {
+            const h2 = Math.min(baseH * 0.86, ch * 0.135);
+            ctx.font = "800 " + h2 + "px " + sansFam;
+            if (parts.every(function (t) { return ctx.measureText(t).width <= maxW; })) { hLines = parts; hs = h2; }
+          }
+          if (hLines.length === 1) hs = fitText(ctx, hun, maxW, baseH, "800", sansFam);
+        }
+        const two = hLines.length === 2;
+        /* 한자 */
+        ctx.fillStyle = "#17202E";
+        const cs = Math.min(cw * (two ? 0.70 : 0.62), ch * (two ? 0.26 : 0.40));
+        ctx.font = "700 " + cs + "px " + charFam;
+        ctx.fillText(x.c, mx, cy + ch * (two ? 0.30 : 0.42));
+        /* 훈음 */
+        ctx.fillStyle = "#3E3527";
+        ctx.font = "800 " + hs + "px " + sansFam;
+        if (two) {
+          ctx.fillText(hLines[0], mx, cy + ch * 0.60);
+          ctx.fillText(hLines[1], mx, cy + ch * 0.755);
+        } else {
+          ctx.fillText(hun, mx, cy + ch * 0.725);
+        }
+        /* 부수·획 */
+        ctx.fillStyle = "#7E7359";
+        const meta = x.r + " " + x.st + "획" + (x.y ? " (약자 " + x.y + ")" : "");
+        const ms = fitText(ctx, meta, cw - 22, Math.min(cw * 0.15, 26), "500", sansFam);
+        ctx.font = "500 " + ms + "px " + sansFam;
+        ctx.fillText(meta, mx, cy + ch * 0.90);
+      }
+      ctx.textBaseline = "alphabetic";
+      /* 바닥 */
+      ctx.strokeStyle = "#D8CFB8"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(M, H - 104); ctx.lineTo(W - M, H - 104); ctx.stroke();
+      ctx.fillStyle = "#8A7F66"; ctx.textAlign = "left";
+      ctx.font = "500 24px " + sansFam;
+      ctx.fillText("삼둥올백 · g898598-cyber.github.io/baeumgil", M, H - 62);
+      ctx.textAlign = "right";
+      ctx.fillText(lv + (pages > 1 ? " " + (pg + 1) + "/" + pages : ""), W - M, H - 62);
+      images.push({ url: cv.toDataURL("image/jpeg", 0.92), w: W, h: H });
+    }
+    return images;
+  }
+
+  function dataUrlBytes(url) {
+    const b64 = url.split(",")[1] || "";
+    const bin = atob(b64);
+    const u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+
+  /* 이미지(JPEG)만 담은 최소 PDF — 글자는 이미지로 그려 넣어 한글 폰트 문제가 없습니다. */
+  function makePdf(images) {
+    const PW = 595.28, PH = 841.89;
+    const enc = new TextEncoder();
+    const parts = [];
+    let len = 0;
+    const put = function (x) {
+      const b = (typeof x === "string") ? enc.encode(x) : x;
+      parts.push(b); len += b.length;
+    };
+    const off = {};
+    put("%PDF-1.4\n");
+    put(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+    const count = images.length;
+    const total = 2 + count * 3 + 1;
+    /* 1: catalog */
+    off[1] = len;
+    put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+    /* 2: pages */
+    const kids = [];
+    for (let i = 0; i < count; i++) kids.push((3 + i * 3) + " 0 R");
+    off[2] = len;
+    put("2 0 obj\n<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + count + " >>\nendobj\n");
+    for (let i = 0; i < count; i++) {
+      const pg = 3 + i * 3, ct = 4 + i * 3, im = 5 + i * 3;
+      const img = images[i];
+      off[pg] = len;
+      put(pg + " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH +
+        "] /Resources << /XObject << /Im0 " + im + " 0 R >> >> /Contents " + ct + " 0 R >>\nendobj\n");
+      const cs = "q\n" + PW + " 0 0 " + PH + " 0 0 cm\n/Im0 Do\nQ\n";
+      off[ct] = len;
+      put(ct + " 0 obj\n<< /Length " + cs.length + " >>\nstream\n" + cs + "endstream\nendobj\n");
+      const bytes = dataUrlBytes(img.url);
+      off[im] = len;
+      put(im + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + img.w + " /Height " + img.h +
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + bytes.length + " >>\nstream\n");
+      put(bytes);
+      put("\nendstream\nendobj\n");
+    }
+    const xref = len;
+    put("xref\n0 " + total + "\n0000000000 65535 f \n");
+    for (let i = 1; i < total; i++) put(String(off[i]).padStart(10, "0") + " 00000 n \n");
+    put("trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+    return new Blob(parts, { type: "application/pdf" });
+  }
+
+  function saveBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    let done = false;
+    try {
+      const a = document.createElement("a");
+      a.href = url; a.download = name; a.rel = "noopener"; a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      done = true;
+    } catch (e) { done = false; }
+    if (!done) window.open(url, "_blank");
+    setTimeout(function () { URL.revokeObjectURL(url); }, 90000);
+  }
+
+  function download() {
+    const btn = document.querySelector('[data-hj="download"]');
+    const lv = S.lv, rows = list(lv);
+    if (!rows.length) return;
+    if (btn) { btn.disabled = true; btn.dataset.txt = btn.textContent; btn.textContent = "만드는 중…"; }
+    setTimeout(function () {
+      try {
+        const imgs = drawSheets(lv, rows);
+        const blob = makePdf(imgs);
+        const name = "삼둥올백_한자_" + gkey(lv) + "급_" + rows.length + "자.pdf";
+        saveBlob(blob, name);
+        toast("한자 " + lv + " " + rows.length + "자 PDF 내려받기 시작 (" + imgs.length + "장)");
+      } catch (e) {
+        toast("PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = btn.dataset.txt || "⬇ PDF"; }
+      }
+    }, 40);
+  }
 
   /* ---------------- 크게 쓰기 (캔버스) ---------------- */
   const W = { lv: "", i: 0, el: null };
@@ -294,7 +650,10 @@
     if (!t) return;
     const a = t.dataset.hj;
     if (a === "write") { ev.preventDefault(); openWriter(t.dataset.c); return; }
-    if (a === "print") { ev.preventDefault(); printSheet(W.lv); return; }
+    if (a === "print") { ev.preventDefault(); printSheet(W.lv || S.lv); return; }
+    if (a === "download") { ev.preventDefault(); download(); return; }
+    if (a === "mode") { ev.preventDefault(); setMode(t.dataset.mode || "full"); return; }
+    if (a === "gpage") { ev.preventDefault(); gotoGlance(Number(t.dataset.p) || 0); return; }
     if (a === "yt") {
       ev.preventDefault();
       const id = t.dataset.id;
@@ -307,5 +666,17 @@
       return;
     }
   });
-  window.addEventListener("hashchange", function () { closeWriter(); });
+  window.addEventListener("hashchange", function () {
+    closeWriter();
+    if (location.hash.indexOf("/v/hanja/") < 0) { S.mode = "full"; S.gpage = 0; document.body.classList.remove("hj-glance-on"); }
+  });
+
+  let rt = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { if (document.querySelector("[data-hj-glance]")) fitGlance(); }, 150);
+  });
+  window.addEventListener("orientationchange", function () {
+    setTimeout(function () { if (document.querySelector("[data-hj-glance]")) fitGlance(); }, 300);
+  });
 })();

@@ -36,6 +36,57 @@
 .hj-lead { margin: 0; font-size: 12px; color: #6B6553; line-height: 1.5; }
 .hj-lead b { color: #A2761F; }
 
+/* 상단 3버튼 모드 바 + 인쇄/PDF */
+.hj-modebar {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px;
+  padding: 3px; margin: 0 0 6px; border-radius: 13px;
+  background: #F1EBDE; border: 1px solid #E6DEC9;
+}
+.hj-mode {
+  display: grid; place-items: center; gap: 0; padding: 5px 2px 4px;
+  border: 0; border-radius: 10px; background: transparent; color: #6B6353;
+  font-family: inherit; font-weight: 800; line-height: 1.15; cursor: pointer;
+}
+.hj-mode b { font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; }
+.hj-mode small { font-size: 9px; font-weight: 700; color: #948A72; letter-spacing: -.2px; }
+.hj-mode.on { background: #fff; color: #1E2430; box-shadow: 0 1px 3px rgba(60,50,30,.16); }
+.hj-mode.on small { color: #A2761F; }
+.hj-utilbar { display: flex; align-items: center; gap: 5px; margin: 0 0 10px; }
+.hj-utilbar .hj-lead { flex: 1; min-width: 0; }
+.hj-util {
+  flex: none; display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 8px;
+  border: 1px solid #E3DAC4; border-radius: 999px; background: #FFFDF7; color: #5B5546;
+  font-family: inherit; font-size: 10.5px; font-weight: 800; white-space: nowrap; cursor: pointer;
+}
+.hj-util:disabled { opacity: .5; }
+
+/* 한눈에 보기 (음·뜻만) */
+.hj-gsec { margin-top: 8px; }
+.hj-gsec .lb-h { margin-bottom: 5px; }
+.hj-glance { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.hj-gcell {
+  height: var(--gh, 56px); min-width: 0; padding: 2px 2px 1px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  border: 1px solid #E8E2D2; border-radius: 9px; background: #FFFEFB; overflow: hidden;
+}
+.hj-gcell b {
+  font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; font-size: var(--gc, 26px);
+  font-weight: 700; color: #17202E; line-height: 1.08;
+}
+.hj-gcell span {
+  display: block; font-size: var(--gf, 10px); font-weight: 800; color: #3E3527;
+  line-height: 1.14; text-align: center; word-break: keep-all;
+}
+.hj-gpager { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; }
+.hj-gpb {
+  min-width: 30px; height: 30px; padding: 0 8px; border: 1px solid #E3DAC4; border-radius: 9px;
+  background: #FFFDF7; color: #5B5546; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.hj-gpb.on { background: #A2761F; border-color: #A2761F; color: #fff; }
+.hj-gpb:disabled { opacity: .3; }
+/* 한눈에 보기: 떠 있는 봇교사 캐릭터가 마지막 칸을 가리지 않도록 (상단 봇교사 버튼은 그대로) */
+body.hj-glance-on .v11-bot-btn { display: none !important; }
+
 /* ① 전체 한자 카드 */
 .hj-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .hj-card {
