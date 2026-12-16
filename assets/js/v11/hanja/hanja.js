@@ -158,7 +158,8 @@
     if (!w || !h) return;
     let cols, minH;
     if (S.mode === "char") { cols = w < 336 ? 4 : 5; minH = 88; }
-    else { cols = 1; minH = 52; }
+    /* 따라쓰기 — 한 줄에 한자 카드 2개(좌우 2열), 카드마다 네모칸 4개 */
+    else { cols = 2; minH = 104; }
     const gridRows = Math.max(2, Math.floor((h + 6) / (minH + 6)));
     S.cols = cols;
     S.gridRows = gridRows;
@@ -194,12 +195,23 @@
       stage.innerHTML = '<div class="hj-ws" style="--rows:' + S.gridRows + '">' +
         s.rows.map(function (x) {
           return '<div class="hj-wr">' +
-            '<button class="hj-wc" data-hj="write" data-c="' + esc(x.c) + '"><b>' + esc(x.c) + "</b></button>" +
-            '<div class="hj-wi"><span>' + hunLines(x.h).map(esc).join(" · ") + (x.y ? " <i>(" + esc(x.y) + ")</i>" : "") + "</span>" +
+            '<div class="hj-wh"><button class="hj-wc" data-hj="write" data-c="' + esc(x.c) + '" aria-label="' + esc(x.c) + ' 크게 쓰기">' + esc(x.c) + "</button><span>" + hunLines(x.h).map(esc).join(" · ") + (x.y ? " <i>(" + esc(x.y) + ")</i>" : "") + "</span>" +
               "<em>" + esc(x.r) + " " + x.st + "획</em></div>" +
             '<div class="hj-wb">' + [0, 1, 2, 3].map(function () { return "<span>" + esc(x.c) + "</span>"; }).join("") + "</div></div>";
         }).join("") + "</div>";
+      fitWrite();
     }
+  }
+
+  /* 네모칸 높이를 재서, 따라 쓰는 회색 한자를 칸 높이의 80%로 키운다 */
+  function fitWrite() {
+    const ws = document.querySelector(".hj-ws");
+    if (!ws) return;
+    const cell = ws.querySelector(".hj-wb span");
+    if (!cell) return;
+    const r = cell.getBoundingClientRect();
+    if (!r.height) return;
+    ws.style.setProperty("--gh", Math.round(r.height) + "px");
   }
 
   function pagerHTML(cur, total) {
