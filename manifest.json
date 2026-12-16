@@ -12,10 +12,16 @@
   "theme_color": "#FFFFFF",
   "icons": [
     {
-      "src": "assets/images/study-icon-v1.png",
-      "sizes": "1254x1254",
+      "src": "assets/images/study-icon-v1.png?v=4",
+      "sizes": "1024x1024",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "assets/images/study-icon-maskable-512.png?v=4",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
