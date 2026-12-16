@@ -160,3 +160,23 @@
 .v12-sheet.nt.nt-loose .nt-chk li { margin-bottom: 2.2mm; }
 .v12-sheet.nt.nt-loose .nt-tb th,
 .v12-sheet.nt.nt-loose .nt-tb td { padding: 1.3mm 1.6mm; }
+
+/* ---------- 인쇄: 노트 종이만 남기고 화면 틀은 감춥니다 ---------- */
+@media print {
+  .cc-lead, .nt-chips, .action-bar, .v12-crumb, .v12-split-head,
+  .v12-actions, .v12-unav, .v11-top, .v11-tabs, .v11-bot { display: none !important; }
+  .cc-wrap { margin: 0 !important; padding: 0 !important; }
+  .v12-viewer { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  .v12-sheetwrap { box-shadow: none !important; }
+}
+@media print {
+  .cc-wrap > :not(.v12-viewer) { display: none !important; }
+  .v12-viewer > .v12-sheetwrap:last-of-type { break-after: auto !important; page-break-after: auto !important; }
+  .v12-sheetwrap { break-after: page; page-break-after: always; }
+}
+@media print {
+  body.v12-printmode .main, body.v12-printmode .cc-wrap,
+  body.v12-printmode .v12-viewer { padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
+  body.v12-printmode .v12-viewer > .v12-sheetwrap:last-of-type { break-after: auto !important; page-break-after: auto !important; }
+  body.v12-printmode .v12-sheetwrap { break-after: page !important; page-break-after: always !important; }
+}
