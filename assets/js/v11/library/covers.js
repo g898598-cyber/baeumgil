@@ -234,13 +234,20 @@
       </g>`;
   }
 
-  /* 사진 표지(assets/images/lib/cover/{id}.jpg)가 준비된 책은 사진을, 아니면 SVG를 그립니다. */
+  /* 사진 표지(assets/images/lib/cover/{id}.jpg)가 준비된 책은 사진을, 아니면 SVG를 그립니다.
+     책 안쪽 삽화(b.img)를 따로 가진 책도 표지 카드는 금박 양장 사진 표지를 씁니다. */
+  function photoSrc(b) {
+    const set = (window.OLLIB && window.OLLIB.COVERED) || {};
+    if (set[b.id]) return `assets/images/lib/cover/${b.id}.jpg`;
+    if (b.img && b.img !== `assets/images/lib/art/${b.id}.jpg`) return b.img;
+    return `assets/images/lib/cover/${b.id}.jpg`;
+  }
   function hasPhoto(b) {
     const set = (window.OLLIB && window.OLLIB.COVERED) || {};
-    return (b.img && b.img !== `assets/images/lib/art/${b.id}.jpg`) || !!set[b.id];
+    return !!set[b.id] || (b.img && b.img !== `assets/images/lib/art/${b.id}.jpg`);
   }
   function coverPhoto(b) {
-    return `<img class="lb-cv-img" src="${b.img && b.img !== `assets/images/lib/art/${b.id}.jpg` ? b.img : `assets/images/lib/cover/${b.id}.jpg`}" alt="${esc(b.title)} 표지" loading="lazy" decoding="async">` +
+    return `<img class="lb-cv-img" src="${photoSrc(b)}" alt="${esc(b.title)} 표지" loading="lazy" decoding="async">` +
       `<span class="lb-cv-tt">${esc(b.title)}</span>`;
   }
 
