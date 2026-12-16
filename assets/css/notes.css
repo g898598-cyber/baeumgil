@@ -190,6 +190,12 @@
 }
 .nt-chips button.on { background: #5B3FA6; border-color: #5B3FA6; color: #fff; }
 
+/* ---------- 한 장 노트(nt-one): 왼쪽 개념 칼럼을 한 장 높이에 고르게 펼쳐 좌우 여백을 맞춥니다 ---------- */
+.v12-sheet.nt.nt-one .v12-col:first-child {
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.v12-sheet.nt.nt-one .v12-col:first-child > .nt-sec { margin-bottom: 0; }
+
 /* ---------- 분량이 적은 장은 여백으로 호흡을 넓혀 한 장을 채웁니다 ---------- */
 .v12-sheet.nt.nt-loose .nt-sec { margin-bottom: 4.2mm; }
 .v12-sheet.nt.nt-loose .nt-pts li { margin: 1.1mm 0; line-height: 1.66; }

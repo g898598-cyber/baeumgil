@@ -41,9 +41,27 @@
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
     });
   }
-  /* {{ }} 로 감싼 곳은 노란 형광펜 */
+  /* {{ }} 로 감싼 곳은 노란 형광펜.
+     중첩된 {{{{...}}}} 나 짝이 안 맞는 {{, }} 가 들어와도 깨진 괄호가 화면에 남지 않게
+     겹친 곳은 한 덩어리로 합치고, 짝 없는 괄호는 지웁니다. (2026-12-16 #61093) */
   function hlt(s) {
-    return esc(s).replace(/\{\{([^}]*)\}\}/g, "<mark>$1</mark>");
+    var t = String(s == null ? "" : s);
+    if (t.indexOf("{{") < 0 && t.indexOf("}}") < 0) return esc(t);
+    var out = "", mark = "", depth = 0, i = 0, n = t.length;
+    while (i < n) {
+      var two = t.substr(i, 2);
+      if (two === "{{") { depth++; i += 2; continue; }
+      if (two === "}}") { if (depth > 0) depth--; i += 2; continue; }
+      if (depth > 0) {
+        mark += t.charAt(i);
+      } else {
+        if (mark) { out += "<mark>" + esc(mark) + "</mark>"; mark = ""; }
+        out += esc(t.charAt(i));
+      }
+      i++;
+    }
+    if (mark) out += "<mark>" + esc(mark) + "</mark>";
+    return out;
   }
   function key(sname) {
     var s = String(sname == null ? "" : sname).trim();
@@ -224,9 +242,10 @@
     var left = (n.secs || []).map(secHTML).join("");
     var right = dataHTML(n.data) + sumHTML(n.sum) + chkHTML(n.chk);
     var loose = weightOf(n) < 1600 ? " nt-loose" : "";
+    var one = (n.np || 1) === 1 ? " nt-one" : "";
     var fsm = n.fsmax || (/^h/.test(n.g) ? 11.8 : 12.6);
     var sub = NAMES[n.sub] || n.sub;
-    return "<div class='v12-sheet nt" + loose + "' data-kind='n' data-fs0='" + (n.fs0 || 8.6) + "' data-maxfs='" + fsm + "' style='--fs:" + (n.fs0 || 8.6) + "pt'>" +
+    return "<div class='v12-sheet nt" + loose + one + "' data-kind='n' data-fs0='" + (n.fs0 || 8.6) + "' data-maxfs='" + fsm + "' style='--fs:" + (n.fs0 || 8.6) + "pt'>" +
       "<header class='nt-head'>" +
         "<div class='nt-pills'>" +
           "<span class='nt-pill pk'>" + esc(n.kicker) + "</span>" +
@@ -235,7 +254,7 @@
         "</div>" +
         "<div class='nt-hrow'>" +
           "<h1>" + esc(n.title) + "</h1>" +
-          "<div class='nt-stamp'>개념정리<small>" + esc(sub) + " · " + idx + "/" + total + "장</small></div>" +
+          "<div class='nt-stamp'>개념정리<small>" + esc(sub) + " · " + (total > 1 ? idx + "/" + total + "장" : "1장") + "</small></div>" +
         "</div>" +
         (n.lead ? "<p class='nt-lead'>" + hlt(n.lead) + "</p>" : "") +
       "</header>" +
