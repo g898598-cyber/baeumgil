@@ -233,7 +233,7 @@
     const pct = Math.min(100, Math.round((t.units / t.target) * 100));
     const startAt = rec ? "#/v/unit/" + rec.id : "#/v/grade/" + g;
     /* 홈 8버튼 — 원래 4열 2행 그리드 그대로
-       국어 · 수학 · 국사(작은 글씨 '사회') · 과학 / 영어 · 한자 · 도서관 · 영어도서관 */
+       국어 · 수학 · 국사(작은 글씨 '사회') · 과학 / 영어 · 한자 · 도서관 · 세계사 */
     const tileHTML = (href, icon, label, sub, iconCls) =>
       `<a class="h2-tile" href="${href}"><b${iconCls ? ` class="${iconCls}"` : ""}>${icon}</b><span>${label}</span>${sub ? `<small class="h2-tsub">${sub}</small>` : ""}</a>`;
     const tiles =
@@ -244,7 +244,7 @@
       tileHTML("#/v12/eng", "🔤", "영어") +
       tileHTML("#/v/hanja", "漢", "한자", "", "h2-hanja") +
       tileHTML("#/v/library", "📚", "도서관") +
-      tileHTML("#/v/en-library", "📗", "영어도서관");
+      tileHTML("#/concept/h3/" + encodeURIComponent("세계사"), "🏛️", "세계사");
     const body = `
       <div class="h2-home">
         <div class="h2-top">

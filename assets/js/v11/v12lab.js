@@ -117,7 +117,7 @@
       return "<a class='v12-subcard' href='#/v12/" + s.id + "'>" +
         "<span class='ico'>" + s.ic + "</span>" +
         "<b>" + esc(s.n) + "</b>" +
-        "<small>" + n + "단원 · " + (n * 60).toLocaleString() + "문항</small>" +
+        "<small>" + n + "단원</small>" +
         "<span class='go'>›</span></a>";
     }).join("");
     var body =
@@ -149,7 +149,7 @@
       return "<a class='v12-gradecard' href='#/v12/" + sub + "/" + g.id + "'>" +
         "<b>" + esc(g.n) + "</b>" +
         "<small>" + esc(g.sub || "") + "</small>" +
-        "<span>" + (a + b) + "단원 · " + ((a + b) * 60) + "문항</span></a>";
+        "<span>" + (a + b) + "단원</span></a>";
     }).join("");
     var body =
       "<div class='v12-stabs'>" + tabs + "</div>" +
@@ -1119,32 +1119,83 @@
      (과거 v11 '고등 > 수능·모평' 과정·개념장 h3-csat 복구)
      ========================================================== */
   var CSAT_AREAS = [
-    { n: "국어", d: "독서 · 문학 · 화법과 작문 · 언어와 매체", m: "45문항 · 80분" },
-    { n: "수학", d: "확률과 통계 / 미적분 / 기하 중 택1", m: "30문항 · 100분" },
-    { n: "영어", d: "듣기 17문항 + 읽기 28문항", m: "45문항 · 70분" },
-    { n: "한국사", d: "필수 응시 · 등급만 반영", m: "20문항 · 30분" },
-    { n: "탐구", d: "사회·과학탐구 2과목 (또는 직업탐구)", m: "과목당 20문항 · 30분" }
+    { id: "kor", n: "국어", d: "독서 · 문학 · 화법과 작문 · 언어와 매체", m: "45문항 · 80분",
+      note: ["h3", "국어"], sub: "kor", g: "h3" },
+    { id: "math", n: "수학", d: "확률과 통계 / 미적분 / 기하 중 택1", m: "30문항 · 100분",
+      note: ["h3", "수학"], sub: "math", g: "h3" },
+    { id: "eng", n: "영어", d: "듣기 17문항 + 읽기 28문항", m: "45문항 · 70분",
+      note: ["h3", "영어"], sub: "eng", g: "h3" },
+    { id: "his", n: "한국사", d: "필수 응시 · 등급만 반영", m: "20문항 · 30분",
+      note: ["h1", "한국사"], sub: "soc", g: "h1", unitTitle: "한국사", unitLabel: "한국사 단원", btnLabel: "✏️ 고1 사회 단원" },
+    { id: "tamgu", n: "탐구", d: "사회·과학탐구 2과목 (또는 직업탐구)", m: "과목당 20문항 · 30분",
+      groups: [
+        { n: "사회탐구", d: "한국지리 · 세계사", note: ["h3", "사회"], sub: "soc", g: "h3" },
+        { n: "과학탐구", d: "생명과학", note: ["h3", "과학"], sub: "sci", g: "h3" }
+      ] }
   ];
+  var csatArea = 0;
+  function csatUnits(a) {
+    if (a.unitTitle) {
+      return (IDX.units || []).filter(function (u) {
+        return u.sub === a.sub && u.g === a.g && String(u.t).indexOf(a.unitTitle) >= 0;
+      }).sort(function (x, y) { return x.sem - y.sem || x.no - y.no; });
+    }
+    return unitsOf(a.sub, a.g, 1).concat(unitsOf(a.sub, a.g, 2));
+  }
+  function csatLinks(o) {
+    var out = "";
+    if (window.OLNOTES && OLNOTES.has(o.note[0], o.note[1])) {
+      out += "<a class='v12-btn' href='#/concept/" + o.note[0] + "/" + encodeURIComponent(o.note[1]) + "'>📄 요점정리</a>";
+    }
+    out += "<a class='v12-btn' href='#/v12/" + o.sub + "/" + o.g + "'>" + (o.btnLabel || "✏️ 단원 문제") + "</a>";
+    return "<div class='v12-csat-links'>" + out + "</div>";
+  }
+  function csatUnitList(a) {
+    var units = csatUnits(a);
+    if (!units.length) return "<div class='v12-empty sm'>이 영역의 단원이 없습니다.</div>";
+    return "<div class='v12-ulist'>" + units.map(function (u) {
+      return "<a class='v12-u' href='#/v12/" + a.sub + "/" + a.g + "/" + u.sem + "/" + u.no + "'>" +
+        "<span class='no'>" + u.no + "</span>" +
+        "<span class='tx'><b>" + esc(u.t) + "</b><small>" + (u.keys || []).slice(0, 3).map(esc).join(" · ") + "</small></span>" +
+        "<span class='meta'><i class='q'>" + u.sem + "학기</i><i class='g'>›</i></span></a>";
+    }).join("") + "</div>";
+  }
+  /* 고른 영역의 내용 — 요약·바로가기·그 영역 단원(문제) 목록 */
+  function csatPanel(area) {
+    var a = CSAT_AREAS[area] || CSAT_AREAS[0];
+    if (a.groups) {
+      return a.groups.map(function (gr, gi) {
+        return "<section class='v12-half " + (gi === 0 ? "a" : "b") + "'>" +
+          "<header><b>" + esc(gr.n) + "</b><span>" + esc(gr.d) + " · " + csatUnits(gr).length + "단원</span></header>" +
+          "<div class='v12-csat-pad'>" + csatLinks(gr) + "</div>" + csatUnitList(gr) + "</section>";
+      }).join("");
+    }
+    return "<div class='v12-csat-top'><b>" + esc(a.n) + "</b><span>" + esc(a.m) + "</span></div>" +
+      "<div class='v12-csat-d'>" + esc(a.d) + "</div>" +
+      csatLinks(a) +
+      "<section class='v12-half a'><header><b>" + esc(a.unitLabel || (a.n + " 단원")) + "</b><span>" + csatUnits(a).length + "단원 · 1·2학기</span></header>" +
+      csatUnitList(a) + "</section>";
+  }
   function paintCsat() {
     CUR = null;
     var notes = (window.OLNOTES && window.OLNOTES.has("h3", "수능")) ? window.OLNOTES.sheetsHTML("h3", "수능") : "";
-    var rows = CSAT_AREAS.map(function (a, i) {
-      return "<div class='v12-u'><span class='no'>" + (i + 1) + "</span>" +
-        "<span class='tx'><b>" + esc(a.n) + "</b><small>" + esc(a.d) + "</small></span>" +
-        "<span class='meta'><i class='q'>" + esc(a.m) + "</i></span></div>";
+    var tabs = CSAT_AREAS.map(function (a, i) {
+      return "<button type='button' class='v12-csat-tab" + (i === csatArea ? " on" : "") + "' data-v12='csatarea' data-i='" + i + "' aria-pressed='" + (i === csatArea ? "true" : "false") + "'>" + esc(a.n) + "</button>";
     }).join("");
+    var flow = "<details class='v12-csat-flow'><summary><b>모평·수능 흐름</b><span>6월 · 9월 · 11월</span></summary><div class='v12-ulist'>" +
+      [["6월 모의평가", "실제 수능과 가장 비슷한 첫 시험 — 약점 파악"],
+       ["9월 모의평가", "수능 출제 기관이 내는 마지막 모평 — 목표 등급 점검"],
+       ["11월 수능", "셋째 주 목요일에 실시 — 시간 배분·마킹 연습"],
+       ["EBS 수능특강 · 수능완성", "수능과 연계되는 교재 — 지문·자료 우선 정리"]].map(function (r, i) {
+        return "<div class='v12-u'><span class='no'>" + (i + 1) + "</span><span class='tx'><b>" + esc(r[0]) + "</b><small>" + esc(r[1]) + "</small></span><span class='meta'><i class='g'>·</i></span></div>";
+      }).join("") + "</div></details>";
     var body =
       crumbs(["<a href='#/v12'>전과목</a>", "<a href='#/v12/kor/h3'>고3</a>", "<b>수능·모평</b>"]) +
       "<div class='v12-split-head'><div><b>🎯 수능·모평</b><small>영역별 문항·시간과 요점정리 " + (notes ? (window.OLNOTES.pageCount("h3", "수능") + "장") : "준비 중") + "</small></div>" +
         "<a class='v12-subjump' href='#/v12'>과목 바꾸기 ›</a></div>" +
-      "<section class='v12-half a'><header><b>수능 영역</b><span>5개 영역</span></header><div class='v12-ulist'>" + rows + "</div></section>" +
-      "<section class='v12-half b'><header><b>모평·수능 흐름</b><span>6월 · 9월 · 11월</span></header><div class='v12-ulist'>" +
-        [["6월 모의평가", "실제 수능과 가장 비슷한 첫 시험 — 약점 파악"],
-         ["9월 모의평가", "수능 출제 기관이 내는 마지막 모평 — 목표 등급 점검"],
-         ["11월 수능", "셋째 주 목요일에 실시 — 시간 배분·마킹 연습"],
-         ["EBS 수능특강 · 수능완성", "수능과 연계되는 교재 — 지문·자료 우선 정리"]].map(function (r, i) {
-          return "<div class='v12-u'><span class='no'>" + (i + 1) + "</span><span class='tx'><b>" + esc(r[0]) + "</b><small>" + esc(r[1]) + "</small></span><span class='meta'><i class='g'>·</i></span></div>";
-        }).join("") + "</div></section>" +
+      "<div class='v12-csat-tabs' role='group' aria-label='수능 영역'>" + tabs + "</div>" +
+      "<div id='v12CsatPanel'>" + csatPanel(csatArea) + "</div>" +
+      flow +
       "<div class='v12-actions'><a class='v12-btn' href='https://www.ebsi.co.kr' target='_blank' rel='noopener'>EBSi 수능강의</a>" +
         "<a class='v12-btn' href='https://www.suneung.re.kr' target='_blank' rel='noopener'>평가원 수능 안내</a>" +
         "<button type='button' class='v12-btn' data-v12='print'>🖨️ A4 인쇄</button></div>" +
@@ -1250,6 +1301,21 @@
       if (ELEMG.indexOf(eg) >= 0) lsave(KEY_ELEMG, eg);
       if (CUR) { CUR.activeBundleId = ""; }
       rerender();
+      return;
+    }
+    if (act === "csatarea") {
+      e.preventDefault();
+      var ci = Number(t.getAttribute("data-i")) || 0;
+      if (ci === csatArea) return;
+      csatArea = ci;
+      var pnl = document.getElementById("v12CsatPanel");
+      if (pnl) pnl.innerHTML = csatPanel(csatArea);
+      var bar = t.parentNode;
+      if (bar) Array.prototype.forEach.call(bar.querySelectorAll("button"), function (b) {
+        var on = b === t;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
       return;
     }
     if (act === "notepage") {

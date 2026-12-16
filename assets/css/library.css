@@ -18,6 +18,18 @@
 .lb-hero-ch { flex: none; width: 84px; display: flex; justify-content: flex-end; }
 .lb-hero-ch .study-mascot { --mascot-size: 84px; }
 
+/* ---------- 영어 도서관 바로가기 ---------- */
+.lb-enlink {
+  display: flex; align-items: center; gap: 9px; margin-top: 10px; padding: 10px 12px;
+  border-radius: 13px; background: #F1F8F3; border: 1px solid #CDE7D7; text-decoration: none;
+}
+.lb-enlink:active { background: #E6F3EA; }
+.lb-enlink-ico { flex: none; font-size: 20px; line-height: 1; }
+.lb-enlink-tx { flex: 1; min-width: 0; }
+.lb-enlink-tx b { display: block; font-size: 13.5px; font-weight: 900; color: #1E6B45; letter-spacing: -.3px; }
+.lb-enlink-tx small { display: block; margin-top: 1px; font-size: 10.5px; color: #5E8D72; }
+.lb-enlink-go { flex: none; color: #8BBFA0; font-size: 17px; font-weight: 700; }
+
 /* ---------- 검색 ---------- */
 .lb-search {
   display: flex; align-items: center; gap: 6px; margin-top: 10px;

@@ -90,6 +90,35 @@
 .v12-split-head small { display: block; font-size: 10.5px; color: #7A849E; margin-top: 1px; }
 .v12-subjump { flex: none; font-size: 11px; font-weight: 800; color: #1B44B8; }
 
+/* 수능·모평 — 영역 가로 5버튼과 고른 영역 내용 */
+.v12-csat-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 0 0 9px; }
+.v12-csat-tab {
+  height: 38px; padding: 0 2px; border-radius: 10px; border: 1px solid #E3E8F4; background: #fff;
+  font-family: inherit; font-size: 12.5px; font-weight: 800; color: #4B5674; letter-spacing: -.3px;
+  white-space: nowrap;
+}
+.v12-csat-tab.on { background: #1B44B8; border-color: #1B44B8; color: #fff; }
+.v12-csat-top { display: flex; align-items: baseline; gap: 6px; margin: 0 2px 2px; }
+.v12-csat-top b { font-size: 15px; font-weight: 900; color: #17203A; }
+.v12-csat-top span { font-size: 10.5px; font-weight: 800; color: #1B44B8; }
+.v12-csat-d { margin: 0 2px 7px; font-size: 11.5px; color: #6B7794; }
+.v12-csat-links { display: flex; gap: 6px; margin: 0 0 8px; }
+.v12-csat-pad { padding: 8px 10px 0; }
+.v12-csat-pad .v12-csat-links { margin: 0 0 4px; }
+.v12-csat-flow {
+  margin-top: 9px; border-radius: 14px; background: #fff; border: 1px solid #E3E8F4; overflow: hidden;
+}
+.v12-csat-flow > summary {
+  display: flex; align-items: center; gap: 6px; padding: 10px 11px; list-style: none;
+  cursor: pointer;
+}
+.v12-csat-flow > summary::-webkit-details-marker { display: none; }
+.v12-csat-flow > summary::after { content: "\25BE"; margin-left: 2px; font-size: 11px; color: #6B7794; }
+.v12-csat-flow[open] > summary { background: #E3F5F0; border-bottom: 1px solid #C9E9E0; }
+.v12-csat-flow[open] > summary::after { content: "\25B4"; }
+.v12-csat-flow > summary b { font-size: 13.5px; font-weight: 900; color: #0B7A66; }
+.v12-csat-flow > summary span { margin-left: auto; font-size: 10.5px; font-weight: 700; color: #6B7794; }
+
 .v12-halves { display: grid; grid-template-columns: 1fr; gap: 9px; }
 .v12-half { border-radius: 14px; background: #fff; border: 1px solid #E3E8F4; overflow: hidden; }
 .v12-half > header { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 11px; }
