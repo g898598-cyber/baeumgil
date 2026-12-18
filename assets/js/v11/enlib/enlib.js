@@ -215,6 +215,8 @@
   function paintReader(id, q) {
     const b = byId(id);
     if (!b) return paintList();
+    /* 책 모양 리더를 준비한 책(예: The Little Prince)은 새 리더로, 나머지 책은 기존 읽기 화면 그대로 */
+    if (window.OLENBOOK && window.OLENBOOK.has(id)) { touch(id); return window.OLENBOOK.render(id, q); }
     const total = b.pages.length;
     let i = Number(q && q.get("i"));
     if (isNaN(i)) {
