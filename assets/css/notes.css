@@ -96,6 +96,10 @@
 }
 .v12-sheet.nt .nt-ditem { margin-bottom: 2mm; }
 .v12-sheet.nt .nt-ditem:last-child { margin-bottom: 0; }
+/* 공식 도식(인라인 SVG) — 2026-12-19 #71648 */
+.v12-sheet.nt .nt-dia { margin: 0 0 2.2mm; }
+.v12-sheet.nt .nt-dia svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.v12-sheet.nt .nt-dia svg text { font-family: inherit; }
 .v12-sheet.nt .nt-dt {
   display: flex; align-items: center; font-size: .9em; font-weight: 800; color: #1F3350; margin-bottom: .8mm;
 }
@@ -191,6 +195,7 @@
 .v12-sheet.nt.nt-loose .nt-pts li { margin: 1.1mm 0; line-height: 1.66; }
 .v12-sheet.nt.nt-loose .nt-hl { margin: 1.8mm 0 1mm; }
 .v12-sheet.nt.nt-loose .nt-ditem { margin-bottom: 3.2mm; }
+.v12-sheet.nt.nt-loose .nt-dia { margin-bottom: 3.2mm; }
 .v12-sheet.nt.nt-loose .nt-data,
 .v12-sheet.nt.nt-loose .nt-sum { margin-bottom: 4.2mm; }
 .v12-sheet.nt.nt-loose .nt-sum li { margin: .9mm 0; }

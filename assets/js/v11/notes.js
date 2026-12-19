@@ -184,11 +184,22 @@
     }).join("") + "</tbody>";
     return "<table class='nt-tb" + (cols.length ? "" : " nt-tb-k") + "'>" + head + body + "</table>";
   }
-  function dataHTML(items) {
-    if (!items || !items.length) return "";
+  /* 공식 도식(인라인 SVG) — notes-diagrams.js의 단원 id별 도식을 자료 첫머리에 넣습니다. (2026-12-19 #71648) */
+  function diagramHTML(n) {
+    var G = window.OLBAEK_DIAGRAMS;
+    if (!G || !n || !n.id) return "";
+    var d = G[n.id];
+    if (!d) return "";
+    var svg = d.svg || d;
+    return "<div class='nt-dia' role='img' aria-label='" + esc(d.t || "공식 도식") + "'>" + svg + "</div>";
+  }
+  function dataHTML(items, n) {
+    var dia = diagramHTML(n);
+    if ((!items || !items.length) && !dia) return "";
     return "<div class='nt-data'>" +
       "<div class='nt-data-h'>자료로 이해하기</div>" +
-      items.map(function (d, i) {
+      dia +
+      (items || []).map(function (d, i) {
         return "<div class='nt-ditem'>" +
           "<div class='nt-dt'>" + esc(d.t) + "</div>" +
           (d.rows && d.rows.length ? tableHTML(d) : "") +
@@ -240,7 +251,7 @@
   }
   function sheetHTML(n, idx, total) {
     var left = (n.secs || []).map(secHTML).join("");
-    var right = dataHTML(n.data) + sumHTML(n.sum) + chkHTML(n.chk);
+    var right = dataHTML(n.data, n) + sumHTML(n.sum) + chkHTML(n.chk);
     var loose = weightOf(n) < 1600 ? " nt-loose" : "";
     var one = (n.np || 1) === 1 ? " nt-one" : "";
     var fsm = n.fsmax || (/^h/.test(n.g) ? 11.8 : 12.6);
