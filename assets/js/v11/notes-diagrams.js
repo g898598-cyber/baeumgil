@@ -18,12 +18,12 @@ window.OLBAEK_DIAGRAMS = {
  "m1-sci-2-1-p1": {
   "t": "거리 · 속력 · 시간 세모 공식",
   "fig": "<svg viewBox=\"0 0 132 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" preserveAspectRatio=\"xMidYMid meet\"><path d=\"M66 6 L8 86 L124 86 Z\" stroke=\"#9CCBF5\" stroke-width=\"2.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"31.2\" y1=\"54.0\" x2=\"100.8\" y2=\"54.0\" stroke=\"#9CCBF5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"66\" y1=\"54.0\" x2=\"66\" y2=\"86\" stroke=\"#9CCBF5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><text x=\"66\" y=\"43\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"800\" fill=\"#111827\" >거리</text><text x=\"41\" y=\"74\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"#111827\" >속력</text><text x=\"91\" y=\"74\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"#111827\" >시간</text></svg>",
-  "side": "<div class=\"nt-df\">거리 = 속력 × 시간</div><div class=\"nt-df\">속력 = 거리 ÷ 시간</div><div class=\"nt-df\">시간 = 거리 ÷ 속력</div><div class=\"nt-dl bl\">속력의 단위 — m/s, km/h</div><div class=\"nt-dl\">방향까지 나타내면 속도!</div><div class=\"nt-dl pk\"><b>예)</b> 100 m를 20초 → 100 ÷ 20 = 5 m/s</div>"
+  "side": "<div class=\"nt-df\">거리 = 속력 × 시간</div><div class=\"nt-df\">속력 = 거리 ÷ 시간</div><div class=\"nt-df\">시간 = 거리 ÷ 속력</div><div class=\"nt-dl bl\">속력의 단위 — m/s, km/h</div><div class=\"nt-dl\">방향까지 나타내면 속도!</div><div class=\"nt-dl pk\"><b>예)</b> 100 m를 20초 → 5 m/s</div>"
  },
  "m1-sci-2-4-p1": {
   "t": "질량 · 밀도 · 부피 세모 공식",
   "fig": "<svg viewBox=\"0 0 132 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" preserveAspectRatio=\"xMidYMid meet\"><path d=\"M66 6 L8 86 L124 86 Z\" stroke=\"#9CCBF5\" stroke-width=\"2.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"31.2\" y1=\"54.0\" x2=\"100.8\" y2=\"54.0\" stroke=\"#9CCBF5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"66\" y1=\"54.0\" x2=\"66\" y2=\"86\" stroke=\"#9CCBF5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><text x=\"66\" y=\"43\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"800\" fill=\"#111827\" >질량</text><text x=\"41\" y=\"74\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"#111827\" >밀도</text><text x=\"91\" y=\"74\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"#111827\" >부피</text></svg>",
-  "side": "<div class=\"nt-df\">질량 = 밀도 × 부피</div><div class=\"nt-df\">밀도 = 질량 ÷ 부피</div><div class=\"nt-df\">부피 = 질량 ÷ 밀도</div><div class=\"nt-dl\">같은 물질이면 밀도는 항상 같다</div><div class=\"nt-dl bl\">단위 — g/cm³, kg/m³</div><div class=\"nt-dl pk\"><b>예)</b> 질량 54 g, 부피 20 cm³ → 2.7 g/cm³</div>"
+  "side": "<div class=\"nt-df\">질량 = 밀도 × 부피</div><div class=\"nt-df\">밀도 = 질량 ÷ 부피</div><div class=\"nt-df\">부피 = 질량 ÷ 밀도</div><div class=\"nt-dl\">같은 물질이면 밀도는 항상 같다</div><div class=\"nt-dl bl\">단위 — g/cm³, kg/m³</div><div class=\"nt-dl pk\"><b>예)</b> 54 g ÷ 20 cm³ = 2.7 g/cm³</div>"
  },
  "m2-math-1-2-p1": {
   "t": "지수법칙 — 지수끼리 어떻게?",
@@ -65,7 +65,7 @@ window.OLBAEK_DIAGRAMS = {
  "m3-math-1-4-p1": {
   "t": "이차함수 y = a(x − p)² + q",
   "fig": "<svg viewBox=\"0 0 132 104\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" preserveAspectRatio=\"xMidYMid meet\"><line x1=\"6\" y1=\"84\" x2=\"126\" y2=\"84\" stroke=\"#4B5563\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><line x1=\"14\" y1=\"8\" x2=\"14\" y2=\"96\" stroke=\"#4B5563\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><path d=\"M36 88 Q70 -28 104 88\" stroke=\"#2563EB\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"70\" y1=\"12\" x2=\"70\" y2=\"92\" stroke=\"#9CA3AF\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-dasharray=\"4 3\"/><circle cx=\"70\" cy=\"30\" r=\"3.2\" fill=\"#D14343\"/><text x=\"18\" y=\"52\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"800\" fill=\"#D14343\" >(p, q)</text><text x=\"65\" y=\"18\" text-anchor=\"end\" font-size=\"9.2\" font-weight=\"750\" fill=\"#6B7280\" >x = p</text><text x=\"118\" y=\"97\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"650\" fill=\"#6B7280\" >x</text><text x=\"20\" y=\"13\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"650\" fill=\"#6B7280\" >y</text></svg>",
-  "side": "<div class=\"nt-df\">꼭짓점 (p, q) · 축 x = p</div><div class=\"nt-dl bl\">a &gt; 0 → 아래로 볼록, 최솟값</div><div class=\"nt-dl am\">a &lt; 0 → 위로 볼록, 최댓값</div><div class=\"nt-dl\">|a|가 클수록 폭은 좁다</div><div class=\"nt-dl pk\"><b>예)</b> y = (x − 2)² + 3 → 꼭짓점 (2, 3)</div>"
+  "side": "<div class=\"nt-df\">꼭짓점 (p, q) · 축 x = p</div><div class=\"nt-dl bl\">a &gt; 0 → 아래로 볼록, 최솟값</div><div class=\"nt-dl am\">a &lt; 0 → 위로 볼록, 최댓값</div><div class=\"nt-dl\">|a|가 클수록 폭은 좁다</div><div class=\"nt-dl pk\"><b>예)</b> y=(x−2)²+3 → 꼭짓점 (2,3)</div>"
  },
  "m3-math-2-1-p1": {
   "t": "삼각비 — 직각삼각형의 세 가지 비",
@@ -92,19 +92,19 @@ window.OLBAEK_DIAGRAMS = {
   "t": "곱셈공식 — 한눈에",
   "k": "x",
   "fig": "<div class=\"nt-df\">(a + b)² = a² + 2ab + b²</div><div class=\"nt-df\">(a − b)² = a² − 2ab + b²</div><div class=\"nt-df\">(a + b)(a − b) = a² − b²</div><div class=\"nt-df\">(x + a)(x + b)<br>= x² + (a + b)x + ab</div><div class=\"nt-df\">(a + b + c)² = a² + b² + c²<br>+ 2ab + 2bc + 2ca</div>",
-  "side": "<div class=\"nt-dl am\">가운데 항 2ab와 부호를 꼭 확인!</div><div class=\"nt-dl am\">(a+b)² ≠ a²+b² 주의!</div><div class=\"nt-dl pk\"><b>예)</b> (x + 3)² = x² + 6x + 9</div><div class=\"nt-dl pk\"><b>예)</b> (x + 2)(x + 5) = x² + 7x + 10</div>"
+  "side": "<div class=\"nt-dl am\">가운데 항 2ab와 부호를 꼭 확인!</div><div class=\"nt-dl am\">(a+b)² ≠ a²+b² 주의!</div><div class=\"nt-dl pk\"><b>예)</b> (x + 3)² = x² + 6x + 9</div><div class=\"nt-dl pk\"><b>예)</b> (x+2)(x+5) = x²+7x+10</div>"
  },
  "h1-math-1-3-p1": {
   "t": "인수분해 — 곱셈공식의 거꾸로",
   "k": "x",
-  "fig": "<div class=\"nt-df\">a² − b² = (a + b)(a − b)</div><div class=\"nt-df\">a² + 2ab + b² = (a + b)²</div><div class=\"nt-df\">a² − 2ab + b² = (a − b)²</div><div class=\"nt-df\">x² + (a + b)x + ab<br>= (x + a)(x + b)</div><div class=\"nt-df\">a³ + b³ = (a + b)(a² − ab + b²)</div><div class=\"nt-df\">a³ − b³ = (a − b)(a² + ab + b²)</div>",
+  "fig": "<div class=\"nt-df\">a² − b² = (a + b)(a − b)</div><div class=\"nt-df\">a² + 2ab + b² = (a + b)²</div><div class=\"nt-df\">a² − 2ab + b² = (a − b)²</div><div class=\"nt-df\">x² + (a + b)x + ab<br>= (x + a)(x + b)</div><div class=\"nt-df\">a³ + b³ = (a+b)(a²−ab+b²)</div><div class=\"nt-df\">a³ − b³ = (a−b)(a²+ab+b²)</div>",
   "side": "<div class=\"nt-dl bl\">공통인수 먼저 묶기!</div><div class=\"nt-dl\">항이 4개 → 두 개씩 묶어서</div><div class=\"nt-dl\">복이차식 → 다른 문자로 치환</div><div class=\"nt-dl pk\"><b>예)</b> x² − 9 = (x + 3)(x − 3)</div>"
  },
  "h1-math-1-5-p1": {
   "t": "판별식 · 근과 계수의 관계",
   "k": "x",
   "fig": "<div class=\"nt-df\">판별식  D = b² − 4ac</div><div class=\"nt-df\">D &gt; 0 → 서로 다른 두 실근</div><div class=\"nt-df\">D = 0 → 중근</div><div class=\"nt-df\">D &lt; 0 → 실근 없음</div>",
-  "side": "<div class=\"nt-dl\">두 근을 α, β라 하면</div><div class=\"nt-df\">α + β = −b/a</div><div class=\"nt-df\">αβ = c/a</div><div class=\"nt-df\">x² − (α + β)x + αβ = 0</div><div class=\"nt-dl pk\"><b>예)</b> 두 근 2, 3 → x² − 5x + 6 = 0</div>"
+  "side": "<div class=\"nt-dl\">두 근을 α, β라 하면</div><div class=\"nt-df\">α + β = −b/a</div><div class=\"nt-df\">αβ = c/a</div><div class=\"nt-df\">x² − (α + β)x + αβ = 0</div><div class=\"nt-dl pk\"><b>예)</b> 두 근 2, 3 → x²−5x+6 = 0</div>"
  },
  "h1-math-1-6-p1": {
   "t": "원의 방정식 · 두 점 사이의 거리",
@@ -115,7 +115,7 @@ window.OLBAEK_DIAGRAMS = {
   "t": "이차함수 — 표준형과 일반형",
   "k": "x",
   "fig": "<div class=\"nt-df\">표준형 y = a(x − p)² + q</div><div class=\"nt-df\">꼭짓점 (p, q) · 축 x = p</div><div class=\"nt-df\">일반형 y = ax² + bx + c</div><div class=\"nt-df\">축  x = −b ÷ 2a</div><div class=\"nt-df\">꼭짓점 (−b/2a, c − b²/4a)</div>",
-  "side": "<div class=\"nt-dl bl\">a &gt; 0 → 최솟값 / a &lt; 0 → 최댓값</div><div class=\"nt-dl\">평행이동 x → x − p (오른쪽 p)</div><div class=\"nt-dl\">y → y + q (위로 q)</div><div class=\"nt-dl pk\"><b>예)</b> y = (x − 2)² + 3 → 꼭짓점 (2, 3)</div>"
+  "side": "<div class=\"nt-dl bl\">a &gt; 0 → 최솟값 / a &lt; 0 → 최댓값</div><div class=\"nt-dl\">평행이동 x → x − p (오른쪽 p)</div><div class=\"nt-dl\">y → y + q (위로 q)</div><div class=\"nt-dl pk\"><b>예)</b> y=(x−2)²+3 → 꼭짓점 (2,3)</div>"
  },
  "h1-math-2-4-p1": {
   "t": "순열 · 조합 공식",
@@ -131,7 +131,7 @@ window.OLBAEK_DIAGRAMS = {
  "h2-math-1-1-p1": {
   "t": "지수 ↔ 로그 변환",
   "k": "x",
-  "fig": "<div class=\"nt-df\">a<sup>n</sup> = b  ⇔  log<sub>a</sub> b = n</div><div class=\"nt-df\">log<sub>a</sub> MN = log<sub>a</sub> M + log<sub>a</sub> N</div><div class=\"nt-df\">log<sub>a</sub> (M ÷ N)<br>= log<sub>a</sub> M − log<sub>a</sub> N</div><div class=\"nt-df\">log<sub>a</sub> M<sup>k</sup> = k log<sub>a</sub> M</div>",
+  "fig": "<div class=\"nt-df\">a<sup>n</sup> = b  ⇔  log<sub>a</sub> b = n</div><div class=\"nt-df\">log<sub>a</sub> MN<br>= log<sub>a</sub> M + log<sub>a</sub> N</div><div class=\"nt-df\">log<sub>a</sub> (M ÷ N)<br>= log<sub>a</sub> M − log<sub>a</sub> N</div><div class=\"nt-df\">log<sub>a</sub> M<sup>k</sup> = k log<sub>a</sub> M</div>",
   "side": "<div class=\"nt-dl\">밑 a는 0보다 크고 1이 아니다</div><div class=\"nt-dl\">log<sub>a</sub> 1 = 0,  log<sub>a</sub> a = 1</div><div class=\"nt-dl bl\">밑 그대로, 지수는 로그값!</div><div class=\"nt-dl pk\"><b>예)</b> 2³ = 8 ⇔ log₂ 8 = 3</div>"
  },
  "h2-math-1-3-p1": {
@@ -148,7 +148,7 @@ window.OLBAEK_DIAGRAMS = {
  "h2-math-2-1-p1": {
   "t": "등차수열 · 등비수열의 합",
   "k": "x",
-  "fig": "<div class=\"nt-df\">등차 S<sub>n</sub> = n(a + l) ÷ 2</div><div class=\"nt-df\">등차 S<sub>n</sub> = n{2a + (n − 1)d} ÷ 2</div><div class=\"nt-df\">등비 S<sub>n</sub> = a(r<sup>n</sup> − 1) ÷ (r − 1)</div><div class=\"nt-df\">r = 1이면  S<sub>n</sub> = n a</div>",
+  "fig": "<div class=\"nt-df\">등차 S<sub>n</sub> = n(a + l) ÷ 2<br>= n{2a+(n−1)d} ÷ 2</div><div class=\"nt-df\">등비 S<sub>n</sub> = a(r<sup>n</sup>−1) ÷ (r−1)</div><div class=\"nt-df\">r = 1이면  S<sub>n</sub> = n a</div>",
   "side": "<div class=\"nt-dl\">Σ — 합의 기호</div><div class=\"nt-dl bl\">(첫째 항 + 끝 항) × 항수 ÷ 2</div><div class=\"nt-dl am\">등비 합은 r = 1일 때 따로!</div><div class=\"nt-dl pk\"><b>예)</b> 1 + 2 + … + 10 = 55</div>"
  },
  "h2-math-2-3-p1": {
@@ -171,7 +171,7 @@ window.OLBAEK_DIAGRAMS = {
  "h2-sci-1-2-p1": {
   "t": "질량 · 몰수 · 몰질량 세모 공식",
   "fig": "<svg viewBox=\"0 0 132 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" preserveAspectRatio=\"xMidYMid meet\"><path d=\"M66 6 L8 86 L124 86 Z\" stroke=\"#9CCBF5\" stroke-width=\"2.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"31.2\" y1=\"54.0\" x2=\"100.8\" y2=\"54.0\" stroke=\"#9CCBF5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><line x1=\"66\" y1=\"54.0\" x2=\"66\" y2=\"86\" stroke=\"#9CCBF5\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><text x=\"66\" y=\"43\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"800\" fill=\"#111827\" >질량 g</text><text x=\"41\" y=\"69.25\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"#111827\" >몰수</text><text x=\"41\" y=\"82.5\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"800\" fill=\"#111827\" >mol</text><text x=\"91\" y=\"69.25\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"#111827\" >몰질량</text><text x=\"91\" y=\"82.5\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"800\" fill=\"#111827\" >g/mol</text></svg>",
-  "side": "<div class=\"nt-df\">질량 = 몰수 × 몰질량</div><div class=\"nt-df\">몰수 = 질량 ÷ 몰질량</div><div class=\"nt-df\">몰질량 = 질량 ÷ 몰수</div><div class=\"nt-dl bl\">입자 수 = 몰수 × 6.02 × 10²³</div><div class=\"nt-dl\">1몰 = 입자 6.02 × 10²³개 (아보가드로 수)</div><div class=\"nt-dl pk\"><b>예)</b> 36 g ÷ 18 g/mol = 2몰</div>"
+  "side": "<div class=\"nt-df\">질량 = 몰수 × 몰질량</div><div class=\"nt-df\">몰수 = 질량 ÷ 몰질량</div><div class=\"nt-df\">몰질량 = 질량 ÷ 몰수</div><div class=\"nt-dl bl\">입자 수 = 몰수 × 6.02 × 10²³</div><div class=\"nt-dl\">1몰 = 입자 6.02 × 10²³개 (아보가드로)</div><div class=\"nt-dl pk\"><b>예)</b> 36 g ÷ 18 g/mol = 2몰</div>"
  },
  "h2-sci-1-4-p1": {
   "t": "운동량 · 충격량 · 운동량 보존",
@@ -193,7 +193,7 @@ window.OLBAEK_DIAGRAMS = {
  "h3-math-1-2-p1": {
   "t": "확률의 기본 공식",
   "k": "x",
-  "fig": "<div class=\"nt-df\">P(A) = A의 경우의 수<br>÷ 전체 경우의 수</div><div class=\"nt-df\">여사건:  1 − P(A)</div><div class=\"nt-df\">덧셈정리: P(A∪B)<br>= P(A) + P(B) − P(A∩B)</div><div class=\"nt-df\">독립:  P(A∩B) = P(A) × P(B)</div>",
+  "fig": "<div class=\"nt-df\">P(A) = A의 경우의 수<br>÷ 전체 경우의 수</div><div class=\"nt-df\">여사건:  1 − P(A)</div><div class=\"nt-df\">덧셈정리: P(A∪B)<br>= P(A) + P(B) − P(A∩B)</div><div class=\"nt-df\">독립: P(A∩B) = P(A) × P(B)</div>",
   "side": "<div class=\"nt-dl\">배반사건이면 P(A∩B) = 0</div><div class=\"nt-dl\">확률은 항상 0 이상 1 이하</div><div class=\"nt-dl gr\">독립이면 곱한다! (더하기 X)</div><div class=\"nt-dl pk\"><b>예)</b> 주사위 3의 배수 → 2 ÷ 6 = 1/3</div>"
  },
  "h3-math-1-3-p1": {
@@ -204,7 +204,7 @@ window.OLBAEK_DIAGRAMS = {
  "h3-math-1-4-p1": {
   "t": "기댓값 · 분산 · 이항분포",
   "k": "x",
-  "fig": "<div class=\"nt-df\">기댓값  E(X) = Σ x P(X = x)</div><div class=\"nt-df\">분산  V(X) = E(X²) − {E(X)}²</div><div class=\"nt-df\">표준편차  σ(X) = √V(X)</div><div class=\"nt-df\">이항분포 B(n, p)<br>평균 np · 분산 np(1 − p)</div>",
+  "fig": "<div class=\"nt-df\">기댓값 E(X) = Σ x P(X = x)</div><div class=\"nt-df\">분산 = E(X²)−{E(X)}²</div><div class=\"nt-df\">표준편차  σ(X) = √V(X)</div><div class=\"nt-df\">이항분포 B(n, p)<br>평균 np · 분산 np(1 − p)</div>",
   "side": "<div class=\"nt-dl\">기댓값 = (값 × 확률)의 합</div><div class=\"nt-dl\">표준편차 = 분산의 양의 제곱근</div><div class=\"nt-dl am\">평균은 np! (p가 아님)</div>"
  },
  "h3-math-2-2-p1": {
