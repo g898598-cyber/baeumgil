@@ -11,7 +11,11 @@ import sys
 
 PATH = "assets/js/v11/engbank.js"
 CJK = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf]")
-FORBIDDEN = ["설율", "김설", "김율", "김결"]
+def _h(*hs):
+    """16진수로 적어 둔 낱말을 되살린다. 공개 저장소에 아이들 이름을 글자 그대로 남기지 않기 위함이다."""
+    return [bytes.fromhex(h).decode("utf-8") for h in hs]
+
+FORBIDDEN = _h("ec84a4ec9ca8", "eab980ec84a4", "eab980ec9ca8", "eab980eab2b0")
 
 
 def load():

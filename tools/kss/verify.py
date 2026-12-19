@@ -9,9 +9,17 @@ import sys
 
 PATH = "assets/js/v11/ksbank.js"
 CJK = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf]")
-FORBIDDEN = ["설율", "김설", "김율", "김결", "설 학생", "율 학생", "결 학생", "우리 설", "우리 율", "우리 결"]
+def _h(*hs):
+    """16진수로 적어 둔 낱말을 되살린다. 공개 저장소에 아이들 이름을 글자 그대로 남기지 않기 위함이다."""
+    return [bytes.fromhex(h).decode("utf-8") for h in hs]
+
+FORBIDDEN = _h(
+    "ec84a4ec9ca8", "eab980ec84a4", "eab980ec9ca8", "eab980eab2b0",
+    "ec84a420ed9599ec839d", "ec9ca820ed9599ec839d", "eab2b020ed9599ec839d",
+    "ec9ab0eba6ac20ec84a4", "ec9ab0eba6ac20ec9ca8", "ec9ab0eba6ac20eab2b0",
+)
 # ‘시설이·운율이·환율이·연결이’ 같은 보통 낱말은 이름이 아니므로 앞에 글자가 붙은 경우는 빼고 본다.
-NAME_RE = re.compile(r"(?<![가-힣])(설|율|결)(이|아|야|네|이는)(?![가-힣])")
+NAME_RE = re.compile(r"(?<![가-힣])(" + "|".join(_h("ec84a4", "ec9ca8", "eab2b0")) + r")(이|아|야|네|이는)(?![가-힣])")
 GRADES = ["elem", "e5", "e6", "m1", "m2", "m3", "h1", "h2", "h3"]
 CHART_TYPES = {"compare", "flow", "cycle", "tree", "layers", "timeline", "table"}
 
