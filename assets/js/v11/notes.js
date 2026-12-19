@@ -184,12 +184,21 @@
     }).join("") + "</tbody>";
     return "<table class='nt-tb" + (cols.length ? "" : " nt-tb-k") + "'>" + head + body + "</table>";
   }
-  /* 공식 도식(인라인 SVG) — notes-diagrams.js의 단원 id별 도식을 자료 첫머리에 넣습니다. (2026-12-19 #71648) */
+  /* 공식 도식 — notes-diagrams.js의 단원 id별 도식을 자료 첫머리에 넣습니다.
+     · 2026-12-19 #71648 1차: 인라인 SVG 한 장
+     · 2026-12-19 #71915: 가로 2단(왼쪽 도식·공식 + 오른쪽 핵심 정리) 카드 */
   function diagramHTML(n) {
     var G = window.OLBAEK_DIAGRAMS;
     if (!G || !n || !n.id) return "";
     var d = G[n.id];
     if (!d) return "";
+    if (d.fig != null || d.side != null) {
+      return "<div class='nt-dia" + (d.k === "x" ? " nt-dia-x" : "") + "' role='img' aria-label='" + esc(d.t || "공식 도식") + "'>" +
+        "<div class='nt-dia-h'>" + esc(d.t || "공식 도식") + "</div>" +
+        "<div class='nt-dia-fig'>" + (d.fig || "") + "</div>" +
+        "<div class='nt-dia-side'>" + (d.side || "") + "</div>" +
+      "</div>";
+    }
     var svg = d.svg || d;
     return "<div class='nt-dia' role='img' aria-label='" + esc(d.t || "공식 도식") + "'>" + svg + "</div>";
   }

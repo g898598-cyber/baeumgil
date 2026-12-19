@@ -96,10 +96,56 @@
 }
 .v12-sheet.nt .nt-ditem { margin-bottom: 2mm; }
 .v12-sheet.nt .nt-ditem:last-child { margin-bottom: 0; }
-/* 공식 도식(인라인 SVG) — 2026-12-19 #71648 */
-.v12-sheet.nt .nt-dia { margin: 0 0 2.2mm; }
-.v12-sheet.nt .nt-dia svg { display: block; width: 100%; height: auto; font-family: inherit; }
-.v12-sheet.nt .nt-dia svg text { font-family: inherit; }
+/* 공식 도식 카드 — 2026-12-19 #71648 → #71915: 가로 2단(왼쪽 도식/공식 + 오른쪽 핵심 정리) */
+.v12-sheet.nt .nt-dia {
+  display: grid;
+  grid-template-columns: 33% minmax(0, 1fr);
+  column-gap: 1.6mm;
+  align-items: center;
+  background: #F2F4F7;
+  border: .5pt solid #E1E6EE;
+  border-radius: 1.4mm;
+  padding: 1.1mm 1.6mm 1.3mm;
+  margin: 0 0 2.2mm;
+}
+.v12-sheet.nt .nt-dia.nt-dia-x { grid-template-columns: 47% minmax(0, 1fr); }
+.v12-sheet.nt .nt-dia-h {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 1.1mm;
+  font-size: .8em; font-weight: 900; letter-spacing: -.02em; color: #1F3350; line-height: 1.25;
+  margin: 0 0 .5mm;
+}
+.v12-sheet.nt .nt-dia-h::before {
+  content: ""; flex: none; width: .9mm; height: .95em; border-radius: .25mm; background: #8B6FD6;
+}
+.v12-sheet.nt .nt-dia-fig { min-width: 0; }
+.v12-sheet.nt .nt-dia-fig svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.v12-sheet.nt .nt-dia-fig svg text { font-family: inherit; }
+.v12-sheet.nt .nt-dia-side { min-width: 0; display: flex; flex-direction: column; gap: .42mm; }
+.v12-sheet.nt .nt-df {
+  font-size: .8em; font-weight: 800; line-height: 1.32; color: #1B2A44;
+  background: #FFFFFF; border: .5pt solid #DCE2EB; border-radius: .9mm;
+  padding: .2mm 1.3mm .28mm;
+}
+.v12-sheet.nt .nt-dia-fig .nt-df + .nt-df { margin-top: .42mm; }
+.v12-sheet.nt .nt-df sup, .v12-sheet.nt .nt-df sub,
+.v12-sheet.nt .nt-dl sup, .v12-sheet.nt .nt-dl sub { font-size: .68em; line-height: 0; }
+.v12-sheet.nt .nt-dl {
+  position: relative; padding-left: 2.5mm;
+  font-size: .77em; font-weight: 650; line-height: 1.4; color: #333B50;
+}
+.v12-sheet.nt .nt-dl::before {
+  content: "•"; position: absolute; left: .3mm; top: 0; color: #8B6FD6; font-weight: 900;
+}
+.v12-sheet.nt .nt-dl b { font-weight: 900; }
+.v12-sheet.nt .nt-dl.bl { color: #1F5A8C; }
+.v12-sheet.nt .nt-dl.bl::before { color: #3E85C6; }
+.v12-sheet.nt .nt-dl.gr { color: #1E6B42; }
+.v12-sheet.nt .nt-dl.gr::before { color: #1E8A4C; }
+.v12-sheet.nt .nt-dl.pk { color: #5B3FA6; }
+.v12-sheet.nt .nt-dl.am { color: #8A5A00; }
+.v12-sheet.nt .nt-dl.am::before { color: #D19A1E; }
+.v12-sheet.nt .nt-dl.rd { color: #B23A63; }
+.v12-sheet.nt .nt-dl.rd::before { color: #D14343; }
 .v12-sheet.nt .nt-dt {
   display: flex; align-items: center; font-size: .9em; font-weight: 800; color: #1F3350; margin-bottom: .8mm;
 }
