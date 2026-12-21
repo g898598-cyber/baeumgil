@@ -47,9 +47,9 @@
   color: #176537 !important;
 }
 
-/* 12칸 그리드 — 2026-12-21 #77263·#77325·#77365 대표님 지시:
-   사회·한국사 분리, 세계사는 과목 화면으로, 수학·한국사·사회 그림 아이콘, 12번째 칸 '보물상자'
-   4열×3줄 (국어·수학·사회·과학 / 영어·한국사·세계사·한자 / 도서관·영어도서관·스케줄짜기 / 보물상자) */
+/* 12칸 그리드 — 2026-12-21 #77263·#77325·#77365 대표님 지시, #77495:
+   사회·한국사 분리, 세계사는 과목 화면으로, 수학·한국사·사회 그림 아이콘, 12번째 칸 '정보블로그'
+   4열×3줄 (국어·수학·사회·과학 / 영어·한국사·세계사·한자 / 도서관·영어도서관·스케줄짜기 / 정보블로그) */
 .h2-sec { margin-top: 16px; }
 .h2-sec-head { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; }
 .h2-sec-head h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
@@ -69,6 +69,8 @@
 .h2-grid .h2-tile b { font-size: 20px; }
 .h2-grid .h2-tile span { font-size: 13px; letter-spacing: -0.04em; white-space: nowrap; }
 .h2-tile .h2-tsub { font-size: 9px; line-height: 1; font-weight: 700; color: #8A93A8; margin-top: -1px; }
+/* 홈 타일 그림 아이콘 (수학 π · 사회 마을 · 한국사 태극기 · 정보블로그 노트) */
+.h2-tile .h2-svg { display: block; width: 24px; height: 24px; }
 .h2-tile .h2-hanja { font-family: 'Nanum Myeongjo', 'Noto Serif KR', serif; font-weight: 700; font-size: 19px; }
 
 /* 스케줄 짜기 — 8버튼 바로 아래 큰 버튼 */
