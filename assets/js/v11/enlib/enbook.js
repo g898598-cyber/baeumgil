@@ -260,26 +260,36 @@
     }
 
     function loadChapterAudio(ci, startAt) {
+      /* 2026-12-21 #76649 — 모바일 브라우저·웹뷰는 '누른 순간'의 같은 호출 안에서 play()를 불러야
+         소리를 허락합니다. loadedmetadata 를 기다렸다가 play() 하면 사용자 제스처 밖이 되어
+         NotAllowedError 로 무음이 되므로, src 를 넣은 직후 바로 play() 를 부릅니다. */
       var ch = chapters[ci];
       S.curCh = ci;
+      var start = Math.max(0, startAt || 0);
       if (narr.getAttribute("data-ch") !== String(ci)) {
         narr.setAttribute("data-ch", String(ci));
         narr.src = ch.audio;
         try { narr.load(); } catch (e) { }
       }
-      var begin = function () {
-        if (!S.nar || S.curCh !== ci) return;
-        try { narr.currentTime = Math.max(0, startAt || 0); } catch (e) { }
-        S.playing = true;
-        var pr = narr.play();
-        if (pr && pr.catch) pr.catch(function () { S.playing = false; paintControls(); });
-        paintControls();
-      };
-      if (narr.readyState >= 1) begin();
-      else {
-        var once = function () { narr.removeEventListener("loadedmetadata", once); begin(); };
-        narr.addEventListener("loadedmetadata", once);
+      if (narr.readyState >= 1 && start > 0) {
+        try { narr.currentTime = start; } catch (e) { }
       }
+      S.playing = true;
+      var pr = null;
+      try { pr = narr.play(); } catch (e) { }
+      if (pr && pr.catch) pr.catch(function () { S.playing = false; paintControls(); });
+      /* 시작 위치(currentTime)는 메타데이터가 준비된 뒤 한 번만 맞춥니다 — 재생은 끊지 않습니다 */
+      if (start > 0 && narr.readyState < 1) {
+        var once = function () {
+          narr.removeEventListener("loadedmetadata", once);
+          narr.removeEventListener("canplay", once);
+          if (!S.nar || S.curCh !== ci) return;
+          try { if (Math.abs(narr.currentTime - start) > 0.25) narr.currentTime = start; } catch (e) { }
+        };
+        narr.addEventListener("loadedmetadata", once);
+        narr.addEventListener("canplay", once);
+      }
+      paintControls();
     }
 
     function startNarration() {
@@ -408,7 +418,17 @@
         return;
       }
       if (!S.nar) return;
-      if (narr.paused) { S.playing = true; var pr = narr.play(); if (pr && pr.catch) pr.catch(function () { S.playing = false; paintControls(); }); }
+      if (narr.paused) {
+        /* 2026-12-21 #76649 — 소스가 비어 있거나 준비 전이면 그 자리에서 다시 불러와 바로 재생 */
+        if (!narr.getAttribute("src") || narr.readyState === 0) {
+          var ci0 = chapterOfPage(S.page);
+          var sp0 = spanOfPage(S.page);
+          loadChapterAudio(ci0, sp0[0] + 0.01);
+          paintControls();
+          return;
+        }
+        S.playing = true; var pr = narr.play(); if (pr && pr.catch) pr.catch(function () { S.playing = false; paintControls(); });
+      }
       else { narr.pause(); S.playing = false; }
       paintControls();
     });
