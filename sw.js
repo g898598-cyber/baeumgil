@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v198";
+const CACHE = "samdung-olbaek-v199";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -35,6 +35,7 @@ const ASSETS = [
   "./assets/js/v11/enlib/enbook_lp_data.js?v=20261218-1",
   "./assets/js/v11/enlib/enbook_more_data.js?v=20261221-1",
   "./assets/js/v11/enlib/enbook_more2_data.js?v=20261221-1",
+  "./assets/js/v11/enlib/enbook_more3_data.js?v=20261221-1",
   "./assets/js/v11/enlib/enbook.js?v=20261221-5",
   "./assets/js/v11/enlib/enlib.js?v=20261221-1",
   "./assets/css/mathlab.css?v=20261205-10",
@@ -228,6 +229,7 @@ const ASSETS = [
   "./assets/js/v11/library/data/plus.js?v=20261216-3",
   "./assets/js/v11/library/data/upgrade1.js?v=20261221-2",
   "./assets/js/v11/library/data/upgrade2.js?v=20261221-1",
+  "./assets/js/v11/library/data/upgrade3.js?v=20261221-1",
   "./assets/images/lib/trio-cheer.png",
   "./assets/images/lib/boy-best.png",
   "./assets/images/lib/girl-study.png",
