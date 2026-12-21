@@ -261,13 +261,14 @@
 .lb-prog i { display: block; height: 100%; background: linear-gradient(90deg,#8FB2FF,#2B5CE6); }
 .lb-prog span { position: absolute; inset: 0; text-align: center; font-size: 9px; line-height: 16px; font-weight: 800; color: #38425C; }
 .lb-page { background: #FFFDF8; border: 1px solid #F0E8D6; border-radius: 14px; padding: 18px 16px 16px; box-shadow: 0 1px 0 #fff inset; }
-.lb-page h2 { margin: 0 0 10px; font-family: 'Nanum Myeongjo','Noto Serif KR',serif; font-size: calc(var(--rf) * 1.18); line-height: 1.4; color: #2A2118; letter-spacing: -.5px; }
-.lb-page p { margin: 0 0 10px; font-family: 'Nanum Myeongjo','Noto Serif KR',serif; font-size: var(--rf); line-height: 1.9; color: #3A3128; }
+.lb-page h2 { margin: 0 0 8px; font-family: 'Nanum Myeongjo','Noto Serif KR',serif; font-size: calc(var(--rf) * 1.18); line-height: 1.35; color: #2A2118; letter-spacing: -.5px; }
+.lb-page p { margin: 0 0 7px; font-family: 'Nanum Myeongjo','Noto Serif KR',serif; font-size: var(--rf); line-height: 1.62; color: #3A3128; }
 .lb-page p:last-child { margin-bottom: 0; }
 /* ---------- 쪽별 동화 삽화 (투명 비네트 · 미색 종이에 스며듦) ---------- */
-.lb-fig { margin: 0 0 12px; padding: 0; }
-.lb-fig img { display: block; width: auto; height: auto; max-width: min(100%, 620px); max-height: 500px; margin: 0 auto; border-radius: 10px; }
-.lb-fig figcaption { margin-top: 5px; font-family: 'Nanum Myeongjo','Noto Serif KR',serif; font-size: 11.5px; line-height: 1.5; color: #8A7B63; text-align: center; word-break: keep-all; }
+/* 2026-12-21 #78357/#78395 — 본문 삽화를 위쪽 중앙에 아담하게(148px·74%), 캡션·줄간격 압축해 한 화면에 이야기가 많이 보이도록 */
+.lb-fig { margin: 0 auto 9px; padding: 0; }
+.lb-fig img { display: block; width: auto; height: auto; max-width: min(74%, 300px); max-height: 148px; margin: 0 auto; border-radius: 8px; }
+.lb-fig figcaption { margin: 3px 0 0; font-family: 'Nanum Myeongjo','Noto Serif KR',serif; font-size: 10.5px; line-height: 1.4; color: #8A7B63; text-align: center; word-break: keep-all; }
 @media print { .lb-fig { display: none; } }
 .lb-rtools { display: flex; gap: 5px; margin-top: 9px; }
 .lb-rtools .lb-btn { flex: 1; padding: 0 4px; font-size: 11px; }
