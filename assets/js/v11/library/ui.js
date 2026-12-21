@@ -290,7 +290,7 @@
         <div class="lb-h"><h2>🎧 오디오북으로 듣기</h2><small>${recAudio.length}권</small></div>
         <div class="lb-rail">${recAudio.map((b) => `<a class="lb-abcard" href="#/v/book/${b.id}/audio">
             <span class="cv">${O.cover(b)}</span>
-            <b>${esc(b.title)}</b><small>🎧 ${mmss(abSegs(b).reduce((a, x) => a + abSecs(x, 1), 0))}</small></a>`).join("")}</div>
+            <b>${esc(b.title)}</b><small>🎧 ${mmss(abTotal(b))}</small></a>`).join("")}</div>
       </section>
 
       ${S.recent.length ? `<section class="lb-sec">
@@ -684,6 +684,18 @@
     out.push({ k: "end", title: "마치며", text: `${b.title}, 여기까지 들었습니다. 오늘도 좋은 책 한 권과 함께하세요.` });
     return out;
   }
+  /* 전용 MP3 오디오북의 장 목록(b.audioChapters)이 있으면 그 목록을, 없으면 글자 수 비율로 만든 장 목록을 씁니다. */
+  function abChaptersOf(b) { return (b && b.audio && b.audioChapters && b.audioChapters.length) ? b.audioChapters : null; }
+  function abChEnd(ac, i, tot) { const c = ac[i]; return c.e != null ? c.e : (ac[i + 1] ? ac[i + 1].s : tot); }
+  function abTotal(b) {
+    const ac = abChaptersOf(b);
+    if (ac) {
+      if (b.audioDur) return Math.round(b.audioDur);
+      const last = ac[ac.length - 1];
+      return Math.round(last.e != null ? last.e : last.s + 1);
+    }
+    return abSegs(b).reduce((a, x) => a + abSecs(x, 1), 0);
+  }
   function abLen(s) { return String(s || "").replace(/\s+/g, " ").trim().length; }
   function abSecs(s, rate) { return Math.max(2, Math.round(abLen(s.text) * 0.21 / (rate || 1))); }
   function mmss(sec) { const m = Math.floor(sec / 60), r = sec % 60; return m ? m + "분" + (r ? " " + r + "초" : "") : r + "초"; }
@@ -817,14 +829,20 @@
   function paintAudio(id, q) {
     const b = O.byId(id); if (!b) return paintLibrary();
     touch(id);
-    const segs = abSegs(b);
+    /* 전용 MP3 오디오북에 실제 장 시작 시각(b.audioChapters)이 있으면 그 장 목록을 그대로 보여 줍니다.
+       (여는 말 + 줄거리 장들 — MP3 에 없는 '주제와 교훈 · 마치며' 같은 지어낸 장을 보여 주지 않습니다.) */
+    const aCh = abChaptersOf(b);
+    const aTot = b.audioDur || (aCh ? abChEnd(aCh, aCh.length - 1, aCh[aCh.length - 1].s + 1) : 0);
+    const segs = aCh
+      ? aCh.map((c, i) => ({ k: i === 0 ? "intro" : "plot", title: c.t, text: "", secs: Math.max(1, Math.round(abChEnd(aCh, i, aTot) - c.s)) }))
+      : abSegs(b);
     const same = AB.id === id && AB.segs.length === segs.length;
     AB.id = id; AB.segs = segs; AB.on = false; AB.part = 0;
     abStopVoice();
     let s = Number(q && q.get ? q.get("s") : 0);
     if (!isNaN(s) && s >= 0 && s < segs.length) AB.i = s;
     else if (!same || AB.i >= segs.length) AB.i = 0;
-    const total = segs.reduce((a, x) => a + abSecs(x, 1), 0);
+    const total = abTotal(b);
     const ic = (k) => k === "intro" ? "📖" : k === "theme" ? "💛" : k === "end" ? "🌙" : "▸";
     const ok = shell(`
       <div class="ab">
@@ -857,7 +875,7 @@
           ${segs.map((x, i) => `<li class="${i === AB.i ? "on" : ""}" data-ab-ch="${i}">
             <button data-lib="ab-ch" data-i="${i}">
               <i>${ic(x.k)}</i>
-              <span><b>${esc(x.title)}</b><small>${mmss(abSecs(x, 1))}</small></span>
+              <span><b>${esc(x.title)}</b><small>${mmss(x.secs != null ? x.secs : abSecs(x, 1))}</small></span>
               <em>▶</em>
             </button></li>`).join("")}
         </ol>
@@ -1065,7 +1083,10 @@
   });
   /* 오디오북 파일(mp3)로 듣는 책(media.js)에도 같은 배경음악을 깔아 줍니다. */
   document.addEventListener("play", function (e) {
-    const t = e.target; if (t && t.classList && t.classList.contains("ab-file")) bgmStart();
+    const t = e.target; if (!t || !t.classList || !t.classList.contains("ab-file")) return;
+    /* 이 MP3 에 이미 자작곡 배경음악이 섞여 있으면(book.audioHasBgm) 같은 곡을 겹쳐 틀지 않습니다. */
+    if (t.getAttribute("data-has-bgm") === "1") { bgmStop(); return; }
+    bgmStart();
   }, true);
   document.addEventListener("pause", function (e) {
     const t = e.target; if (t && t.classList && t.classList.contains("ab-file")) bgmStop();
@@ -1086,7 +1107,7 @@
     var now = document.querySelector('[data-ab="now"]');
     if (now) now.textContent = a && !a.paused ? "오디오북을 듣고 있어요" : "재생 버튼을 눌러 오디오북을 들어 보세요";
   }
-  function fmt(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); } function segTexts(b) { var x = [b.title + ". " + (b.author || "") + ". " + (b.era || "") + "의 이야기입니다. 지금부터 줄거리를 들려 드릴게요."]; (b.plot || []).forEach(function (e) { x.push((e.h || "") + ". " + (e.p || "")); }); if (b.theme) x.push("이 이야기가 남기는 교훈입니다. " + (b.theme.sum || "") + " " + ((b.theme.points || []).join(" "))); x.push(b.title + ", 여기까지 들었습니다. 오늘도 좋은 책 한 권과 함께하세요."); return x; } function chapters(b) { var w = segTexts(b).map(function (t) { return Math.max(1, String(t).replace(/\s/g, "").length); }); var total = w.reduce(function (a, c) { return a + c; }, 0) || 1; var acc = 0; return w.map(function (n) { var start = acc / total; acc += n; return { start: start, end: acc / total }; }); } function chapterAt(b, a) { var cs = chapters(b); if (!a || !a.duration || !isFinite(a.duration)) return 0; var r = a.currentTime / a.duration; for (var i = 0; i < cs.length; i++) if (r < cs[i].end) return i; return cs.length - 1; } function paintChapters(b, a) { if (!b || !a || !a.duration || !isFinite(a.duration)) return; var cs = chapters(b); var cur = chapterAt(b, a); document.querySelectorAll("[data-ab-ch]").forEach(function (li, i) { li.classList.toggle("on", i === cur); var small = li.querySelector("small"); if (small && cs[i]) small.textContent = fmt((cs[i].end - cs[i].start) * a.duration); }); var badge = document.querySelector(".ab-badges span"); if (badge) badge.textContent = "🎧 " + fmt(a.duration); var sub = document.querySelector('[data-ab="sub"]'); if (sub) sub.textContent = (cur + 1) + " / " + cs.length + "장 · " + fmt(a.currentTime) + " / " + fmt(a.duration); var title = document.querySelector('[data-ab="title"]'); var curBtn = document.querySelector('[data-lib="ab-ch"][data-i="' + cur + '"] b'); if (title && curBtn) title.textContent = curBtn.textContent; var bar = document.querySelector('[data-ab="bar"]'); if (bar) bar.style.width = Math.min(100, a.currentTime / a.duration * 100) + "%"; } function play(a) { var p = a.play(); if (p && p.catch) p.catch(function () { a.load(); var q = a.play(); if (q && q.catch) q.catch(function () { sync(a); }); }); } function seekChapter(b, a, i) { var cs = chapters(b); i = Math.max(0, Math.min(cs.length - 1, i)); var go = function () { if (a.duration && isFinite(a.duration)) a.currentTime = Math.max(0, Math.min(a.duration - 0.2, cs[i].start * a.duration + 0.01)); play(a); paintChapters(b, a); }; if (a.readyState >= 1) go(); else { a.addEventListener("loadedmetadata", go, { once: true }); a.load(); } } function inject() {
+  function fmt(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); } function segTexts(b) { var x = [b.title + ". " + (b.author || "") + ". " + (b.era || "") + "의 이야기입니다. 지금부터 줄거리를 들려 드릴게요."]; (b.plot || []).forEach(function (e) { x.push((e.h || "") + ". " + (e.p || "")); }); if (b.theme) x.push("이 이야기가 남기는 교훈입니다. " + (b.theme.sum || "") + " " + ((b.theme.points || []).join(" "))); x.push(b.title + ", 여기까지 들었습니다. 오늘도 좋은 책 한 권과 함께하세요."); return x; } function chapters(b) { if (b && b.audio && b.audioChapters && b.audioChapters.length) { var ac = b.audioChapters, tot = Number(b.audioDur) || (ac[ac.length - 1].e || ac[ac.length - 1].s + 1) || 1; return ac.map(function (c, i) { var e = c.e != null ? c.e : (ac[i + 1] ? ac[i + 1].s : tot); return { start: c.s / tot, end: e / tot }; }); } var w = segTexts(b).map(function (t) { return Math.max(1, String(t).replace(/\s/g, "").length); }); var total = w.reduce(function (a, c) { return a + c; }, 0) || 1; var acc = 0; return w.map(function (n) { var start = acc / total; acc += n; return { start: start, end: acc / total }; }); } function chapterAt(b, a) { var cs = chapters(b); if (!a || !a.duration || !isFinite(a.duration)) return 0; var r = a.currentTime / a.duration; for (var i = 0; i < cs.length; i++) if (r < cs[i].end) return i; return cs.length - 1; } function paintChapters(b, a) { if (!b || !a || !a.duration || !isFinite(a.duration)) return; var cs = chapters(b); var cur = chapterAt(b, a); document.querySelectorAll("[data-ab-ch]").forEach(function (li, i) { li.classList.toggle("on", i === cur); var small = li.querySelector("small"); if (small && cs[i]) small.textContent = fmt((cs[i].end - cs[i].start) * a.duration); }); var badge = document.querySelector(".ab-badges span"); if (badge) badge.textContent = "🎧 " + fmt(a.duration); var sub = document.querySelector('[data-ab="sub"]'); if (sub) sub.textContent = (cur + 1) + " / " + cs.length + "장 · " + fmt(a.currentTime) + " / " + fmt(a.duration); var title = document.querySelector('[data-ab="title"]'); var curBtn = document.querySelector('[data-lib="ab-ch"][data-i="' + cur + '"] b'); if (title && curBtn) title.textContent = curBtn.textContent; var bar = document.querySelector('[data-ab="bar"]'); if (bar) bar.style.width = Math.min(100, a.currentTime / a.duration * 100) + "%"; } function play(a) { var p = a.play(); if (p && p.catch) p.catch(function () { a.load(); var q = a.play(); if (q && q.catch) q.catch(function () { sync(a); }); }); } function seekChapter(b, a, i) { var cs = chapters(b); i = Math.max(0, Math.min(cs.length - 1, i)); var go = function () { if (a.duration && isFinite(a.duration)) a.currentTime = Math.max(0, Math.min(a.duration - 0.2, cs[i].start * a.duration + 0.01)); play(a); paintChapters(b, a); }; if (a.readyState >= 1) go(); else { a.addEventListener("loadedmetadata", go, { once: true }); a.load(); } } function inject() {
     var b = audioBook();
     if (!b || !b.audio) return;
     var player = document.querySelector(".ab-player");
@@ -1096,6 +1117,7 @@
     a.controls = true;
     a.preload = "auto"; a.setAttribute("playsinline", "");
     a.src = encodeURI(b.audio);
+    if (b.audioHasBgm) a.setAttribute("data-has-bgm", "1");
     a.style.cssText = "width:100%;flex:1 1 100%;margin-top:14px"; player.style.flexWrap = "wrap";
     a.addEventListener("play", function () { sync(a); });
     a.addEventListener("pause", function () { sync(a); });
