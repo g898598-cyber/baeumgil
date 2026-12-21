@@ -1619,17 +1619,29 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(run); else run();
   }
   function saveCustomPngNow(p) {
+    toast("A4 이미지를 만드는 중…");
+    customPngBlob(p).then((b) => {
+      const a = document.createElement("a");
+      a.download = ((p.title || "삼둥올백_로드맵").replace(/[\\/:*?"<>|]/g, "_").slice(0, 80)) + ".png";
+      a.href = URL.createObjectURL(b);
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      toast("A4 용지 비율 PNG를 저장했어요 🖼");
+    }).catch(() => toast("PNG 저장이 안 되면 🖨 A4 인쇄를 눌러 주세요"));
+  }
+  /* 인쇄·이미지 저장·공유가 같이 쓰는 A4 한 장 PNG blob (2026-12-21 #78458: 저장/공유 분리) */
+  function customPngBlob(p) {
     const root = el("printRoot");
-    if (!root) return;
+    if (!root) return Promise.reject(new Error("no printRoot"));
     // 화면에서 바로 눌러도 인쇄와 같은 A4 한 장을 먼저 만든다 (실제 글꼴로 측정)
-    try { root.innerHTML = `<section class="print-sheet doc rm-a4sheet">${fitRoadmapSheet(p)}</section>`; } catch (e) { toast("이미지를 만들지 못했어요. 🖨 A4 인쇄를 눌러 주세요"); return; }
+    try { root.innerHTML = `<section class="print-sheet doc rm-a4sheet">${fitRoadmapSheet(p)}</section>`; } catch (e) { return Promise.reject(e); }
     const page = root.querySelector(".rm-a4page");
-    if (!page) return;
+    if (!page) return Promise.reject(new Error("no page"));
     const pageHtml = page.outerHTML
       /* SVG foreignObject 는 XML이라 <col>·<br> 같은 빈 태그를 <col /> 로 닫아야 한다 */
       .replace(/<(col|br|img|hr|input|meta|link)(\b[^>]*?)(?<!\/)>/gi, "<$1$2 />");
-    toast("A4 이미지를 만드는 중…");
-    rmPngSheetCss().then((css) => new Promise((ok, no) => {
+    return rmPngSheetCss().then((css) => new Promise((ok, no) => {
       const w = 794, h = 1123, scale = 3;   /* A4 210×297mm @96dpi → 3배 = 2382×3369px */
       const inner = `<div xmlns='http://www.w3.org/1999/xhtml' class='doc rm-pngsheet' style='width:${w}px;height:${h}px;background:#fff;box-sizing:border-box;padding:55px 53px;font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;transform:scale(${scale});transform-origin:0 0;overflow:hidden'>` +
         (css ? `<style>${css}</style>` : "") + pageHtml + `</div>`;
@@ -1642,22 +1654,12 @@
           const g = c.getContext("2d");
           g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
           g.drawImage(img, 0, 0, c.width, c.height);
-          c.toBlob((b) => {
-            if (!b) { no(); return; }
-            const a = document.createElement("a");
-            a.download = ((p.title || "삼둥올백_로드맵").replace(/[\\/:*?"<>|]/g, "_").slice(0, 80)) + ".png";
-            a.href = URL.createObjectURL(b);
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-            ok();
-          }, "image/png");
+          c.toBlob((b) => { if (!b) { no(new Error("blob")); return; } ok(b); }, "image/png");
         } catch (e) { no(e); }
       };
       img.onerror = (e) => no(e);
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    })).then(() => toast("A4 용지 비율 PNG를 저장했어요 🖼"))
-      .catch(() => toast("PNG 저장이 안 되면 🖨 A4 인쇄를 눌러 주세요"));
+    }));
   }
 
   /* ---------------- 내 공부방 ---------------- */
@@ -2686,7 +2688,7 @@
     get BOOKS() { return BOOKS; },
     get LIB_CATS() { return LIB_CATS; },
     child, records, todayStr, streakCount, isDone, isFav, recommendUnit, quizItemsOf,
-    headerHTML, layout, mascotHTML, printItem, openSheet, printCustom, saveCustomPng,
+    headerHTML, layout, mascotHTML, printItem, openSheet, printCustom, saveCustomPng, customPngBlob, fitRoadmapSheet,
     BLOG, blogCard,
     rerenderPills: () => { }
   };

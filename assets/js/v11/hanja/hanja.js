@@ -264,8 +264,11 @@
         "</div>" +
         '<div class="hj-utilbar">' +
           '<p class="hj-lead"><b>' + lv + "</b> 배정한자 <b>" + rows.length + "자</b> · " + esc(SUB[lv] || "") + "</p>" +
-          '<button type="button" class="hj-util" data-hj="print" aria-label="인쇄용으로 보기">🖨 인쇄</button>' +
-          '<button type="button" class="hj-util" data-hj="download" aria-label="PDF 다운로드">⬇ PDF</button>' +
+          '<div class="act3 hj-act3">' +
+            '<button type="button" class="act3-print" data-hj="print" aria-label="인쇄용으로 보기">🖨️ 인쇄</button>' +
+            '<button type="button" data-hj="download" aria-label="한자 다운로드">⬇️ 다운로드</button>' +
+            '<button type="button" data-hj="share" aria-label="한자 공유">📤 공유</button>' +
+          "</div>" +
         "</div>" +
       "</div>" +
       '<div class="hj-modehost" data-hj-host></div>' +
@@ -551,24 +554,56 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 90000);
   }
 
+  function makeHanjaFile(lv, rows) {
+    const imgs = drawSheets(lv, rows);
+    const blob = makePdf(imgs);
+    const name = "삼둥올백_한자_" + gkey(lv) + "급_" + rows.length + "자.pdf";
+    return { blob: blob, name: name, pages: imgs.length };
+  }
+  function busy(btn, label, fn) {
+    const was = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = "만드는 중…"; }
+    setTimeout(function () {
+      try { fn(); }
+      catch (e) { toast("파일을 만들지 못했어요. 잠시 뒤 다시 눌러 주세요."); }
+      finally { if (btn) { btn.disabled = false; btn.textContent = was || label; } }
+    }, 40);
+  }
   function download() {
     const btn = document.querySelector('[data-hj="download"]');
     const lv = S.lv, rows = list(lv);
     if (!rows.length) return;
-    if (btn) { btn.disabled = true; btn.dataset.txt = btn.textContent; btn.textContent = "만드는 중…"; }
-    setTimeout(function () {
-      try {
-        const imgs = drawSheets(lv, rows);
-        const blob = makePdf(imgs);
-        const name = "삼둥올백_한자_" + gkey(lv) + "급_" + rows.length + "자.pdf";
-        saveBlob(blob, name);
-        toast("한자 " + lv + " " + rows.length + "자 PDF 내려받기 시작 (" + imgs.length + "장)");
-      } catch (e) {
-        toast("PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.");
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = btn.dataset.txt || "⬇ PDF"; }
+    busy(btn, "⬇️ 다운로드", function () {
+      const f = makeHanjaFile(lv, rows);
+      saveBlob(f.blob, f.name);
+      toast("한자 " + lv + " " + rows.length + "자 다운로드 시작 (" + f.pages + "장)");
+    });
+  }
+  /* 2026-12-21 #78496 — 공유: 휴대폰 공유 시트(navigator.share)로 한자 파일을 넘기고,
+     지원하지 않거나 막히면 같은 파일을 다운로드로 저장한다 */
+  function shareFile() {
+    const btn = document.querySelector('[data-hj="share"]');
+    const lv = S.lv, rows = list(lv);
+    if (!rows.length) return;
+    if (!(navigator.share && navigator.canShare && window.File)) {
+      toast("이 브라우저는 공유를 지원하지 않아 다운로드로 저장했어요");
+      download();
+      return;
+    }
+    busy(btn, "📤 공유", function () {
+      const f = makeHanjaFile(lv, rows);
+      const file = new File([f.blob], f.name, { type: "application/pdf" });
+      if (!navigator.canShare({ files: [file] })) {
+        saveBlob(f.blob, f.name);
+        toast("공유 대신 다운로드로 저장했어요");
+        return;
       }
-    }, 40);
+      navigator.share({ files: [file], title: "삼둥올백 한자 " + lv + " " + rows.length + "자" }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        saveBlob(f.blob, f.name);
+        toast("공유가 되지 않아 다운로드로 저장했어요");
+      });
+    });
   }
 
   /* ---------------- 크게 쓰기 (캔버스) ---------------- */
@@ -716,6 +751,7 @@
     if (a === "write") { ev.preventDefault(); openWriter(t.dataset.c); return; }
     if (a === "print") { ev.preventDefault(); printSheet(W.lv || S.lv, S.mode); return; }
     if (a === "download") { ev.preventDefault(); download(); return; }
+    if (a === "share") { ev.preventDefault(); shareFile(); return; }
     if (a === "mode") { ev.preventDefault(); setMode(t.dataset.mode || "full"); return; }
     if (a === "gpage") { ev.preventDefault(); gotoGlance(Number(t.dataset.p) || 0); return; }
     if (a === "yt") {

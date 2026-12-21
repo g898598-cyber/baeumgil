@@ -184,6 +184,13 @@
 }
 .v12-pbtn.main:active { background: #0E1B39; }
 .v12-pbtn.png { flex: none; width: 60px; font-size: 11px; color: #5A6685; }
+/* 2026-12-21 #78496 — 개념 화면 3버튼: 🖨️ 인쇄 · ⬇️ 다운로드 · 📤 공유 */
+.v12-pbar.v12-pbar3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.v12-pbar3 .v12-pbtn { font-size: 12px; padding: 0 2px; }
+.v12-stat a.v12-statlink {
+  margin-left: 6px; padding: 3px 8px; border-radius: 7px; border: 1px solid #DCE4F4;
+  background: #fff; font-size: 10.5px; font-weight: 800; color: #5A6685; text-decoration: none;
+}
 
 .v12-stat {
   display: flex; align-items: center; gap: 5px; padding: 5px 2px 0;

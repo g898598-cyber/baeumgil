@@ -259,7 +259,11 @@
       "<div class='v12-viewer' id='v12Viewer' style='margin-top:10px'>" + OLNOTES.sheetsHTML(gid, sname, { id: cur.id }) + "</div>" +
       "<div class='action-bar' style='margin:14px 0 0'>" +
         "<a class='btn' href='" + backHref(gid, sname) + "'>과목으로</a>" +
-        "<button class='btn' data-act='nt-print'>인쇄 · PDF</button>" +
+      "</div>" +
+      "<div class='act3'>" +
+        "<button type='button' class='act3-print' data-act='nt-print'>🖨️ 인쇄</button>" +
+        "<button type='button' data-act='nt-download' data-name='" + esc(cur.unit || cur.title || "요점정리") + "'>⬇️ 다운로드</button>" +
+        "<button type='button' data-act='nt-share' data-name='" + esc(cur.unit || cur.title || "요점정리") + "'>📤 공유</button>" +
       "</div></div>";
     setTimeout(function () { if (window.OLV12 && OLV12.postSheets) OLV12.postSheets(); }, 0);
     return { header: OL.headerHTML({ plain: true, title: "요점정리" }), body: body, section: "home", tab: false };
@@ -303,10 +307,14 @@
       "<div class=\"cc-lead-d\">" + (card.img ? "단원 핵심 개념·자료·개념 체크를 한 장에 담았습니다. 그림을 누르면 크게 볼 수 있어요." : "단원별 핵심 개념·예시·확인 포인트를 한 장에 담았습니다.") + "</div></div>" +
       chips +
       "<div class=\"cc-paper\">" + (card.img ? imgHTML(card) : cardHTML(card)) + "</div>" +
-      "<div class=\"action-bar\" style=\"margin:14px 0 0\">" +
+      "<div class='action-bar' style='margin:14px 0 0'>" +
       "<a class=\"btn\" href=\"" + back + "\">과목으로</a>" +
-      "<button class=\"btn\" data-act=\"cc-print\">인쇄 · PDF</button>" +
       (card.img ? "<a class=\"btn dark\" href=\"" + esc(card.img2x || card.img) + "\" target=\"_blank\" rel=\"noopener\">크게 보기</a>" : "") +
+      "</div>" +
+      "<div class='act3'>" +
+        "<button type='button' class='act3-print' data-act='cc-print'>🖨️ 인쇄</button>" +
+        "<button type='button' data-act='cc-download' data-img='" + esc(card.img2x || card.img || "") + "'>⬇️ 다운로드</button>" +
+        "<button type='button' data-act='cc-share' data-img='" + esc(card.img2x || card.img || "") + "'>📤 공유</button>" +
       "</div></div>";
     return { header: OL.headerHTML({ plain: true, title: "개념장" }), body: body, section: "home", tab: false };
   }
@@ -416,10 +424,55 @@
     setTimeout(function () { window.print(); }, 150);
   }
 
+  function ccSaveBlob(b, name) {
+    var a = document.createElement("a");
+    a.download = name;
+    a.href = URL.createObjectURL(b);
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    if (OL.toast) OL.toast("이미지를 다운로드했어요");
+  }
+
   document.addEventListener("click", function (e) {
     var t = e.target.closest ? e.target.closest("[data-act]") : null;
     if (!t) return;
     var act = t.getAttribute("data-act");
+    if (act === "nt-download") {
+      e.preventDefault();
+      var nm1 = t.getAttribute("data-name") || "";
+      if (window.OLV12 && OLV12.savePng) OLV12.savePng(nm1);
+      else if (OL.toast) OL.toast("다운로드를 할 수 없어요");
+      return;
+    }
+    if (act === "nt-share") {
+      e.preventDefault();
+      var nm2 = t.getAttribute("data-name") || "";
+      if (window.OLV12 && OLV12.sharePng) OLV12.sharePng(nm2);
+      else if (OL.toast) OL.toast("공유를 할 수 없어요");
+      return;
+    }
+    if (act === "cc-download" || act === "cc-share") {
+      e.preventDefault();
+      var imgSrc = t.getAttribute("data-img");
+      if (!imgSrc) { if (OL.toast) OL.toast("이 개념장은 이미지 파일이 없어 인쇄로 저장해 주세요"); return; }
+      var isSh = act === "cc-share";
+      var fn = (imgSrc.split("?")[0].split("/").pop() || "삼둥올백_개념장.png");
+      if (fn.indexOf(".") < 0) fn += ".png";
+      fetch(imgSrc, { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error("img"); return r.blob(); }).then(function (b) {
+        if (isSh && navigator.share && navigator.canShare && window.File) {
+          var f = new File([b], fn, { type: b.type || "image/png" });
+          if (navigator.canShare({ files: [f] })) {
+            return navigator.share({ files: [f], title: document.title || "삼둥올백 개념장" }).catch(function (err) {
+              if (err && err.name === "AbortError") return;
+              ccSaveBlob(b, fn);
+            });
+          }
+        }
+        ccSaveBlob(b, fn);
+      }).catch(function () { if (OL.toast) OL.toast("이미지를 불러오지 못했어요"); });
+      return;
+    }
     if (act === "nt-print") {
       e.preventDefault();
       document.body.classList.add("v12-active", "v12-printmode");

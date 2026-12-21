@@ -520,28 +520,64 @@
     </div>`;
   }
 
+  /* 2026-12-21 대표님 지시(#78458) — 결과 상단에 🖨️ 인쇄 · 📤 공유 버튼을 나란히, 그 아래 A4 한 장 미리보기 시트.
+     미리보기 시트는 인쇄와 똑같은 fitRoadmapSheet 결과를 화면 폭에 맞춰 축소해 보여 준다. */
+  function rmBarHTML() {
+    return `<div class="rm-bar" id="rmBar">
+      <button type="button" class="rm-act rm-act-print" data-act="rm-print">🖨️ 인쇄</button>
+      <button type="button" class="rm-act rm-act-share" data-act="rm-share">📤 공유</button>
+    </div>`;
+  }
+  function rmPreviewHTML(o) {
+    let sheet = "";
+    try {
+      if (OL.fitRoadmapSheet) sheet = OL.fitRoadmapSheet(roadmapPrintPayload(o));
+    } catch (e) { sheet = ""; }
+    if (!sheet) return "";
+    return `<div class="rm-preview" id="rmPreview"><div class="rm-preview-in"><div class="rm-preview-inner doc">${sheet}</div></div></div>`;
+  }
+  function fitRmPreview() {
+    const box = document.getElementById("rmPreview");
+    if (!box) return;
+    const wrap = box.querySelector(".rm-preview-in");
+    const inner = box.querySelector(".rm-preview-inner");
+    if (!wrap || !inner) return;
+    const w = box.clientWidth - 16;   /* .rm-preview 좌우 패딩 8px씩 */
+    if (w <= 0) return;
+    const s = w / 688;
+    inner.style.transform = `scale(${s})`;
+    wrap.style.height = Math.ceil(1012 * s) + "px";
+  }
+  /* 공유를 지원하지 않을 때 같은 A4 PNG blob을 바로 저장 */
+  function downloadRmBlob(blob, base) {
+    const a = document.createElement("a");
+    a.download = base + ".png";
+    a.href = URL.createObjectURL(blob);
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    OL.toast("A4 PNG 이미지를 저장했어요 🖼");
+  }
+
   function sjResultHTML(o) {
     const m = o.m, sv = SUBJ_DEF[o.type];
     const unit = sjUnitOf(m);
     const rd = sjRoadmap(o, unit);
     return `<div class="rm-out" id="rmOut">
+      ${rmBarHTML()}
+      ${rmPreviewHTML(o)}
       <div class="rm-head">
         <div class="rm-head-top">
           <div>
             <h2>${esc(m.name || "우리 아이")} · ${esc(o.label)} ${esc(sv.name)} ${esc(rd.unitName)} 로드맵</h2>
             <p>${esc(sv.name)} · ${esc(o.label)}${m.track ? " · " + esc(m.track) : ""}</p>
           </div>
-          <button type="button" class="rm-a4" data-act="rm-print" aria-label="A4 한 장으로 인쇄">🖨 A4 인쇄</button>
         </div>
         <div class="rm-badge"><span>${esc(sv.name)}</span><span>${esc(rd.unitName)}</span><span>${esc(rd.range)}</span>${m.goal ? `<span>목표 · ${esc(m.goal)}</span>` : ""}</div>
       </div>
       <div class="rm-sub">${esc(rd.subTitle)}</div>
       <div class="rm-sj-list sj-${unit}">${rd.rows.map((r) => sjRowHTML(rd, r)).join("")}</div>
       ${cardsHTML(o)}
-      <div class="rm-actions">
-        <button class="btn-ghost" data-act="rm-share">이미지 저장</button>
-        <button class="btn-primary" data-act="rm-print">인쇄 · PDF</button>
-      </div>
     </div>`;
   }
 
@@ -820,7 +856,9 @@
   }
 
   function resultHTML(o) {
-    if (o.type && o.type !== "all" && SUBJ_DEF[o.type]) return sjResultHTML(o);
+    if (isSubjectRoadmap(o)) return sjResultHTML(o);
+    /* 스케줄 짜기(시간 지정)에서는 과목별 유형(수학·영어·국어) 선택과 관계없이 전체 종합 시간표로 만든다 */
+    if (o.type && o.type !== "all") o = Object.assign({}, o, { type: "all" });
     const m = o.m;
     const unitName = { time: "시간 지정", day: "일별", week: "주별", month: "달별", year: "년도별" }[m.unit];
     const goal = m.goal || "목표 미입력";
@@ -829,13 +867,14 @@
     const mealCnt = tBlocks.filter((b) => b.kind === "meal").length;
     const exCnt = tBlocks.filter((b) => b.kind === "ex").length;
     return `<div class="rm-out" id="rmOut">
+      ${rmBarHTML()}
+      ${rmPreviewHTML(o)}
       <div class="rm-head">
         <div class="rm-head-top">
           <div>
             <h2>${esc(m.name || "우리 아이")} · ${esc(o.label)} ${unitName} 로드맵</h2>
             <p>${esc(o.course.name)} · ${esc(o.gradeObj ? o.gradeObj.name : o.label)} · ${esc(m.track || "일반고 진학")}</p>
           </div>
-          <button type="button" class="rm-a4" data-act="rm-print" aria-label="A4 한 장으로 인쇄">🖨 A4 인쇄</button>
         </div>
         <div class="rm-badge"><span>목표 · ${esc(goal)}</span><span>과목 ${o.subjects.length}</span><span>${esc(unitName)}</span>${m.unit === "time" ? `<span>${esc(timeRange(m).map(fmtMin).join(" ~ "))}</span>${mealCnt ? `<span>🍚 식사 ${mealCnt}</span>` : ""}${exCnt ? `<span>📌 예외 ${exCnt}</span>` : ""}` : ""}</div>
       </div>
@@ -843,10 +882,6 @@
       ${tableHTML(o, false)}
       ${m.unit === "week" || m.unit === "day" ? `<div class="rm-sub">요일별 학습 스케줄 (가장 많이 쓰는 3일)</div>${weekTT(o)}` : ""}
       ${cardsHTML(o)}
-      <div class="rm-actions">
-        <button class="btn-ghost" data-act="rm-share">이미지 저장</button>
-        <button class="btn-primary" data-act="rm-print">인쇄 · PDF</button>
-      </div>
     </div>`;
   }
 
@@ -860,7 +895,7 @@
     const m = o.m;
     const sjType = o.type;
     const sjSunit = sjUnitOf(m);
-    const body = `<div class="pg-hero"><span class="ph-kicker">STUDY ROADMAP</span><h1>로드맵</h1>
+    const body = `<div class="rm-page"><div class="pg-hero"><span class="ph-kicker">STUDY ROADMAP</span><h1>로드맵</h1>
       <p>아이의 학년과 목표를 넣으면 과목별 목표·시간표·공부 비율·체크리스트가 담긴 학업 스케줄표를 만들어 인쇄까지 한 번에.</p></div>
 
       <div class="rm-modes" role="group" aria-label="스케줄 짜기 · 학습 로드맵">
@@ -869,14 +904,18 @@
       </div>
 
       <div class="rm-form">
-        <div class="field"><label for="rmName">학생 이름</label>
-          <input id="rmName" type="text" placeholder="예: 우리 아이" value="${esc(m.name)}" /></div>
-        <div class="field"><label for="rmGrade">학년</label>
-          <select id="rmGrade">${GRADES.map(([l]) => `<option value="${l}" ${l === m.grade ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-        <div class="field"><label for="rmTrack">목표 대학 · 진로</label>
-          <select id="rmTrack">${GOALS.map((g) => `<option value="${esc(g)}" ${g === m.track ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></div>
-        <div class="field"><label for="rmGoal">목표 한 줄 (대학·직업·다짐)</label>
-          <input id="rmGoal" type="text" placeholder="예: 서울대 사범대 · 국어 교사" value="${esc(m.goal)}" /></div>
+        <div class="rm-grid2">
+          <div class="field"><label for="rmName">학생 이름</label>
+            <input id="rmName" type="text" placeholder="예: 우리 아이" value="${esc(m.name)}" /></div>
+          <div class="field"><label for="rmGrade">학년</label>
+            <select id="rmGrade">${GRADES.map(([l]) => `<option value="${l}" ${l === m.grade ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+        </div>
+        <div class="rm-grid2">
+          <div class="field"><label for="rmTrack">목표 대학 · 진로</label>
+            <select id="rmTrack">${GOALS.map((g) => `<option value="${esc(g)}" ${g === m.track ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></div>
+          <div class="field"><label for="rmGoal">목표 한 줄</label>
+            <input id="rmGoal" type="text" placeholder="예: 서울대 사범대 · 국어 교사" value="${esc(m.goal)}" /></div>
+        </div>
         ${m.unit === "time" ? `<div class="field"><label>단위</label>
           <div class="seg seg5" id="rmSeg">
             ${[["time", "시간 지정"], ["day", "일별"], ["week", "주별"], ["month", "달별"], ["year", "년도별"]].map(([k, n]) => `<button type="button" data-act="rm-unit" data-u="${k}" class="${m.unit === k ? "is-on" : ""}">${n}</button>`).join("")}
@@ -946,7 +985,10 @@
       </div>
 
       ${resultHTML(o)}
-      ${OL.blogCard("로드맵")}`;
+      ${OL.blogCard("로드맵")}</div>`;
+    /* 화면에 붙은 뒤 A4 미리보기 시트를 폰 화면 폭에 맞춰 축소한다 */
+    setTimeout(fitRmPreview, 30);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(fitRmPreview, 30));
     return { header: OL.headerHTML({ plain: true, title: "로드맵" }), body, section: "home" };
   }
 
@@ -1023,13 +1065,19 @@
   }
 
   function roadmapPrintPayload(o) {
-    if (o.type && o.type !== "all" && SUBJ_DEF[o.type]) return subjectPrintPayload(o);
+    if (isSubjectRoadmap(o)) return subjectPrintPayload(o);
+    if (o.type && o.type !== "all") o = Object.assign({}, o, { type: "all" });
     return allPrintPayload(o);
   }
 
   function printCustomRoadmap(o) {
-    if (o.type && o.type !== "all" && SUBJ_DEF[o.type]) return printSubjectRoadmap(o);
+    if (isSubjectRoadmap(o)) return printSubjectRoadmap(o);
+    if (o.type && o.type !== "all") o = Object.assign({}, o, { type: "all" });
     OL.printCustom(allPrintPayload(o));
+  }
+  /* 과목별(수학·영어·국어) 로드맵인지 — 스케줄 짜기(시간 지정)는 항상 전체 종합 시간표 */
+  function isSubjectRoadmap(o) {
+    return !!(o && o.m && o.m.unit !== "time" && o.type && o.type !== "all" && SUBJ_DEF[o.type]);
   }
 
   function readForm() {
@@ -1121,9 +1169,10 @@
     "rm-go": () => {
       readForm();
       OL.render();
+      fitRmPreview();
       const out = document.getElementById("rmOut");
       if (out) {
-        /* 스티키 상단바에 제목·🖨 A4 인쇄 버튼이 가리지 않게 그 높이만큼 띄운다 */
+        /* 스티키 상단바에 제목·인쇄 버튼이 가리지 않게 그 높이만큼 띄운다 */
         const bar = document.querySelector(".topbar");
         const off = (bar ? bar.getBoundingClientRect().height : 0) + 8;
         const y = out.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - off;
@@ -1136,8 +1185,28 @@
     "rm-share": () => {
       readForm();
       const p = roadmapPrintPayload(info());
-      if (OL.saveCustomPng) OL.saveCustomPng(p);
-      else OL.toast("인쇄 · PDF로 저장한 뒤 이미지로 쓸 수 있어요");
+      const base = (p.title || "삼둥올백_로드맵").replace(/[\\/:*?"<>|]/g, "_").slice(0, 80);
+      /* 공유: 휴대폰이 파일 공유(navigator.share)를 지원하면 A4 PNG 이미지를 공유 시트로 넘기고,
+         지원하지 않거나 막히면 같은 PNG를 바로 저장한다 */
+      if (!(navigator.share && navigator.canShare && window.File && OL.customPngBlob)) {
+        if (OL.saveCustomPng) OL.saveCustomPng(p);
+        else OL.toast("인쇄 · PDF로 저장한 뒤 이미지로 쓸 수 있어요");
+        return true;
+      }
+      OL.toast("공유할 이미지를 만드는 중…");
+      const run = () => OL.customPngBlob(p);
+      const pr = document.fonts && document.fonts.ready ? document.fonts.ready.then(run) : run();
+      pr.then((blob) => {
+        const file = new File([blob], base + ".png", { type: "image/png" });
+        if (!navigator.canShare({ files: [file] })) { downloadRmBlob(blob, base); return; }
+        return navigator.share({ files: [file], title: p.title }).catch((err) => {
+          if (err && err.name === "AbortError") return; /* 공유 시트를 그냥 닫음 */
+          downloadRmBlob(blob, base);
+        });
+      }).catch(() => {
+        if (OL.saveCustomPng) OL.saveCustomPng(p);
+        else OL.toast("PNG 저장이 안 되면 🖨 A4 인쇄를 눌러 주세요");
+      });
       return true;
     },
     /* 밥 먹는 시간 켜기/끄기 · 예외 일정 추가/삭제/요일 */
@@ -1180,7 +1249,7 @@
   /* 새 버전이 배포되면 열려 있던 로드맵 화면도 새 코드로 바로 바뀌게 한다.
      (폰에서 앱을 안 닫고 쓰면 옛 roadmap.js가 그대로 남아 수정이 안 보이는 일이 있어서)
      로드맵 화면(#/roadmap)일 때만 동작하며, sw.js의 CACHE 버전(samdung-olbaek-vN)과 비교한다. */
-  const APP_BUILD = 200;
+  const APP_BUILD = 204;
   let updBusy = false, updReloaded = false, updLast = 0;
   function checkFreshBuild(force) {
     if (updBusy || updReloaded || !window.fetch) return;
@@ -1214,5 +1283,6 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkFreshBuild(false); });
   window.addEventListener("pageshow", () => checkFreshBuild(false));
   window.addEventListener("hashchange", () => checkFreshBuild(true));
+  window.addEventListener("resize", fitRmPreview);
   setTimeout(() => checkFreshBuild(true), 1500);
 })();

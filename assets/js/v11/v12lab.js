@@ -720,9 +720,9 @@
     var second = "";
     if (isQuiz()) second = "<button type='button' class='v12-pbtn' id='v12AnsBtn' data-v12='ans'>" + (CUR.ans ? "📝 문제지" : "📄 정답·해설") + "</button>";
     else if (CUR.tab === "concept" && getActiveConceptBundleCard() && !(window.OLNOTES && OLNOTES.has(CUR.g, subName(CUR.sub)))) {
-      second = "<button type='button' class='v12-pbtn' data-v12='toggleconcept'>" + (CUR.forceTextConcept ? "🖼️ 그림 개념장" : "📝 텍스트 정리") + "</button>";
+      second = "<button type='button' class='v12-pbtn sec2' data-v12='toggleconcept'>" + (CUR.forceTextConcept ? "🖼️ 그림 개념장" : "📝 텍스트 정리") + "</button>";
     }
-    else if (CUR.tab === "concept" && CUR.u.passage) second = "<a class='v12-pbtn' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/pass'>📄 지문</a>";
+    else if (CUR.tab === "concept" && CUR.u.passage) second = "<a class='v12-pbtn sec2' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/pass'>📄 지문</a>";
     else if (CUR.tab === "pass") second = "<a class='v12-pbtn' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + no + "/concept'>📄 개념</a>";
     /* 중·고등 요점정리 장 이동 */
     var noteNav = "";
@@ -765,6 +765,14 @@
         "</div>";
       }
     }
+    /* 2026-12-21 #78496 — 개념 화면은 🖨️ 인쇄 · ⬇️ 다운로드 · 📤 공유 3버튼으로 통일 */
+    if (CUR.tab === "concept") {
+      return "<div class='v12-pbar v12-pbar3'>" +
+        "<button type='button' class='v12-pbtn main' data-v12='print'>🖨️ 인쇄</button>" +
+        "<button type='button' class='v12-pbtn dl' data-v12='png' aria-label='이미지 다운로드'>⬇️ 다운로드</button>" +
+        "<button type='button' class='v12-pbtn sh' data-v12='share' aria-label='공유'>📤 공유</button>" +
+      "</div>" + noteNav + elemNav + bundleNav;
+    }
     return "<div class='v12-pbar'>" +
       "<button type='button' class='v12-pbtn main' data-v12='print'>🖨️ A4 인쇄</button>" +
       second +
@@ -786,7 +794,17 @@
     }
     return "<div class='v12-stat'><b>A4 " + (pages > 1 ? pages + "장" : (CUR.passPages > 1 ? CUR.passPages + "장" : "한 장")) + "</b><span>·</span><span>좌우 2단 · " +
       (CUR.tab === "concept" ? "개념 정리" : "지문" + (CUR.passPages > 1 ? " " + CUR.passPages + "쪽" : "")) + "</span>" +
-      "<button type='button' id='v12ZoomBtn' class='zoom' data-v12='zoom'>🔍 확대</button></div>";
+      "<button type='button' id='v12ZoomBtn' class='zoom' data-v12='zoom'>🔍 확대</button>" +
+      (CUR.tab === "concept" && !isQuiz() ? (function () {
+        var sec = "";
+        if (getActiveConceptBundleCard() && !(window.OLNOTES && OLNOTES.has(CUR.g, subName(CUR.sub)))) {
+          sec = "<button type='button' data-v12='toggleconcept'>" + (CUR.forceTextConcept ? "🖼️ 그림 개념장" : "📝 텍스트 정리") + "</button>";
+        } else if (CUR.u && CUR.u.passage) {
+          sec = "<a class='v12-statlink' href='#/v12/" + CUR.sub + "/" + CUR.g + "/" + CUR.sem + "/" + CUR.no + "/pass'>📄 지문</a>";
+        }
+        return sec;
+      })() : "") +
+      "</div>";
   }
   function actionsHTML(sub, g, sem, no) {
     if (isQuiz()) {
@@ -1050,28 +1068,73 @@
         });
     });
   }
-  function savePng() {
-    if (!CUR) return;
+  function pngName(no, base) {
+    var nm = base || (CUR && CUR.u && CUR.u.t ? CUR.u.t : "학습지");
+    var name = "삼둥올백_" + nm + (no > 1 ? "_" + no : "") + ".png";
+    return name.replace(/[\\/:*?"<>|]/g, "_").slice(0, 80);
+  }
+  function downloadOneBlob(b, name) {
+    var a = document.createElement("a");
+    a.download = name;
+    a.href = URL.createObjectURL(b);
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  /* 화면의 모든 A4 시트를 PNG blob으로 (다운로드·공유가 같이 쓴다) */
+  function collectPngBlobs() {
     var v = document.getElementById("v12Viewer");
-    if (!v) return;
+    if (!v) return Promise.reject(new Error("no viewer"));
     var sheets = Array.prototype.slice.call(v.querySelectorAll(".v12-sheet"));
-    if (!sheets.length) return;
-    toast("이미지를 만드는 중…");
-    sheetCss().then(function (css) {
-      var chain = Promise.resolve(), n = 0;
-      sheets.forEach(function (s, i) {
+    if (!sheets.length) return Promise.reject(new Error("no sheet"));
+    return sheetCss().then(function (css) {
+      var out = [];
+      var chain = Promise.resolve();
+      sheets.forEach(function (s) {
         chain = chain.then(function () {
-          return pngOne(s, css, i + 1).then(function () { n++; });
+          return sheetBlob(s, css).then(function (b) { out.push(b); });
         });
       });
-      return chain.then(function () { return n; });
-    }).then(function (n) {
-      toast(n ? "PNG " + n + "장을 저장했어요" : "저장할 시트가 없어요");
-    }).catch(function () {
-      toast("PNG 저장이 안 되면 🖨️ 인쇄를 눌러 주세요");
+      return chain.then(function () { return out; });
     });
   }
-  function pngOne(sheet, css, no) {
+  function savePng(base) {
+    toast("이미지를 만드는 중…");
+    collectPngBlobs().then(function (blobs) {
+      blobs.forEach(function (b, i) { downloadOneBlob(b, pngName(i + 1, base)); });
+      toast(blobs.length ? "이미지 " + blobs.length + "장을 다운로드했어요" : "저장할 시트가 없어요");
+    }).catch(function () {
+      toast("저장이 안 되면 🖨️ 인쇄를 눌러 주세요");
+    });
+  }
+  /* 2026-12-21 #78496 — 공유: 휴대폰 공유 시트(navigator.share)로 PNG 파일을 넘기고,
+     지원하지 않거나 막히면 같은 이미지를 다운로드로 저장한다 */
+  function sharePng(base) {
+    if (!(navigator.share && navigator.canShare && window.File)) {
+      toast("이 브라우저는 공유를 지원하지 않아 다운로드로 저장했어요");
+      savePng(base);
+      return;
+    }
+    toast("공유할 이미지를 만드는 중…");
+    collectPngBlobs().then(function (blobs) {
+      var files = blobs.map(function (b, i) { return new File([b], pngName(i + 1, base), { type: "image/png" }); });
+      if (!navigator.canShare({ files: files })) {
+        blobs.forEach(function (b, i) { downloadOneBlob(b, pngName(i + 1, base)); });
+        toast("공유 대신 이미지로 저장했어요");
+        return;
+      }
+      var nm = base || (CUR && CUR.u && CUR.u.t ? CUR.u.t : "");
+      var title = nm ? nm + " · 삼둥올백" : (document.title || "삼둥올백");
+      return navigator.share({ files: files, title: title }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        blobs.forEach(function (b, i) { downloadOneBlob(b, pngName(i + 1, base)); });
+        toast("공유가 되지 않아 이미지로 저장했어요");
+      });
+    }).catch(function () {
+      toast("공유할 이미지를 만들지 못했어요");
+    });
+  }
+  function sheetBlob(sheet, css) {
     return new Promise(function (ok, no2) {
       var w = 794, h = 1123, scale = 3;   /* 2382×3369px — A4 300dpi급 */
       var clone = sheet.cloneNode(true);
@@ -1093,17 +1156,7 @@
           var g = c.getContext("2d");
           g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
           g.drawImage(img, 0, 0, w * scale, h * scale);
-          c.toBlob(function (b) {
-            if (!b) { no2(); return; }
-            var a = document.createElement("a");
-            var name = "삼둥올백_" + (CUR.u && CUR.u.t ? CUR.u.t : "학습지") + (no > 1 ? "_" + no : "") + ".png";
-            a.download = name.replace(/[\\/:*?"<>|]/g, "_").slice(0, 80);
-            a.href = URL.createObjectURL(b);
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-            ok();
-          }, "image/png");
+          c.toBlob(function (b) { if (!b) { no2(); return; } ok(b); }, "image/png");
         } catch (e) { no2(); }
       };
       img.onerror = function () { no2(); };
@@ -1342,6 +1395,7 @@
     if (act === "pick") { e.preventDefault(); pick(Number(t.getAttribute("data-i")), Number(t.getAttribute("data-o"))); return; }
     if (act === "print") { e.preventDefault(); doPrint(); return; }
     if (act === "png") { e.preventDefault(); savePng(); return; }
+    if (act === "share") { e.preventDefault(); sharePng(); return; }
     if (act === "ans") {
       e.preventDefault();
       if (!CUR) return;
@@ -1464,6 +1518,8 @@
     wrongCount: function () { return wrongList().length; },
     buildRetry: buildRetry,
     printDoc: function () { return doPrint(); },
+    savePng: function (base) { return savePng(base); },
+    sharePng: function (base) { return sharePng(base); },
     fitSheet: fitSheet,
     postSheets: postSheets,
     keys: { picks: KEY_PICKS, wrong: KEY_WRONG, retry: KEY_RETRY }
