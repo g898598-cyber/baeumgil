@@ -709,8 +709,8 @@
       "img": {
        "src": "assets/images/lib/book/ph/ch1.webp",
        "w": 1000,
-       "h": 1065,
-       "alt": "Inside the bright glass greenhouse, the girl holds up a fresh green leaf to a beam of sunlight and looks at it with wonder, while the boy bends over a potted seedling with his magnifying glass, terracotta pots of pink flowers and a metal watering can around them (Chapter 1: Green Kitchen)"
+       "h": 636,
+       "alt": "A wide panoramic view across a long wooden bench inside the bright glass greenhouse, the girl stands on the left holding up a fresh green leaf to a beam of sunlight with a happy face, the boy kneels on the right at the other end of the bench examining a potted seedling with his magnifying glass, terracotta pots of pink flowers, a metal watering can and green vines spread across the wide scene, the glass roof arching above (Chapter 1: Green Kitchen)"
       }
      },
      {
