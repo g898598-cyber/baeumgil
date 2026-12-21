@@ -154,7 +154,8 @@
     var toastT = 0;
     bgm.volume = 0.22;
 
-    var S = { page: start, nar: false, playing: false, bgm: false, bgmAuto: false, ended: false, curCh: -1, error: false };
+    var S = { page: start, nar: false, playing: false, bgm: false, bgmAuto: false, ended: false, curCh: -1, error: false, errName: "" };
+    var tts = { on: false, utter: null };
     var timers = [];
 
     function later(fn, ms) { var t = setTimeout(function () { var k = timers.indexOf(t); if (k >= 0) timers.splice(k, 1); fn(); }, ms); timers.push(t); return t; }
@@ -199,17 +200,26 @@
       }
       listenBtn.textContent = S.page === LAST ? "🎧 이 쪽부터 듣기" : "🎧 오디오북 듣기";
       aSub.textContent = (S.page + 1) + " / " + total + "쪽";
-      narrEq.classList.toggle("on", S.playing && !narr.paused && !narr.ended);
+      var live = S.playing && (tts.on || (!narr.paused && !narr.ended));
+      narrEq.classList.toggle("on", live);
       if (S.ended) { pauseBtn.textContent = "↺"; return; }
-      pauseBtn.textContent = (S.playing && !narr.paused) ? "⏸" : "▶";
+      pauseBtn.textContent = (S.playing && (tts.on || !narr.paused)) ? "⏸" : "▶";
       /* 2026-12-21 #76748 — 실제로 낭독이 재생 중일 때만 '재생 중'을 표시합니다.
          무음 상태에서 '오디오북 재생 중'이라고 속이지 않습니다. */
-      if (S.nar && S.error) {
+      if (S.nar && tts.on) {
+        aTitle.textContent = "음성 낭독(대체) 재생 중";
+        aMsg.innerHTML = "오디오북 파일을 재생할 수 없어 <b>기기 음성</b>으로 읽고 있어요";
+      } else if (S.nar && S.error) {
         aTitle.textContent = "▶ 버튼을 눌러 낭독 시작";
-        aMsg.innerHTML = "소리가 안 들리면 <b>▶ 버튼</b>을 한 번 더 눌러 주세요";
+        aMsg.innerHTML = S.errName
+          ? ("재생 오류: <b>" + esc(S.errName) + "</b> · ▶ 를 한 번 더 눌러 주세요")
+          : "소리가 안 들리면 <b>▶ 버튼</b>을 한 번 더 눌러 주세요";
       } else if (S.nar && narr.paused && !S.playing && narr.currentTime > 0) {
         aTitle.textContent = "오디오북 일시정지";
         aMsg.innerHTML = "▶ 를 누르면 이어서 들려요";
+      } else if (S.nar && !S.playing && !narr.paused) {
+        aTitle.textContent = "낭독 준비 중…";
+        aMsg.innerHTML = "잠시만 기다려 주세요";
       } else if (S.nar && (!S.playing || (narr.paused && !narr.ended))) {
         aTitle.textContent = "▶ 버튼을 눌러 낭독 시작";
         aMsg.innerHTML = "소리가 안 들리면 <b>▶ 버튼</b>을 한 번 더 눌러 주세요";
@@ -267,15 +277,26 @@
       return chapters[p.ci].spans[p.pi] || [0, chapters[p.ci].dur || 0];
     }
 
+    /* 2026-12-21 2차 — MP3 오류 코드를 사람이 읽을 수 있는 이름으로 */
+    function mediaErrName(code) {
+      if (code === 1) return "중단됨(ABORTED)";
+      if (code === 2) return "네트워크 오류(NETWORK)";
+      if (code === 3) return "디코딩 오류(DECODE)";
+      if (code === 4) return "지원하지 않는 형식(SRC_NOT_SUPPORTED)";
+      return "오류(" + (code || "?") + ")";
+    }
+
     function loadChapterAudio(ci, startAt) {
       /* 2026-12-21 #76649 — 모바일 브라우저·웹뷰는 '누른 순간'의 같은 호출 안에서 play()를 불러야
          소리를 허락합니다. loadedmetadata 를 기다렸다가 play() 하면 사용자 제스처 밖이 되어
          NotAllowedError 로 무음이 되므로, src 를 넣은 직후 바로 play() 를 부릅니다. */
+      if (tts.on) stopFallback();
       var ch = chapters[ci];
       S.curCh = ci;
       S.error = false;
+      S.errName = "";
       var start = Math.max(0, startAt || 0);
-      if (narr.getAttribute("data-ch") !== String(ci)) {
+      if (narr.error || narr.getAttribute("data-ch") !== String(ci)) {
         narr.setAttribute("data-ch", String(ci));
         narr.src = ch.audio;
       }
@@ -295,11 +316,15 @@
           S.error = false;
           if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = 0.14; }
           paintControls();
-        }).catch(function () {
+        }).catch(function (err) {
           if (S.curCh !== ci) return;
+          if (tts.on) return;   /* 이미 기기 음성 대체 낭독으로 넘어감 */
           S.playing = false;
           S.error = true;
+          S.errName = (err && err.name) ? String(err.name) : "PlayFailed";
+          if (S.errName === "NotSupportedError" && startFallbackSpeech()) return;
           paintControls();
+          toast("낭독 재생 실패: " + S.errName + " — ▶ 를 한 번 더 누르면 다시 시도해요");
         });
       } else if (!threw) {
         /* Promise를 반환하지 않는 구형 환경 */
@@ -324,9 +349,11 @@
     }
 
     function startNarration() {
+      if (tts.on) stopFallback();
       S.nar = true;
       S.ended = false;
       S.error = false;
+      S.errName = "";
       /* 배경음악은 loadChapterAudio()에서 낭독 재생이 성공한 뒤에 켭니다(같은 클릭 제스처 안의 play()는 낭독 하나만). */
       /* 앱의 다른 배경음악(뮤직티)이 켜져 있으면 겹치지 않게 잠시 멈춥니다 */
       try {
@@ -341,7 +368,8 @@
     }
 
     function stopNarration() {
-      S.nar = false; S.playing = false; S.ended = false; S.curCh = -1; S.error = false;
+      S.nar = false; S.playing = false; S.ended = false; S.curCh = -1; S.error = false; S.errName = "";
+      stopFallback();
       clearTimers();
       if (S.bgmAuto) { S.bgmAuto = false; setBgm(false, false); }
       else if (S.bgm) { bgm.volume = 0.22; }
@@ -382,10 +410,71 @@
 
     narr.addEventListener("error", function () {
       if (!S.nar) return;
+      var code = narr.error ? narr.error.code : 0;
       S.playing = false;
       S.error = true;
+      S.errName = mediaErrName(code);
+      /* 2026-12-21 2차 — MP3를 읽지 못하면(디코딩·형식 오류) 기기 음성으로라도 이어 읽습니다. */
+      if ((code === 3 || code === 4) && startFallbackSpeech()) return;
       paintControls();
+      toast("오디오북 파일 오류: " + S.errName);
     });
+
+    /* ---------------- 대체 낭독(기기 음성) — MP3를 재생할 수 없을 때만 ---------------- */
+    function stopFallback() {
+      tts.on = false; tts.utter = null;
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
+    }
+    function fallbackFinishBook() {
+      tts.on = false; S.playing = false; S.ended = true;
+      aTitle.textContent = "한 권을 다 읽었어요";
+      aMsg.innerHTML = "🎉 <b>처음부터 다시</b> 들으려면 ↺ 를 누르세요";
+      aBar.style.width = "100%";
+      paintPages();
+      paintControls();
+    }
+    function fallbackSpeakPage() {
+      if (!tts.on || !S.nar) return;
+      var synth = window.speechSynthesis;
+      if (!synth || typeof window.SpeechSynthesisUtterance !== "function") {
+        tts.on = false; S.playing = false; S.error = true; S.errName = "TTS 없음"; paintControls(); return;
+      }
+      var pg = pages[S.page].pg;
+      var text = (pg.paras || []).join(" ").replace(/\s+/g, " ").trim();
+      if (!text) { tts.on = false; return; }
+      try { synth.cancel(); } catch (e) { }
+      var u = new window.SpeechSynthesisUtterance(text);
+      u.lang = "en-US"; u.rate = 0.95; u.pitch = 1;
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) { }
+      var en = vs.filter(function (v) { return /^en/i.test(v.lang || ""); });
+      var pick = en.filter(function (v) { return /en[-_]US/i.test(v.lang || ""); })[0] || en[0];
+      if (pick) u.voice = pick;
+      u.onend = function () {
+        if (!tts.on || !S.nar) return;
+        if (S.page < LAST) { goPage(S.page + 1, 1); aBar.style.width = "0%"; fallbackSpeakPage(); }
+        else fallbackFinishBook();
+      };
+      u.onerror = function () {
+        if (!tts.on || !S.nar) return;
+        tts.on = false; S.playing = false; S.error = true; S.errName = "TTS 오류";
+        paintControls();
+        toast("기기 음성 낭독도 재생되지 않았어요");
+      };
+      tts.utter = u;
+      S.playing = true; S.error = false; S.errName = "";
+      paintControls();
+      try { synth.speak(u); } catch (e) { tts.on = false; S.playing = false; S.error = true; paintControls(); }
+    }
+    function startFallbackSpeech() {
+      var synth = window.speechSynthesis;
+      if (!synth || typeof window.SpeechSynthesisUtterance !== "function") return false;
+      try { narr.pause(); } catch (e) { }
+      tts.on = true; S.playing = true; S.error = false; S.errName = ""; S.ended = false;
+      toast("오디오북 파일을 재생할 수 없어 기기 음성으로 읽어 드려요");
+      fallbackSpeakPage();
+      return true;
+    }
 
     narr.addEventListener("ended", function () {
       if (!S.nar) return;
@@ -447,6 +536,7 @@
     });
     listenBtn.addEventListener("click", function () { startNarration(); });
     pauseBtn.addEventListener("click", function () {
+      if (tts.on) { stopFallback(); S.playing = false; paintControls(); return; }
       if (S.ended) {
         S.ended = false;
         S.nar = true;

@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v187";
+const CACHE = "samdung-olbaek-v188";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -31,7 +31,7 @@ const ASSETS = [
   "./assets/js/v11/enlib/en4.js?v=20261209-2",
   "./assets/css/enbook.css?v=20261218-2",
   "./assets/js/v11/enlib/enbook_lp_data.js?v=20261218-1",
-  "./assets/js/v11/enlib/enbook.js?v=20261221-3",
+  "./assets/js/v11/enlib/enbook.js?v=20261221-4",
   "./assets/js/v11/enlib/enlib.js?v=20261221-1",
   "./assets/css/mathlab.css?v=20261205-10",
   "./assets/css/englab.css?v=20261205-3",
@@ -247,7 +247,9 @@ self.addEventListener("fetch", event => {
   if (request.headers.has("range") || request.destination === "audio" || /\.(mp3|m4a|ogg|wav)$/i.test(url.pathname)) return; event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const response = await fetch(request);
+      /* 2026-12-21 2차 — 화면(index.html)은 브라우저 HTTP 캐시(최대 10분)를 건너뛰고 항상 새로 받습니다.
+         (GitHub Pages 캐시 때문에 새 버전을 올려도 폰이 옛 스크립트를 계속 보던 문제) */
+      const response = await fetch(request, request.mode === "navigate" ? { cache: "no-store" } : undefined);
       if (response.status === 200 && response.type === "basic" && !request.headers.has("range")) await cache.put(request, response.clone());
       return response;
     } catch (error) {
