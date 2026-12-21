@@ -230,7 +230,18 @@ const ASSETS = [
   "./assets/images/lib/girl-thanks.png"
 ];
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  /* 2026-12-21 2차 — cache.addAll 은 한 파일이라도 실패(일시 503·중복 등)하면 설치 전체가 무산되어
+     서비스 워커가 사라졌습니다. 파일별로 담고, 실패한 파일은 건너뛰어 설치가 늘 되게 합니다. */
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.all(ASSETS.map(async a => {
+      try {
+        const res = await fetch(a, { cache: "reload" });
+        if (res && res.ok) await cache.put(a, res.clone());
+      } catch (e) { }
+    }));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
