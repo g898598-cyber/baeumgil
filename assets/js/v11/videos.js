@@ -19,7 +19,7 @@
     if (/수학|수·연산/.test(s)) return "ma";
     if (/영어/.test(s)) return "en";
     if (/과학/.test(s)) return "sc";
-    if (/사회|역사/.test(s)) return "so";
+    if (/사회|역사|한국사|세계사/.test(s)) return "so";
     if (/국어|동화|독서|한글/.test(s)) return "ko";
     return "in";
   }

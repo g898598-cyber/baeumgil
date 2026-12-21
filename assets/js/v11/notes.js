@@ -15,16 +15,17 @@
   if (!OL) return;
   var D = window.OLBAEK_NOTES || { notes: [] };
 
-  var NAMES = { kor: "국어", math: "수학", eng: "영어", soc: "사회", sci: "과학", his: "역사", csat: "수능" };
+  var NAMES = { kor: "국어", math: "수학", eng: "영어", soc: "사회", sci: "과학", his: "한국사", wh: "세계사", csat: "수능" };
   var ALIAS = {
     "국어": "kor", "국어(문학)": "kor", "국어(독서)": "kor", "화법과 작문": "kor", "언어와 매체": "kor", "독서": "kor", "문학": "kor",
     "수학": "math", "수학I": "math", "수학II": "math", "미적분": "math", "기하": "math", "확률과 통계": "math",
     "영어": "eng", "영어I": "eng", "영어II": "eng", "영어(기초)": "eng", "영어(파닉스)": "eng", "영어(심화)": "eng",
-    "사회": "soc", "통합사회": "soc", "통합사회·한국사": "soc", "사회(생활과 윤리·한국지리)": "soc",
-    "사회(한국지리·세계사)": "soc", "한국지리": "soc", "생활과 윤리": "soc", "정치와 법": "soc", "경제": "soc", "사회·문화": "soc",
+    "사회": "soc", "통합사회": "soc", "사회(생활과 윤리·한국지리)": "soc",
+    "한국지리": "soc", "생활과 윤리": "soc", "정치와 법": "soc", "경제": "soc", "사회·문화": "soc",
     "과학": "sci", "통합과학": "sci", "과학(물리·화학)": "sci", "과학(생명과학I)": "sci", "물리학I": "sci", "화학I": "sci",
     "생명과학I": "sci", "지구과학I": "sci",
-    "역사": "his", "한국사": "his", "역사·도덕": "his", "사회·역사": "his", "세계사": "his", "동아시아사": "his",
+    "역사": "his", "한국사": "his", "역사·도덕": "his", "사회·역사": "his",
+    "세계사": "wh", "동아시아사": "wh", "사회(한국지리·세계사)": "wh", "통합사회·한국사": "his",
     "수능": "csat", "수능·모평": "csat", "모의고사": "csat"
   };
   var GRADE_NAMES = { k: "유치", e1: "초1", e2: "초2", e3: "초3", e4: "초4", e5: "초5", e6: "초6",
@@ -68,7 +69,8 @@
     if (ALIAS[s]) return ALIAS[s];
     var t = s.replace(/\(.*?\)/g, "").trim();
     if (ALIAS[t]) return ALIAS[t];
-    if (/역사|한국사|세계사/.test(s)) return "his";
+    if (/세계사|동아시아/.test(s)) return "wh";
+    if (/역사|한국사/.test(s)) return "his";
     if (/국어|문학|독서|화법/.test(s)) return "kor";
     if (/수학|미적분|기하|확률/.test(s)) return "math";
     if (/영어/.test(s)) return "eng";
@@ -101,14 +103,6 @@
   function list(g, sname) {
     var k = key(sname);
     if (!k) return [];
-    if (k === "his") {
-      var out = [];
-      NOTES.forEach(function (n) {
-        if (n.g !== g) return;
-        if (n.sub === "his" || (Array.isArray(n.tags) && n.tags.indexOf("his") >= 0)) out.push(n);
-      });
-      return out;
-    }
     return byGradeKey(g, k);
   }
   function has(g, sname) { return list(g, sname).length > 0; }

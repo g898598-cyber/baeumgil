@@ -15,7 +15,7 @@
   var KEY_PICKS = "samdung.v12.picks.v1";
   var KEY_WRONG = "samdung.v12.wrong.v1";
   var KEY_RETRY = "samdung.v12.retry.v1";
-  var VER = "20261207-7";
+  var VER = "20261221-1";
   var A4W = 793.7, A4H = 1122.5;   /* A4 210×297mm 를 96dpi 픽셀로 */
   var SHEET_CSS = "assets/css/v12lab.css?v=20261207-7";
 
@@ -129,7 +129,7 @@
         "</div>" +
         "<img src='assets/images/v11/trio_cheer.png' alt=''>" +
       "</div>" +
-      "<div class='v12-sec-h'><h2>과목</h2><small>5과목 · 9학년 · 1·2학기</small></div>" +
+      "<div class='v12-sec-h'><h2>과목</h2><small>" + (IDX.subjects || []).length + "과목 · 9학년 · 1·2학기</small></div>" +
       "<div class='v12-subgrid'>" + cards + "</div>" +
       "<a class='v12-wronglink' href='#/v12/wrong'>" +
         "<span class='ico'>📒</span>" +
@@ -144,7 +144,8 @@
     var tabs = SUBORD.map(function (id) {
       return "<a href='#/v12/" + id + "' class='" + (id === sub ? "on" : "") + "'>" + subIcon(id) + " " + esc(subName(id)) + "</a>";
     }).join("");
-    var cards = (IDX.grades || []).map(function (g) {
+    /* 그 과목 단원이 있는 학년만 보여 줍니다 — 한국사(중1·중2·고1), 세계사(중1·중3·고3), 사회(초~고) */
+    var cards = (IDX.grades || []).filter(function (g) { return countOf(sub, g.id, 1) + countOf(sub, g.id, 2) > 0; }).map(function (g) {
       var a = countOf(sub, g.id, 1), b = countOf(sub, g.id, 2);
       var h3 = g.id === "h3";
       return "<a class='v12-gradecard' href='#/v12/" + sub + "/" + g.id + "'>" +
@@ -162,7 +163,11 @@
       "<a class='v12-wronglink' href='#/v12/wrong'><span class='ico'>📒</span><span><b>오답 노트</b><small>" +
         (wrongList().length ? "저장한 오답 " + wrongList().length + "건" : "틀린 문제를 모아 다시 풀기") +
       "</small></span><span class='go'>›</span></a>";
-    return shell(body, { tab: "grade", back: true, title: subName(sub) + " 학년" });
+    return shell(body, { tab: "grade", back: true, title: subName(sub) + " 학년", after: function () {
+      /* 고른 과목 탭이 화면 밖이면 가운데로 — 한국사·세계사 탭이 잘려 보이지 않게 */
+      var bar = document.querySelector(".v12-stabs"), on = bar && bar.querySelector("a.on");
+      if (bar && on) bar.scrollLeft = Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2);
+    } });
   }
 
   /* ---------------- 3. 한 화면 반 나눠 1·2학기 ---------------- */
@@ -182,7 +187,7 @@
         "<header><b>" + sem + "학기</b><span>" + list.length + "단원 · " + (list.length * 60) + "문항</span></header>" +
         "<div class='v12-ulist'>" + rows + "</div></section>";
     }
-    var pills = (IDX.grades || []).map(function (x) {
+    var pills = (IDX.grades || []).filter(function (x) { return countOf(sub, x.id, 1) + countOf(sub, x.id, 2) > 0; }).map(function (x) {
       return "<a href='#/v12/" + sub + "/" + x.id + "' class='" + (x.id === g ? "on" : "") + "'>" + esc(x.id === "h3" ? "고3(수능)" : x.n) + "</a>";
     }).join("") +
       "<a href='#/v12/csat" + (CSAT_AREA_OF[sub] ? "?area=" + CSAT_AREA_OF[sub] : "") + "' class='v12-csatpill'>🎯 수능</a>";
@@ -1177,23 +1182,25 @@
     { id: "eng", n: "영어", d: "듣기 17문항 + 읽기 28문항", m: "45문항 · 70분",
       note: ["h3", "영어"], sub: "eng", g: "h3" },
     { id: "his", n: "한국사", d: "필수 응시 · 등급만 반영", m: "20문항 · 30분",
-      note: ["h1", "한국사"], sub: "soc", g: "h1", unitTitle: "한국사", unitLabel: "한국사 단원", btnLabel: "✏️ 고1 사회 단원" },
+      note: ["h1", "한국사"], sub: "his", g: "h1", unitLabel: "한국사 단원", btnLabel: "✏️ 고1 한국사 단원" },
     { id: "tamgu", n: "탐구", d: "사회·과학탐구 2과목 (또는 직업탐구)", m: "과목당 20문항 · 30분",
       groups: [
-        { n: "사회탐구", d: "한국지리 · 세계사", note: ["h3", "사회"], sub: "soc", g: "h3" },
+        { n: "사회탐구", d: "한국지리 · 세계사", note: ["h3", "사회"], sub: "soc", g: "h3", also: [{ sub: "wh", g: "h3" }] },
         { n: "과학탐구", d: "생명과학", note: ["h3", "과학"], sub: "sci", g: "h3" }
       ] }
   ];
   var csatArea = 0;
   /* 과목 → 수능·모평 화면에서 바로 열 영역 (2026-12-21 #76322 고3(수능) 복원) */
-  var CSAT_AREA_OF = { kor: "kor", math: "math", eng: "eng", soc: "his", sci: "tamgu" };
+  var CSAT_AREA_OF = { kor: "kor", math: "math", eng: "eng", soc: "his", his: "his", wh: "his", sci: "tamgu" };
   function csatUnits(a) {
     if (a.unitTitle) {
       return (IDX.units || []).filter(function (u) {
         return u.sub === a.sub && u.g === a.g && String(u.t).indexOf(a.unitTitle) >= 0;
       }).sort(function (x, y) { return x.sem - y.sem || x.no - y.no; });
     }
-    return unitsOf(a.sub, a.g, 1).concat(unitsOf(a.sub, a.g, 2));
+    var out = unitsOf(a.sub, a.g, 1).concat(unitsOf(a.sub, a.g, 2));
+    (a.also || []).forEach(function (x) { out = out.concat(unitsOf(x.sub, x.g, 1), unitsOf(x.sub, x.g, 2)); });
+    return out;
   }
   function csatLinks(o) {
     var out = "";
@@ -1207,7 +1214,7 @@
     var units = csatUnits(a);
     if (!units.length) return "<div class='v12-empty sm'>이 영역의 단원이 없습니다.</div>";
     return "<div class='v12-ulist'>" + units.map(function (u) {
-      return "<a class='v12-u' href='#/v12/" + a.sub + "/" + a.g + "/" + u.sem + "/" + u.no + "'>" +
+      return "<a class='v12-u' href='#/v12/" + (u.sub || a.sub) + "/" + a.g + "/" + u.sem + "/" + u.no + "'>" +
         "<span class='no'>" + u.no + "</span>" +
         "<span class='tx'><b>" + esc(u.t) + "</b><small>" + (u.keys || []).slice(0, 3).map(esc).join(" · ") + "</small></span>" +
         "<span class='meta'><i class='q'>" + u.sem + "학기</i><i class='g'>›</i></span></a>";
@@ -1262,15 +1269,9 @@
     return true;
   }
 
-  /* 학년 화면 위쪽 바로가기 — 역사·수능 */
+  /* 학년 화면 위쪽 바로가기 — 수능 */
   function extraLinks(sub, g) {
     var out = "";
-    if (window.OLNOTES && sub === "soc" && OLNOTES.has(g, "역사")) {
-      var hn = g === "h1" ? "한국사" : (g === "h3" ? "세계사" : "역사");
-      out += "<a class='v12-wronglink' href='#/concept/" + g + "/" + encodeURIComponent(hn) + "'>" +
-        "<span class='ico'>🏛️</span><span><b>" + esc(hn) + " 요점정리</b><small>" +
-        esc(gradeName(g)) + " " + esc(hn) + " · 단원별 노란 형광펜 학습노트 " + OLNOTES.unitCount(g, "역사") + "단원</small></span><span class='go'>›</span></a>";
-    }
     if (g === "h3") {
       out += "<a class='v12-wronglink' href='#/v12/csat" + (CSAT_AREA_OF[sub] ? "?area=" + CSAT_AREA_OF[sub] : "") + "'><span class='ico'>🎯</span><span><b>수능·모평</b><small>고3(수능) 대비 · 영역별 전략과 요점정리" +
         (window.OLNOTES && OLNOTES.has("h3", "수능") ? " " + OLNOTES.pageCount("h3", "수능") + "장" : "") + "</small></span><span class='go'>›</span></a>";

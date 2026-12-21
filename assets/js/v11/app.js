@@ -233,8 +233,8 @@
   }
 
   const SUB_ICON = { "국어": "📖", "수학": "➗", "영어": "🔤", "과학": "🔬", "사회": "🌏", "도덕": "🤝", "역사": "🏛️", "음악": "🎵", "미술": "🎨", "체육": "⚽", "통합교과": "🧩", "한글": "가", "수·연산": "➗", "영어(파닉스)": "🔤", "영어(기초)": "🔤", "영어(심화)": "🔤", "동화·독서": "📚" };
-  /* v12 전과목 단원 화면으로 이어지는 5과목 */
-  const V12SUB = { "국어": "kor", "수학": "math", "영어": "eng", "사회": "soc", "과학": "sci" };
+  /* v12 전과목 단원 화면으로 이어지는 과목 (사회·한국사·세계사 분리) */
+  const V12SUB = { "국어": "kor", "수학": "math", "영어": "eng", "사회": "soc", "과학": "sci", "한국사": "his", "세계사": "wh" };
   function v12sub(name) { const k = String(name || "").replace(/\(.*\)/, "").trim(); return V12SUB[k] || ""; }
   function paintHome() {
     const g = me().grade, sem = me().sem || 1;
@@ -244,20 +244,21 @@
     const streak = streakCount();
     const pct = Math.min(100, Math.round((t.units / t.target) * 100));
     const startAt = rec ? "#/v/unit/" + rec.id : "#/v/grade/" + g;
-    /* 홈 10버튼 — 2026-12-21 대표님 지시(#76308): 5열×2줄
-       국어 · 수학 · 국사(작은 글씨 '사회') · 과학 · 영어 / 한자 · 도서관 · 영어도서관 · 세계사 · 스케줄짜기 */
+    /* 홈 11버튼 — 2026-12-21 #77263 대표님 지시: 사회와 한국사(국사)를 따로 분리, 세계사는 과목 화면으로
+       국어 · 수학 · 사회 · 과학 / 영어 · 한국사 · 세계사 · 한자 / 도서관 · 영어도서관 · 스케줄짜기 (4열×3줄) */
     const tileHTML = (href, icon, label, sub, iconCls) =>
       `<a class="h2-tile" href="${href}"><b${iconCls ? ` class="${iconCls}"` : ""}>${icon}</b><span>${label}</span>${sub ? `<small class="h2-tsub">${sub}</small>` : ""}</a>`;
     const tiles =
       tileHTML("#/v12/kor", "📖", "국어") +
       tileHTML("#/v12/math", "➗", "수학") +
-      tileHTML("#/v12/soc", "🌏", "국사", "사회") +
+      tileHTML("#/v12/soc", "🌏", "사회") +
       tileHTML("#/v12/sci", "🔬", "과학") +
       tileHTML("#/v12/eng", "🔤", "영어") +
+      tileHTML("#/v12/his", "🏛️", "한국사") +
+      tileHTML("#/v12/wh", "🌍", "세계사") +
       tileHTML("#/v/hanja", "漢", "한자", "", "h2-hanja") +
       tileHTML("#/v/library", "📚", "도서관") +
       tileHTML("#/v/en-library", "📗", "영어도서관") +
-      tileHTML("#/concept/h3/" + encodeURIComponent("세계사"), "🏛️", "세계사") +
       tileHTML("#/roadmap?mode=schedule", "🗓️", "스케줄짜기");
     const body = `
       <div class="h2-home">
@@ -322,7 +323,7 @@
     if (/^국어/.test(n)) return "kor";
     if (/^수학/.test(n)) return "math";
     if (/^영어/.test(n)) return "eng";
-    if (/^사회|^국사/.test(n)) return "his";
+    if (/^사회|^국사|^한국사|^세계사|^역사|^통합사회/.test(n)) return "his";
     if (/^과학/.test(n)) return "tamgu";
     return "";
   }
