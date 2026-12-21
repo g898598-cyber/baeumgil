@@ -1,66 +1,37 @@
 /* ==========================================================
-   삼둥올백 — 보물상자 자료 목록 (2026-12-21 #77325 / #77365)
+   삼둥올백 — 보물상자 자료 목록 (2026-12-21 #77421)
    · 미술·색칠 / 음악·이론 / 기타 학습·활동
    · 파일은 assets/treasure/ 아래에 웹용으로 최적화해 둔 창작 자료만 수록
    ========================================================== */
 window.OLTREASURE_DATA = {
   cats: [
-    { key: "art", n: "미술·색칠", ic: "🎨", d: "색칠공부 · 스티커 · 엽서 · 카드" },
-    { key: "music", n: "음악·이론", ic: "🎵", d: "악보 · 음악 이론" },
+    { key: "art", n: "미술·색칠", ic: "🎨", d: "삼둥이 색칠 도안 · 스티커" },
+    { key: "music", n: "음악·이론", ic: "🎵", d: "음악 이론 한 장" },
     { key: "etc", n: "기타 학습·활동", ic: "📘", d: "달력 · 개념 학습지" }
   ],
   items: [
     {
       id: "coloring",
       cat: "art",
-      t: "성탄 성경 컬러링북 — 맛보기 6장",
+      t: "삼둥이 색칠 도안 4장",
       tag: "색칠공부",
-      d: "구유의 아기, 하늘의 천사, 별을 따라온 동방박사…… 성탄 이야기 선화 6장을 골라 담았어요. A4로 인쇄해 바로 색칠해요.",
-      note: "전체 24쪽 컬러링북(선화 18장 + 스티커·엽서·오너먼트)은 리틀리에서 판매해요.",
-      link: { label: "전체 컬러링북 보러 가기", href: "https://litt.ly/bitdeungang/sale/6vbrDVi" },
+      d: "삼둥이와 함께 응원하고, 공부하고, 주말 놀이와 겨울 놀이를 즐겨요. A4로 인쇄해 바로 색칠하는 흑백 선화 4장이에요.",
       files: [
-        { t: "구유의 아기", sub: "누가복음 2:7", kind: "img", src: "assets/treasure/art/color-03-cradle.png", th: "assets/treasure/art/color-03-cradle_t.jpg", dl: "성탄컬러링_1_구유의아기" },
-        { t: "하늘의 천사 무리 찬양", sub: "누가복음 2:14", kind: "img", src: "assets/treasure/art/color-05-angels.png", th: "assets/treasure/art/color-05-angels_t.jpg", dl: "성탄컬러링_2_천사들의찬양" },
-        { t: "구유 앞에 모인 목자들", sub: "누가복음 2:17", kind: "img", src: "assets/treasure/art/color-07-shepherds.png", th: "assets/treasure/art/color-07-shepherds_t.jpg", dl: "성탄컬러링_3_목자들" },
-        { t: "별을 따라온 동방박사", sub: "마태복음 2:11", kind: "img", src: "assets/treasure/art/color-08-magi.png", th: "assets/treasure/art/color-08-magi_t.jpg", dl: "성탄컬러링_4_동방박사" },
-        { t: "천사 가브리엘의 마리아 방문", sub: "누가복음 1:30", kind: "img", src: "assets/treasure/art/color-09-gabriel.png", th: "assets/treasure/art/color-09-gabriel_t.jpg", dl: "성탄컬러링_5_가브리엘" },
-        { t: "애굽으로 피난", sub: "마태복음 2:14", kind: "img", src: "assets/treasure/art/color-14-egypt.png", th: "assets/treasure/art/color-14-egypt_t.jpg", dl: "성탄컬러링_6_애굽으로피난" }
+        { t: "삼둥이 응원", sub: "함께 손 흔들며 화이팅", kind: "img", src: "assets/treasure/art/color-01-cheer.png", th: "assets/treasure/art/color-01-cheer_t.jpg", dl: "삼둥이색칠_1_응원" },
+        { t: "공부하는 삼둥이", sub: "책상에 앉아 열공", kind: "img", src: "assets/treasure/art/color-02-study.png", th: "assets/treasure/art/color-02-study_t.jpg", dl: "삼둥이색칠_2_공부" },
+        { t: "신나는 주말 놀이", sub: "연날리기 · 축구 · 소풍", kind: "img", src: "assets/treasure/art/color-03-weekend.png", th: "assets/treasure/art/color-03-weekend_t.jpg", dl: "삼둥이색칠_3_주말놀이" },
+        { t: "신나는 겨울 놀이", sub: "눈사람 만들기 · 썰매", kind: "img", src: "assets/treasure/art/color-04-winter.png", th: "assets/treasure/art/color-04-winter_t.jpg", dl: "삼둥이색칠_4_겨울놀이" }
       ]
     },
     {
-      id: "appendix",
+      id: "stickers",
       cat: "art",
-      t: "오려 쓰는 성탄 부록 4장",
-      tag: "만들기",
-      d: "나만의 성탄 스티커 2장, 성탄 감사 엽서, 트리 장식 오너먼트. 가위로 오려 스티커로 붙이고, 색칠해 나무에 달아요.",
+      t: "스티커 도안 2장 — 칭찬·응원 / 학교·일상",
+      tag: "스티커",
+      d: "가위로 오려 붙이는 스티커 2장이에요. 칭찬·응원 컬러 스티커 8종과, 색칠해서 오리는 학교·일상 아이콘 스티커 8종을 담았어요.",
       files: [
-        { t: "나만의 성탄 스티커 ①", sub: "아기 예수·별·양·동방박사·천사·비둘기", kind: "img", src: "assets/treasure/art/sticker-1.png", th: "assets/treasure/art/sticker-1_t.jpg", dl: "성탄스티커1" },
-        { t: "나만의 성탄 스티커 ②", sub: "동방박사·낙타·트리·종·촛대·선물", kind: "img", src: "assets/treasure/art/sticker-2.png", th: "assets/treasure/art/sticker-2_t.jpg", dl: "성탄스티커2" },
-        { t: "성탄 감사 엽서", sub: "오려 쓰는 감사 편지", kind: "img", src: "assets/treasure/art/postcard.png", th: "assets/treasure/art/postcard_t.jpg", dl: "성탄감사엽서" },
-        { t: "트리 장식 오너먼트 8종", sub: "별·종·공·하트·트리·천사·눈송이·달", kind: "img", src: "assets/treasure/art/ornament.png", th: "assets/treasure/art/ornament_t.jpg", dl: "트리장식오너먼트" }
-      ]
-    },
-    {
-      id: "cards",
-      cat: "art",
-      t: "성탄 카드 3종",
-      tag: "카드",
-      d: "오려서 접는 성탄 카드 3종(앞·뒤 2쪽). A5 크기로 인쇄해 손편지를 써 보내요.",
-      files: [
-        { t: "성탄 카드 ①", kind: "pdf", src: "assets/treasure/art/card-1.pdf", th: "assets/treasure/art/card-1_t.jpg", dl: "성탄카드1" },
-        { t: "성탄 카드 ②", kind: "pdf", src: "assets/treasure/art/card-2.pdf", th: "assets/treasure/art/card-2_t.jpg", dl: "성탄카드2" },
-        { t: "성탄 카드 ③", kind: "pdf", src: "assets/treasure/art/card-3.pdf", th: "assets/treasure/art/card-3_t.jpg", dl: "성탄카드3" }
-      ]
-    },
-    {
-      id: "score",
-      cat: "music",
-      t: "아기예수오셨네 — 악보",
-      tag: "악보",
-      d: "빛든강 자작 성탄 찬양 「아기예수오셨네」 리드시트 악보예요. A4 PDF로 인쇄하거나 이미지로 바로 봐요.",
-      files: [
-        { t: "악보 A4 PDF", sub: "인쇄용", kind: "pdf", src: "assets/treasure/music/score-ajiseu.pdf", th: "assets/treasure/music/score-ajiseu_t.jpg", dl: "아기예수오셨네_악보_A4" },
-        { t: "악보 이미지", sub: "빠르게 보기", kind: "img", src: "assets/treasure/music/score-ajiseu.jpg", th: "assets/treasure/music/score-ajiseu_t.jpg", dl: "아기예수오셨네_악보" }
+        { t: "칭찬·응원 스티커 (컬러)", sub: "별·하트·엄지척·메달·왕관·무지개·꽃·트로피 8종", kind: "img", src: "assets/treasure/art/sticker-praise.png", th: "assets/treasure/art/sticker-praise_t.jpg", dl: "칭찬응원_스티커" },
+        { t: "학교·일상 아이콘 스티커 (색칠)", sub: "연필·가방·책·사과·시계·우산·도시락·축구공 8종", kind: "img", src: "assets/treasure/art/sticker-school.png", th: "assets/treasure/art/sticker-school_t.jpg", dl: "학교일상_아이콘스티커" }
       ]
     },
     {
@@ -75,13 +46,11 @@ window.OLTREASURE_DATA = {
     {
       id: "calendar",
       cat: "etc",
-      t: "2027 달력 3종",
+      t: "삼둥이 2027 달력",
       tag: "달력",
-      d: "가족 캐릭터 · 삼둥이 · 호야 세 가지 표지의 2027년 달력(14쪽). A4로 인쇄해 벽에 걸어요.",
+      d: "삼둥이와 함께하는 2027년 살림 달력(14쪽)이에요. A4로 인쇄해 벽에 걸어요.",
       files: [
-        { t: "가족 캐릭터 버전", kind: "pdf", src: "assets/treasure/etc/calendar-family.pdf", th: "assets/treasure/etc/calendar-family_t.jpg", dl: "2027달력_가족캐릭터" },
-        { t: "삼둥이 버전", kind: "pdf", src: "assets/treasure/etc/calendar-trio.pdf", th: "assets/treasure/etc/calendar-trio_t.jpg", dl: "2027달력_삼둥이" },
-        { t: "호야 버전", kind: "pdf", src: "assets/treasure/etc/calendar-hoya.pdf", th: "assets/treasure/etc/calendar-hoya_t.jpg", dl: "2027달력_호야" }
+        { t: "삼둥이 버전", kind: "pdf", src: "assets/treasure/etc/calendar-trio.pdf", th: "assets/treasure/etc/calendar-trio_t.jpg", dl: "2027달력_삼둥이" }
       ]
     },
     {
