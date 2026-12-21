@@ -129,8 +129,8 @@
           '</footer>' +
         '</div>' +
       '</div>' +
-      '<audio id="ebBgm" loop preload="auto" src="' + BGM_SRC + '"></audio>' +
-      '<audio id="ebNarr" preload="auto"></audio>' +
+      '<audio id="ebBgm" loop preload="auto" playsinline webkit-playsinline src="' + BGM_SRC + '"></audio>' +
+      '<audio id="ebNarr" preload="auto" playsinline webkit-playsinline></audio>' +
       '<div class="toast" id="ebToast" role="status"></div>';
 
     var host = document.getElementById("app");
@@ -154,7 +154,7 @@
     var toastT = 0;
     bgm.volume = 0.22;
 
-    var S = { page: start, nar: false, playing: false, bgm: false, bgmAuto: false, ended: false, curCh: -1 };
+    var S = { page: start, nar: false, playing: false, bgm: false, bgmAuto: false, ended: false, curCh: -1, error: false };
     var timers = [];
 
     function later(fn, ms) { var t = setTimeout(function () { var k = timers.indexOf(t); if (k >= 0) timers.splice(k, 1); fn(); }, ms); timers.push(t); return t; }
@@ -202,9 +202,17 @@
       narrEq.classList.toggle("on", S.playing && !narr.paused && !narr.ended);
       if (S.ended) { pauseBtn.textContent = "↺"; return; }
       pauseBtn.textContent = (S.playing && !narr.paused) ? "⏸" : "▶";
-      if (S.nar && narr.paused && !S.playing && narr.currentTime > 0) {
+      /* 2026-12-21 #76748 — 실제로 낭독이 재생 중일 때만 '재생 중'을 표시합니다.
+         무음 상태에서 '오디오북 재생 중'이라고 속이지 않습니다. */
+      if (S.nar && S.error) {
+        aTitle.textContent = "▶ 버튼을 눌러 낭독 시작";
+        aMsg.innerHTML = "소리가 안 들리면 <b>▶ 버튼</b>을 한 번 더 눌러 주세요";
+      } else if (S.nar && narr.paused && !S.playing && narr.currentTime > 0) {
         aTitle.textContent = "오디오북 일시정지";
         aMsg.innerHTML = "▶ 를 누르면 이어서 들려요";
+      } else if (S.nar && (!S.playing || (narr.paused && !narr.ended))) {
+        aTitle.textContent = "▶ 버튼을 눌러 낭독 시작";
+        aMsg.innerHTML = "소리가 안 들리면 <b>▶ 버튼</b>을 한 번 더 눌러 주세요";
       } else {
         aTitle.textContent = "오디오북 재생 중";
         if (S.page < LAST) {
@@ -265,19 +273,42 @@
          NotAllowedError 로 무음이 되므로, src 를 넣은 직후 바로 play() 를 부릅니다. */
       var ch = chapters[ci];
       S.curCh = ci;
+      S.error = false;
       var start = Math.max(0, startAt || 0);
       if (narr.getAttribute("data-ch") !== String(ci)) {
         narr.setAttribute("data-ch", String(ci));
         narr.src = ch.audio;
-        try { narr.load(); } catch (e) { }
       }
       if (narr.readyState >= 1 && start > 0) {
         try { narr.currentTime = start; } catch (e) { }
       }
-      S.playing = true;
-      var pr = null;
-      try { pr = narr.play(); } catch (e) { }
-      if (pr && pr.catch) pr.catch(function () { S.playing = false; paintControls(); });
+      /* 2026-12-21 #76748 — 모바일은 한 번의 클릭 제스처에 <audio>.play() 하나만 허락합니다.
+         배경음악보다 낭독을 가장 먼저(같은 클릭 안에서) 재생하고, 실제로 낭독 재생이
+         성공한 뒤에만 배경음악을 켭니다. */
+      S.playing = false;
+      var pr = null, threw = false;
+      try { pr = narr.play(); } catch (e) { threw = true; }
+      if (pr && pr.then) {
+        pr.then(function () {
+          if (!S.nar || S.curCh !== ci) return;
+          S.playing = true;
+          S.error = false;
+          if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = 0.14; }
+          paintControls();
+        }).catch(function () {
+          if (S.curCh !== ci) return;
+          S.playing = false;
+          S.error = true;
+          paintControls();
+        });
+      } else if (!threw) {
+        /* Promise를 반환하지 않는 구형 환경 */
+        S.playing = true;
+        if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = 0.14; }
+      } else {
+        S.playing = false;
+        S.error = true;
+      }
       /* 시작 위치(currentTime)는 메타데이터가 준비된 뒤 한 번만 맞춥니다 — 재생은 끊지 않습니다 */
       if (start > 0 && narr.readyState < 1) {
         var once = function () {
@@ -295,7 +326,8 @@
     function startNarration() {
       S.nar = true;
       S.ended = false;
-      if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = 0.14; }
+      S.error = false;
+      /* 배경음악은 loadChapterAudio()에서 낭독 재생이 성공한 뒤에 켭니다(같은 클릭 제스처 안의 play()는 낭독 하나만). */
       /* 앱의 다른 배경음악(뮤직티)이 켜져 있으면 겹치지 않게 잠시 멈춥니다 */
       try {
         var M = window.OLMedia;
@@ -309,7 +341,7 @@
     }
 
     function stopNarration() {
-      S.nar = false; S.playing = false; S.ended = false; S.curCh = -1;
+      S.nar = false; S.playing = false; S.ended = false; S.curCh = -1; S.error = false;
       clearTimers();
       if (S.bgmAuto) { S.bgmAuto = false; setBgm(false, false); }
       else if (S.bgm) { bgm.volume = 0.22; }
@@ -346,6 +378,13 @@
       var sp = spans[pi];
       var frac = Math.max(0, Math.min(1, (t - sp[0]) / Math.max(0.1, sp[1] - sp[0])));
       aBar.style.width = (frac * 100).toFixed(1) + "%";
+    });
+
+    narr.addEventListener("error", function () {
+      if (!S.nar) return;
+      S.playing = false;
+      S.error = true;
+      paintControls();
     });
 
     narr.addEventListener("ended", function () {
@@ -411,7 +450,7 @@
       if (S.ended) {
         S.ended = false;
         S.nar = true;
-        if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = 0.14; }
+        S.error = false;
         goPage(0, -1);
         loadChapterAudio(0, 0);
         paintControls();
@@ -427,9 +466,30 @@
           paintControls();
           return;
         }
-        S.playing = true; var pr = narr.play(); if (pr && pr.catch) pr.catch(function () { S.playing = false; paintControls(); });
+        /* 2026-12-21 #76748 — 클릭 제스처 안에서 narr.play()를 동기 호출하고, 성공한 뒤에만 갱신 */
+        var pr = null, threw = false;
+        try { pr = narr.play(); } catch (e) { threw = true; }
+        if (pr && pr.then) {
+          pr.then(function () {
+            if (!S.nar) return;
+            S.playing = true;
+            S.error = false;
+            if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = 0.14; }
+            paintControls();
+          }).catch(function () {
+            S.playing = false;
+            S.error = true;
+            paintControls();
+          });
+        } else if (!threw) {
+          S.playing = true;
+          S.error = false;
+        } else {
+          S.playing = false;
+          S.error = true;
+        }
       }
-      else { narr.pause(); S.playing = false; }
+      else { narr.pause(); S.playing = false; S.error = false; }
       paintControls();
     });
     stopBtn.addEventListener("click", function () { stopNarration(); });
