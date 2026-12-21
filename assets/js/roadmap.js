@@ -466,10 +466,20 @@
   }
 
   function view(q) {
+    /* 2026-12-21 대표님 지시(#76308) — 홈 '스케줄짜기' 버튼 하나로 스케줄 짜기(시간 지정)와 학습 로드맵 만들기(일·주·달·년도별)를 바로 전환 */
+    const mode = q && q.get ? q.get("mode") : "";
+    const mm = meta();
+    if (mode === "schedule" && mm.unit !== "time") { mm.unit = "time"; OL.save(); }
+    if (mode === "plan" && mm.unit === "time") { mm.unit = "week"; OL.save(); }
     const o = info();
     const m = o.m;
     const body = `<div class="pg-hero"><span class="ph-kicker">STUDY ROADMAP</span><h1>로드맵</h1>
       <p>아이의 학년과 목표를 넣으면 과목별 목표·시간표·공부 비율·체크리스트가 담긴 학업 스케줄표를 만들어 인쇄까지 한 번에.</p></div>
+
+      <div class="rm-modes" role="group" aria-label="스케줄 짜기 · 학습 로드맵">
+        <a class="rm-mode ${m.unit === "time" ? "is-on" : ""}" href="#/roadmap?mode=schedule">🗓️ 스케줄 짜기</a>
+        <a class="rm-mode ${m.unit !== "time" ? "is-on" : ""}" href="#/roadmap?mode=plan">🧭 학습 로드맵 만들기</a>
+      </div>
 
       <div class="rm-form">
         <div class="field"><label for="rmName">학생 이름</label>

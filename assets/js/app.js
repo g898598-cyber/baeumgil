@@ -319,6 +319,15 @@
     location.hash = href;
   }
 
+  /* 2026-12-21 대표님 지시(#76224·#76308) — 뒤로가기(`<`·폰 백버튼)는 항상 '왔던 길'(직전 화면)로 복귀.
+     해시 기록마다 깊이(history.state.olbaekD)를 적어 두고, 앱 안에 돌아갈 기록이 있으면 history.back(), 바로 열었을 때만 지정한 화면으로. */
+  let navDepth = 0;
+  try { history.replaceState(Object.assign({}, history.state || {}, { olbaekD: 0 }), ""); } catch (e) { }
+  function goBackOr(href) {
+    if (navDepth > 0) { history.back(); return; }
+    go(href || "#/home");
+  }
+
   /* 안드로이드 뒤로가기: 화면 이동은 해시 기록으로, 모달·AI 교사 패널은 별도 기록으로 닫는다.
      - 화면: location.hash 가 쌓이므로 뒤로가기 = 이전 화면
      - 모달: 열 때 history.pushState 로 기록을 하나 남겨, 뒤로가기가 앱 종료가 아니라 모달 닫기가 되게 한다. */
@@ -333,6 +342,12 @@
   }
 
   window.addEventListener("hashchange", () => {
+    const st = history.state;
+    if (st && typeof st.olbaekD === "number") navDepth = st.olbaekD;
+    else {
+      navDepth += 1;
+      try { history.replaceState(Object.assign({}, st || {}, { olbaekD: navDepth }), ""); } catch (e) { }
+    }
     // 모달이 열린 채 다른 화면으로 이동하면 모달은 닫고 새 화면을 그린다.
     if (anyModalOpen()) { removeModalDOM(); modalDepth = 0; modalThen = null; }
     route = parseHash(); render();
@@ -2142,6 +2157,9 @@
     if (window.OLH && typeof window.OLH[act] === "function") { if (window.OLH[act](t, e) !== false) return; }
 
     if (act === "back") {
+      /* 2026-12-21 대표님 지시 — '<' 버튼도 폰 뒤로가기와 똑같이: 홈으로 튕기지 않고 직전 화면(왔던 길)으로.
+         앱 안에 돌아갈 기록이 있으면 history.back(), 바로 열었을 때만 부모 화면으로. */
+      if (navDepth > 0) { history.back(); return; }
       let parent;
       if (route.name === "print") parent = route.parts[1] ? "#/print/" + route.parts[0] : "#/print";
       else if (route.name === "concept" && window.OLConcept) parent = OLConcept.backHref(route.parts[0], route.parts[1]);
@@ -2183,7 +2201,7 @@
     }
     if (act === "qn") { if (!qz) return; qz.i++; qz.revealed = false; render(); return; }
     if (act === "quiz-quit") {
-      openConfirm("퀴즈를 그만둘까요?", "지금까지 답한 내용은 저장되지 않습니다.", () => { qz = null; go("#/home"); });
+      openConfirm("퀴즈를 그만둘까요?", "지금까지 답한 내용은 저장되지 않습니다.", () => { qz = null; goBackOr("#/home"); });
       return;
     }
     if (act === "wa") { if (!wq || wq.revealed) return; wq.picks[wq.i] = Number(t.dataset.i); wq.revealed = true; render(); return; }
@@ -2198,7 +2216,7 @@
       }
       wq.i++; wq.revealed = false; render(); return;
     }
-    if (act === "wq-quit") { wq = null; go("#/studyroom"); return; }
+    if (act === "wq-quit") { wq = null; goBackOr("#/studyroom"); return; }
     if (act === "prog-course") {
       dash.course = t.dataset.cid;
       const c2 = COURSES[dash.course];
@@ -2279,7 +2297,7 @@
       else render();
       return;
     }
-    if (act === "lt-quit") { openConfirm("테스트를 그만둘까요?", "지금까지 답한 내용은 저장되지 않습니다.", () => { lt = null; go("#/leveltest"); }); return; }
+    if (act === "lt-quit") { openConfirm("테스트를 그만둘까요?", "지금까지 답한 내용은 저장되지 않습니다.", () => { lt = null; goBackOr("#/leveltest"); }); return; }
     if (act === "tts") { speak(t.dataset.text); t.classList.add("is-play"); setTimeout(() => t.classList.remove("is-play"), 900); return; }
 
     if (act === "pdf" || act === "print") {

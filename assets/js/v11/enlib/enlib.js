@@ -114,17 +114,22 @@
         '<input type="search" data-en="q" name="q" placeholder="English title or author" autocomplete="off" aria-label="영어책 검색">' +
         "<button type=\"submit\">검색</button></form>" +
       bands(band) +
+      '<a class="lb-listen" href="#/english/videos">' +
+        '<span class="lb-listen-ic" aria-hidden="true">🎧</span>' +
+        '<span class="lb-listen-tx"><b>레벨별 듣기</b><small>Pre-K ~ High · 유튜브 영어책·챕터북 낭독 영상</small></span>' +
+        '<span class="lb-listen-go" aria-hidden="true">›</span></a>' +
       (cat
         ? '<div class="lb-h" style="margin:2px 0 8px"><h2>' + (c ? c.ic + " " + c.n : "갈래") + "</h2><small>" + list.length + "권</small></div>"
-        : '<section class="lb-sec"><div class="lb-h"><h2>갈래로 찾기</h2><small>' + O.CATS.length + "갈래</small></div><div class=\"lb-cats\">" +
+        : "") +
+      (cat || band !== "all"
+        ? (list.length ? grid(list) : '<div class="lb-empty"><b>이 조건에 맞는 책이 없어요</b><p>다른 학년이나 갈래를 골라 보세요.</p></div>')
+        : '<section class="lb-sec"><div class="lb-h"><h2>전체 영어책</h2><small>' + BOOKS.length + "권</small></div>" + grid(BOOKS) + "</section>" +
+          '<section class="lb-sec"><div class="lb-h"><h2>갈래로 찾기</h2><small>' + O.CATS.length + "갈래</small></div><div class=\"lb-cats\">" +
           O.CATS.map(function (x) {
             return '<a class="lb-cat" href="#/v/en-library?cat=' + x.id + '" style="--cc:' + x.c + '"><i>' + x.ic + "</i><b>" + x.n +
               "</b><small>" + BOOKS.filter(function (b) { return b.cat === x.id; }).length + "권</small></a>";
-          }).join("") + "</div></section>") +
-      (cat || band !== "all"
-        ? (list.length ? grid(list) : '<div class="lb-empty"><b>이 조건에 맞는 책이 없어요</b><p>다른 학년이나 갈래를 골라 보세요.</p></div>')
-        : '<section class="lb-sec"><div class="lb-h"><h2>오늘의 추천 영어책</h2><small>' + rec.length + "권</small></div>" + grid(rec) + "</section>" +
-          '<section class="lb-sec"><div class="lb-h"><h2>전체 영어책</h2><small>' + BOOKS.length + "권</small></div>" + grid(BOOKS) + "</section>") +
+          }).join("") + "</div></section>" +
+          '<section class="lb-sec"><div class="lb-h"><h2>오늘의 추천 영어책</h2><small>' + rec.length + "권</small></div>" + grid(rec) + "</section>") +
       (S.recent.length
         ? '<section class="lb-sec"><div class="lb-h"><h2>최근 읽은 영어책</h2></div><div class="lb-rail">' +
           S.recent.slice(0, 8).map(function (r) {

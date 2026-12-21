@@ -460,7 +460,7 @@
     const cur = lv || "prek";
     const body = `<div class="pg-hero navy"><span class="ph-kicker">READ-ALOUD · STORY</span><h1>레벨별 낭독 영상</h1>
       <p>미국 교실에서 쓰는 그림책·챕터북 낭독을 앱에서 바로 봐요.</p></div>
-      <div class="pill-row">${LEVELS.map((l) => `<a class="pill ${l.id === cur ? "is-on" : ""}" href="#/english/videos/${l.id}">${l.name}</a>`).join("")}</div>
+      <div class="pill-row en-lv-row">${LEVELS.map((l) => `<a class="pill ${l.id === cur ? "is-on" : ""}" href="#/english/videos/${l.id}">${l.name}</a>`).join("")}</div>
       <div class="section">${window.OLMedia.videoGrid(OLMedia.VIDEOS["en_" + cur] || OLMedia.VIDEOS.en_g1)}</div>
       <div class="section"><div class="card"><h2 style="font-size:14px;font-weight:850;margin-bottom:6px">같이 보면 좋은 다른 레벨</h2>
         ${LEVELS.filter((l) => l.id !== cur).slice(0, 5).map((l) => `<a class="pill" href="#/english/videos/${l.id}" style="margin:4px 4px 0 0;display:inline-block">${l.name}</a>`).join("")}

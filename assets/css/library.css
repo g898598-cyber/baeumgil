@@ -48,15 +48,32 @@
 }
 
 /* ---------- 학년 필터 ---------- */
-.lb-bands { display: flex; gap: 5px; overflow-x: auto; padding: 9px 0 3px; scrollbar-width: none; }
+.lb-bands { display: flex; gap: 4px; overflow-x: auto; padding: 4px 0 2px; scrollbar-width: none; }
 .lb-bands::-webkit-scrollbar { display: none; }
 .lb-bands.sticky { position: sticky; top: 45px; z-index: 20; background: var(--bg, #F6F8FD); padding: 6px 0; }
 .lb-bands button {
-  flex: none; height: 27px; padding: 0 11px; border-radius: 999px;
+  flex: none; height: 24px; padding: 0 9px; border-radius: 999px;
   border: 1px solid #E3E8F4; background: #fff; color: #6B7590;
-  font-size: 11.5px; font-weight: 700;
+  font-size: 11px; font-weight: 700;
 }
 .lb-bands button.on { background: #17203A; border-color: #17203A; color: #fff; }
+
+/* ---------- 레벨별 듣기 (유튜브 낭독 영상으로) — 2026-12-21 #76308 ---------- */
+.lb-listen {
+  display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 11px 13px;
+  border-radius: 14px; text-decoration: none;
+  background: linear-gradient(135deg, #1F6FEB 0%, #3E8BFF 100%);
+  box-shadow: 0 4px 12px rgba(31,111,235,.22);
+}
+.lb-listen:active { transform: scale(0.99); }
+.lb-listen-ic { flex: none; font-size: 21px; line-height: 1; }
+.lb-listen-tx { flex: 1; min-width: 0; }
+.lb-listen-tx b { display: block; font-size: 14.5px; font-weight: 900; color: #fff; letter-spacing: -.3px; }
+.lb-listen-tx small { display: block; margin-top: 2px; font-size: 10.5px; color: #DCE9FF; }
+.lb-listen-go { flex: none; color: #fff; font-size: 19px; font-weight: 700; opacity: .9; }
+/* 레벨별 낭독 영상 화면의 레벨 버튼을 슬림하게 */
+.en-lv-row { gap: 5px; margin: 6px 0 8px; }
+.en-lv-row .pill { padding: 4px 9px; font-size: 11px; }
 
 /* ---------- 섹션 ---------- */
 .lb-sec { margin-top: 16px; }

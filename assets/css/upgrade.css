@@ -363,6 +363,14 @@
   .step-item small { display: block; font-size: 12px; color: var(--sub); line-height: 1.55; margin-top: 1px; }
 
   /* ---------- 로드맵 ---------- */
+  /* 2026-12-21 #76308 — 스케줄 짜기 · 학습 로드맵 만들기 2기능 전환 버튼 */
+  .rm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 8px; }
+  .rm-mode {
+    display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 0 6px;
+    border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink2);
+    font-size: 13px; font-weight: 850; letter-spacing: -.03em; text-decoration: none;
+  }
+  .rm-mode.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
   .rm-form { background: #fff; border: 1px solid var(--line); border-radius: 15px; padding: 15px; }
   .field { margin-top: 11px; }
   .field label { display: block; font-size: 12px; font-weight: 800; color: var(--ink2); margin-bottom: 5px; letter-spacing: -.02em; }

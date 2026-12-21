@@ -166,12 +166,14 @@
   }
 
   /* ---------------- 그리기 ---------------- */
-  function secHTML(s, i) {
+  /* 2026-12-21 #76344·#76356 — 개념 박스 아래 남는 여백에 SVG 도식(notes-figs.js)을 붙입니다. */
+  function secHTML(s, i, fig) {
     return "<div class='nt-sec'>" +
       "<div class='nt-sec-h'><b>" + esc(s.t) + "</b></div>" +
       (s.hl ? "<p class='nt-hl'>" + hlt(s.hl) + "</p>" : "") +
       ((s.pts || []).length ? "<ul class='nt-pts'>" + s.pts.map(function (p) { return "<li>" + hlt(p) + "</li>"; }).join("") + "</ul>" : "") +
       (s.tip ? "<div class='nt-tip'><b>주의</b><span>" + hlt(s.tip) + "</span></div>" : "") +
+      (fig ? "<div class='nt-fig'>" + fig + "</div>" : "") +
       "</div>";
   }
   function tableHTML(tb) {
@@ -259,7 +261,8 @@
     return w;
   }
   function sheetHTML(n, idx, total) {
-    var left = (n.secs || []).map(secHTML).join("");
+    var NF = window.OLBAEK_NOTEFIGS || {};
+    var left = (n.secs || []).map(function (s, i) { return secHTML(s, i, (NF[n.id] || [])[i] || ""); }).join("");
     var right = dataHTML(n.data, n) + sumHTML(n.sum) + chkHTML(n.chk);
     var loose = weightOf(n) < 1600 ? " nt-loose" : "";
     var one = (n.np || 1) === 1 ? " nt-one" : "";

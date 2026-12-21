@@ -220,12 +220,6 @@
         <div class="lb-hero-ch"><img class="lb-ch" src="assets/images/lib/girl-study.png" alt="책을 펴 놓고 열공하는 삼둥이" width="86" height="88"></div>
       </section>
 
-      <a class="lb-enlink" href="#/v/en-library">
-        <span class="lb-enlink-ico" aria-hidden="true">📗</span>
-        <span class="lb-enlink-tx"><b>영어 도서관</b><small>English Library · 영어책 ${window.OLENLIB && window.OLENLIB.books ? window.OLENLIB.books.length : 0}권</small></span>
-        <span class="lb-enlink-go" aria-hidden="true">›</span>
-      </a>
-
       <form class="lb-search" data-lib="search-form" role="search">
         <span aria-hidden="true">🔍</span>
         <input type="search" data-lib="q" name="q" placeholder="책 제목이나 작가를 검색해 보세요" autocomplete="off" aria-label="책 검색">

@@ -88,7 +88,19 @@
 
   /* ---------------- 라우팅 ---------------- */
   function go(hash) { if (location.hash === hash) { render(); } else location.hash = hash; }
-  function back() { history.length > 1 ? history.back() : go("#/v/home"); }
+  /* 2026-12-21 대표님 지시(#76224·#76308) — 뒤로가기(`<`·폰 백버튼)는 항상 '왔던 길'(직전 화면)로.
+     해시 기록마다 깊이(history.state.olbaekD)를 적어 두고, 앱 안에 돌아갈 기록이 있으면 history.back(), 길게 열었을 때만 홈으로. */
+  let navDepth = 0;
+  try { history.replaceState(Object.assign({}, history.state || {}, { olbaekD: 0 }), ""); } catch (e) { }
+  window.addEventListener("hashchange", function () {
+    const st = history.state;
+    if (st && typeof st.olbaekD === "number") navDepth = st.olbaekD;
+    else {
+      navDepth += 1;
+      try { history.replaceState(Object.assign({}, st || {}, { olbaekD: navDepth }), ""); } catch (e) { }
+    }
+  });
+  function back() { if (navDepth > 0) history.back(); else go("#/v/home"); }
 
   function parse() {
     const h = location.hash.replace(/^#\/?/, "");
@@ -232,8 +244,8 @@
     const streak = streakCount();
     const pct = Math.min(100, Math.round((t.units / t.target) * 100));
     const startAt = rec ? "#/v/unit/" + rec.id : "#/v/grade/" + g;
-    /* 홈 8버튼 — 원래 4열 2행 그리드 그대로
-       국어 · 수학 · 국사(작은 글씨 '사회') · 과학 / 영어 · 한자 · 도서관 · 세계사 */
+    /* 홈 10버튼 — 2026-12-21 대표님 지시(#76308): 5열×2줄
+       국어 · 수학 · 국사(작은 글씨 '사회') · 과학 · 영어 / 한자 · 도서관 · 영어도서관 · 세계사 · 스케줄짜기 */
     const tileHTML = (href, icon, label, sub, iconCls) =>
       `<a class="h2-tile" href="${href}"><b${iconCls ? ` class="${iconCls}"` : ""}>${icon}</b><span>${label}</span>${sub ? `<small class="h2-tsub">${sub}</small>` : ""}</a>`;
     const tiles =
@@ -244,7 +256,9 @@
       tileHTML("#/v12/eng", "🔤", "영어") +
       tileHTML("#/v/hanja", "漢", "한자", "", "h2-hanja") +
       tileHTML("#/v/library", "📚", "도서관") +
-      tileHTML("#/concept/h3/" + encodeURIComponent("세계사"), "🏛️", "세계사");
+      tileHTML("#/v/en-library", "📗", "영어도서관") +
+      tileHTML("#/concept/h3/" + encodeURIComponent("세계사"), "🏛️", "세계사") +
+      tileHTML("#/roadmap?mode=schedule", "🗓️", "스케줄짜기");
     const body = `
       <div class="h2-home">
         <div class="h2-top">
@@ -270,7 +284,6 @@
         <section class="h2-sec">
           <div class="h2-sec-head"><h2>무엇을 공부할까요?</h2><a href="#/v/grade/${g}">전체 ›</a></div>
           <div class="h2-grid">${tiles}</div>
-          <a class="h2-schedule" href="#/roadmap"><b>🗓️</b><span>스케줄 짜기</span><i>›</i></a>
         </section>
 
         ${rec ? `<section class="h2-sec">
@@ -288,8 +301,6 @@
             <a href="https://samdungolbaek.blogspot.com/" target="_blank" rel="noopener">✍️ 개념정리 블로그</a>
             <a href="https://www.youtube.com/@삼둥올백" target="_blank" rel="noopener">📺 삼둥올백 유튜브</a>
             <a href="${startAt}">✏️ 문제풀이</a>
-            <a href="#/english">🔤 영어도서관</a>
-            <a href="#/roadmap">🗓️ 학습 로드맵</a>
             <a href="#/v/news">📰 뉴스·핫이슈</a>
             <a href="#/v/search">🔎 검색</a>
           </div>
@@ -305,6 +316,16 @@
   }
 
   /* ---------------- 학년 · 학기 · 단원 ---------------- */
+  /* 2026-12-21 대표님 지시(#76322) — 고3(수능): 과목 이름으로 수능·모평 영역을 찾습니다 */
+  function csatAreaBySubject(name) {
+    const n = String(name || "");
+    if (/^국어/.test(n)) return "kor";
+    if (/^수학/.test(n)) return "math";
+    if (/^영어/.test(n)) return "eng";
+    if (/^사회|^국사/.test(n)) return "his";
+    if (/^과학/.test(n)) return "tamgu";
+    return "";
+  }
   function paintGrade(gid, si, sem, no) {
     const g = C.grade(gid) || C.grade(me().grade) || C.grades()[1];
     const sems = sem || me().sem || 1;
@@ -315,7 +336,7 @@
     const courses = C.courseGrades(g.c);
     const body = `
       <div class="v11-sems ggrid" style="margin-top:2px;--n:${courses.length}">
-        ${courses.map((x) => `<a class="v11-sem ${x.id === g.id ? "on" : ""}" href="#/v/grade/${x.id}/0/${sems}">${x.n}</a>`).join("")}
+        ${courses.map((x) => `<a class="v11-sem ${x.id === g.id ? "on" : ""}" href="#/v/grade/${x.id}/0/${sems}">${x.id === "h3" ? "고3(수능)" : x.n}</a>`).join("")}
       </div>
       <div class="v11-row" style="justify-content:space-between;margin-bottom:6px">
         <div><b style="font-size:16px">${esc(g.n)} 과정</b>
@@ -336,6 +357,11 @@
         <span style="font-size:22px">📚</span>
         <span style="flex:1"><b style="font-size:14px">전과목 단원 — 1·2학기 전체</b>
           <span class="v11-muted" style="display:block">${esc(s.n)} 9학년 · 단원마다 개념·지문·60문항</span></span>
+        <span style="font-size:18px;opacity:.6">›</span></a>` : ""}
+      ${g.id === "h3" ? `<a class="v11-card" href="#/v12/csat${csatAreaBySubject(s && s.n) ? "?area=" + csatAreaBySubject(s.n) : ""}" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;background:#FFF7E6;border-color:#F3E2BC">
+        <span style="font-size:22px">🎯</span>
+        <span style="flex:1"><b style="font-size:14px">고3(수능) · 수능·모평</b>
+          <span class="v11-muted" style="display:block">${esc(s ? s.n : "")} 수능 영역 문항·시간과 단원 문제</span></span>
         <span style="font-size:18px;opacity:.6">›</span></a>` : ""}
       ${(() => {
         if (!window.OLConcept || !s) return "";
@@ -1051,6 +1077,8 @@
   function openBot() {
     const p = document.querySelector(".v11-bot-panel");
     if (!p) return;
+    /* 2026-12-21 — 봇교사 패널도 뒤로가기 한 칸: 열 때 기록을 남겨, 폰 뒤로가기·✕ 가 패널만 닫는다 */
+    if (p.hidden) { try { history.pushState({ olbaekBot: 1 }, "", location.hash || "#/v/home"); } catch (e) { } }
     p.hidden = false;
     const log = document.getElementById("v11BotLog");
     if (log && !log.dataset.init) {
@@ -1059,7 +1087,13 @@
     }
     const i = document.getElementById("v11BotInput"); if (i) i.focus();
   }
-  function closeBot() { const p = document.querySelector(".v11-bot-panel"); if (p) p.hidden = true; }
+  function closeBot() {
+    const p = document.querySelector(".v11-bot-panel");
+    if (!p || p.hidden) return;
+    /* 봇교사 기록을 쌓아 두었으면 history.back() 으로 닫는다(popstate 가 패널을 숨긴다) */
+    if (history.state && history.state.olbaekBot) { history.back(); return; }
+    p.hidden = true;
+  }
 
   /* ---------------- 토스트 ---------------- */
   let toastT = null;
@@ -1089,11 +1123,19 @@
       } catch (e) { }
     }, 120);
   }, { passive: true });
-  window.addEventListener("popstate", function () { lastBack = Date.now(); });
+  window.addEventListener("popstate", function (e) {
+    lastBack = Date.now();
+    /* 2026-12-21 — 봇교사 패널 기록에서 되돌아오면 패널을 닫는다(왔던 화면 그대로) */
+    const botPanel = document.querySelector(".v11-bot-panel:not([hidden])");
+    if (botPanel && !(e.state && e.state.olbaekBot)) botPanel.hidden = true;
+  });
 
   /* ---------------- 안드로이드 시스템 뒤로가기 ---------------- */
   function olback() {
     try {
+      /* 2026-12-21 — 모달·봇교사 기록이 쌓여 있으면 history.back() 으로 되돌려 기록까지 함께 지운다 */
+      const st = history.state || {};
+      if (st.olbaekBot || st.olbaekModal) { history.back(); return "handled"; }
       const bot = document.querySelector(".v11-bot-panel:not([hidden])");
       if (bot) { bot.hidden = true; return "handled"; }
       const sheet = document.querySelector(".sheet-backdrop");
@@ -1103,7 +1145,7 @@
       const h = location.hash || "#/v/home";
       const isHome = h === "" || h === "#" || h === "#/" || h === "#/home" || h === "#/v/home";
       if (!isHome) {
-        if (history.length > 1) history.back();
+        if (navDepth > 0) history.back();
         else location.hash = "#/v/home";
         return "handled";
       }
