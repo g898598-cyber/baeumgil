@@ -1477,7 +1477,7 @@
 
   /* 2026-12-21 대표님 지시(#77673) — 로드맵은 모든 과목이 정확한 A4 한 장(210×297mm, 여백 14mm):
      안쪽 688×1012px에 본문을 자동으로 키우거나 줄여 딱 맞춘다(글꼴·줄바꿈이 달라도 실제 화면에서 측정). */
-  const A4PAGE_W = 688, A4PAGE_LIMIT = 1009, A4FIT_MIN = 0.25, A4FIT_MAXUP = 1.7;
+  const A4PAGE_W = 688, A4PAGE_LIMIT = 1004, A4FIT_MIN = 0.25, A4FIT_MAXUP = 1.7;
   function fitRoadmapSheet(p) {
     const head = sheetHeadHTML(p);
     const foot = fitFootHTML(p);
@@ -1506,8 +1506,15 @@
       const mid = (lo + hi) / 2;
       if (totalAt(mid) <= A4PAGE_LIMIT) lo = mid; else hi = mid;
     }
-    const s = Math.max(A4FIT_MIN, Math.floor(lo * 1000) / 1000);
+    let s = Math.max(A4FIT_MIN, Math.floor(lo * 1000) / 1000);
     let total = totalAt(s);
+    /* 줄바꿈 경계에서는 글자폭이 아주 조금만 달라져도 표 높이가 한 줄씩 튈 수 있어(비단조),
+       선택한 배율에서 실제 높이를 확인하고 넘치면 맞을 때까지 조금씩 줄인다 */
+    let guard0 = 0;
+    while (total > A4PAGE_LIMIT && s > A4FIT_MIN && guard0++ < 80) {
+      s = Math.max(A4FIT_MIN, Math.round((s - 0.002) * 1000) / 1000);
+      total = totalAt(s);
+    }
     /* 확대 상한(1.7배)에 걸려 아래가 비면, 표 행 높이를 늘려 A4 한 장을 고르게 채운다 */
     const table = inner.querySelector("table");
     if (table && total <= A4PAGE_LIMIT && total < A4PAGE_LIMIT - 10) {

@@ -1180,7 +1180,7 @@
   /* 새 버전이 배포되면 열려 있던 로드맵 화면도 새 코드로 바로 바뀌게 한다.
      (폰에서 앱을 안 닫고 쓰면 옛 roadmap.js가 그대로 남아 수정이 안 보이는 일이 있어서)
      로드맵 화면(#/roadmap)일 때만 동작하며, sw.js의 CACHE 버전(samdung-olbaek-vN)과 비교한다. */
-  const APP_BUILD = 199;
+  const APP_BUILD = 200;
   let updBusy = false, updReloaded = false, updLast = 0;
   function checkFreshBuild(force) {
     if (updBusy || updReloaded || !window.fetch) return;
