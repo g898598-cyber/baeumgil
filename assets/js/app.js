@@ -1310,12 +1310,16 @@
           <button class="btn dark" data-act="print">인쇄</button>
         </div>`;
       setTimeout(() => {
-        const wrap = el("docWrap");
-        if (!wrap) return;
-        const sheets = $$(".print-sheet", el("printRoot"));
-        wrap.innerHTML = sheets.map((s) => `<div class="sheet-scale"><div class="sheet-inner doc">${s.innerHTML}</div></div>`).join("");
-        const cnt = el("pgCount"); if (cnt) cnt.textContent = String(sheets.length);
-        fitSheets();
+        const paint = () => {
+          const wrap = el("docWrap");
+          if (!wrap) return;
+          try { if (currentPrint === p) buildPrintRoot(p); } catch (e) {}
+          const sheets = $$(".print-sheet", el("printRoot"));
+          wrap.innerHTML = sheets.map((s) => `<div class="sheet-scale"><div class="sheet-inner doc">${s.innerHTML}</div></div>`).join("");
+          const cnt = el("pgCount"); if (cnt) cnt.textContent = String(sheets.length);
+          fitSheets();
+        };
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint); else paint();
       }, 0);
       return { header: headerHTML({ plain: true, title: "미리보기" }), body, tab: false };
     }
@@ -1364,7 +1368,11 @@
     currentPrint = p; includeAnswers = true;
     const href = "#/print/" + encodeURIComponent(p.id) + "/preview";
     if (location.hash === href) render(); else go(href);
-    setTimeout(() => { try { buildPrintRoot(p); window.print(); } catch (e) {} }, 520);
+    setTimeout(() => {
+      /* 웹글꼴(Pretendard) 로딩이 늦으면 글자 폭이 달라져 A4 맞춤이 어긋나므로, 글꼴 준비 후에 맞추고 인쇄한다 */
+      const run = () => { try { buildPrintRoot(p); window.print(); } catch (e) {} };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(run); else run();
+    }, 520);
   }
 
   function secIcon(t) {
@@ -1599,6 +1607,11 @@
       });
   }
   function saveCustomPng(p) {
+    /* 웹글꼴 로딩이 끝난 뒤 인쇄와 같은 A4 맞춤을 계산한다 */
+    const run = () => saveCustomPngNow(p);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run); else run();
+  }
+  function saveCustomPngNow(p) {
     const root = el("printRoot");
     if (!root) return;
     // 화면에서 바로 눌러도 인쇄와 같은 A4 한 장을 먼저 만든다 (실제 글꼴로 측정)
