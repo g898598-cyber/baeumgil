@@ -484,7 +484,85 @@
   }
   .rm-a4:active { transform: translateY(1px); }
   table.rm tr.rm-gap-row td { background: #fbfcfe; color: #8a97a8; font-size: 10.5px; font-weight: 800; text-align: center; border-top: 1px dashed #cfdcf0; border-bottom: 1px dashed #cfdcf0; }
+
+  /* ---------- 과목별 로드맵: 수학 · 영어 · 국어 주별/달별/연도별 (#77566) ---------- */
+  .field .seg.seg3 { grid-template-columns: repeat(3, 1fr); }
+  .rm-sunit-hint { margin-top: 7px; padding: 8px 10px; border-radius: 10px; background: #f7faff; border: 1px solid #dbe6f5; font-weight: 700; color: #3b4f68; }
+  .rm-sj-list { display: grid; gap: 7px; margin-top: 10px; }
+  .rm-sj-row {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 9px;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 11px;
+  }
+  .rm-sj-row.is-now { border-color: #b9d0f5; background: #f6faff; box-shadow: inset 3px 0 0 var(--primary); }
+  .rm-sj-tag { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 1px; min-width: 0; }
+  .rm-sj-tag b {
+    display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 5px 1px; border-radius: 8px;
+    background: #17324f; color: #fff; font-size: 10.5px; font-weight: 900; letter-spacing: -.05em; white-space: nowrap; line-height: 1.25;
+  }
+  .rm-sj-tag small { font-size: 9.5px; font-weight: 800; color: #5b6f88; letter-spacing: -.02em; text-align: center; line-height: 1.25; word-break: keep-all; }
+  .rm-sj-now { display: inline-block; margin-top: 1px; font-size: 9px; font-weight: 900; color: var(--primary); background: #e6efff; border-radius: 999px; padding: 2px 5px; white-space: nowrap; }
+  .rm-sj-body { min-width: 0; }
+  .rm-sj-title { font-size: 13px; font-weight: 900; color: #17324f; letter-spacing: -.03em; line-height: 1.42; word-break: keep-all; }
+  .rm-sj-keys { margin-top: 2px; font-size: 11px; font-weight: 800; color: #2b5ce6; line-height: 1.45; word-break: keep-all; }
+  .rm-sj-line { margin-top: 3px; font-size: 11.5px; color: var(--ink2); line-height: 1.5; word-break: keep-all; }
+  .rm-sj-line em { display: inline-block; margin-right: 5px; padding: 1px 5px; border-radius: 5px; background: #eef4fb; color: #3b5b85; font-style: normal; font-size: 9.5px; font-weight: 900; vertical-align: 1px; white-space: nowrap; }
+  .rm-sj-sem { display: block; font-size: 12.5px; font-weight: 800; color: #17324f; line-height: 1.45; word-break: keep-all; }
+  .rm-sj-sem + .rm-sj-sem { margin-top: 2px; }
+  .rm-sj-sem em { display: inline-block; margin-right: 5px; font-style: normal; font-size: 9.5px; font-weight: 900; color: #fff; background: #5b7ba6; border-radius: 5px; padding: 1px 5px; vertical-align: 1px; white-space: nowrap; }
 }
+
+/* ---------- 로드맵: 과목별(수학·영어·국어) 주별·달별·연도별 A4 한 장 인쇄 ---------- */
+.rm-sj-phead { border: 1.6px solid #17324f; border-radius: 6px; padding: 6px 10px; margin-bottom: 6px; }
+.rm-sj-phead .t { font-size: 17px; font-weight: 900; letter-spacing: -.5px; color: #17324f; line-height: 1.25; }
+.rm-sj-phead .s { font-size: 10px; font-weight: 700; color: #3b4f68; margin-top: 2px; }
+.doc .rm-print table.rm-sj-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0; min-width: 0; }
+.doc .rm-print table.rm-sj-table th {
+  background: #e8eff9; color: #17324f; font-weight: 900; text-align: center;
+  border: 1px solid #7f93ad; padding: 4px 2px; font-size: 10.4px; line-height: 1.2; letter-spacing: -.04em;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.doc .rm-print table.rm-sj-table td {
+  border: 1px solid #9fb0c6; padding: 3px 4px; text-align: left; vertical-align: top;
+  font-size: 9.8px; line-height: 1.36; color: #111; letter-spacing: -.05em; word-break: keep-all; overflow-wrap: anywhere;
+}
+.doc .rm-print table.rm-sj-table.sj-week td { font-size: 10.2px; padding: 4px 5px; }
+.doc .rm-print table.rm-sj-table.sj-month td { font-size: 9.8px; padding: 4px 5px; }
+.doc .rm-print table.rm-sj-table.sj-year td { font-size: 9.25px; padding: 3px 4px; line-height: 1.33; }
+.doc .rm-print table.rm-sj-table.sj-year td.c-tag b { font-size: 9.5px; }
+.doc .rm-print table.rm-sj-table.sj-year td.c-unit b { font-size: 9.5px; }
+.doc .rm-print table.rm-sj-table.sj-year td.c-unit em { font-size: 8.3px; }
+.doc .rm-print table.rm-sj-table td.c-tag { text-align: center; vertical-align: middle; background: #f4f8fe; padding: 2px 1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.doc .rm-print table.rm-sj-table td.c-tag b { display: block; font-size: 10px; font-weight: 900; color: #17324f; line-height: 1.2; }
+.doc .rm-print table.rm-sj-table td.c-tag em { display: block; font-style: normal; font-size: 8.2px; font-weight: 700; color: #5b6f88; margin-top: 1px; line-height: 1.2; }
+.doc .rm-print table.rm-sj-table td.c-tag i.rm-sj-now-p { display: inline-block; margin-top: 2px; font-style: normal; font-size: 7.2px; font-weight: 900; color: #fff; background: #2b5ce6; border-radius: 3px; padding: 1px 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.doc .rm-print table.rm-sj-table td.c-unit b { display: block; font-size: 10px; font-weight: 900; color: #17324f; }
+.doc .rm-print table.rm-sj-table td.c-unit em { display: block; font-style: normal; font-size: 8.8px; font-weight: 700; color: #2b5ce6; margin-top: 1px; line-height: 1.3; }
+.doc .rm-print table.rm-sj-table td.c-goal b { display: block; font-weight: 900; color: #17324f; margin-bottom: 1px; }
+.doc .rm-print table.rm-sj-table td.c-goal span { display: block; }
+.doc .rm-print table.rm-sj-table tr.is-now td { background: #f1f6ff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.doc .rm-print table.rm-sj-table .rm-sj-sem-p { line-height: 1.34; }
+.doc .rm-print table.rm-sj-table .rm-sj-sem-p + .rm-sj-sem-p { margin-top: 2px; }
+.doc .rm-print table.rm-sj-table .rm-sj-sem-p em { font-style: normal; font-weight: 900; color: #17324f; }
+.doc .rm-print table.rm-sj-table col.c-tagw { width: 46px; }
+.doc .rm-print table.rm-sj-table.sj-week col.c-unitw { width: 20%; }
+.doc .rm-print table.rm-sj-table.sj-week col.c-goalw { width: 29%; }
+.doc .rm-print table.rm-sj-table.sj-month col.c-tagw { width: 48px; }
+.doc .rm-print table.rm-sj-table.sj-month col.c-unitw { width: 25%; }
+.doc .rm-print table.rm-sj-table.sj-month col.c-goalw { width: 27%; }
+.doc .rm-print table.rm-sj-table.sj-year col.c-tagw { width: 42px; }
+.doc .rm-print table.rm-sj-table.sj-year col.c-unitw { width: 46%; }
+.doc .rm-print table.rm-sj-table.sj-year col.c-goalw { width: 28%; }
+.rm-sj-pfoot { display: flex; gap: 7px; margin-top: 5px; }
+.rm-sj-pf { flex: 1 1 0; min-width: 0; border: 1.2px solid #333; border-radius: 5px; padding: 4px 7px; }
+.rm-sj-pf > b { display: block; font-size: 9.2px; font-weight: 900; color: #17324f; margin-bottom: 2px; }
+.rm-sj-ratio { display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: 8.6px; font-weight: 700; color: #24405f; }
+.rm-sj-ratio span { display: inline-flex; align-items: center; gap: 3px; }
+.rm-sj-ratio i { width: 7px; height: 7px; border-radius: 2px; display: inline-block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rm-sj-chk { display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: 8.6px; font-weight: 700; color: #24405f; }
+.rm-sj-chk span { display: inline-flex; align-items: center; gap: 3px; }
+.rm-sj-chk i { width: 8px; height: 8px; border: 1px solid #555; border-radius: 1.5px; display: inline-block; }
+.rm-sj-pfline { margin-top: 4px; font-size: 8.6px; font-weight: 700; color: #24405f; line-height: 1.45; }
+.rm-sj-pfline b { color: #17324f; font-weight: 900; }
 
 /* ---------- 로드맵: A4 한 장 인쇄(시간 지정 시간표) ---------- */
 .rm-print { color: #111; }

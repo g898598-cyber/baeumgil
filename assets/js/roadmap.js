@@ -11,6 +11,8 @@
   const meta = () => {
     const s = OL.store;
     if (!s.rm) s.rm = { name: "", grade: "초6", goal: "", unit: "week", track: "일반고 진학" };
+    if (!s.rm.type) s.rm.type = "all";
+    if (!s.rm.sunit) s.rm.sunit = "week";
     if (!s.rm.start) s.rm.start = "19:00";
     if (!s.rm.end) s.rm.end = "22:00";
     if (!s.rm.slot) s.rm.slot = 40;
@@ -187,6 +189,377 @@
     high: [["17:00~18:20", "수학 개념·기출"], ["18:30~19:30", "영어 독해"], ["20:00~21:00", "국어·탐구"], ["21:10~22:20", "오답·취약 보강"], ["22:30~23:00", "정리·암기"]]
   };
 
+  /* ==========================================================
+     2026-12-21 대표님 지시(#77566) — 과목별(수학·영어·국어) 주별·달별·연도별 로드맵
+     · 실제 단원명·핵심 개념어는 v12 단원 데이터(초5~고3, OLBAEK_V12_INDEX.units)와
+       학년별 교육과정(초1~4·유치, OLC)에서 가져온다. (data.js COURSES 는 안전망)
+     ========================================================== */
+  const SJ_TYPES = [["all", "전체 종합"], ["math", "수학"], ["eng", "영어"], ["kor", "국어"]];
+  const SUBJ_DEF = {
+    math: { name: "수학", sub: "math", color: "#0B8A76" },
+    eng: { name: "영어", sub: "eng", color: "#B4345F" },
+    kor: { name: "국어", sub: "kor", color: "#1B44B8" }
+  };
+  const SJ_UNITS = [["week", "주별"], ["month", "달별"], ["year", "연도별"]];
+  const SJ_UNIT_NAME = { week: "주별", month: "달별", year: "연도별" };
+  const SJ_UNIT_HINT = {
+    week: "이번 학년 전체 단원을 1주차부터 주차별로 — 핵심 단원 · 학습 목표 · 문제·복습 루틴",
+    month: "1월~12월 — 1월 기초 진단 · 2~6월 1학기 · 7월 총정리 · 8~12월 2학기 (개념 → 유형 → 심화·총정리)",
+    year: "초등 기초(초1~4)부터 고3 수능까지 — 학년별 핵심 단원 · 영역 · 목표 마스터 로드맵"
+  };
+  const SJ_YEAR_GRADES = [
+    ["elem", "초등 기초", "초1~4"],
+    ["e5", "초5", "초등"], ["e6", "초6", "초등"],
+    ["m1", "중1", "중학"], ["m2", "중2", "중학"], ["m3", "중3", "중학"],
+    ["h1", "고1", "고등"], ["h2", "고2", "고등"], ["h3", "고3", "수능"]
+  ];
+  const SJ_GRADE_LABEL = { elem: "초1~4", e5: "초5", e6: "초6", m1: "중1", m2: "중2", m3: "중3", h1: "고1", h2: "고2", h3: "고3" };
+  const SJ_GOAL_VERB = {
+    math: "원리를 이해하고 계산·활용 문제 풀기",
+    eng: "구조를 이해하고 문장에 적용하기",
+    kor: "개념을 파악하고 지문에 적용하기"
+  };
+  /* 학년별 핵심 영역 · 목표 · 문제·복습 루틴 (삼둥올백 실제 단원을 바탕으로 정리) */
+  const SJ_META = {
+    math: {
+      elem: { area: "수 세기·자리값 · 덧셈·뺄셈 · 곱셈·나눗셈 · 분수와 소수 · 도형 · 규칙과 그래프", goal: "연산 속도와 수 감각을 잡고 분수·소수·도형의 첫 개념을 완성", routine: "매일 연산 5분 + 개념 확인 20문항, 틀린 문제 3개 다시 풀기" },
+      e5: { area: "약수·배수 · 약분·통분 · 분수·소수 곱셈 · 다각형의 넓이 · 직육면체", goal: "약분·통분으로 분수 연산을 정복하고 도형 넓이·부피 공식을 이해", routine: "개념 확인 20 → 유형 연습 20, 오답 3회 다시 풀기" },
+      e6: { area: "분수·소수 나눗셈 · 비와 비율 · 원의 넓이 · 원기둥·원뿔·구", goal: "중1 대비: 분수 나눗셈·비율 계산과 입체도형 공식을 빈틈없이", routine: "개념 확인 20 → 유형 연습 20 → 심화 20, 주 1회 오답 총정리" },
+      m1: { area: "소인수분해 · 정수와 유리수 · 일차방정식 · 좌표평면과 그래프 · 도형의 기초", goal: "수와 식의 기초 체력 + 방정식 풀이 습관 잡기", routine: "매일 계산 10문항 + 개념 확인 20 → 유형 연습 20 → 오답 노트" },
+      m2: { area: "지수법칙 · 일차부등식·연립방정식 · 일차함수 · 도형의 닮음·피타고라스 정리", goal: "함수 그래프와 도형 성질을 연결해 내신 서술형까지", routine: "개념 확인 20 → 유형 연습 20 → 심화 20, 그래프 직접 그리기" },
+      m3: { area: "제곱근과 실수 · 인수분해 · 이차방정식·이차함수 · 삼각비 · 원의 성질", goal: "고1 공통수학 직결 — 이차방정식·이차함수 완성 + 삼각비", routine: "유형 연습 20 → 심화 20, 2주 1회 실전 모의 20문항" },
+      h1: { area: "다항식·나머지정리 · 인수분해·복소수 · 이차방정식·도형의 방정식 · 집합과 명제·함수", goal: "고1 내신·모의 1등급 발판: 계산 정확도와 개념 증명", routine: "개념 확인 20 → 유형 연습 20 → 기출 10문항, 주 1회 오답 복습" },
+      h2: { area: "지수와 로그 · 삼각함수 · 등차·등비수열 · 함수의 극한·미분 · 정적분", goal: "수학Ⅰ·Ⅱ 완성 — 수능 2·3점 유형 정복", routine: "매일 기출 10문항 + 단원 유형 20문항, 오답 재풀이" },
+      h3: { area: "경우의 수·확률 · 확률분포·통계적 추정 · 이차곡선 · 평면벡터·공간도형", goal: "수능 실전 완성: 선택 과목 만점 + 6·9월 모평 약점 보완", routine: "실전 모의 주 2회, 오답 유형 집중 정리 + EBS 연계" }
+    },
+    eng: {
+      elem: { area: "알파벳과 소리 · 인사와 자기소개 · 숫자·색·가족 · 하루 일과 · 날씨와 기분", goal: "소리 내어 읽는 습관과 파닉스로 영어 읽어 내기", routine: "매일 10분 소리 내어 읽기 + 낱말 5개" },
+      e5: { area: "be동사·일반동사 현재형 · 의문문 · 전치사와 명사 · 과거시제 · 진행형·미래 표현", goal: "주어+동사 문장 뼈대와 시제 첫걸음", routine: "단어 10개 + 문장 5개 쓰기, 개념 확인 20 → 유형 연습 20" },
+      e6: { area: "비교급·현재완료 · 조동사 should·must · to부정사·동명사 · 관계대명사 입문", goal: "중1 문법 대비: 문장을 구조로 읽기", routine: "개념 확인 20 → 유형 연습 20 + 매일 지문 1개" },
+      m1: { area: "문장의 형식 · 시제 총정리 · 조동사 · 관사·대명사 · 수동태·관계대명사", goal: "문장 형식과 시제를 완벽히 — 내신 서술형 대비", routine: "어휘 20개 + 문법 20문항, 본문 5회 읽기" },
+      m2: { area: "분사·분사구문 · 간접의문문 · 비교·현재완료 심화 · 관계대명사 II · 가정법·화법 전환", goal: "복문 구조 해석 + 내신 고난도 문법", routine: "유형 연습 20 → 심화 20, 오답 문장 통째로 암기" },
+      m3: { area: "동사·준동사 어법 · 관계사·접속사 · 빈칸·순서·주제 · 분사구문 · 가정법·화법 실전", goal: "고1 독해·어법 직결 — 수능 유형 첫 훈련", routine: "고1 기출 유형 3지문 + 어법 10문항" },
+      h1: { area: "글의 목적·주장 · 주제·제목 · 어법 판단 · 빈칸·순서·삽입 · 요약문 완성", goal: "수능 유형 1회독: 지문에서 근거 찾기", routine: "매일 지문 2개 + 어휘 20개 + 듣기 10분" },
+      h2: { area: "함의·추론 · 어법 심화 · 빈칸 심화 · 어휘 추론 · 요약·도표 · 다중 지문", goal: "1·2등급 도약: 어휘 추론과 다중 지문 정복", routine: "매일 지문 3개 + 어법 20문항, 오답 근거 정리" },
+      h3: { area: "수능 유형 전략 · 어휘·어법 실전 · 빈칸·주제·요지 실전 · 다중 지문 · 고난도 빈칸", goal: "수능 실전 완성: 시간 배분과 1등급 유형 공략", routine: "실전 모의 주 2회, 오답 유형 집중 + EBS 연계 정리" }
+    },
+    kor: {
+      elem: { area: "낱말과 문장 · 이야기와 시 · 띄어쓰기·맞춤법 · 중심 생각 찾기 · 높임말", goal: "소리 내어 읽기와 맞춤법 습관, 중심 생각 말하기", routine: "매일 1장 읽고 3문장 요약 + 받아쓰기 5문장" },
+      e5: { area: "문장 성분 · 중심 생각과 요약 · 비유하는 표현 · 글의 구조 · 토의·주장과 근거", goal: "글의 짜임 파악과 근거 들어 말하기", routine: "개념 확인 20 → 유형 연습 20, 지문 1편 읽고 요약" },
+      e6: { area: "문학 작품 감상 · 근거의 타당성 · 글쓰기 과정 · 비유와 상징 · 토론의 절차", goal: "중1 대비 독해·표현력: 근거를 들어 글 쓰기", routine: "개념 확인 20 + 주 1편 서평, 받아쓰기 5문장" },
+      m1: { area: "시의 표현과 운율 · 소설의 구성 요소 · 설명하는 글 · 음운 체계 · 품사의 종류", goal: "문학·문법 기본기 — 중1 내신 서술형", routine: "개념 확인 20 → 유형 연습 20 → 심화 20, 본문 요약 노트" },
+      m2: { area: "매체의 표현 · 설득의 전략 · 형태소와 단어의 형성 · 문장의 구조 · 음운의 변동", goal: "설득·문법 영역 완성 — 내신 고득점", routine: "개념 확인 20 → 유형 연습 20, 오답 어휘 정리" },
+      m3: { area: "문학의 갈등과 해결 · 논증 방법과 오류 · 어휘 체계 · 고전 문학의 가치 · 맞춤법과 어문 규정", goal: "고등 대비 비문학 독해력 + 어문 규정 정리", routine: "고1 지문 1편씩 요약, 어휘 10개 정리" },
+      h1: { area: "독서의 방법 · 문학 갈래와 표현 · 음운과 문법 · 비문학 독해 전략 · 고전 읽기", goal: "고1 국어 내신·모의 기초: 지문 요약과 어휘", routine: "매일 지문 1편 + 어휘 10개, 개념 확인 20" },
+      h2: { area: "시의 표현과 해석 · 소설의 인물과 시점 · 극과 시나리오 · 고전 문학 · 비평문 읽기와 쓰기", goal: "문학 1등급: 근거 있는 감상과 비평", routine: "지문 1편 + 기출 10문항, 오답 근거 정리" },
+      h3: { area: "독서의 방법과 과정 · 주제 통합적 읽기 · 언어와 매체 · 비판적 읽기와 토론 · 실전 독해·논술", goal: "수능 국어 실전: 시간 배분과 약점 유형 집중", routine: "실전 모의 주 2회, 오답 유형 정리 + EBS 연계" }
+    }
+  };
+  const SJ_RATIO = {
+    math: [["개념", 30, "#2B7FD4"], ["유형 문제", 40, "#0B8A76"], ["심화", 20, "#6D4BC4"], ["오답·복습", 10, "#D8A32B"]],
+    eng: [["어휘", 25, "#B4345F"], ["문법·개념", 25, "#2B7FD4"], ["독해·유형", 35, "#0B8A76"], ["복습·오답", 15, "#D8A32B"]],
+    kor: [["개념·독해", 40, "#1B44B8"], ["문학·어휘", 30, "#D8A32B"], ["문법", 15, "#0B8A76"], ["쓰기·복습", 15, "#6D4BC4"]]
+  };
+  const SJ_CARDS = {
+    math: {
+      daily: ["개념 확인 20문항 (그날 배운 단원)", "유형 연습 20문항 풀고 채점", "오답 3문항 다시 풀기", "공식·용어 1분 말로 설명"],
+      weekend: ["토: 이번 주 오답 다시 풀기", "토: 심화 사고 20문항 도전", "일: 다음 주 단원 개념장 미리 읽기", "일: 한 주 학습량 체크"],
+      checks: ["오늘 배울 단원 확인", "개념장 먼저 읽기", "문제 풀고 채점하기", "오답 이유 한 줄 쓰기", "틀린 문제 다시 풀기"]
+    },
+    eng: {
+      daily: ["어휘 10~20개 외우고 확인", "개념 확인 20문항 (문법)", "지문 1개 소리 내어 읽기", "오늘 배운 문장 3개 쓰기"],
+      weekend: ["토: 이번 주 문법 유형 다시 풀기", "토: 오답 문장 통째로 암기", "일: 다음 주 지문 미리 읽기", "일: 누적 어휘 테스트"],
+      checks: ["어휘 10개 외우기", "문법 개념 확인 20", "지문 소리 내어 읽기", "틀린 문장 다시 쓰기", "배운 문장 말해 보기"]
+    },
+    kor: {
+      daily: ["개념 확인 20문항", "지문 1편 읽고 3문장 요약", "낱말·어휘 10개 정리", "교과서 본문 소리 내어 읽기"],
+      weekend: ["토: 이번 주 지문 요약 노트 복습", "토: 오답·어휘 정리", "일: 다음 주 단원 미리 읽기", "일: 한 주 독서 기록 체크"],
+      checks: ["오늘 지문 끝까지 읽기", "중심 생각 한 줄 쓰기", "낱말 뜻 확인", "틀린 문제 근거 찾기", "배운 내용 말로 요약"]
+    }
+  };
+
+  function sjTypeOf(m) { return m && SUBJ_DEF[m.type] ? m.type : "all"; }
+  function sjUnitOf(m) { return m && SJ_UNIT_NAME[m.sunit] ? m.sunit : "week"; }
+  function sjYearGid(gid) { return /^e[1-4]$/.test(gid) ? "elem" : gid; }
+
+  /* 한 학년·과목의 실제 단원 — v12(초5~고3) → OLC(초1~4·유치) → courses(안전망) */
+  function sjGradeUnits(type, gid) {
+    const sd = SUBJ_DEF[type];
+    if (!sd) return [];
+    const idx = window.OLBAEK_V12_INDEX;
+    const fromV12 = (g) => {
+      if (!idx || !Array.isArray(idx.units)) return [];
+      return idx.units
+        .filter((u) => u.sub === sd.sub && u.g === g)
+        .slice()
+        .sort((a, b) => (a.sem - b.sem) || (a.no - b.no))
+        .map((u) => ({ t: u.t, keys: (u.keys || []).slice(), desc: "", sem: u.sem || 1, no: u.no || 0 }));
+    };
+    const fromOLC = (g) => {
+      const olc = window.OLC;
+      if (!olc || !Array.isArray(olc.grades)) return [];
+      const gr = olc.grades.find((x) => x.id === g);
+      if (!gr || !Array.isArray(gr.subs)) return [];
+      const KW = type === "math" ? ["수학", "수·연산"] : type === "eng" ? ["영어"] : ["국어", "한글"];
+      const sub = gr.subs.find((s) => KW.some((k) => String(s.n || "").indexOf(k) >= 0));
+      if (!sub || !Array.isArray(sub.sems)) return [];
+      const out = [];
+      sub.sems.forEach((sem, si) => (sem || []).forEach((u, i) => out.push({
+        t: u.t, keys: [], desc: u.k || "", sem: si + 1, no: u.no || i + 1
+      })));
+      return out;
+    };
+    if (gid === "elem") { const v = fromV12("elem"); if (v.length) return v; }
+    if (/^e[1-4]$/.test(gid) || gid === "k") { const o = fromOLC(gid); if (o.length) return o; }
+    const v = fromV12(gid);
+    if (v.length) return v;
+    const o = fromOLC(gid);
+    if (o.length) return o;
+    /* data.js COURSES 안전망 */
+    const row = GRADES.find((x) => x[2] === gid);
+    if (row) {
+      const course = OL.COURSES[row[1]];
+      const raw = course ? (course.subjectsByGrade ? (course.subjectsByGrade[gid] || []) : (course.subjects || [])) : [];
+      const KW = type === "math" ? ["수학", "수 개념", "수·연산"] : type === "eng" ? ["영어"] : ["국어", "한글"];
+      const s = raw.find((x) => KW.some((k) => String(x.name || "").indexOf(k) >= 0));
+      if (s && Array.isArray(s.units) && s.units.length) {
+        const n = s.units.length, half = Math.ceil(n / 2);
+        return s.units.map((u, i) => ({
+          t: Array.isArray(u) ? u[0] : String(u), keys: [],
+          desc: Array.isArray(u) ? (u[1] || "") : "",
+          sem: i < half ? 1 : 2, no: i < half ? i + 1 : i - half + 1
+        }));
+      }
+    }
+    return [];
+  }
+
+  function sjSplitEven(arr, k) {
+    const out = [], n = arr.length;
+    let at = 0;
+    for (let j = 0; j < k; j++) {
+      const take = Math.floor(n / k) + (j < n % k ? 1 : 0);
+      out.push(arr.slice(at, at + take));
+      at += take;
+    }
+    return out;
+  }
+  function sjKeysOf(units) {
+    const out = [];
+    units.forEach((u) => (u.keys || []).forEach((k) => { if (k && out.indexOf(k) < 0) out.push(k); }));
+    return out;
+  }
+  function sjPrevGid(gid) {
+    const cur = sjYearGid(gid);
+    const i = SJ_YEAR_GRADES.findIndex((x) => x[0] === cur);
+    return i > 0 ? SJ_YEAR_GRADES[i - 1][0] : "";
+  }
+  function sjPrevUnits(type, gid) {
+    const p = sjPrevGid(gid);
+    if (!p) return [];
+    if (p === "elem") {
+      const e4 = sjGradeUnits(type, "e4");
+      return e4.length ? e4 : sjGradeUnits(type, "elem");
+    }
+    return sjGradeUnits(type, p);
+  }
+
+  /* 과목별 로드맵 한 벌 만들기 — 주별 / 달별 / 연도별 */
+  function sjRoadmap(o, unit) {
+    const type = o.type, sd = SUBJ_DEF[type] || SUBJ_DEF.math, m = o.m;
+    const gid = o.gid, label = o.label;
+    const units = sjGradeUnits(type, gid);
+    const nowGid = sjYearGid(gid);
+    let rows = [], cols = [], range = "", subTitle = "";
+
+    if (unit === "year") {
+      /* 연도별 — 초등 기초(초1~4) ~ 고3(수능) 전체 학년 마스터 로드맵 */
+      rows = SJ_YEAR_GRADES.map(([g, tag, tagSub]) => {
+        const us = sjGradeUnits(type, g);
+        const meta = (SJ_META[type] || {})[g] || null;
+        const sem1 = us.filter((u) => u.sem === 1), sem2 = us.filter((u) => u.sem === 2);
+        const semParts = [];
+        if (sem1.length) semParts.push({ sem: "1학기", titles: sem1.map((u) => u.t) });
+        if (sem2.length) semParts.push({ sem: "2학기", titles: sem2.map((u) => u.t) });
+        return {
+          tag, tagSub, now: g === nowGid,
+          semParts, title: us.map((u) => u.t).join(" · "),
+          keysText: meta ? meta.area : sjKeysOf(us).slice(0, 5).join(" · "),
+          goal: meta ? meta.goal : "", routine: meta ? meta.routine : ""
+        };
+      }).filter((r) => r.title || r.keysText);
+      cols = ["학년", "핵심 단원 (1 · 2학기)", "핵심 영역 · 목표", "문제 · 복습 루틴"];
+      range = "초등 기초 ~ 고3 · 9개 학년";
+      subTitle = `${sd.name} 연도별 마스터 로드맵 — 초등 기초(초1~4)부터 고3 수능까지 학년별 핵심 단원과 목표`;
+    } else if (unit === "month") {
+      /* 달별 — 1월 기초 진단, 2~6월 1학기, 7월 총정리, 8~12월 2학기 */
+      const sem1 = units.filter((u) => u.sem === 1), sem2 = units.filter((u) => u.sem === 2);
+      const g1 = sem1.length ? sem1 : units, g2 = sem2.length ? sem2 : units;
+      const P5 = [
+        ["개념", "개념을 이해하고 말로 설명하기", "개념장 읽기 → 개념 확인 20문항 → 오답 3문항 다시 풀기"],
+        ["개념·유형", "개념 확인 후 대표 유형 풀기", "개념 확인 20 → 유형 연습 20문항"],
+        ["유형", "대표 유형 20문항으로 손에 익히기", "유형 연습 20문항 → 오답 노트에 이유 쓰기"],
+        ["유형·심화", "유형에서 심화 사고 문제로 넘어가기", "유형 연습 20 → 심화 사고 20문항"],
+        ["심화·총정리", "심화 문제 + 총정리로 단원 마무리", "심화 사고 20 → 오답 다시 풀기 + 실전 모의 1회"]
+      ];
+      const push = (mo, tagSub, title, keysText, goal, routine) => rows.push({ tag: mo + "월", tagSub, title, keysText, goal, routine });
+      const first = units[0];
+      const prev = sjPrevUnits(type, gid);
+      push(1, "기초 진단",
+        `기초 진단 — ${first ? first.t : sd.name + " 기초"} 들어가기 전`,
+        prev.length ? sjKeysOf(prev.slice(-2)).slice(0, 5).join(" · ") : "",
+        prev.length
+          ? `${SJ_GRADE_LABEL[sjPrevGid(gid)] || "지난 학년"} ${prev.slice(-2).map((u) => u.t).join(" · ")} 점검 + ${first ? first.t : "첫 단원"} 맛보기`
+          : `${first ? first.t : "첫 단원"} 기초 개념 맛보기 + 기본 진단`,
+        "진단 20문항 풀고 약한 단원 표시 → 오답은 3일 뒤 다시 풀기");
+      const addSem = (arr, start, semName) => {
+        const groups = sjSplitEven(arr, 5);
+        groups.forEach((grp, j) => {
+          const mo = start + j, ph = P5[j];
+          if (!grp.length) {
+            push(mo, "총정리", `${semName} 전체 복습·총정리`, sjKeysOf(arr).slice(0, 4).join(" · "),
+              `${semName} ${arr.length}단원 전체 점검 — ${arr.map((u) => u.t).join(" · ")}`,
+              "전 단원 오답 다시 풀기 + 실전 모의 20문항");
+            return;
+          }
+          const keys = sjKeysOf(grp).slice(0, 4).join(" · ");
+          const single = grp.length === 1 ? grp[0] : null;
+          push(mo, ph[0], grp.map((u) => u.t).join(" · "), keys,
+            single && single.desc ? single.desc : ph[1], ph[2]);
+        });
+      };
+      addSem(g1, 2, "1학기");
+      push(7, "여름 심화", `1학기 전체 총정리 — ${g1.map((u) => u.t).join(" · ")}`, sjKeysOf(g1).slice(0, 4).join(" · "),
+        "1학기 전체 단원 연결 + 취약 단원 집중 보완", "1학기 오답 재풀이 → 심화 사고 20문항 → 실전 모의 1회");
+      addSem(g2, 8, "2학기");
+      cols = ["월 · 단계", "이 달의 단원", "학습 목표", "문제 · 복습 루틴"];
+      range = "1월 ~ 12월 · 12개월";
+      subTitle = `${label} ${sd.name} 달별 로드맵 — 1월 기초 진단 → 2~6월 1학기 → 7월 총정리 → 8~12월 2학기 (개념 → 유형 → 심화·총정리)`;
+    } else {
+      /* 주별 — 이번 학년 전체 단원을 1주차부터 주차별로 */
+      const phases = [
+        "개념장 읽기 → 개념 확인 20문항 → 오답 3문항 다시 풀기",
+        "개념 확인 20문항 → 유형 연습 20문항 → 오답 노트",
+        "유형 연습 20 → 심화 사고 20문항 → 오답 다시 풀기"
+      ];
+      const goals = [
+        "개념을 이해하고 말로 설명하기",
+        "대표 유형 20문항 풀기",
+        "심화·응용 문제까지 풀기"
+      ];
+      const cut = Math.max(1, Math.ceil(units.length / 3));
+      rows = units.map((u, i) => {
+        const ph = i < cut ? 0 : i < cut * 2 ? 1 : 2;
+        return {
+          tag: (i + 1) + "주차", tagSub: u.sem === 2 ? "2학기" : "1학기",
+          title: u.t, keysText: (u.keys || []).join(" · "),
+          goal: u.desc || goals[ph],
+          routine: phases[ph]
+        };
+      });
+      if (rows.length) rows.push({
+        tag: (rows.length + 1) + "주차", tagSub: "총정리", title: "학년 총정리 · 취약 단원", keysText: "",
+        goal: `${label} ${sd.name} 전체 단원 중 틀린 문제가 많은 단원 다시 잡기`,
+        routine: "전 단원 오답 다시 풀기 + 실전 모의 20문항"
+      });
+      cols = ["주차", "핵심 단원", "학습 목표", "문제 · 복습 루틴"];
+      range = "총 " + rows.length + "주";
+      subTitle = `${label} ${sd.name} 주별 로드맵 — ${label} ${sd.name} 단원 ${units.length}개를 1주차부터 주차별로 (핵심 단원 · 학습 목표 · 문제·복습 루틴)`;
+    }
+    return { unit, unitName: SJ_UNIT_NAME[unit], rows, cols, range, subTitle, type, sd, label, nowLabel: label };
+  }
+
+  function sjRowHTML(rd, r) {
+    const nowChip = r.now ? `<span class="rm-sj-now">현재 ${esc(rd.nowLabel || "학년")}</span>` : "";
+    if (rd.unit === "year") {
+      return `<div class="rm-sj-row${r.now ? " is-now" : ""}">
+        <div class="rm-sj-tag"><b>${esc(r.tag)}</b><small>${esc(r.tagSub)}</small>${nowChip}</div>
+        <div class="rm-sj-body">
+          <div class="rm-sj-title">${r.semParts.map((p) => `<span class="rm-sj-sem"><em>${esc(p.sem)}</em>${esc(p.titles.join(" · "))}</span>`).join("")}</div>
+          <div class="rm-sj-line"><em>핵심 영역</em>${esc(r.keysText)}</div>
+          <div class="rm-sj-line"><em>목표</em>${esc(r.goal)}</div>
+          <div class="rm-sj-line"><em>문제·복습</em>${esc(r.routine)}</div>
+        </div>
+      </div>`;
+    }
+    return `<div class="rm-sj-row">
+      <div class="rm-sj-tag"><b>${esc(r.tag)}</b><small>${esc(r.tagSub)}</small></div>
+      <div class="rm-sj-body">
+        <div class="rm-sj-title">${esc(r.title)}</div>
+        ${r.keysText ? `<div class="rm-sj-keys">${esc(r.keysText)}</div>` : ""}
+        <div class="rm-sj-line"><em>학습 목표</em>${esc(r.goal)}</div>
+        <div class="rm-sj-line"><em>문제·복습</em>${esc(r.routine)}</div>
+      </div>
+    </div>`;
+  }
+
+  function sjPrintRow(rd, r) {
+    const nowP = r.now ? `<i class="rm-sj-now-p">현재</i>` : "";
+    const tag = `<td class="c-tag"><b>${esc(r.tag)}</b><em>${esc(r.tagSub || "")}</em>${nowP}</td>`;
+    if (rd.unit === "year") {
+      const units = r.semParts.map((p) => `<div class="rm-sj-sem-p"><em>${esc(p.sem)}</em> ${esc(p.titles.join(" · "))}</div>`).join("");
+      return `<tr${r.now ? ' class="is-now"' : ""}>${tag}<td class="c-unit">${units}</td><td class="c-goal"><b>${esc(r.keysText)}</b>${r.goal ? `<span>${esc(r.goal)}</span>` : ""}</td><td class="c-rout">${esc(r.routine)}</td></tr>`;
+    }
+    return `<tr>${tag}<td class="c-unit"><b>${esc(r.title)}</b>${r.keysText ? `<em>${esc(r.keysText)}</em>` : ""}</td><td class="c-goal">${esc(r.goal)}</td><td class="c-rout">${esc(r.routine)}</td></tr>`;
+  }
+
+  function sjPrintHTML(o, rd) {
+    const sv = SUBJ_DEF[o.type] || SUBJ_DEF.math, m = o.m, c = SJ_CARDS[o.type] || SJ_CARDS.math;
+    const ratio = SJ_RATIO[o.type] || SJ_RATIO.math;
+    const title = `${m.name || "우리 아이"} · ${o.label} ${sv.name} ${rd.unitName} 로드맵`;
+    const sub = `${sv.name} · ${o.label}${m.track ? " · " + m.track : ""}${m.goal ? " · 목표: " + m.goal : ""} · ${rd.range}`;
+    return `<div class="rm-print rm-sj-print sj-${rd.unit}">
+      <div class="rm-sj-phead"><div class="t">${esc(title)}</div><div class="s">${esc(sub)}</div></div>
+      <table class="rm rm-sj-table sj-${rd.unit}">
+        <colgroup><col class="c-tagw" /><col class="c-unitw" /><col class="c-goalw" /><col class="c-routw" /></colgroup>
+        <thead><tr>${rd.cols.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead>
+        <tbody>${rd.rows.map((r) => sjPrintRow(rd, r)).join("")}</tbody>
+      </table>
+      <div class="rm-sj-pfoot">
+        <div class="rm-sj-pf"><b>${esc(sv.name)} 학습 비율 (권장)</b><div class="rm-sj-ratio">${ratio.map(([n, p, col]) => `<span><i style="background:${col}"></i>${esc(n)} ${p}%</span>`).join("")}</div></div>
+        <div class="rm-sj-pf"><b>체크리스트</b><div class="rm-sj-chk">${c.checks.map((x) => `<span><i></i>${esc(x)}</span>`).join("")}</div></div>
+      </div>
+      <div class="rm-sj-pfline"><b>주말 포커스</b> ${esc(c.weekend.join(" / "))}</div>
+    </div>`;
+  }
+
+  function sjResultHTML(o) {
+    const m = o.m, sv = SUBJ_DEF[o.type];
+    const unit = sjUnitOf(m);
+    const rd = sjRoadmap(o, unit);
+    return `<div class="rm-out" id="rmOut">
+      <div class="rm-head">
+        <div class="rm-head-top">
+          <div>
+            <h2>${esc(m.name || "우리 아이")} · ${esc(o.label)} ${esc(sv.name)} ${esc(rd.unitName)} 로드맵</h2>
+            <p>${esc(sv.name)} · ${esc(o.label)}${m.track ? " · " + esc(m.track) : ""}</p>
+          </div>
+          <button type="button" class="rm-a4" data-act="rm-print" aria-label="A4 한 장으로 인쇄">🖨 A4 인쇄</button>
+        </div>
+        <div class="rm-badge"><span>${esc(sv.name)}</span><span>${esc(rd.unitName)}</span><span>${esc(rd.range)}</span>${m.goal ? `<span>목표 · ${esc(m.goal)}</span>` : ""}</div>
+      </div>
+      <div class="rm-sub">${esc(rd.subTitle)}</div>
+      <div class="rm-sj-list sj-${unit}">${rd.rows.map((r) => sjRowHTML(rd, r)).join("")}</div>
+      ${cardsHTML(o)}
+      <div class="rm-actions">
+        <button class="btn-ghost" data-act="rm-share">이미지 저장</button>
+        <button class="btn-primary" data-act="rm-print">인쇄 · PDF</button>
+      </div>
+    </div>`;
+  }
+
+  function printSubjectRoadmap(o) {
+    const unit = sjUnitOf(o.m);
+    const rd = sjRoadmap(o, unit);
+    const sv = SUBJ_DEF[o.type] || SUBJ_DEF.math;
+    OL.printCustom({
+      id: "roadmap", subject: "로드맵", grade: o.label, stage: o.cid, tone: "#17324f",
+      title: (o.m.name || "우리 아이") + " " + o.label + " " + sv.name + " " + rd.unitName + " 로드맵",
+      sub: sv.name + " · " + o.label + (o.m.goal ? " · 목표 " + o.m.goal : "") + " · " + rd.range,
+      sections: [{ t: "html", html: sjPrintHTML(o, rd) }]
+    });
+  }
+
   function info() {
     const m = meta();
     const row = GRADES.find((g) => g[0] === m.grade) || GRADES[6];
@@ -199,7 +572,7 @@
       color: s.color || "#2B7FD4",
       units: (s.units || []).map((u) => (Array.isArray(u) ? u[0] : String(u)))
     }));
-    return { m, label, cid, gid, course, gradeObj, subjects: subjects.length ? subjects : [{ name: "국어", color: "#D8A32B", units: [] }] };
+    return { m, label, cid, gid, course, gradeObj, subjects: subjects.length ? subjects : [{ name: "국어", color: "#D8A32B", units: [] }], type: sjTypeOf(m) };
   }
 
   function subjectPlan(subject, count) {
@@ -389,7 +762,7 @@
   }
 
   function ratioHTML(o, small) {
-    const list = RATIO[o.cid] || RATIO.elem;
+    const list = (o.type && o.type !== "all" && SJ_RATIO[o.type]) ? SJ_RATIO[o.type] : (RATIO[o.cid] || RATIO.elem);
     return `<div class="ratio-bar">${list.map(([n, p, c]) => `<i style="width:${p}%;background:${c}"></i>`).join("")}</div>
       <div class="ratio-legend">${list.map(([n, p, c]) => `<span><em style="background:${c}"></em>${esc(n)} ${p}%</span>`).join("")}</div>`;
   }
@@ -413,6 +786,17 @@
   }
 
   function cardsHTML(o) {
+    if (o.type && o.type !== "all" && SUBJ_DEF[o.type]) {
+      const sd = SUBJ_DEF[o.type], sc = SJ_CARDS[o.type] || SJ_CARDS.math;
+      return `<div class="rm-cards">
+        <div class="rm-mini"><h3>매일 반드시</h3><ul>${sc.daily.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="rm-mini"><h3>${esc(sd.name)} 학습 비율 (권장)</h3>${ratioHTML(o)}</div>
+        <div class="rm-mini"><h3>주말 포커스</h3><ul>${sc.weekend.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="rm-mini"><h3>체크리스트</h3>
+          ${sc.checks.map((x) => `<div class="rm-check"><i></i><span>${esc(x)}</span></div>`).join("")}
+        </div>
+      </div>`;
+    }
     const cid = o.cid;
     const daily = cid === "kids"
       ? ["한글 20분 · 책 읽기 15분", "숫자 놀이 10분", "영어 동요 10분"]
@@ -436,6 +820,7 @@
   }
 
   function resultHTML(o) {
+    if (o.type && o.type !== "all" && SUBJ_DEF[o.type]) return sjResultHTML(o);
     const m = o.m;
     const unitName = { time: "시간 지정", day: "일별", week: "주별", month: "달별", year: "년도별" }[m.unit];
     const goal = m.goal || "목표 미입력";
@@ -473,6 +858,8 @@
     if (mode === "plan" && mm.unit === "time") { mm.unit = "week"; OL.save(); }
     const o = info();
     const m = o.m;
+    const sjType = o.type;
+    const sjSunit = sjUnitOf(m);
     const body = `<div class="pg-hero"><span class="ph-kicker">STUDY ROADMAP</span><h1>로드맵</h1>
       <p>아이의 학년과 목표를 넣으면 과목별 목표·시간표·공부 비율·체크리스트가 담긴 학업 스케줄표를 만들어 인쇄까지 한 번에.</p></div>
 
@@ -490,11 +877,25 @@
           <select id="rmTrack">${GOALS.map((g) => `<option value="${esc(g)}" ${g === m.track ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></div>
         <div class="field"><label for="rmGoal">목표 한 줄 (대학·직업·다짐)</label>
           <input id="rmGoal" type="text" placeholder="예: 서울대 사범대 · 국어 교사" value="${esc(m.goal)}" /></div>
-        <div class="field"><label>단위</label>
+        ${m.unit === "time" ? `<div class="field"><label>단위</label>
           <div class="seg seg5" id="rmSeg">
             ${[["time", "시간 지정"], ["day", "일별"], ["week", "주별"], ["month", "달별"], ["year", "년도별"]].map(([k, n]) => `<button type="button" data-act="rm-unit" data-u="${k}" class="${m.unit === k ? "is-on" : ""}">${n}</button>`).join("")}
           </div>
+        </div>` : `<div class="field"><label>로드맵 유형</label>
+          <div class="seg seg4 rm-type-seg" id="rmTypeSeg" role="group" aria-label="로드맵 유형">
+            ${SJ_TYPES.map(([k, n]) => `<button type="button" data-act="rm-type" data-t="${k}" class="${sjType === k ? "is-on" : ""}">${n}</button>`).join("")}
+          </div>
         </div>
+        ${sjType === "all" ? `<div class="field"><label>단위</label>
+          <div class="seg seg5" id="rmSeg">
+            ${[["time", "시간 지정"], ["day", "일별"], ["week", "주별"], ["month", "달별"], ["year", "년도별"]].map(([k, n]) => `<button type="button" data-act="rm-unit" data-u="${k}" class="${m.unit === k ? "is-on" : ""}">${n}</button>`).join("")}
+          </div>
+        </div>` : `<div class="field"><label>기간 단위</label>
+          <div class="seg seg3" id="rmSeg" role="group" aria-label="기간 단위">
+            ${SJ_UNITS.map(([k, n]) => `<button type="button" data-act="rm-sunit" data-u="${k}" class="${sjSunit === k ? "is-on" : ""}">${n}</button>`).join("")}
+          </div>
+          <div class="hint rm-sunit-hint" id="rmSunitHint">${esc(SJ_UNIT_HINT[sjSunit])}</div>
+        </div>`}`}
         ${m.unit === "time" ? `<div class="field"><label>시간 지정</label>
           <div class="rm-time" id="rmTime">
             <div class="presets">
@@ -599,6 +1000,7 @@
   }
 
   function printCustomRoadmap(o) {
+    if (o.type && o.type !== "all" && SUBJ_DEF[o.type]) return printSubjectRoadmap(o);
     const m = o.m;
     const unitName = { time: "시간 지정", day: "일별", week: "주별", month: "달별", year: "년도별" }[m.unit];
     const goal = m.goal || "목표 미입력";
@@ -691,6 +1093,24 @@
   }
 
   Object.assign(window.OLH, {
+    "rm-type": (t) => {
+      readForm();
+      const m = meta();
+      m.type = SUBJ_DEF[t.dataset.t] ? t.dataset.t : "all";
+      if (m.type !== "all" && m.unit === "time") m.unit = "week";
+      if (!SJ_UNIT_NAME[m.sunit]) m.sunit = "week";
+      OL.save();
+      keepScroll(() => OL.render());
+      return true;
+    },
+    "rm-sunit": (t) => {
+      readForm();
+      const m = meta();
+      m.sunit = SJ_UNIT_NAME[t.dataset.u] ? t.dataset.u : "week";
+      OL.save();
+      keepScroll(() => OL.render());
+      return true;
+    },
     "rm-unit": (t) => { readForm(); meta().unit = t.dataset.u; OL.save(); OL.render(); return true; },
     "rm-time": (t) => {
       readForm();
@@ -751,12 +1171,12 @@
     }
   });
 
-  window.OLRoadmap = { view, info, tableHTML, printCustomRoadmap };
+  window.OLRoadmap = { view, info, tableHTML, printCustomRoadmap, sjRoadmap };
 
   /* 새 버전이 배포되면 열려 있던 로드맵 화면도 새 코드로 바로 바뀌게 한다.
      (폰에서 앱을 안 닫고 쓰면 옛 roadmap.js가 그대로 남아 수정이 안 보이는 일이 있어서)
      로드맵 화면(#/roadmap)일 때만 동작하며, sw.js의 CACHE 버전(samdung-olbaek-vN)과 비교한다. */
-  const APP_BUILD = 163;
+  const APP_BUILD = 197;
   let updBusy = false, updReloaded = false, updLast = 0;
   function checkFreshBuild(force) {
     if (updBusy || updReloaded || !window.fetch) return;
