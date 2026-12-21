@@ -145,6 +145,7 @@
     if (a === "kor" || a === "soc" || a === "sci") { if (window.OLKS && window.OLKS.render(p, q)) return true; }
     if (a === "hanja") { if (window.OLHANJA && window.OLHANJA.render(p, q)) return true; }
     if (a === "en-library" || a === "en-book") { if (window.OLENLIB && window.OLENLIB.render(p, q)) return true; }
+    if (a === "treasure") { if (window.OLTREASURE && window.OLTREASURE.render(p, q)) return true; }
     if (a === "search") return paintSearch(q.get("q") || "");
     return paintHome();
   }
@@ -244,22 +245,27 @@
     const streak = streakCount();
     const pct = Math.min(100, Math.round((t.units / t.target) * 100));
     const startAt = rec ? "#/v/unit/" + rec.id : "#/v/grade/" + g;
-    /* 홈 11버튼 — 2026-12-21 #77263 대표님 지시: 사회와 한국사(국사)를 따로 분리, 세계사는 과목 화면으로
-       국어 · 수학 · 사회 · 과학 / 영어 · 한국사 · 세계사 · 한자 / 도서관 · 영어도서관 · 스케줄짜기 (4열×3줄) */
+    /* 홈 12버튼 — 2026-12-21 #77263·#77325·#77365 대표님 지시:
+       사회·한국사 분리, 세계사는 과목 화면으로, 수학·한국사·사회 그림 아이콘, 12번째 칸 '보물상자'
+       국어 · 수학 · 사회 · 과학 / 영어 · 한국사 · 세계사 · 한자 / 도서관 · 영어도서관 · 스케줄짜기 / 보물상자 (4열×3줄) */
+    const ICO_MATH = '<img class="h2-svg" src="assets/images/v11/icon-math.svg" alt="">';
+    const ICO_SOC = '<img class="h2-svg" src="assets/images/v11/icon-soc.svg" alt="">';
+    const ICO_FLAG = '<img class="h2-svg" src="assets/images/v11/icon-flag.svg" alt="">';
     const tileHTML = (href, icon, label, sub, iconCls) =>
       `<a class="h2-tile" href="${href}"><b${iconCls ? ` class="${iconCls}"` : ""}>${icon}</b><span>${label}</span>${sub ? `<small class="h2-tsub">${sub}</small>` : ""}</a>`;
     const tiles =
       tileHTML("#/v12/kor", "📖", "국어") +
-      tileHTML("#/v12/math", "➗", "수학") +
-      tileHTML("#/v12/soc", "🌏", "사회") +
+      tileHTML("#/v12/math", ICO_MATH, "수학") +
+      tileHTML("#/v12/soc", ICO_SOC, "사회") +
       tileHTML("#/v12/sci", "🔬", "과학") +
       tileHTML("#/v12/eng", "🔤", "영어") +
-      tileHTML("#/v12/his", "🏛️", "한국사") +
+      tileHTML("#/v12/his", ICO_FLAG, "한국사") +
       tileHTML("#/v12/wh", "🌍", "세계사") +
       tileHTML("#/v/hanja", "漢", "한자", "", "h2-hanja") +
       tileHTML("#/v/library", "📚", "도서관") +
       tileHTML("#/v/en-library", "📗", "영어도서관") +
-      tileHTML("#/roadmap?mode=schedule", "🗓️", "스케줄짜기");
+      tileHTML("#/roadmap?mode=schedule", "🗓️", "스케줄짜기") +
+      tileHTML("#/v/treasure", "🎁", "보물상자");
     const body = `
       <div class="h2-home">
         <div class="h2-top">
