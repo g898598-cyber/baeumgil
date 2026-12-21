@@ -504,12 +504,9 @@
   }
 
   function sjPrintHTML(o, rd) {
-    const sv = SUBJ_DEF[o.type] || SUBJ_DEF.math, m = o.m, c = SJ_CARDS[o.type] || SJ_CARDS.math;
+    const sv = SUBJ_DEF[o.type] || SUBJ_DEF.math, c = SJ_CARDS[o.type] || SJ_CARDS.math;
     const ratio = SJ_RATIO[o.type] || SJ_RATIO.math;
-    const title = `${m.name || "우리 아이"} · ${o.label} ${sv.name} ${rd.unitName} 로드맵`;
-    const sub = `${sv.name} · ${o.label}${m.track ? " · " + m.track : ""}${m.goal ? " · 목표: " + m.goal : ""} · ${rd.range}`;
     return `<div class="rm-print rm-sj-print sj-${rd.unit}">
-      <div class="rm-sj-phead"><div class="t">${esc(title)}</div><div class="s">${esc(sub)}</div></div>
       <table class="rm rm-sj-table sj-${rd.unit}">
         <colgroup><col class="c-tagw" /><col class="c-unitw" /><col class="c-goalw" /><col class="c-routw" /></colgroup>
         <thead><tr>${rd.cols.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead>
@@ -548,16 +545,19 @@
     </div>`;
   }
 
-  function printSubjectRoadmap(o) {
+  function subjectPrintPayload(o) {
     const unit = sjUnitOf(o.m);
     const rd = sjRoadmap(o, unit);
     const sv = SUBJ_DEF[o.type] || SUBJ_DEF.math;
-    OL.printCustom({
-      id: "roadmap", subject: "로드맵", grade: o.label, stage: o.cid, tone: "#17324f",
+    return {
+      id: "roadmap", subject: "로드맵", grade: o.label, stage: o.cid, tone: "#17324f", a4one: true,
       title: (o.m.name || "우리 아이") + " " + o.label + " " + sv.name + " " + rd.unitName + " 로드맵",
       sub: sv.name + " · " + o.label + (o.m.goal ? " · 목표 " + o.m.goal : "") + " · " + rd.range,
       sections: [{ t: "html", html: sjPrintHTML(o, rd) }]
-    });
+    };
+  }
+  function printSubjectRoadmap(o) {
+    OL.printCustom(subjectPrintPayload(o));
   }
 
   function info() {
@@ -958,8 +958,10 @@
     if (c.kind === "out") return `<td class="rm-cell-out">·</td>`;
     return `<td><b>${esc(c.s.name)}</b><em>${esc(taskOf(o.cid, c.s.name))}</em></td>`;
   }
-  /* 시간 지정 시간표를 A4 한 장에 한눈에 — 시간 + 월~토 7열 전체(토요일까지 안 잘림), 줄이 많으면 글자를 줄여 한 장에 맞춤 */
-  function printTimePages(o) {
+  /* 시간 지정 시간표를 A4 한 장에 한눈에 — 시간 + 월~토 7열 전체(토요일까지 안 잘림).
+     2026-12-21 #77673: 줄이 많아도 쪽을 나누지 않고 한 장에 담는다(A4 맞춤은 buildPrintRoot 가 자동
+     스케일로 맞춘다). */
+  function printTimePage(o) {
     const m = o.m;
     const plan = timePlan(o);
     const wr = timeRange(m);
@@ -968,7 +970,6 @@
     const brk = BREAK_LENS.indexOf(Number(m.brk)) >= 0 ? Number(m.brk) : 10;
     const list = tableRowList(plan);
     const n = list.length;
-    const chunk = n <= 15 ? 15 : n <= 21 ? 21 : n <= 27 ? 27 : 44;
     const density = n <= 15 ? "s1" : n <= 21 ? "s2" : n <= 27 ? "s3" : "s4";
     const info = [`지정 시간 <b>${fmtMin(wr[0])} ~ ${fmtMin(wr[1])}</b>`, `공부 하루 평균 <b>${avg}분</b>`, `월~토 주 <b>${total}분</b>`];
     mealList(m).forEach((mn) => { if (mn.on) info.push(`🍚 ${esc(mn.key)} ${esc(mn.from)}~${esc(mn.to)}`); });
@@ -988,26 +989,13 @@
     const foot = `<div class="rm-pt-foot">요일별 공부 시간 · ${DAYS.map((d, i) => `${d} <b>${plan.dayMin[i]}분</b>`).join(" · ")}</div>
       <div class="rm-pt-foot">과목별 주당 시간 · ${o.subjects.map((s) => { const c = plan.cells[s.name] || { n: 0, min: 0 }; return `${esc(s.name)} <b>${c.min}분</b>(${c.n}회)`; }).join(" · ")} · 합계 <b>${total}분</b></div>
       <div class="rm-pt-foot">공부 비율(권장) · ${ratio.map(([nm, p]) => `${esc(nm)} ${p}%`).join(" · ")}${total === 0 ? " · <b>지정 시간이 식사·예외 일정으로 가득 차 공부 칸이 없습니다.</b>" : ""}</div>`;
-    const pages = [];
-    const all = Math.max(list.length, 1);
-    for (let i = 0; i < all; i += chunk) {
-      const items = list.slice(i, i + chunk);
-      const first = i === 0;
-      const last = i + chunk >= all;
-      pages.push(`<div class="rm-print rm-pt rm-pr-${density}">${first ? `<div class="rm-pt-info">${info.join(" <i>·</i> ")}</div>` : ""}${tableOf(items)}${last ? foot : ""}</div>`);
-    }
-    return pages.map((html) => ({ t: "html", html }));
+    return `<div class="rm-print rm-pt rm-pr-${density}"><div class="rm-pt-info">${info.join(" <i>·</i>")}</div>${tableOf(list)}${foot}</div>`;
   }
 
-  function printCustomRoadmap(o) {
-    if (o.type && o.type !== "all" && SUBJ_DEF[o.type]) return printSubjectRoadmap(o);
+  function allPrintPayload(o) {
     const m = o.m;
     const unitName = { time: "시간 지정", day: "일별", week: "주별", month: "달별", year: "년도별" }[m.unit];
     const goal = m.goal || "목표 미입력";
-    const titleBox = `<div style="border:2px solid #17324f;border-radius:8px;padding:9px 12px;margin-bottom:9px">
-        <div style="font-size:20px;font-weight:900;letter-spacing:-.6px">${esc(m.name || "우리 아이")} · ${esc(o.label)} ${unitName} 로드맵</div>
-        <div style="font-size:11px;font-weight:700;color:#3b4f68;margin-top:2px">${esc(o.course.name)} · ${esc(m.track || "")} · 목표: ${esc(goal)}${m.unit === "time" ? ` · ${esc(timeRange(m).map(fmtMin).join(" ~ "))}` : ""}</div>
-      </div>`;
     const foot = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
         <div style="border:1.3px solid #333;border-radius:6px;padding:7px 9px">
           <div style="font-size:11px;font-weight:900;color:#17324f;margin-bottom:3px">공부 비율 (권장)</div>
@@ -1022,16 +1010,26 @@
         <div style="font-size:11px;font-weight:900;color:#17324f;margin-bottom:3px">주말 포커스</div>
         <div style="font-size:10.5px;line-height:1.7">토 · 이번 주 취약 단원 다시 풀기 / 오답 노트 20분 　 일 · 다음 주 예습과 교과서 훑기 / 한 주 돌아보기</div>
       </div>`;
-    /* 시간 지정: 시간 + 월~토 7열 전체를 A4 한 장에 한눈에 담는다 (아주 길 때만 다음 장) */
-    const sections = m.unit === "time"
-      ? printTimePages(o)
-      : [{ t: "html", html: `<div class="rm-print">${titleBox}${tableHTML(o, true)}${foot}</div>` }];
-    OL.printCustom({
-      id: "roadmap", subject: "로드맵", grade: o.label, stage: o.cid, tone: "#17324f",
+    /* 시간 지정: 시간 + 월~토 7열 전체를 A4 한 장에 한눈에 담는다 */
+    const html = m.unit === "time"
+      ? printTimePage(o)
+      : `<div class="rm-print">${tableHTML(o, true)}${foot}</div>`;
+    return {
+      id: "roadmap", subject: "로드맵", grade: o.label, stage: o.cid, tone: "#17324f", a4one: true,
       title: (m.name || "우리 아이") + " " + o.label + " " + unitName + " 로드맵",
       sub: (o.course.name || "") + " · " + (m.track || "") + " · 목표 " + goal + (m.unit === "time" ? " · " + timeRange(m).map(fmtMin).join(" ~ ") : ""),
-      sections: sections
-    });
+      sections: [{ t: "html", html }]
+    };
+  }
+
+  function roadmapPrintPayload(o) {
+    if (o.type && o.type !== "all" && SUBJ_DEF[o.type]) return subjectPrintPayload(o);
+    return allPrintPayload(o);
+  }
+
+  function printCustomRoadmap(o) {
+    if (o.type && o.type !== "all" && SUBJ_DEF[o.type]) return printSubjectRoadmap(o);
+    OL.printCustom(allPrintPayload(o));
   }
 
   function readForm() {
@@ -1135,7 +1133,13 @@
       return true;
     },
     "rm-print": () => { readForm(); printCustomRoadmap(info()); return true; },
-    "rm-share": () => { OL.toast("인쇄 · PDF로 저장한 뒤 이미지로 쓸 수 있어요"); return true; },
+    "rm-share": () => {
+      readForm();
+      const p = roadmapPrintPayload(info());
+      if (OL.saveCustomPng) OL.saveCustomPng(p);
+      else OL.toast("인쇄 · PDF로 저장한 뒤 이미지로 쓸 수 있어요");
+      return true;
+    },
     /* 밥 먹는 시간 켜기/끄기 · 예외 일정 추가/삭제/요일 */
     "rm-meal-on": () => { readForm(); keepScroll(() => OL.render()); return true; },
     "rm-ex-add": () => {
@@ -1171,12 +1175,12 @@
     }
   });
 
-  window.OLRoadmap = { view, info, tableHTML, printCustomRoadmap, sjRoadmap };
+  window.OLRoadmap = { view, info, tableHTML, printCustomRoadmap, sjRoadmap, roadmapPrintPayload };
 
   /* 새 버전이 배포되면 열려 있던 로드맵 화면도 새 코드로 바로 바뀌게 한다.
      (폰에서 앱을 안 닫고 쓰면 옛 roadmap.js가 그대로 남아 수정이 안 보이는 일이 있어서)
      로드맵 화면(#/roadmap)일 때만 동작하며, sw.js의 CACHE 버전(samdung-olbaek-vN)과 비교한다. */
-  const APP_BUILD = 197;
+  const APP_BUILD = 198;
   let updBusy = false, updReloaded = false, updLast = 0;
   function checkFreshBuild(force) {
     if (updBusy || updReloaded || !window.fetch) return;

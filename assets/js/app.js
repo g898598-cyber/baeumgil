@@ -1463,9 +1463,73 @@
   }
 
 
+  function fitFootHTML(p) {
+    return `<div class="doc-foot"><span>삼둥올백 · ${esc(p.subject === p.grade ? p.grade : p.subject + " " + p.grade)}</span><span>1/1쪽</span></div>`;
+  }
+
+  /* 2026-12-21 대표님 지시(#77673) — 로드맵은 모든 과목이 정확한 A4 한 장(210×297mm, 여백 14mm):
+     안쪽 688×1012px에 본문을 자동으로 키우거나 줄여 딱 맞춘다(글꼴·줄바꿈이 달라도 실제 화면에서 측정). */
+  const A4PAGE_W = 688, A4PAGE_LIMIT = 1009, A4FIT_MIN = 0.25, A4FIT_MAXUP = 1.7;
+  function fitRoadmapSheet(p) {
+    const head = sheetHeadHTML(p);
+    const foot = fitFootHTML(p);
+    const bodyHTML = (p.sections && p.sections[0] && p.sections[0].html) || "";
+    if (!bodyHTML) return "";
+    const meas = document.createElement("div");
+    meas.className = "doc rm-a4page";
+    meas.style.cssText = `position:absolute;left:-10000px;top:0;width:${A4PAGE_W}px;height:auto;visibility:hidden;overflow:visible;pointer-events:none;`;
+    meas.innerHTML = head + `<div class="rm-fit"><div class="rm-fit-in">${bodyHTML}</div></div>` + foot;
+    document.body.appendChild(meas);
+    const fit = meas.querySelector(".rm-fit"), inner = meas.querySelector(".rm-fit-in");
+    const totalAt = (s) => {
+      inner.style.width = (A4PAGE_W / s).toFixed(2) + "px";
+      inner.style.transform = `scale(${s})`;
+      inner.style.transformOrigin = "top left";
+      // 첫 자식의 위쪽 여백이 .rm-fit-in 으로 밀려나는 만큼까지 포함해 실제 차지 높이를 잰다
+      const fr = fit.getBoundingClientRect();
+      const bottom = inner.getBoundingClientRect().bottom - fr.top;
+      fit.style.height = Math.ceil(Math.max(0, bottom)) + "px";
+      return meas.getBoundingClientRect().height;
+    };
+    let lo, hi;
+    if (totalAt(1) <= A4PAGE_LIMIT) { lo = 1; hi = A4FIT_MAXUP; }
+    else { lo = A4FIT_MIN; hi = 1; }
+    for (let i = 0; i < 18; i++) {
+      const mid = (lo + hi) / 2;
+      if (totalAt(mid) <= A4PAGE_LIMIT) lo = mid; else hi = mid;
+    }
+    const s = Math.max(A4FIT_MIN, Math.floor(lo * 1000) / 1000);
+    let total = totalAt(s);
+    /* 확대 상한(1.7배)에 걸려 아래가 비면, 표 행 높이를 늘려 A4 한 장을 고르게 채운다 */
+    const table = inner.querySelector("table");
+    if (table && total <= A4PAGE_LIMIT && total < A4PAGE_LIMIT - 10) {
+      const baseH = table.offsetHeight;
+      let add = Math.floor((A4PAGE_LIMIT - total - 2) / s);
+      if (add > 4) {
+        table.style.height = (baseH + add) + "px";
+        total = totalAt(s);
+        let guard = 0;
+        while (total > A4PAGE_LIMIT && add > 0 && guard++ < 8) {
+          add -= Math.ceil((total - A4PAGE_LIMIT) / s) + 1;
+          if (add < 0) add = 0;
+          table.style.height = (baseH + add) + "px";
+          total = totalAt(s);
+        }
+      }
+    }
+    const bodyOut = inner.innerHTML;
+    const fitH = fit.style.height, innerW = inner.style.width;
+    meas.remove();
+    return `<div class="rm-a4page">${head}<div class="rm-fit" style="height:${fitH}"><div class="rm-fit-in" style="width:${innerW};transform:scale(${s});transform-origin:top left">${bodyOut}</div></div>${foot}</div>`;
+  }
+
   function buildPrintRoot(p) {
     const root = el("printRoot");
     if (!root) return;
+    if (p && p.a4one) {
+      root.innerHTML = `<section class="print-sheet doc rm-a4sheet">${fitRoadmapSheet(p)}</section>`;
+      return 1;
+    }
     const W = 688, H = 950;
     const meas = document.createElement("div");
     meas.className = "doc";
@@ -1508,6 +1572,73 @@
     });
   }
   window.addEventListener("resize", fitSheets);
+
+  /* 2026-12-21 대표님 지시(#77673) — 로드맵 '이미지 저장': 인쇄와 똑같은 A4 한 장을
+     A4 용지 비율(210×297mm, 794×1123px의 3배 = 2382×3369px) PNG로 저장한다. */
+  let rmPngCss = null;
+  const RM_PNG_CSSS = ["assets/css/app.css", "assets/css/refresh.css", "assets/css/design.css", "assets/css/v11.css", "assets/css/upgrade.css"];
+  function rmPngSheetCss() {
+    if (rmPngCss != null) return Promise.resolve(rmPngCss);
+    return Promise.all(RM_PNG_CSSS.map((u) => fetch(u, { credentials: "same-origin" }).then((r) => (r.ok ? r.text() : "")).catch(() => "")))
+      .then((arr) => {
+        let t = arr.join("\n");
+        return fetch("assets/fonts/PretendardVariable.woff2", { credentials: "same-origin" })
+          .then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)
+          .then((buf) => {
+            if (buf) {
+              const bytes = new Uint8Array(buf);
+              let bin = "", CH = 0x8000;
+              for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+              const u = "data:font/woff2;base64," + btoa(bin);
+              t = t.replace(/url\(["']?(?:\.\.\/fonts\/|assets\/fonts\/)?PretendardVariable\.woff2["']?\)/g, "url(" + u + ")");
+              t = "@font-face{font-family:'Pretendard';src:url(" + u + ") format('woff2');font-weight:45 920;font-display:block;}\n" + t;
+            }
+            rmPngCss = t;
+            return t;
+          });
+      });
+  }
+  function saveCustomPng(p) {
+    const root = el("printRoot");
+    if (!root) return;
+    // 화면에서 바로 눌러도 인쇄와 같은 A4 한 장을 먼저 만든다 (실제 글꼴로 측정)
+    try { root.innerHTML = `<section class="print-sheet doc rm-a4sheet">${fitRoadmapSheet(p)}</section>`; } catch (e) { toast("이미지를 만들지 못했어요. 🖨 A4 인쇄를 눌러 주세요"); return; }
+    const page = root.querySelector(".rm-a4page");
+    if (!page) return;
+    const pageHtml = page.outerHTML
+      /* SVG foreignObject 는 XML이라 <col>·<br> 같은 빈 태그를 <col /> 로 닫아야 한다 */
+      .replace(/<(col|br|img|hr|input|meta|link)(\b[^>]*?)(?<!\/)>/gi, "<$1$2 />");
+    toast("A4 이미지를 만드는 중…");
+    rmPngSheetCss().then((css) => new Promise((ok, no) => {
+      const w = 794, h = 1123, scale = 3;   /* A4 210×297mm @96dpi → 3배 = 2382×3369px */
+      const inner = `<div xmlns='http://www.w3.org/1999/xhtml' class='doc rm-pngsheet' style='width:${w}px;height:${h}px;background:#fff;box-sizing:border-box;padding:55px 53px;font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;transform:scale(${scale});transform-origin:0 0;overflow:hidden'>` +
+        (css ? `<style>${css}</style>` : "") + pageHtml + `</div>`;
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${w * scale}' height='${h * scale}'><foreignObject x='0' y='0' width='${w * scale}' height='${h * scale}'>${inner}</foreignObject></svg>`;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement("canvas");
+          c.width = w * scale; c.height = h * scale;
+          const g = c.getContext("2d");
+          g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+          g.drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob((b) => {
+            if (!b) { no(); return; }
+            const a = document.createElement("a");
+            a.download = ((p.title || "삼둥올백_로드맵").replace(/[\\/:*?"<>|]/g, "_").slice(0, 80)) + ".png";
+            a.href = URL.createObjectURL(b);
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+            ok();
+          }, "image/png");
+        } catch (e) { no(e); }
+      };
+      img.onerror = (e) => no(e);
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    })).then(() => toast("A4 용지 비율 PNG를 저장했어요 🖼"))
+      .catch(() => toast("PNG 저장이 안 되면 🖨 A4 인쇄를 눌러 주세요"));
+  }
 
   /* ---------------- 내 공부방 ---------------- */
   function viewStudyRoom() {
@@ -2535,7 +2666,7 @@
     get BOOKS() { return BOOKS; },
     get LIB_CATS() { return LIB_CATS; },
     child, records, todayStr, streakCount, isDone, isFav, recommendUnit, quizItemsOf,
-    headerHTML, layout, mascotHTML, printItem, openSheet, printCustom,
+    headerHTML, layout, mascotHTML, printItem, openSheet, printCustom, saveCustomPng,
     BLOG, blogCard,
     rerenderPills: () => { }
   };
