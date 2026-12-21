@@ -75,7 +75,7 @@
             '" alt="' + esc(p.pg.img.alt || "") + '"' + (i === 0 ? "" : ' loading="lazy"') + ' decoding="async"></figure>';
         }
       } else {
-        h += '<div class="rhead"><span>The Little Prince</span><i>' + esc(ch.title) + '</i></div>';
+        h += '<div class="rhead"><span>' + esc(bookTitle) + '</span><i>' + esc(ch.title) + '</i></div>';
       }
       var prose = "";
       for (var k = 0; k < p.pg.paras.length; k++) {

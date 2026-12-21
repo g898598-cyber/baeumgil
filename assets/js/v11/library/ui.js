@@ -52,7 +52,9 @@
       b.plot = b.plot || [];
       b.img = b.img || "assets/images/lib/art/" + b.id + ".jpg";
       mixQuiz(b);
-      O.BOOKS.push(b);
+      /* 같은 id 의 책이 뒤에 다시 실리면(보강판 데이터) 새 내용으로 바꿔 끼웁니다. */
+      const at = O.BOOKS.findIndex((x) => x.id === b.id);
+      if (at >= 0) O.BOOKS[at] = b; else O.BOOKS.push(b);
     });
   };
   O.countOf = function (cat) { return O.BOOKS.filter((b) => b.cat === cat).length; };
@@ -81,11 +83,46 @@
 
   /* ---------------- TTS ---------------- */
   let speaking = null, speakEpoch = 0;
+  /* ---------------- 낭독 배경음악 (대표님 자작곡 Moonlit Chapel Bells · 은은하게) ----------------
+     2026-12-21 #77236 — 도서관의 모든 책도 낭독·오디오북을 들을 때 배경음악이 잔잔히 깔립니다.
+     낭독을 멈추거나 화면을 벗어나면 함께 멈춥니다. */
+  const LB_BGM_SRC = "assets/audio/enlib/moonlit_chapel_bells.mp3";
+  const LB_BGM_VOL = 0.14;
+  const LB_BGM = { el: null, on: true, timer: null };
+  function bgmEl() {
+    if (LB_BGM.el) return LB_BGM.el;
+    const a = document.createElement("audio");
+    a.id = "lbBgm"; a.loop = true; a.preload = "auto";
+    a.src = LB_BGM_SRC; a.volume = LB_BGM_VOL;
+    a.setAttribute("playsinline", "");
+    a.addEventListener("error", () => { });
+    document.body.appendChild(a);
+    LB_BGM.el = a;
+    return a;
+  }
+  function bgmStart() {
+    if (!LB_BGM.on) return;
+    clearTimeout(LB_BGM.timer); LB_BGM.timer = null;
+    /* 앱의 뮤직티 배경음악이 켜져 있으면 겹치지 않게 잠시 멈춥니다 (enbook.js 와 같은 방식) */
+    try {
+      const M = window.OLMedia;
+      if (M && M.bgm && M.bgm.on) { if (M.bgm.audio) M.bgm.audio.pause(); M.bgm.on = false; }
+    } catch (e) { }
+    const a = bgmEl();
+    try { a.volume = LB_BGM_VOL; const p = a.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { }
+  }
+  function bgmStop() {
+    clearTimeout(LB_BGM.timer); LB_BGM.timer = null;
+    if (!LB_BGM.el) return;
+    try { LB_BGM.el.pause(); LB_BGM.el.currentTime = 0; } catch (e) { }
+  }
+  function bgmFor(secs) { clearTimeout(LB_BGM.timer); LB_BGM.timer = setTimeout(() => { bgmStop(); }, Math.max(2500, secs * 1000 + 600)); }
   function stopSpeak() {
     speakEpoch++;
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
     try { if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop(); } catch (e) { }
     try { if (window.OLSAY && window.OLSAY.stopStream) window.OLSAY.stopStream(); } catch (e) { }
+    bgmStop();
     speaking = null;
     const b = document.querySelector('[data-lib="tts"]'); if (b) b.classList.remove("on");
   }
@@ -106,19 +143,22 @@
         if (epoch !== speakEpoch) return;
         if (speaking === btn) speaking = null;
         if (btn) btn.classList.remove("on");
+        bgmStop();
       },
       onerror: () => {
         if (epoch !== speakEpoch) return;
         if (speaking === btn) speaking = null;
         if (btn) btn.classList.remove("on");
+        bgmStop();
         ttsHint();
       }
     });
-    if (!ok) { speaking = null; if (btn) btn.classList.remove("on"); }
+    if (!ok) { speaking = null; if (btn) btn.classList.remove("on"); bgmStop(); }
     return ok;
   }
   function speak(text, btn) {
     stopSpeak();
+    bgmStart();
     const t = String(text || "");
     const lang = window.OLSAY && window.OLSAY.langOf ? window.OLSAY.langOf(t) : "ko-KR";
     const rate = Number(S.rate) || 0.9;
@@ -127,6 +167,7 @@
       const ok = window.OLSAY ? window.OLSAY.say(t, { rate: rate }) : false;
       speaking = btn; if (btn) btn.classList.add("on");
       if (btn) setTimeout(() => btn.classList.remove("on"), 1400);
+      bgmFor(Math.max(2, Math.round(t.replace(/\s+/g, " ").trim().length * 0.21 / (rate || 1))));
       return ok;
     }
     if (!(window.OLSAY && window.OLSAY.canDevice && window.OLSAY.canDevice(lang))) {
@@ -149,7 +190,7 @@
     };
     const wd = setTimeout(() => { if (!started && epoch === speakEpoch) fallback(); }, 1500);
     u.onstart = () => { started = true; clearTimeout(wd); };
-    u.onend = () => { clearTimeout(wd); if (epoch !== speakEpoch) return; speaking = null; if (btn) btn.classList.remove("on"); };
+    u.onend = () => { clearTimeout(wd); if (epoch !== speakEpoch) return; speaking = null; if (btn) btn.classList.remove("on"); bgmStop(); };
     u.onerror = (ev) => {
       clearTimeout(wd);
       if (epoch !== speakEpoch) return;
@@ -555,6 +596,7 @@
         <div class="lb-prog"><i style="width:${pct}%"></i><span>${i + 1} / ${total} · ${pct}%</span></div>
         <article class="lb-page">
           <h2>${esc(e.h)}</h2>
+          ${e.img ? `<figure class="lb-fig"><img src="${esc(e.img.src)}" width="${e.img.w || 1000}" height="${e.img.h || 625}" alt="${esc(e.img.alt || e.h)}" loading="lazy" decoding="async">${e.img.cap ? `<figcaption>${esc(e.img.cap)}</figcaption>` : ""}</figure>` : ""}
           ${String(e.p).split("\n").map((x) => `<p>${esc(x)}</p>`).join("")}
         </article>
         <div class="lb-rtools">
@@ -711,6 +753,7 @@
   }
   function abSay() {
     abStopVoice();
+    bgmStart();
     const s=AB.segs[AB.i]; if(!s)return;
     const text=String(s.text).replace(/\s+/g," ").trim();
     const bridge=abBridge();
@@ -754,7 +797,7 @@
     const n = AB.i + d;
     if (n < 0) { AB.i = 0; abPaint(); return; }
     if (n >= AB.segs.length) {
-      AB.on = false; AB.part = 0; abStopVoice(); abPaint();
+      AB.on = false; AB.part = 0; abStopVoice(); bgmStop(); abPaint();
       if (window.OLV11 && OLV11.toast) OLV11.toast("오디오북을 끝까지 들었어요 🎧");
       return;
     }
@@ -941,7 +984,7 @@
     if (act === "ab-play") {
       e.preventDefault();
       AB.on = !AB.on;
-      if (AB.on) abSay(); else abStopVoice();
+      if (AB.on) abSay(); else { abStopVoice(); bgmStop(); }
       abPaint(); return;
     }
     if (act === "ab-prev") { e.preventDefault(); abStep(-1); return; }
@@ -959,7 +1002,7 @@
       if (AB.on) abSay();
       return;
     }
-    if (act === "ab-stop") { e.preventDefault(); AB.on = false; abStopVoice(); AB.i = 0; AB.part = 0; abPaint(); return; }
+    if (act === "ab-stop") { e.preventDefault(); AB.on = false; abStopVoice(); bgmStop(); AB.i = 0; AB.part = 0; abPaint(); return; }
     if (act === "log-save") {
       e.preventDefault();
       const id = t.dataset.id;
@@ -1018,7 +1061,18 @@
   /* 다른 화면으로 옴기면 오디오북은 멈춥니다. */
   window.addEventListener("hashchange", function () {
     if (AB.on && location.hash.indexOf("/audio") < 0) abStopAll();
+    if (location.hash.indexOf("/audio") < 0) bgmStop();
   });
+  /* 오디오북 파일(mp3)로 듣는 책(media.js)에도 같은 배경음악을 깔아 줍니다. */
+  document.addEventListener("play", function (e) {
+    const t = e.target; if (t && t.classList && t.classList.contains("ab-file")) bgmStart();
+  }, true);
+  document.addEventListener("pause", function (e) {
+    const t = e.target; if (t && t.classList && t.classList.contains("ab-file")) bgmStop();
+  }, true);
+  document.addEventListener("ended", function (e) {
+    const t = e.target; if (t && t.classList && t.classList.contains("ab-file")) bgmStop();
+  }, true);
 })();
 /* 오디오북 파일(mp3)이 있는 책은 그 파일을 재생합니다. */
 (function () {
