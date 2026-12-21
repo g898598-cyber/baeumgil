@@ -503,3 +503,7 @@
   body.v12-printmode .v12-sheet *,
   body.v12-active .v12-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* 2026-12-21 #77325 — 과목 탭·과목 카드의 그림 아이콘 (수학 π · 사회 마을 · 한국사 태극기) */
+.v12-icimg { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.18em; }
+.v12-subcard .ico .v12-icimg { width: 26px; height: 26px; vertical-align: 0; }

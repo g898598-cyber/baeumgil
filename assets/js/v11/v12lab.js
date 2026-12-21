@@ -50,7 +50,12 @@
       " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   }
   function subName(id) { return (SUBJ[id] && SUBJ[id].n) || id; }
-  function subIcon(id) { return (SUBJ[id] && SUBJ[id].ic) || "📘"; }
+  /* 2026-12-21 #77325 — 수학·사회·한국사는 홈과 같은 그림 아이콘 (분리 전 보라 지구본·신전 대신) */
+  var SUB_SVG = { math: "icon-math.svg", soc: "icon-soc.svg", his: "icon-flag.svg" };
+  function subIcon(id) {
+    if (SUB_SVG[id]) return "<img class='v12-icimg' src='assets/images/v11/" + SUB_SVG[id] + "' alt=''>";
+    return (SUBJ[id] && SUBJ[id].ic) || "📘";
+  }
   function gradeName(id) { return id === "h3" ? "고3(수능)" : ((GRADE[id] && GRADE[id].n) || id); }
   function kindName(k) { return k === "chk" ? "개념 확인" : k === "type" ? "유형 연습" : k === "deep" ? "심화 사고" : k; }
 
@@ -115,7 +120,7 @@
     var cards = (IDX.subjects || []).map(function (s) {
       var n = subjectUnits(s.id);
       return "<a class='v12-subcard' href='#/v12/" + s.id + "'>" +
-        "<span class='ico'>" + s.ic + "</span>" +
+        "<span class='ico'>" + subIcon(s.id) + "</span>" +
         "<b>" + esc(s.n) + "</b>" +
         "<small>" + n + "단원</small>" +
         "<span class='go'>›</span></a>";
