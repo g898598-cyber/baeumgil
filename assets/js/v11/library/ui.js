@@ -531,14 +531,14 @@
     const b = O.byId(id);
     if (!b) return paintLibrary();
     const total = b.plot.length;
+    /* 2026-12-21 #76690 — 책을 닫았다 다시 열면 늘 1쪽(첫 사건)부터.
+       (쪽 번호를 지정한 링크 ?i= 로 들어온 때만 그 쪽에서 시작하고, 책갈피는 🔖 버튼을 눌렀을 때만 저장) */
     let i = Number(q.get("i"));
-    if (isNaN(i)) { const mk = markOf(id); i = mk ? mk.i : 0; }
+    if (isNaN(i)) i = 0;
     i = Math.min(Math.max(0, i), total - 1);
     touch(id);
     const sh = shelfOf(id);
     if (!sh) { S.shelf.unshift({ id: id, st: "reading", at: day() }); save(); }
-    S.marks[id] = { i: i, at: Date.now() };
-    save();
     const e = b.plot[i];
     const pct = Math.round(((i + 1) / total) * 100);
     const text = b.title + ". " + e.h + ". " + e.p;
@@ -567,9 +567,9 @@
         <div class="lb-rnav">
           <a class="lb-btn ${i === 0 ? "off" : ""}" ${i === 0 ? "" : `href="#/v/book/${b.id}/read?i=${i - 1}"`} data-lib="prev" data-id="${b.id}" data-i="${i - 1}">‹ 이전</a>
           ${i === total - 1 ? `<button class="lb-btn primary" data-lib="finish" data-id="${b.id}">다 읽었어요</button>`
-        : `<a class="lb-btn primary" href="#/v/book/${b.id}/read?i=${i + 1}">다음 ›</a>`}
+        : `<a class="lb-btn primary" href="#/v/book/${b.id}/read?i=${i + 1}" data-lib="pnext" data-id="${b.id}" data-i="${i + 1}">다음 ›</a>`}
         </div>
-        <p class="lb-note">읽던 자리는 자동으로 저장됩니다. ${markOf(b.id) ? "책갈피: " + (markOf(b.id).i + 1) + "번째 사건" : ""}</p>
+        <p class="lb-note">책을 다시 열면 1쪽부터 시작해요. 🔖 책갈피를 누르면 이 자리를 기억해요. ${markOf(b.id) ? "책갈피: " + (markOf(b.id).i + 1) + "번째 사건" : ""}</p>
       </div>
     `, { tab: "home", back: true, title: b.title });
   }
@@ -859,6 +859,16 @@
     const t = e.target.closest("[data-lib]");
     if (!t) return;
     const act = t.dataset.lib;
+    if (act === "prev" || act === "pnext") {
+      /* 2026-12-21 #76690 — 책장 넘김은 history 에 쌓지 않습니다.
+         그래서 상단 ‹(또는 뒤로가기)를 딱 한 번 누르면 바로 책 밖(책 정보)으로 나갑니다. */
+      const pid = t.dataset.id, to = Number(t.dataset.i);
+      if (!pid || isNaN(to) || to < 0) return;
+      e.preventDefault();
+      try { history.replaceState(null, "", "#/v/book/" + pid + "/read?i=" + to); } catch (err) { }
+      if (window.OLV11 && window.OLV11.rerender) window.OLV11.rerender(); else render();
+      return;
+    }
     if (act === "band") {
       e.preventDefault();
       const g = t.dataset.g;

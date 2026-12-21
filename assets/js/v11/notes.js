@@ -166,15 +166,43 @@
   }
 
   /* ---------------- 그리기 ---------------- */
+  /* 2026-12-21 #76585 — 단원별 보강 자료(notes-rich.js): 원리 더 보기 · 실전 대표 예제 · 함정 체크 · 암기 박스 */
+  function rich(n) { var R = window.OLBAEK_NOTERICH || {}; return (n && R[n.id]) || null; }
+  function moreHTML(list) {
+    if (!list || !list.length) return "";
+    return "<ul class='nt-more'>" + list.map(function (x) { return "<li>" + hlt(x) + "</li>"; }).join("") + "</ul>";
+  }
   /* 2026-12-21 #76344·#76356 — 개념 박스 아래 남는 여백에 SVG 도식(notes-figs.js)을 붙입니다. */
-  function secHTML(s, i, fig) {
+  function secHTML(s, i, fig, more) {
     return "<div class='nt-sec'>" +
       "<div class='nt-sec-h'><b>" + esc(s.t) + "</b></div>" +
       (s.hl ? "<p class='nt-hl'>" + hlt(s.hl) + "</p>" : "") +
       ((s.pts || []).length ? "<ul class='nt-pts'>" + s.pts.map(function (p) { return "<li>" + hlt(p) + "</li>"; }).join("") + "</ul>" : "") +
+      moreHTML(more) +
       (s.tip ? "<div class='nt-tip'><b>주의</b><span>" + hlt(s.tip) + "</span></div>" : "") +
       (fig ? "<div class='nt-fig'>" + fig + "</div>" : "") +
       "</div>";
+  }
+  function exHTML(list2, title) {
+    if (!list2 || !list2.length) return "";
+    return "<div class='nt-ex'><div class='nt-ex-h'>" + esc(title || "실전 대표 예제 & 한눈에 풀이") + "</div>" +
+      list2.map(function (e, i) {
+        return "<div class='nt-exi'>" +
+          "<div class='nt-exq'><i>예제 " + (i + 1) + "</i><span>" + hlt(e.q) + "</span></div>" +
+          (e.sol ? "<div class='nt-exs'><b>풀이</b><span>" + hlt(e.sol) + "</span></div>" : "") +
+          (e.a ? "<div class='nt-exa'><b>답</b><span>" + hlt(e.a) + "</span></div>" : "") +
+        "</div>";
+      }).join("") + "</div>";
+  }
+  function trapHTML(list, title) {
+    if (!list || !list.length) return "";
+    return "<div class='nt-trap'><div class='nt-trap-h'>" + esc(title || "시험에 꼭 나오는 함정 체크리스트") + "</div><ul>" +
+      list.map(function (s) { return "<li>" + hlt(s) + "</li>"; }).join("") + "</ul></div>";
+  }
+  function boxHTML(list, title) {
+    if (!list || !list.length) return "";
+    return "<div class='nt-box'><div class='nt-box-h'>" + esc(title || "공식·단위·어휘 암기 박스") + "</div><div class='nt-box-g'>" +
+      list.map(function (r) { return "<div class='nt-bx'><b>" + hlt(r[0]) + "</b><span>" + hlt(r[1]) + "</span></div>"; }).join("") + "</div></div>";
   }
   function tableHTML(tb) {
     var cols = tb.cols || [];
@@ -248,6 +276,13 @@
       w += String(s.hl || "").length;
       (s.pts || []).forEach(function (p) { w += String(p).length; });
     });
+    var R = rich(n);
+    if (R) {
+      (R.more || []).forEach(function (m) { (m || []).forEach(function (x) { w += String(x).length * 2; }); });
+      (R.ex || []).forEach(function (e) { w += (String(e.q || "").length + String(e.sol || "").length + String(e.a || "").length) * 2; });
+      (R.trap || []).forEach(function (t) { w += String(t).length * 2; });
+      (R.box || []).forEach(function (b) { w += String(b[0] || "").length + String(b[1] || "").length; });
+    }
     (n.sum || []).forEach(function (s) { w += String(s).length; });
     (n.data || []).forEach(function (d) {
       w += String(d.t || "").length + String(d.note || "").length;
@@ -262,13 +297,17 @@
   }
   function sheetHTML(n, idx, total) {
     var NF = window.OLBAEK_NOTEFIGS || {};
-    var left = (n.secs || []).map(function (s, i) { return secHTML(s, i, (NF[n.id] || [])[i] || ""); }).join("");
-    var right = dataHTML(n.data, n) + sumHTML(n.sum) + chkHTML(n.chk);
-    var loose = weightOf(n) < 1600 ? " nt-loose" : "";
+    var R = rich(n);
+    var left = (n.secs || []).map(function (s, i) { return secHTML(s, i, (NF[n.id] || [])[i] || "", R && R.more ? R.more[i] : null); }).join("");
+    var right = dataHTML(n.data, n) + exHTML(R && R.ex) + trapHTML(R && R.trap) + boxHTML(R && R.box) + sumHTML(n.sum) + chkHTML(n.chk);
+    var hasRich = !!(R && ((R.ex && R.ex.length) || (R.trap && R.trap.length) || (R.box && R.box.length) || (R.more && R.more.length)));
+    var loose = (!hasRich && weightOf(n) < 1600) ? " nt-loose" : "";
     var one = (n.np || 1) === 1 ? " nt-one" : "";
-    var fsm = n.fsmax || (/^h/.test(n.g) ? 11.8 : 12.6);
+    var fsm = n.fsmax || 10.2;
     var sub = NAMES[n.sub] || n.sub;
-    return "<div class='v12-sheet nt" + loose + one + "' data-kind='n' data-fs0='" + (n.fs0 || 8.6) + "' data-maxfs='" + fsm + "' style='--fs:" + (n.fs0 || 8.6) + "pt'>" +
+    var FG = window.OLBAEK_NOTEFIGH || {};
+    var fh = FG[n.id] || 21;
+    return "<div class='v12-sheet nt" + loose + one + "' data-kind='n' data-fs0='" + (n.fs0 || 9) + "' data-maxfs='" + fsm + "' data-figh='" + fh + "' style='--fs:" + (n.fs0 || 9) + "pt;--figh:" + fh + "mm'>" +
       "<header class='nt-head'>" +
         "<div class='nt-pills'>" +
           "<span class='nt-pill pk'>" + esc(n.kicker) + "</span>" +

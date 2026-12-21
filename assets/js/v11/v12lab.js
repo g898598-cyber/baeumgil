@@ -559,6 +559,7 @@
 
   /* ---------- 시트 맞춤: A4 한 장에 꽉 차게 글자 크기를 키우고, 넘치면 줄입니다 ---------- */
   function fitSheet(sheet) {
+    if (sheet.classList) sheet.classList.remove("nt-spread");
     var fs0 = parseFloat(sheet.getAttribute("data-fs0") || "9.8");
     var fsm = parseFloat(sheet.getAttribute("data-maxfs") || "12.5");
     var fs = fs0, guard = 0;
@@ -667,7 +668,28 @@
     sheets.forEach(fitSheet);
     sheets.forEach(function (s) { if (s.getAttribute("data-kind") === "c") balanceCols(s); });
     sheets.forEach(fitSheet);
+    markSpread(sheets);
     applyZoom();
+  }
+  /* 2026-12-21 #76585 — 요점정리 노트의 오른쪽 단 아래가 남으면 블록을 고르게 펼쳐 바닥을 맞춥니다 */
+  function markSpread(sheets) {
+    sheets.forEach(function (s) {
+      if (!s.classList || !s.classList.contains("nt")) return;
+      var rc = s.querySelectorAll(".v12-col")[1];
+      var flag = false;
+      if (rc) {
+        var cr = rc.getBoundingClientRect();
+        if (cr.height > 0) {
+          var kids = rc.querySelectorAll(":scope > *");
+          var last = kids.length ? kids[kids.length - 1] : null;
+          if (last) {
+            var lb = (last.getBoundingClientRect().bottom - cr.top) / cr.height;
+            flag = lb < 0.95;
+          }
+        }
+      }
+      s.classList.toggle("nt-spread", flag);
+    });
   }
 
   /* ---------- 단원 화면 ---------- */
@@ -986,13 +1008,37 @@
   }
 
   /* ---------------- PNG 저장 (인쇄가 막히는 앱 안 브라우저용) ---------------- */
+  /* 2026-12-21 #76585 — A4 300dpi급(3배) 벡터 재렌더로 저장:
+     글자와 SVG 도식이 확대해도 깨지지 않게, foreignObject 안에서 3배로 한 번 더 그립니다. */
   var cssText = null;
+  var SHEET_CSSS = ["assets/css/v12lab.css?v=20261207-7", "assets/css/notes.css?v=20261221-1", "assets/css/notes-big.css?v=20261221-1"];
+  function b64(buf) {
+    var bin = "", bytes = new Uint8Array(buf), CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) { bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH)); }
+    return btoa(bin);
+  }
   function sheetCss() {
     if (cssText != null) return Promise.resolve(cssText);
-    return fetch(SHEET_CSS, { credentials: "same-origin" })
-      .then(function (r) { return r.ok ? r.text() : ""; })
-      .then(function (t) { cssText = t || ""; return cssText; })
-      .catch(function () { return ""; });
+    return Promise.all(SHEET_CSSS.map(function (u) {
+      if (u.indexOf("notes-big") >= 0) return Promise.resolve("");
+      return fetch(u, { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : ""; }).catch(function () { return ""; });
+    })).then(function (arr) {
+      var t = arr.join("\n");
+      return fetch("assets/fonts/PretendardVariable.woff2", { credentials: "same-origin" })
+        .then(function (r) { return r.ok ? r.arrayBuffer() : null; }).catch(function () { return null; })
+        .then(function (buf) {
+          if (buf) {
+            var u = "data:font/woff2;base64," + b64(buf);
+            t = t.replace(/url\(["']?(?:\.\.\/fonts\/|assets\/fonts\/)?PretendardVariable\.woff2["']?\)/g, "url(" + u + ")");
+            if (t.indexOf("data:font/woff2") < 0) {
+              t = "@font-face{font-family:'Pretendard Variable';src:url(" + u + ") format('woff2');font-weight:45 920;font-display:block;}\n" +
+                  "@font-face{font-family:'Pretendard';src:url(" + u + ") format('woff2');font-weight:45 920;font-display:block;}\n" + t;
+            }
+          }
+          cssText = t;
+          return t;
+        });
+    });
   }
   function savePng() {
     if (!CUR) return;
@@ -1017,16 +1063,18 @@
   }
   function pngOne(sheet, css, no) {
     return new Promise(function (ok, no2) {
-      var w = 794, h = 1123, scale = 2;
+      var w = 794, h = 1123, scale = 3;   /* 2382×3369px — A4 300dpi급 */
       var clone = sheet.cloneNode(true);
       clone.style.transform = "none";
+      clone.style.transformOrigin = "0 0";
       clone.style.position = "static";
       clone.style.boxShadow = "none";
       clone.style.borderRadius = "0";
-      var inner = "<div xmlns='http://www.w3.org/1999/xhtml' style='width:" + w + "px;height:" + h + "px;background:#fff'>" +
+      clone.style.margin = "0";
+      var inner = "<div xmlns='http://www.w3.org/1999/xhtml' style='width:" + w + "px;height:" + h + "px;background:#fff;overflow:hidden;transform:scale(" + scale + ");transform-origin:0 0'>" +
         (css ? "<style>" + css + "</style>" : "") + clone.outerHTML + "</div>";
-      var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='" + h + "'>" +
-        "<foreignObject width='100%' height='100%'>" + inner + "</foreignObject></svg>";
+      var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + (w * scale) + "' height='" + (h * scale) + "'>" +
+        "<foreignObject x='0' y='0' width='" + (w * scale) + "' height='" + (h * scale) + "'>" + inner + "</foreignObject></svg>";
       var img = new Image();
       img.onload = function () {
         try {
@@ -1034,13 +1082,12 @@
           c.width = w * scale; c.height = h * scale;
           var g = c.getContext("2d");
           g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-          g.scale(scale, scale);
-          g.drawImage(img, 0, 0, w, h);
+          g.drawImage(img, 0, 0, w * scale, h * scale);
           c.toBlob(function (b) {
             if (!b) { no2(); return; }
             var a = document.createElement("a");
             var name = "삼둥올백_" + (CUR.u && CUR.u.t ? CUR.u.t : "학습지") + (no > 1 ? "_" + no : "") + ".png";
-            a.download = name.replace(/[\\/:*?"<>|]/g, "_").slice(0, 80) + (no > 1 ? "" : "");
+            a.download = name.replace(/[\\/:*?"<>|]/g, "_").slice(0, 80);
             a.href = URL.createObjectURL(b);
             document.body.appendChild(a);
             a.click();
@@ -1396,7 +1443,9 @@
     var v = document.getElementById("v12Viewer");
     if (!v) return;
     Array.prototype.forEach.call(v.querySelectorAll(".v12-sheet"), function (s) { s.style.transform = "none"; });
-    Array.prototype.forEach.call(v.querySelectorAll(".v12-sheet"), fitSheet);
+    var all = Array.prototype.slice.call(v.querySelectorAll(".v12-sheet"));
+    all.forEach(fitSheet);
+    markSpread(all);
     applyZoom();
   }
   if (document.fonts && document.fonts.ready) {

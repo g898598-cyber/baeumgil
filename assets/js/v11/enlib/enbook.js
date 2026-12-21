@@ -29,7 +29,7 @@
     } catch (e) { return 0; }
   }
   function savePage(id, page) {
-    try { localStorage.setItem(PAGE_KEY_PREFIX + id, JSON.stringify({ page: page, at: Date.now() })); } catch (e) { }
+    /* 2026-12-21 #76690 — 다시 들어올 때 1쪽부터 시작하므로 쪽 위치를 저장하지 않습니다. */
   }
   function wantsSingle() { return window.innerWidth <= 1100 || window.innerHeight <= 860; }
 
@@ -54,10 +54,10 @@
     var info = (window.OLENLIB && window.OLENLIB.byId && window.OLENLIB.byId(id)) || null;
     var bookTitle = (info && info.title) || "The Little Prince";
 
-    /* 시작 쪽: ?p= → 없으면 마지막으로 읽던 쪽 */
+    /* 시작 쪽: 2026-12-21 #76690 — 책을 닫았다 다시 열면 늘 1쪽(첫 페이지)부터.
+       (쪽 번호를 지정한 링크 ?p= 로 들어온 때만 그 쪽에서 시작합니다) */
     var start = 0;
     if (q && q.get && q.get("p") != null && q.get("p") !== "") start = Number(q.get("p")) || 0;
-    else start = loadSavedPage(id);
     start = Math.max(0, Math.min(LAST, start));
 
     /* ---------------- DOM ---------------- */

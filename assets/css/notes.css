@@ -20,7 +20,7 @@
 }
 
 /* ---------- 머리 ---------- */
-.v12-sheet.nt .nt-head { flex: none; border-bottom: 1.4pt solid #2A2F45; padding-bottom: 1.6mm; margin-bottom: 2.4mm; }
+.v12-sheet.nt .nt-head { flex: none; border-bottom: 1.4pt solid #2A2F45; padding-bottom: 1.2mm; margin-bottom: 1.8mm; }
 .v12-sheet.nt .nt-pills { display: flex; flex-wrap: wrap; gap: 1.2mm; }
 .v12-sheet.nt .nt-pill {
   font-size: .74em; font-weight: 800; letter-spacing: -.01em;
@@ -47,7 +47,7 @@
 }
 .v12-sheet.nt .nt-hrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 4mm; margin-top: 1.2mm; }
 .v12-sheet.nt .nt-hrow h1 {
-  margin: 0; font-size: 1.6em; font-weight: 900; letter-spacing: -.035em; line-height: 1.2; color: #14182A;
+  margin: 0; font-size: 1.5em; font-weight: 900; letter-spacing: -.035em; line-height: 1.15; color: #14182A;
 }
 .v12-sheet.nt .nt-stamp {
   flex: none; text-align: right; font-size: 1.06em; font-weight: 900; color: #14182A;
@@ -55,7 +55,7 @@
 }
 .v12-sheet.nt .nt-stamp small { display: block; font-size: .56em; font-weight: 800; color: var(--nt-sub); letter-spacing: 0; margin-top: .6mm; }
 .v12-sheet.nt .nt-lead {
-  margin: 1.4mm 0 0; font-size: .86em; line-height: 1.55; color: var(--nt-sub); font-weight: 600;
+  margin: .8mm 0 0; font-size: .86em; line-height: 1.42; color: var(--nt-sub); font-weight: 600;
 }
 .v12-sheet.nt .nt-lead mark, .v12-sheet.nt mark {
   background: var(--nt-yellow); color: inherit; border-radius: .6mm; padding: 0 .5mm;
@@ -63,45 +63,45 @@
 }
 
 /* ---------- 왼쪽: 단원별 정리 ---------- */
-.v12-sheet.nt .nt-sec { margin-bottom: 2.6mm; }
+.v12-sheet.nt .nt-sec { margin-bottom: 2.0mm; }
 .v12-sheet.nt .nt-sec:last-child { margin-bottom: 0; }
 .v12-sheet.nt .nt-sec-h { display: flex; align-items: center; }
 .v12-sheet.nt .nt-sec-h b {
   flex: 1; min-width: 0; font-size: 1.02em; font-weight: 900; letter-spacing: -.02em;
-  background: var(--nt-lilac); color: #2E2350; border-radius: 1.2mm; padding: .5mm 2mm;
+  background: var(--nt-lilac); color: #2E2350; border-radius: 1.2mm; padding: .3mm 2mm;
   border-left: 1.4pt solid #8B6FD6;
 }
 .v12-sheet.nt .nt-hl {
-  margin: 1.2mm 0 .6mm; font-size: .95em; font-weight: 800; line-height: 1.5; color: #232A3F;
+  margin: .9mm 0 .4mm; font-size: .95em; font-weight: 800; line-height: 1.45; color: #232A3F;
   padding-left: 1mm; border-left: 1.6pt solid #E6C34A;
 }
 .v12-sheet.nt .nt-pts { margin: 0; padding: 0 0 0 4mm; list-style: none; }
 .v12-sheet.nt .nt-pts li {
-  position: relative; font-size: .92em; line-height: 1.58; color: #2B3247; margin: .5mm 0;
+  position: relative; font-size: .92em; line-height: 1.5; color: #2B3247; margin: .3mm 0;
 }
 .v12-sheet.nt .nt-pts li::before {
   content: "•"; position: absolute; left: -3.1mm; top: 0; color: #8B6FD6; font-weight: 900;
 }
 .v12-sheet.nt .nt-tip {
-  margin: 1.2mm 0 0; padding: 1mm 1.8mm; background: #FFFBEF; border: .5pt dashed #D8B45A;
-  border-radius: 1mm; font-size: .86em; line-height: 1.5; color: #5A4410;
+  margin: .8mm 0 0; padding: .7mm 1.8mm; background: #FFFBEF; border: .5pt dashed #D8B45A;
+  border-radius: 1mm; font-size: .86em; line-height: 1.42; color: #5A4410;
 }
 .v12-sheet.nt .nt-tip b { font-weight: 900; color: #8A5A00; margin-right: 1.4mm; font-size: .92em; }
 /* 2026-12-21 #76344·#76356 — 개념 박스 아래 도식(도형·전개도·그래프·공식) */
 .v12-sheet.nt .nt-fig {
-  margin-top: 1.4mm; padding: 1.2mm 1.6mm;
+  margin-top: .8mm; padding: .7mm 1.6mm;
   background: #F7FAFF; border: .5pt solid #D5DFEF; border-radius: 1.4mm;
 }
-.v12-sheet.nt .nt-fig svg { display: block; width: 100%; height: 24mm; }
+.v12-sheet.nt .nt-fig svg { display: block; width: 100%; height: var(--figh, 21mm); }
 .v12-sheet.nt.nt-loose .nt-fig { margin-top: 2mm; }
 
 /* ---------- 오른쪽: 자료 · 핵심 정리 ---------- */
-.v12-sheet.nt .nt-data { margin-bottom: 2.6mm; }
+.v12-sheet.nt .nt-data { margin-bottom: 1.6mm; }
 .v12-sheet.nt .nt-data-h {
   font-size: .92em; font-weight: 900; color: #8E2D52; background: var(--nt-pink);
-  border-radius: 1.2mm; padding: .5mm 2mm; border-left: 1.4pt solid #D7708F; margin-bottom: 1.4mm;
+  border-radius: 1.2mm; padding: .3mm 2mm; border-left: 1.4pt solid #D7708F; margin-bottom: .7mm;
 }
-.v12-sheet.nt .nt-ditem { margin-bottom: 2mm; }
+.v12-sheet.nt .nt-ditem { margin-bottom: 1.2mm; }
 .v12-sheet.nt .nt-ditem:last-child { margin-bottom: 0; }
 /* 공식 도식 카드 — 2026-12-19 #71648 → #71915: 가로 2단(왼쪽 도식/공식 + 오른쪽 핵심 정리) */
 .v12-sheet.nt .nt-dia {
@@ -154,14 +154,14 @@
 .v12-sheet.nt .nt-dl.rd { color: #B23A63; }
 .v12-sheet.nt .nt-dl.rd::before { color: #D14343; }
 .v12-sheet.nt .nt-dt {
-  display: flex; align-items: center; font-size: .9em; font-weight: 800; color: #1F3350; margin-bottom: .8mm;
+  display: flex; align-items: center; font-size: .9em; font-weight: 800; color: #1F3350; margin-bottom: .4mm;
 }
 .v12-sheet.nt .nt-tb {
   width: 100%; border-collapse: collapse; table-layout: fixed;
-  font-size: .84em; line-height: 1.45;
+  font-size: .84em; line-height: 1.36;
 }
 .v12-sheet.nt .nt-tb th, .v12-sheet.nt .nt-tb td {
-  border: .6pt solid var(--nt-line); padding: .8mm 1.3mm; vertical-align: top; text-align: left; word-break: keep-all;
+  border: .6pt solid var(--nt-line); padding: .45mm 1.2mm; vertical-align: top; text-align: left; word-break: keep-all;
 }
 .v12-sheet.nt .nt-tb thead th { background: var(--nt-blue); color: #14405F; font-weight: 900; text-align: center; }
 .v12-sheet.nt .nt-tb tbody th { background: #F7F9FC; color: #232A3F; font-weight: 800; }
@@ -174,16 +174,16 @@
   border: .5pt solid #BEDCF2; border-radius: 1mm; padding: .4mm 1.6mm;
 }
 .v12-sheet.nt .nt-flow em { font-style: normal; color: #7A839B; font-weight: 900; font-size: .8em; }
-.v12-sheet.nt .nt-dnote { margin: .6mm 0 0; font-size: .84em; line-height: 1.5; color: #3B4358; }
+.v12-sheet.nt .nt-dnote { margin: .4mm 0 0; font-size: .84em; line-height: 1.42; color: #3B4358; }
 
-.v12-sheet.nt .nt-sum { margin-bottom: 2.6mm; }
+.v12-sheet.nt .nt-sum { margin-bottom: 1.6mm; }
 .v12-sheet.nt .nt-sum-h {
   font-size: .92em; font-weight: 900; color: #8E2D52; background: var(--nt-pink);
-  border-radius: 1.2mm; padding: .5mm 2mm; border-left: 1.4pt solid #D7708F; margin-bottom: 1.2mm;
+  border-radius: 1.2mm; padding: .3mm 2mm; border-left: 1.4pt solid #D7708F; margin-bottom: .6mm;
 }
 .v12-sheet.nt .nt-sum ul { margin: 0; padding: 0; list-style: none; }
 .v12-sheet.nt .nt-sum li {
-  position: relative; padding-left: 4.2mm; font-size: .9em; line-height: 1.55; color: #232A3F; margin: .4mm 0;
+  position: relative; padding-left: 4.2mm; font-size: .9em; line-height: 1.42; color: #232A3F; margin: .15mm 0;
 }
 .v12-sheet.nt .nt-sum li::before {
   content: "✓"; position: absolute; left: 0; top: 0; color: #1E8A4C; font-weight: 900;
@@ -204,6 +204,66 @@
 .v12-sheet.nt .nt-ans {
   margin-top: 1mm; font-size: .78em; font-weight: 800; color: #5A6685; letter-spacing: -.01em;
 }
+
+/* ==========================================================
+   2026-12-21 #76585 — 여백 0% 밀도 보강 블록
+   왼쪽: 원리 더 보기(.nt-more) / 오른쪽: 실전 예제(.nt-ex) · 함정 체크(.nt-trap) · 암기 박스(.nt-box)
+   ========================================================== */
+.v12-sheet.nt .nt-more { margin: .4mm 0 0; padding: 0 0 0 4mm; list-style: none; }
+.v12-sheet.nt .nt-more li {
+  position: relative; font-size: .88em; line-height: 1.45; color: #1E355C; margin: .2mm 0;
+}
+.v12-sheet.nt .nt-more li::before {
+  content: "▸"; position: absolute; left: -3.4mm; top: 0; color: #2B5CE6; font-weight: 900; font-size: .9em;
+}
+
+.v12-sheet.nt .nt-ex { margin-bottom: 1.5mm; }
+.v12-sheet.nt .nt-ex-h {
+  font-size: .92em; font-weight: 900; color: #145A38; background: var(--nt-mint);
+  border-radius: 1.2mm; padding: .25mm 2mm; border-left: 1.4pt solid #1E8A4C; margin-bottom: .6mm;
+}
+.v12-sheet.nt .nt-exi {
+  background: #F6FBF8; border: .5pt solid #CBE6D5; border-radius: 1.2mm;
+  padding: .5mm 1.6mm .55mm; margin-bottom: .7mm;
+}
+.v12-sheet.nt .nt-exi:last-child { margin-bottom: 0; }
+.v12-sheet.nt .nt-exq { font-size: .86em; font-weight: 800; line-height: 1.42; color: #16233F; }
+.v12-sheet.nt .nt-exq i {
+  display: inline-block; font-style: normal; font-size: .84em; font-weight: 900; color: #fff;
+  background: #1E8A4C; border-radius: .8mm; padding: 0 1.3mm; margin-right: 1.3mm; line-height: 1.55;
+}
+.v12-sheet.nt .nt-exs { margin-top: .2mm; font-size: .82em; line-height: 1.4; color: #2E3A50; }
+.v12-sheet.nt .nt-exs b { font-weight: 900; color: #145A38; margin-right: 1.3mm; }
+.v12-sheet.nt .nt-exa { margin-top: .15mm; font-size: .82em; line-height: 1.4; color: #16233F; font-weight: 800; }
+.v12-sheet.nt .nt-exa b {
+  display: inline-block; font-weight: 900; color: #14405F; background: var(--nt-blue);
+  border-radius: .8mm; padding: 0 1.3mm; margin-right: 1.3mm; line-height: 1.55; font-size: .92em;
+}
+
+.v12-sheet.nt .nt-trap { margin-bottom: 1.5mm; }
+.v12-sheet.nt .nt-trap-h {
+  font-size: .92em; font-weight: 900; color: #7A4A00; background: #FFF1D6;
+  border-radius: 1.2mm; padding: .25mm 2mm; border-left: 1.4pt solid #D19A1E; margin-bottom: .5mm;
+}
+.v12-sheet.nt .nt-trap ul { margin: 0; padding: 0; list-style: none; }
+.v12-sheet.nt .nt-trap li {
+  position: relative; padding-left: 4.2mm; font-size: .84em; line-height: 1.4; color: #5A4410; margin: .15mm 0;
+}
+.v12-sheet.nt .nt-trap li::before {
+  content: "✗"; position: absolute; left: 0; top: 0; color: #D14343; font-weight: 900;
+}
+
+.v12-sheet.nt .nt-box { margin-bottom: 1.5mm; }
+.v12-sheet.nt .nt-box-h {
+  font-size: .92em; font-weight: 900; color: #3F2C85; background: var(--nt-lilac);
+  border-radius: 1.2mm; padding: .25mm 2mm; border-left: 1.4pt solid #8B6FD6; margin-bottom: .5mm;
+}
+.v12-sheet.nt .nt-box-g { display: grid; grid-template-columns: 1fr 1fr; gap: .45mm 1.4mm; }
+.v12-sheet.nt .nt-bx {
+  background: #FAF8FF; border: .5pt solid #D9D0F0; border-radius: 1mm; padding: .25mm 1.4mm .3mm; min-width: 0;
+}
+.v12-sheet.nt .nt-bx b { display: block; font-size: .78em; font-weight: 900; color: #4A3390; line-height: 1.28; }
+.v12-sheet.nt .nt-bx span { display: block; font-size: .78em; font-weight: 600; line-height: 1.32; color: #2B3247; }
 
 /* ---------- 노트 장 이동 칩 ---------- */
 .nt-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 2px 0; }
@@ -240,6 +300,10 @@
 /* ---------- 한 장 노트(nt-one): 왼쪽 개념 칼럼을 한 장 높이에 고르게 펼쳐 좌우 여백을 맞춥니다 ---------- */
 .v12-sheet.nt.nt-one .v12-col:first-child {
   display: flex; flex-direction: column; justify-content: space-between;
+}
+/* 10.2pt 상한에 닿았는데도 아래가 남는 장은 오른쪽 단 블록을 고르게 펼쳐 바닥을 맞춥니다(JS가 nt-spread 부여) */
+.v12-sheet.nt.nt-spread .v12-col:last-child {
+  display: flex !important; flex-direction: column; justify-content: space-between;
 }
 .v12-sheet.nt.nt-one .v12-col:first-child > .nt-sec { margin-bottom: 0; }
 
