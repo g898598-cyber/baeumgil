@@ -25,23 +25,8 @@
     return "en-US";
   }
 
-  let audioCtx = null;
-  function tone(freq, start, dur, gain) {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      audioCtx = audioCtx || new AC();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = "sine";
-      o.frequency.value = freq;
-      g.gain.value = gain == null ? 0.05 : gain;
-      o.connect(g); g.connect(audioCtx.destination);
-      const t0 = audioCtx.currentTime + (start || 0);
-      o.start(t0); o.stop(t0 + (dur || 0.12));
-    } catch (e) { }
-  }
+  /* 2026-12-22 #81122 — Web Audio 합성음(oscillator) 코드를 완전히 없앴습니다.
+     예전에는 아래 say() 끝에서 신호음(660·880Hz 사인파)을 냈는데, 그 합성음(기계 소리)을 없앴습니다. */
 
   let lastSpoken = "";
   function say(text, opts) {
@@ -81,10 +66,7 @@
       } catch (e) { }
     }
 
-    /* 마지막 단계: 소리가 아예 없는 환경에서도 버튼이 조용히 죽지 않게 신호음을 냅니다. */
-    tone(660, 0, 0.09, 0.06);
-    tone(880, 0.12, 0.09, 0.06);
-    if (repeat > 1) for (let i = 1; i < repeat; i++) { tone(660, 0.3 * i, 0.09, 0.05); tone(880, 0.3 * i + 0.12, 0.09, 0.05); }
+    /* 2026-12-22 #81122 — 기기 음성도 인터넷 음성도 없으면 아무 소리도 내지 않고 조용히 끝냅니다. */
     return false;
   }
 

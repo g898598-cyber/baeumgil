@@ -189,6 +189,7 @@
   function audio() {
     if (state.audio) return state.audio;
     const a = new Audio();
+    a.autoplay = false;   /* 2026-12-22 #81110 — 저절로 재생하지 않는다 */
     a.preload = "none";
     a.loop = false;
     a.volume = VOLUME;
@@ -203,7 +204,15 @@
     if (autoplay) play();
   }
 
+  /* 2026-12-22 #81110·#81122 — [♪ 음악감상] 버튼을 직접 누른 그 순간에만 소리가 난다.
+     버튼 클릭(길게 눌러 다음 곡·곡 선택 포함) 핸들러가 userGesture 를 켜 둔 동안이 아니면
+     play() 는 아무 일도 하지 않는다. 앱을 열거나 화면을 옮길 때는 어떤 경로로도 재생되지 않는다. */
+  let userGesture = false;
+  function withGesture(fn) { userGesture = true; try { return fn(); } finally { userGesture = false; } }
+
   function play() {
+    /* 이미 [음악감상] 버튼으로 켜 둔 곡이 이어질 때(state.on)만 예외 — 그 밖에는 버튼을 누른 순간만 */
+    if (!userGesture && !state.on) { state.on = false; paint(); return; }
     const a = audio();
     if (!a.src) a.src = TRACKS[state.i].f;
     a.volume = VOLUME;
@@ -289,13 +298,10 @@
   }
   hookSay();
 
-  /* 2026-12-09 · 앱에 들어와도 음악은 켜지 않는다.
+  /* 2026-12-09 · 2026-12-22 #81110·#81122 — 앱에 들어와도 음악은 켜지 않는다.
      위쪽 [♪ 음악감상] 버튼을 눌렀을 때만 재생·정지합니다.
-     (예전에는 진입 350ms 뒤 자동 재생, 첫 터치·키 입력에서도 저절로 켜졌습니다 — 그 두 가지를 없앴습니다.) */
-  const saved = (() => {
-    try { const s = JSON.parse(localStorage.getItem("baeumgil.v1") || "{}"); return s; } catch (e) { return {}; }
-  })();
-  if (saved.bgm === "off") { state.started = true; }
+     (예전에는 진입 350ms 뒤 자동 재생, 첫 터치·키 입력에서도 저절로 켜졌습니다 — 그 두 가지를 없앴고,
+     저장된 설정(localStorage)을 읽어 상태를 바꾸는 코드도 이제 두지 않습니다.) */
 
   function rememberOff() {
     try {
@@ -333,7 +339,7 @@
     if (!el) return;
     holdFired = false;
     clearTimeout(holdT);
-    holdT = setTimeout(() => { holdFired = true; next(false); }, 600);
+    holdT = setTimeout(() => { holdFired = true; withGesture(() => next(false)); }, 600);
   }, true);
   ["pointerup", "pointercancel", "pointerleave"].forEach((n) =>
     document.addEventListener(n, () => clearTimeout(holdT), true));
@@ -342,17 +348,17 @@
     "vid-play": (t) => { playInPlace(t); return true; },
     "bgm-toggle": () => {
       if (holdFired) { holdFired = false; return true; }
-      toggle(); rememberOff(); OL.rerenderPills();
+      withGesture(toggle); rememberOff(); OL.rerenderPills();
       if (state.on) OL.toast("♪ " + TRACKS[state.i].t + " · " + (state.i + 1) + "/" + TRACKS.length + " — 길게 누르면 다음 곡");
       const sheetBtn = document.querySelector(".sheet .btn-primary[data-act='bgm-toggle']");
       if (sheetBtn) sheetBtn.textContent = state.on ? "일시정지" : "재생";
       return true;
     },
-    "bgm-next": () => { next(false); return true; },
+    "bgm-next": () => { withGesture(() => next(false)); return true; },
     "bgm-sheet": () => { musicSheet(); return true; },
     "bgm-pick": (t) => {
       state.i = Number(t.dataset.i);
-      play(); rememberOff(); OL.rerenderPills();
+      withGesture(play); rememberOff(); OL.rerenderPills();
       document.querySelectorAll("[data-track-row]").forEach((r) => r.classList.toggle("is-on", Number(r.dataset.trackRow) === state.i));
       return true;
     }

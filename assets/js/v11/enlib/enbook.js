@@ -129,8 +129,8 @@
           '</footer>' +
         '</div>' +
       '</div>' +
-      '<audio id="ebBgm" loop preload="auto" playsinline webkit-playsinline src="' + BGM_SRC + '"></audio>' +
-      '<audio id="ebNarr" preload="auto" playsinline webkit-playsinline></audio>' +
+      '<audio id="ebBgm" loop preload="none" playsinline webkit-playsinline src="' + BGM_SRC + '"></audio>' +
+      '<audio id="ebNarr" preload="none" playsinline webkit-playsinline></audio>' +
       '<div class="toast" id="ebToast" role="status"></div>';
 
     var host = document.getElementById("app");

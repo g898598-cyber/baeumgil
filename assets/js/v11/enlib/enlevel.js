@@ -297,7 +297,7 @@
           '<span class="elt-listen-ic" aria-hidden="true">🔊</span>' +
           '<span class="elt-listen-tx"><b>듣기</b><small>여러 번 들어도 돼요</small></span>' +
         "</button>" +
-        '<audio id="eltAudio" preload="auto" src="' + esc(q.audio) + '"></audio>' +
+        '<audio id="eltAudio" preload="none" src="' + esc(q.audio) + '"></audio>' +
         "</div>";
     }
     var opts = q.opts.map(function (o, k) {

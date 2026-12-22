@@ -92,7 +92,7 @@
   function bgmEl() {
     if (LB_BGM.el) return LB_BGM.el;
     const a = document.createElement("audio");
-    a.id = "lbBgm"; a.loop = true; a.preload = "auto";
+    a.id = "lbBgm"; a.loop = true; a.preload = "none";   /* 2026-12-22 #81110 — 낭독을 누르기 전에는 받지도 틀지도 않는다 */
     a.src = LB_BGM_SRC; a.volume = LB_BGM_VOL;
     a.setAttribute("playsinline", "");
     a.addEventListener("error", () => { });
@@ -1115,7 +1115,7 @@
     var a = document.createElement("audio");
     a.className = "ab-file";
     a.controls = true;
-    a.preload = "auto"; a.setAttribute("playsinline", "");
+    a.preload = "none"; a.setAttribute("playsinline", "");   /* 2026-12-22 #81110 — ▶ 를 누르기 전에는 받지도 틀지도 않는다 */
     a.src = encodeURI(b.audio);
     if (b.audioHasBgm) a.setAttribute("data-has-bgm", "1");
     a.style.cssText = "width:100%;flex:1 1 100%;margin-top:14px"; player.style.flexWrap = "wrap";

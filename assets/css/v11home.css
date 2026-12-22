@@ -202,3 +202,12 @@ body.olg-on { overflow: hidden; }
   min-height: 34px; padding: 0 10px; border-radius: 17px; border: 1px solid #D7E6DC;
   background: #F3F9F5; color: #1E6B45; font-size: 12.5px; font-weight: 700;
 }
+
+/* 2026-12-22 #81122 — 홈 상단에도 [♪ 음악감상] 글자 버튼이 보이게 (누를 때만 재생) · 한 줄에 들어가게 살짝 조임 */
+.h2-stats { gap: 4px; }
+.h2-stats .v11-bgm--home { height: 30px; padding: 0 8px; font-size: 10.5px; gap: 3px; max-width: none; min-width: 0; }
+.h2-stats .v11-bgm--home .v11-bgm__eq { display: none; }
+.h2-stats .v11-bgm--home.is-on .v11-bgm__eq { display: inline-flex; }
+.h2-stats .h2-stat { padding: 0 7px; font-size: 11.5px; gap: 3px; }
+.h2-stats .h2-stat b { font-size: 12px; }
+.h2-stats .h2-me { padding: 0 8px; font-size: 11.5px; }

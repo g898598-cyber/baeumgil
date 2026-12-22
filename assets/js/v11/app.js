@@ -272,7 +272,7 @@
         <div class="h2-top">
           <div class="h2-brand"><i>백</i>삼둥올백</div>
           <div class="h2-stats">
-            ${bgmMini("v11-bgm--icon")}
+            ${bgmMini("v11-bgm--home")}
             <span class="h2-stat">🔥 <b>${streak}</b>일</span>
             <span class="h2-stat">⭐ <b>${xp.toLocaleString()}</b> XP</span>
             <a class="h2-me" href="#/v/me">${S.role === "guest" ? "로그인" : esc(who())}</a>
