@@ -1047,7 +1047,7 @@
      {
       "paras": [
        "Kim So-wol was born in 1902 in a small village in the north of Korea, in what is now North Pyongan Province. His family was poor, and the country he was born in was ruled by Japan. He grew up watching hard times.",
-       "When he was a boy, he went to a school built by a Korean scholar. The teachers there loved the Korean language and Korean stories. The poet-to-be learned that his own language was beautiful and worth loving.",
+       "When he was a boy, he went to a school in the north run by Korean teachers. The teachers there loved the Korean language and Korean stories. The poet-to-be learned that his own language was beautiful and worth loving.",
        "At school he met a teacher named Kim Eok, who was also a poet. The teacher saw that the quiet boy could write. He helped him, and soon the boy was writing poems of his own, short and musical, like songs.",
        "The boy's name was really Kim Jeong-sik. But he took the pen name So-wol, which means \"pine and moon\" or, by another reading, \"the small moon.\" He went to Seoul to study and to work, and his life was never easy."
       ],
@@ -1081,19 +1081,19 @@
      }
     ],
     "audio": "assets/audio/enlib/jl_ch1.mp3",
-    "dur": 182.23,
+    "dur": 182.78,
     "spans": [
      [
       0.0,
-      63.24
+      63.79
      ],
      [
-      63.24,
-      126.44
+      63.79,
+      126.99
      ],
      [
-      126.44,
-      182.23
+      126.99,
+      182.78
      ]
     ]
    },
@@ -1392,7 +1392,7 @@
     "pages": [
      {
       "paras": [
-       "Yun Dong-ju was born in 1917, on the last day of the year, in a small village in a far corner of Korea. His ancestors had moved there long ago, so he grew up in a quiet farming town among Korean families.",
+       "Yun Dong-ju was born in 1917, on a cold December day, in a small village in a far corner of Korea. His ancestors had moved there long ago, so he grew up in a quiet farming town among Korean families.",
        "The town was called Longjing. In those days the region was ruled by China, but the Korean people there kept their own language, their own songs and their own schools. He read Korean and Chinese books as a boy.",
        "He was a gentle and quiet child. He liked to read, and he liked to look at the night sky. In a school far away from his home, he studied poetry and began to write small poems of his own.",
        "But these were dark times. Japan ruled Korea, and in 1931 The Japanese army took control of the region. Korean children were now forced to study in the Japanese language. The flag they had to salute was not the Korean flag."
@@ -1427,19 +1427,19 @@
      }
     ],
     "audio": "assets/audio/enlib/yj_ch1.mp3",
-    "dur": 184.43,
+    "dur": 184.57,
     "spans": [
      [
       0.0,
-      64.51
+      64.65
      ],
      [
-      64.51,
-      123.78
+      64.65,
+      123.92
      ],
      [
-      123.78,
-      184.43
+      123.92,
+      184.57
      ]
     ]
    },
@@ -1694,7 +1694,7 @@
       "paras": [
        "Almost every Korean student now meets Yun Dong-ju in school. They learn the prologue, and they say the words out loud. Some of them laugh at first, because the poem is so simple. But later they remember it, and it grows inside them.",
        "Why is his book so beloved? Because his voice is humble. He does not shout or give a big speech. He only says: I want to be honest, I want to look up at the sky, I want to write about the stars. It is the voice of a younger brother.",
-       "There is a small museum in his hometown and a hall in Seoul where children come to read his poems. People keep a little notebook and write their own poems in his memory. In spring, the hills that he wrote about are full of flowers.",
+       "A small museum in Seoul keeps his poems and letters, and children come there to read them. People keep a little notebook and write their own poems in his memory. In spring, the hills that he wrote about are full of flowers.",
        "His poems have been translated into English, Japanese, Chinese and many other languages. People in other countries read the prologue and feel its quiet power. A clean heart is something everyone understands, no matter what language they speak."
       ],
       "vignette": false,
@@ -1712,7 +1712,7 @@
      }
     ],
     "audio": "assets/audio/enlib/yj_ch6.mp3",
-    "dur": 190.87,
+    "dur": 190.61,
     "spans": [
      [
       0.0,
@@ -1720,11 +1720,11 @@
      ],
      [
       63.57,
-      127.04
+      126.78
      ],
      [
-      127.04,
-      190.87
+      126.78,
+      190.61
      ]
     ]
    }
