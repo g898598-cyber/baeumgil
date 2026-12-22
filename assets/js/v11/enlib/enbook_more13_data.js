@@ -379,7 +379,7 @@
      },
      {
       "paras": [
-       "After college, Martin went north to study at Crozer Theological Seminary in Pennsylvania. At first he was the only black student in his class, and he felt lonely and strange.",
+       "After college, Martin went north to study at Crozer Theological Seminary in Pennsylvania. At first he was one of very few black students in his class, and he felt lonely and strange.",
        "He studied hard and read deeply about non-violence, the idea that a person can fight wrong without hating the person who does it. He learned it from the teachings of Jesus and from the life of a man named Gandhi in India.",
        "From there he went to Boston University, where he earned the highest degree of study, the doctorate. In Boston he met a young woman named Coretta Scott, who was studying music at a conservatory.",
        "Martin and Coretta married in 1953. They had heard of a small church in the city of Montgomery, Alabama, which needed a young pastor. He took the post, and the couple moved to the south to begin their life."
@@ -389,7 +389,7 @@
      }
     ],
     "audio": "assets/audio/enlib/mk_ch1.mp3",
-    "dur": 156.05,
+    "dur": 156.49,
     "spans": [
      [
       0.0,
@@ -401,7 +401,7 @@
      ],
      [
       100.86,
-      156.05
+      156.49
      ]
     ]
    },
@@ -701,7 +701,7 @@
      {
       "paras": [
        "Sin Saimdang was born in 1504 in a house near the eastern sea, in a town called Gangneung. The house stood among bamboos, and the pine trees on the hill could be seen from its window.",
-       "Her father was a scholar named Sin Myeong-hwa, and her mother came from a family that loved books. They named the baby Saimdang, and the name means a house in the mountains where a green forest grows.",
+       "Her father was a scholar named Sin Myeong-hwa, and her mother came from a family that loved books. The house was called Ojukheon, the house of dark bamboo, and the baby was named Saimdang.",
        "The house she grew up in had a room full of books. Her father taught the boys of the family, and little Saimdang sat quietly at the door, listening to every lesson and watching the strokes of the brush.",
        "Girls in those days were not sent to school. So Saimdang made her own school from the books she could borrow. She read old poems and histories, and she learned to write Korean letters with her own careful hand."
       ],
@@ -735,19 +735,19 @@
      }
     ],
     "audio": "assets/audio/enlib/sa_ch1.mp3",
-    "dur": 160.78,
+    "dur": 160.55,
     "spans": [
      [
       0.0,
-      56.66
+      56.44
      ],
      [
-      56.66,
-      113.0
+      56.44,
+      112.78
      ],
      [
-      113.0,
-      160.78
+      112.78,
+      160.55
      ]
     ]
    },
@@ -1679,7 +1679,7 @@
       "paras": [
        "Edison died in 1931, when he was eighty-four years old. In his lifetime he had watched the night grow bright with thousands of small glass lamps.",
        "The world at his birth had been lit by fire. In his old age the streets, the shops and the homes of every city were lit by a thin thread that glowed inside a glass ball.",
-       "He was buried in a quiet town in New Jersey. On the night of his funeral, people in many cities turned their lamps on for a minute in his memory, and the darkness was full of light.",
+       "He was buried in a quiet town in New Jersey. On the night of his funeral, people in many cities dimmed their lamps for one minute in his memory, and the whole country stood together in the dark.",
        "He had lived a long life, and he had made a great change. He did not do it alone, and he was not the only one with the idea. But he showed the world how to finish it."
       ],
       "vignette": true,
@@ -1712,19 +1712,19 @@
      }
     ],
     "audio": "assets/audio/enlib/eds_ch6.mp3",
-    "dur": 145.74,
+    "dur": 146.21,
     "spans": [
      [
       0.0,
-      49.17
+      49.65
      ],
      [
-      49.17,
-      98.62
+      49.65,
+      99.1
      ],
      [
-      98.62,
-      145.74
+      99.1,
+      146.21
      ]
     ]
    }
