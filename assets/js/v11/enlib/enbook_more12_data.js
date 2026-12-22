@@ -122,10 +122,10 @@
     "pages": [
      {
       "paras": [
-       "When he came out of prison, Han Yong-un returned to his writing. In 1926 he published a book of poems called Nim-ui Chimmuk, which means The Silence of the Beloved. He was forty-seven. It was the only book of poems he published.",
+       "When he came out of prison, Han Yong-un returned to his writing. In 1926 he published a book of poems called Nim-ui Chimmuk, which means The Silence of the Beloved. He was forty-seven. It was his only book of poems.",
        "The first poem in the book begins with a simple sentence: \"You have gone. Ah, my beloved, my dear one, you have gone.\" The lines are plain, almost like a child's words. But grown people cried reading them.",
-       "There is no shouting in the book. The speaker speaks like a person at the door of an empty house. He says: You went without a word. I loved you, and you did not answer. Yet I will wait here, with my lamp and my small voice.",
-       "The book has no long stories and no grand speeches. Each poem is only a few lines long. But the lines stay in the reader's ear, like the sound of a bell fading in the evening air."
+       "There is no shouting in the book. The speaker speaks like a person at the door of an empty house. He says: You went without a word. I loved you, and you did not answer. Yet I will wait, with my lamp and my small voice.",
+       "The book has no long stories and no grand speeches. Each poem is only a few lines long. But the lines stay in the reader's ear, like a bell fading in the evening air."
       ],
       "vignette": true,
       "img": {
@@ -157,19 +157,19 @@
      }
     ],
     "audio": "assets/audio/enlib/nm_ch3.mp3",
-    "dur": 173.05,
+    "dur": 171.67,
     "spans": [
      [
       0.0,
-      62.9
+      61.51
      ],
      [
-      62.9,
-      120.78
+      61.51,
+      119.38
      ],
      [
-      120.78,
-      173.05
+      119.38,
+      171.67
      ]
     ]
    },
@@ -236,10 +236,10 @@
     "pages": [
      {
       "paras": [
-       "Before The Silence of the Beloved, Korean poetry was mostly two kinds: old songs in fixed forms, and new poems copied from the West. Han Yong-un took from each and made something new.",
-       "He mixed old sayings and folk songs with Buddhist ideas. He wrote in the spoken language, but gave it the rhythm of a prayer. When the book came out in 1926, nothing in Korean poetry looked like it.",
-       "Some older writers were shocked. The poems seemed too strange, too free and too intimate. But young readers took the book to their hearts. They copied the lines into notebooks and read them aloud to each other on trains.",
-       "What was new was the voice. It did not sound like a scholar at a high desk. It sounded like a person speaking to another person at night. Korean poetry had never been so close to a human voice."
+       "Before The Silence of the Beloved, Korean poetry was mostly two kinds: old songs in fixed forms, and new poems copied from the West. Han Yong-un took from both.",
+       "He mixed old sayings and folk songs with Buddhist ideas. He wrote in the spoken language and gave it the rhythm of a prayer. When the book came out in 1926, nothing in Korean poetry looked like it.",
+       "Some older writers were shocked. The poems seemed too strange, too free and too intimate. But young readers took the book to their hearts. They copied the lines into notebooks and read them aloud on trains.",
+       "What was new was the voice. It did not sound like a scholar's desk. It sounded like one person speaking to another at night. Korean poetry had never been so close to a human voice."
       ],
       "vignette": true,
       "img": {
@@ -271,19 +271,19 @@
      }
     ],
     "audio": "assets/audio/enlib/nm_ch5.mp3",
-    "dur": 173.1,
+    "dur": 170.93,
     "spans": [
      [
       0.0,
-      59.18
+      57.02
      ],
      [
-      59.18,
-      118.69
+      57.02,
+      116.53
      ],
      [
-      118.69,
-      173.1
+      116.53,
+      170.93
      ]
     ]
    },
@@ -293,10 +293,10 @@
     "pages": [
      {
       "paras": [
-       "One hundred years have passed since those poems were published. Korea is a free country now, and Korean children learn the poems at school. Lines from the book are printed on walls, sung on the radio, and quoted on peaceful marches.",
+       "A hundred years have passed since those poems were published. Korea is a free country now, and Korean children learn the poems at school. Lines from the book are printed on walls, sung on the radio, and quoted on peaceful marches.",
        "What do young readers hear in it today? Some hear the love of God, or the calm of the temple. Some hear a person who has lost someone dear and keeps writing to them anyway. And some hear the old country, still asking to be remembered.",
        "The poems feel at once old and modern. They speak softly at a time when everyone speaks very loudly. They say that a person can be strong simply by staying kind, and that silence is not always empty.",
-       "Teachers say that young readers are surprised by how simple the poems are. There are no difficult words. But when the students read them a second time, they begin to hear the hidden second meaning underneath."
+       "Teachers say young readers are surprised by how simple the poems are. There are no difficult words. But when the students read them a second time, they begin to hear the hidden second meaning underneath."
       ],
       "vignette": true,
       "img": {
@@ -328,19 +328,19 @@
      }
     ],
     "audio": "assets/audio/enlib/nm_ch6.mp3",
-    "dur": 167.03,
+    "dur": 166.72,
     "spans": [
      [
       0.0,
-      62.85
+      62.54
      ],
      [
-      62.85,
-      116.02
+      62.54,
+      115.71
      ],
      [
-      116.02,
-      167.03
+      115.71,
+      166.72
      ]
     ]
    }
@@ -354,10 +354,10 @@
     "pages": [
      {
       "paras": [
-       "Jeong Ji-yong was born in 1902 in Okcheon, a small town in the middle of Korea, where green hills come down to a bright river. His father worked for the church, and the family loved books and music. As a boy he walked the lanes and watched closely.",
-       "He liked small things: the sparrow on the wall, the pumpkin over the fence, the smoke that rose at dusk. He did not forget them. Years later, when he was a famous poet, those small pictures were still waiting inside him.",
-       "He went to Seoul for high school. The city was loud and the school was strict. He studied English and read books from Europe, and he found poets who wrote about a single image, chosen with care, standing alone in a short poem.",
-       "These poems did not explain very much. They showed. He liked that idea. He thought that if a picture is clear enough, the reader's own heart will do the rest of the work."
+       "Jeong Ji-yong was born in 1902 in Okcheon, a small town in central Korea, where green hills come down to a bright river. His father worked for the church, and the family loved books and music. As a boy he walked the lanes and watched closely.",
+       "He liked small things: the sparrow on the wall, the pumpkin over the fence, the smoke at dusk. He did not forget them. Years later, when he was a famous poet, those pictures were still waiting inside him.",
+       "He went to Seoul for high school. The city was loud and the school was strict. He studied English and read European books. He found poets who wrote about a single image, standing alone in a short poem.",
+       "These poems did not explain much. They showed. He liked that idea. If a picture is clear enough, the reader's heart will do the rest."
       ],
       "vignette": true,
       "img": {
@@ -389,19 +389,19 @@
      }
     ],
     "audio": "assets/audio/enlib/hy_ch1.mp3",
-    "dur": 181.11,
+    "dur": 176.95,
     "spans": [
      [
       0.0,
-      64.58
+      60.43
      ],
      [
-      64.58,
-      122.67
+      60.43,
+      118.52
      ],
      [
-      122.67,
-      181.11
+      118.52,
+      176.95
      ]
     ]
    },
@@ -1103,10 +1103,10 @@
     "pages": [
      {
       "paras": [
-       "Sijo began long ago, in the old kingdom of Goryeo. At first the poems were songs for the court and for the temples. Later, in the Joseon kingdom, almost everyone wrote them.",
-       "Kings wrote sijo. Scholars wrote sijo. Soldiers and farmers sang them too. There were sijo about the palace and sijo about the market. There were poems for a birthday, a funeral, a rainy day.",
-       "Many sijo were written by people whose names we know: a scholar in his study, a woman in a silk room, a monk in a mountain temple. Many more were written by someone unnamed, who sang to the fields or the river.",
-       "The poems were passed from mouth to mouth. Children learned them from their mothers. Travelers carried them from town to town. So the sijo became the song of the whole people. King and farmer could sing the same three lines and each would hear a different meaning."
+       "Sijo began long ago in Goryeo. At first the poems were songs for the court and the temples. Later, in the Joseon kingdom, almost everyone wrote them.",
+       "Kings wrote sijo. Scholars wrote sijo. Soldiers and farmers sang them too. There were sijo about the palace and the market. There were poems for a birthday, a funeral, a rainy day.",
+       "Many sijo were written by people whose names we know: a scholar in his study, a woman in a silk room, a monk in a mountain temple. Many more were sung by someone unnamed to the fields or the river.",
+       "The poems passed from mouth to mouth. Children learned them from mothers. Travelers carried them town to town. So the sijo became the song of the people. King and farmer sang the same lines and each heard a new meaning."
       ],
       "vignette": true,
       "img": {
@@ -1138,19 +1138,19 @@
      }
     ],
     "audio": "assets/audio/enlib/si_ch2.mp3",
-    "dur": 171.16,
+    "dur": 166.35,
     "spans": [
      [
       0.0,
-      64.51
+      59.71
      ],
      [
-      64.51,
-      119.26
+      59.71,
+      114.46
      ],
      [
-      119.26,
-      171.16
+      114.46,
+      166.35
      ]
     ]
    },
