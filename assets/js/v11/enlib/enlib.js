@@ -75,10 +75,17 @@
   }
   function go(h) { window.location.hash = h; }
   function coverOf(b) { return O.cover({ id: b.id, title: b.ct || b.title, author: b.author, cover: b.cover, art: b.art }); }
+  /* 2026-12-22 — 미국식 독서 단계 배지(GRL · 추정 Lexile), 자체 추정 참고치 */
+  function usBadge(b) {
+    const U = window.OLENLEVEL;
+    if (!U || !U.usOf) return "";
+    const u = U.usOf(b.id);
+    return u ? '<i class="lb-uslvl" aria-label="미국식 독서 단계 추정 ' + esc(u.text) + '">' + esc(u.text) + "</i>" : "";
+  }
 
   function card(b) {
     return '<a class="lb-bcard" href="#/v/en-book/' + b.id + '">' +
-      '<span class="lb-cv">' + coverOf(b) + '<i class="lb-lv">' + esc(b.lv) + "</i></span>" +
+      '<span class="lb-cv">' + coverOf(b) + '<i class="lb-lv">' + esc(b.lv) + "</i>" + usBadge(b) + "</span>" +
       "<b>" + esc(b.title) + "</b><small>" + esc(shortAuthor(b.author)) + "</small></a>";
   }
   function shortAuthor(a) {
@@ -103,6 +110,7 @@
     const c = cat ? O.CATS.find(function (x) { return x.id === cat; }) : null;
     const rec = recommend(6);
     return shell(
+      (window.OLENLEVEL && window.OLENLEVEL.bannerHTML ? window.OLENLEVEL.bannerHTML() : "") +
       '<section class="lb-hero">' +
         '<div class="lb-hero-tx"><small>영어 도서관 · English Library</small>' +
         "<h1>오늘은 어떤 영어책을<br>펼쳐 볼까요?</h1>" +
@@ -134,10 +142,10 @@
         ? '<section class="lb-sec"><div class="lb-h"><h2>최근 읽은 영어책</h2></div><div class="lb-rail">' +
           S.recent.slice(0, 8).map(function (r) {
             const b = byId(r.id);
-            return b ? '<a class="lb-bcard rail" href="#/v/en-book/' + b.id + '"><span class="lb-cv">' + coverOf(b) + "</span><b>" + esc(b.title) + "</b></a>" : "";
+            return b ? '<a class="lb-bcard rail" href="#/v/en-book/' + b.id + '"><span class="lb-cv">' + coverOf(b) + usBadge(b) + "</span><b>" + esc(b.title) + "</b></a>" : "";
           }).join("") + "</div></section>"
         : "") +
-      '<p class="lb-note">표지는 한글 도서관과 같은 금박 양장본 표지에 영문 제목을 얹었고, 본문은 원작의 줄거리를 어린이가 읽기 쉽게 새로 쓴 영어입니다. 원작이 퍼블릭 도메인인 작품만 수록했습니다.</p>' +
+      '<p class="lb-note">표지는 한글 도서관과 같은 금박 양장본 표지에 영문 제목을 얹었고, 본문은 원작의 줄거리를 어린이가 읽기 쉽게 새로 쓴 영어입니다. 원작이 퍼블릭 도메인인 작품만 수록했습니다.<br>표지의 <b>GRL · Lexile</b> 배지는 미국식 독서 단계를 자체 추정한 참고치입니다.</p>' +
       "", { tab: "library", back: true, title: "영어도서관" });
   }
 
@@ -182,16 +190,17 @@
     touch(id);
     const cat = O.CATS.find(function (x) { return x.id === b.cat; });
     const bandTxt = (b.g || []).map(O.bandName).filter(Boolean).join(" · ");
+    const U = window.OLENLEVEL && window.OLENLEVEL.usOf ? window.OLENLEVEL.usOf(b.id) : null;
     return shell(
       '<div class="lb-detail"><div class="lb-dhead">' +
-        '<a class="lb-dcv" href="#/v/en-book/' + b.id + '/read">' + coverOf(b) + "</a>" +
+        '<a class="lb-dcv" href="#/v/en-book/' + b.id + '/read">' + coverOf(b) + usBadge(b) + "</a>" +
         '<div class="lb-dinfo">' +
           '<a class="lb-crumb" href="#/v/en-library?cat=' + b.cat + '">' + (cat ? cat.n : "영어도서관") + "</a>" +
           "<h1>" + esc(b.title) + "</h1>" +
           '<p class="au">' + esc(b.author) + "</p>" +
           '<p class="meta">' + esc(b.ko) + " · " + esc(b.era || "") + "</p>" +
-          '<div class="lb-badges"><span>Level ' + esc(b.lv) + "</span>" + (bandTxt ? "<span>" + esc(bandTxt) + "</span>" : "") +
-            "<span>" + b.pages.length + "장</span></div>" +
+          '<div class="lb-badges"><span>Level ' + esc(b.lv) + "</span>" + (U ? "<span>GRL " + esc(U.grl) + "</span><span>Lexile " + U.lex + "L</span>" : "") +
+            (bandTxt ? "<span>" + esc(bandTxt) + "</span>" : "") + "<span>" + b.pages.length + "장</span></div>" +
           '<div class="lb-dacts">' +
             '<a class="lb-btn primary" href="#/v/en-book/' + b.id + '/read">읽기 시작</a>' +
             '<button class="lb-btn" data-en="tts" data-t="' + esc(b.pages[0][0] + ". " + b.pages[0][1]) + '">🔊 소리로 듣기</button>' +
@@ -366,5 +375,5 @@
   });
   window.addEventListener("hashchange", function () { if (speaking) stop(); });
 
-  window.OLENLIB = { books: BOOKS, byId: byId, render: O.renderEN };
+  window.OLENLIB = { books: BOOKS, byId: byId, render: O.renderEN, say: say };
 })();

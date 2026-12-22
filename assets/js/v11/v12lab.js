@@ -147,7 +147,10 @@
   /* ---------------- 2. 학년 ---------------- */
   function paintGrades(sub) {
     var tabs = SUBORD.map(function (id) {
-      return "<a href='#/v12/" + id + "' class='" + (id === sub ? "on" : "") + "'>" + subIcon(id) + " " + esc(subName(id)) + "</a>";
+      var tabHtml = "<a href='#/v12/" + id + "' class='" + (id === sub ? "on" : "") + "'>" + subIcon(id) + " " + esc(subName(id)) + "</a>";
+      /* 2026-12-22 — 영어 과목 화면 상단 버튼 줄에 '🎯 레벨 진단' 보조 버튼 1개 */
+      if (id === sub && sub === "eng") tabHtml += "<a href='#/en-level-test' class='v12-lvbtn'>🎯 레벨 진단</a>";
+      return tabHtml;
     }).join("");
     /* 그 과목 단원이 있는 학년만 보여 줍니다 — 한국사(중1·중2·고1), 세계사(중1·중3·고3), 사회(초~고) */
     var cards = (IDX.grades || []).filter(function (g) { return countOf(sub, g.id, 1) + countOf(sub, g.id, 2) > 0; }).map(function (g) {
@@ -202,7 +205,9 @@
       extraLinks(sub, g) +
       "<div class='v12-split-head'><div><b>" + esc(subName(sub)) + " · " + esc(gradeName(g)) + "</b>" +
         "<small>1학기 " + countOf(sub, g, 1) + "단원 · 2학기 " + countOf(sub, g, 2) + "단원</small></div>" +
-        "<a class='v12-subjump' href='#/v12'>과목 바꾸기 ›</a></div>" +
+        "<div class='v12-split-tools'>" +
+          (sub === "eng" ? "<a class='v12-lvbtn' href='#/en-level-test'>🎯 레벨 진단</a>" : "") +
+          "<a class='v12-subjump' href='#/v12'>과목 바꾸기 ›</a></div></div>" +
       "<div class='v12-halves'>" + half(1) + half(2) + "</div>";
     return shell(body, { tab: "grade", back: true, title: subName(sub) + " " + gradeName(g) });
   }

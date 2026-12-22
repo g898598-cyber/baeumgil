@@ -119,6 +119,7 @@
     render(name, parts, q) {
       const p = (parts || []).map(String);
       if (name === "v") return paintV(["v"].concat(p[0] === "v" ? p.slice(1) : p), q);
+      if (name === "en-level-test") { if (window.OLENLEVEL && window.OLENLEVEL.render(p, q)) return true; }
       if (name === "home" || !name) return paintHome();
       if (name === "course") return paintGrade(p[1] || me().grade, Number(p[2] || 0), null);
       if (name === "unit") return paintGrade(p[1] || me().grade, 0, null);

@@ -493,3 +493,15 @@
 .lb-mblog i { font-style: normal; font-size: 17px; line-height: 1; }
 .lb-mblog b { font-size: 9.5px; line-height: 1.34; color: #6B4A16; }
 .lb-mblog small { font-size: 8px; color: #9A7A3E; white-space: normal; line-height: 1.3; margin-top: 1px; }
+
+/* ---------- 2026-12-22 — 영어 도서관 표지의 미국식 독서 단계 배지 (자체 추정 GRL · Lexile) ---------- */
+.lb-uslvl {
+  position: absolute; left: 4px; bottom: 4px; z-index: 2;
+  padding: 2px 5px; border-radius: 5px; pointer-events: none;
+  background: rgba(20,14,8,.74); border: 1px solid rgba(247,231,190,.58);
+  color: #F7E7BE; font-style: normal; font-size: 7.5px; font-weight: 800; line-height: 1.25;
+  letter-spacing: .02em; white-space: nowrap;
+  text-shadow: 0 1px 1px rgba(0,0,0,.6);
+}
+.lb-bcard.rail .lb-uslvl { font-size: 6.4px; padding: 1.5px 3.5px; left: 3px; bottom: 3px; }
+.lb-dcv .lb-uslvl { font-size: 9px; left: 6px; bottom: 6px; padding: 2px 6px; }

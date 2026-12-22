@@ -1,0 +1,172 @@
+/* ==========================================================
+   삼둥올백 — 🎯 내 영어 레벨 3분 진단 (enlevel.css)
+   · 입구 배너(영어 도서관 맨 위 1줄) · 12문항 · 결과(가로 막대·추천 책 3권)
+   ========================================================== */
+
+/* ---------- 입구 배너 (영어 도서관 맨 위 · 가로 슬림 1줄) ---------- */
+.elt-bn {
+  display: flex; align-items: center; gap: 7px;
+  margin: 0 0 8px; padding: 9px 11px; min-height: 40px;
+  border-radius: 12px; text-decoration: none; color: #fff;
+  background: linear-gradient(100deg, #243B8F 0%, #3B5BDB 100%);
+  box-shadow: 0 3px 10px rgba(36,59,143,.22);
+}
+.elt-bn:active { transform: scale(.99); }
+.elt-bn-i { flex: none; font-size: 15px; line-height: 1; }
+.elt-bn b { font-size: 13px; font-weight: 900; letter-spacing: -.35px; white-space: nowrap; }
+.elt-bn-r {
+  margin-left: auto; padding-left: 5px; min-width: 0;
+  font-size: 10px; font-weight: 700; color: #D6E0FF;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.elt-bn-go { flex: none; font-size: 17px; font-weight: 700; opacity: .85; line-height: 1; }
+
+/* ---------- 공통 ---------- */
+.elt-page { display: flex; flex-direction: column; gap: 10px; padding-bottom: 84px; }
+.elt-note { margin: 2px 2px 0; font-size: 10.5px; line-height: 1.5; color: #8A93A8; text-align: center; }
+.elt-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 46px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid #DDE4F2; background: #fff; color: #26314F;
+  font-family: inherit; font-size: 14px; font-weight: 800; text-decoration: none; cursor: pointer;
+}
+.elt-btn.primary { background: #2B5CE6; border-color: #2B5CE6; color: #fff; box-shadow: 0 3px 10px rgba(43,92,230,.22); }
+.elt-btn.big { display: flex; width: 100%; height: 52px; margin-top: 2px; font-size: 15.5px; }
+.elt-btn:active { transform: scale(.99); }
+
+/* ---------- 1. 시작 화면 ---------- */
+.elt-hero {
+  padding: 16px 16px 15px; border-radius: 16px;
+  background: linear-gradient(140deg, #FFFDF7 0%, #FBF4E4 55%, #F7EEDC 100%);
+  border: 1px solid #F0E4CB;
+}
+.elt-hero-k { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: #B08A2E; }
+.elt-hero h1 { margin: 5px 0 4px; font-size: 23px; line-height: 1.25; letter-spacing: -.6px; font-weight: 900; color: #2A2118; }
+.elt-hero h1 em { font-style: normal; color: #2B5CE6; }
+.elt-hero p { margin: 0; font-size: 12px; color: #8A7A5C; }
+.elt-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.elt-chips span {
+  padding: 4px 9px; border-radius: 999px; background: #fff; border: 1px solid #EBDDBE;
+  font-size: 10.5px; font-weight: 800; color: #7A5C1E;
+}
+.elt-how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.elt-how > div { padding: 9px 6px; border-radius: 11px; background: #fff; border: 1px solid #E3E8F4; text-align: center; }
+.elt-how b { display: block; font-size: 12.5px; font-weight: 900; color: #17203A; }
+.elt-how small { display: block; margin-top: 2px; font-size: 9.5px; line-height: 1.3; color: #7A849E; }
+
+.elt-recent { padding: 13px 14px; border-radius: 14px; background: #fff; border: 1px solid #E3E8F4; }
+.elt-recent-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 10.5px; font-weight: 800; color: #8A93A8; }
+.elt-recent-h span { font-weight: 700; }
+.elt-recent-lv { display: flex; align-items: baseline; gap: 7px; margin-top: 3px; }
+.elt-recent-lv b { font-size: 24px; font-weight: 900; color: #2B5CE6; letter-spacing: -.5px; line-height: 1.1; }
+.elt-recent-lv span { font-size: 14px; font-weight: 800; color: #17203A; }
+.elt-recent-us { margin-top: 2px; font-size: 11px; font-weight: 700; color: #5A6685; }
+.elt-recent-acts { display: flex; gap: 8px; margin-top: 10px; }
+.elt-recent-acts .elt-btn { flex: 1; }
+
+/* ---------- 2. 문제 화면 ---------- */
+.elt-quiz { gap: 10px; }
+.elt-prog-top { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
+.elt-chip {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px;
+  background: #EEF3FF; border: 1px solid #D5E0FB; color: #2B5CE6; font-size: 10.5px; font-weight: 800;
+}
+.elt-chip.band { background: #FFF7E6; border-color: #F0D9A6; color: #8A5A00; }
+.elt-count { margin-left: auto; font-size: 12px; font-weight: 900; color: #17203A; letter-spacing: .2px; }
+.elt-bar { height: 7px; border-radius: 999px; background: #E8EDF8; overflow: hidden; }
+.elt-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2B5CE6, #5B87FF); transition: width .25s; }
+.elt-q { padding: 13px 14px; border-radius: 14px; background: #fff; border: 1px solid #E3E8F4; }
+.elt-ask { margin: 0; font-size: 11.5px; font-weight: 800; color: #5A6685; }
+.elt-word { margin-top: 7px; font-size: 27px; font-weight: 900; letter-spacing: -.4px; color: #17203A; text-align: center; line-height: 1.25; }
+.elt-sent { margin-top: 8px; font-size: 16.5px; font-weight: 800; line-height: 1.45; color: #17203A; letter-spacing: -.2px; }
+.elt-pass {
+  margin-top: 8px; padding: 10px 11px; border-radius: 10px;
+  background: #F7F9FE; border: 1px solid #E5EBF8;
+  font-size: 14px; line-height: 1.55; color: #26314F; letter-spacing: -.1px;
+}
+.elt-ask2 { margin: 10px 0 0; font-size: 14px; font-weight: 900; color: #17203A; line-height: 1.4; }
+.elt-listen-wrap { margin-top: 10px; text-align: center; }
+.elt-listen {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px;
+  border-radius: 14px; border: 1px solid #CFE0FA; background: #EEF5FF; color: #1B44B8;
+  font-family: inherit; cursor: pointer;
+}
+.elt-listen.is-on { background: #2B5CE6; border-color: #2B5CE6; color: #fff; }
+.elt-listen-ic { font-size: 24px; line-height: 1; }
+.elt-listen-tx { text-align: left; }
+.elt-listen-tx b { display: block; font-size: 14px; font-weight: 900; }
+.elt-listen-tx small { display: block; font-size: 10px; font-weight: 700; color: #5A7AC2; }
+.elt-listen.is-on .elt-listen-tx small { color: #DCE7FF; }
+#eltAudio { display: none; }
+.elt-opts { display: flex; flex-direction: column; gap: 7px; }
+.elt-opt {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 8px 12px;
+  border-radius: 12px; border: 1px solid #DDE4F2; background: #fff; text-align: left;
+  font-family: inherit; cursor: pointer; box-shadow: 0 1px 2px rgba(23,32,58,.04);
+}
+.elt-opt i {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; background: #EEF3FF; color: #2B5CE6;
+  font-style: normal; font-size: 12px; font-weight: 900;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.elt-opt span { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; color: #17203A; line-height: 1.35; letter-spacing: -.2px; word-break: keep-all; }
+.elt-opt:active { background: #F2F6FF; border-color: #B9CCF7; transform: scale(.995); }
+
+/* ---------- 3. 결과 화면 ---------- */
+.elt-result { gap: 10px; }
+.elt-rs-hero {
+  padding: 15px 16px 13px; border-radius: 16px; color: #fff;
+  background: linear-gradient(135deg, #1F3C97 0%, #3560D8 60%, #4E7BFF 100%);
+  box-shadow: 0 5px 16px rgba(31,60,151,.25);
+}
+.elt-rs-k { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: #C9D8FF; }
+.elt-rs-lv { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
+.elt-rs-lv b { font-size: 34px; line-height: 1.1; font-weight: 900; letter-spacing: -.8px; }
+.elt-rs-lv span { font-size: 17px; font-weight: 900; }
+.elt-rs-us { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.elt-rs-us span {
+  padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.16);
+  border: 1px solid rgba(255,255,255,.3); font-size: 10.5px; font-weight: 700; color: #E6EEFF;
+}
+.elt-rs-us b { color: #fff; font-weight: 900; }
+.elt-rs-note { display: block; margin-top: 8px; font-size: 10px; color: #C9D8FF; }
+
+.elt-graph { padding: 13px 14px 12px; border-radius: 14px; background: #fff; border: 1px solid #E3E8F4; }
+.elt-gh { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+.elt-gh h2 { margin: 0; font-size: 14.5px; font-weight: 900; color: #17203A; letter-spacing: -.3px; }
+.elt-gh small { margin-left: auto; font-size: 10px; color: #8A93A8; font-weight: 700; }
+.elt-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.elt-row b { flex: none; width: 58px; font-size: 12px; font-weight: 800; color: #26314F; }
+.elt-track { flex: 1; height: 16px; border-radius: 999px; background: #EEF1F9; overflow: hidden; }
+.elt-track i { display: block; height: 100%; border-radius: 999px; transition: width .4s; }
+.elt-row span { flex: none; width: 44px; text-align: right; font-size: 12.5px; font-weight: 900; color: #17203A; white-space: nowrap; }
+
+.elt-bgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.elt-bcard { display: block; min-width: 0; color: inherit; text-decoration: none; }
+.elt-bcv {
+  position: relative; display: block; width: 100%; aspect-ratio: 2 / 3;
+  border-radius: 5px; overflow: hidden;
+  box-shadow: 0 3px 8px rgba(20,28,52,.16), 0 1px 2px rgba(20,28,52,.12);
+}
+.elt-bcv .lb-cover-svg { display: block; width: 100%; height: 100%; }
+.elt-bcard b {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  margin-top: 5px; font-size: 11px; line-height: 1.3; font-weight: 800; color: #1C2540; letter-spacing: -.3px;
+}
+.elt-bcard small { display: block; margin-top: 1px; font-size: 9.5px; color: #8A93A8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.elt-bcard:active .elt-bcv { transform: scale(.98); }
+
+.elt-weak {
+  display: flex; align-items: center; gap: 10px; padding: 12px 13px;
+  border-radius: 14px; background: #FFF9EC; border: 1px solid #F0DCA8;
+}
+.elt-weak-tx { flex: 1; min-width: 0; }
+.elt-weak-tx small { display: block; font-size: 10.5px; font-weight: 700; color: #9A7730; }
+.elt-weak-tx small b { color: #7A4B00; }
+.elt-weak-tx > b { display: block; margin-top: 2px; font-size: 13px; font-weight: 900; color: #4A3300; letter-spacing: -.3px; }
+.elt-weak-go {
+  flex: none; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid #E8CE8C;
+  color: #7A4B00; font-size: 11.5px; font-weight: 900; text-decoration: none; white-space: nowrap;
+}
+.elt-acts { display: flex; gap: 8px; }
+.elt-acts .elt-btn { flex: 1; }

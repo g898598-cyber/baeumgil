@@ -514,3 +514,14 @@
 /* 2026-12-21 #77325 — 과목 탭·과목 카드의 그림 아이콘 (수학 π · 사회 마을 · 한국사 태극기) */
 .v12-icimg { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.18em; }
 .v12-subcard .ico .v12-icimg { width: 26px; height: 26px; vertical-align: 0; }
+
+/* 2026-12-22 — 영어 과목 화면의 '🎯 레벨 진단' 작은 보조 버튼 (영어 화면에만) */
+.v12-stabs a.v12-lvbtn, .v12-gradepills a.v12-lvbtn {
+  background: #FFF7E0; border-color: #EBC66B; color: #8A5A00;
+}
+.v12-split-tools { display: flex; align-items: center; gap: 7px; flex: none; }
+.v12-split-tools .v12-lvbtn {
+  display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px;
+  background: #FFF7E0; border: 1px solid #EBC66B; color: #8A5A00;
+  font-size: 11px; font-weight: 900; white-space: nowrap; text-decoration: none;
+}
