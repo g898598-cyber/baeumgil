@@ -16,6 +16,9 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  function blankify(s) {
+    return esc(s).replace(/_{2,}/g, '<span class="elt-blank" role="img" aria-label="빈칸"></span>');
+  }
   function toast(m) { try { if (window.OLV11 && window.OLV11.toast) window.OLV11.toast(m); } catch (e) { } }
 
   /* ---------------- Lv.1~6 ↔ 미국식 독서 단계 ---------------- */
@@ -133,7 +136,7 @@
       ask: "그 사람은 몇 시에 일어나나요?",
       opts: ["At six o'clock.", "At seven o'clock.", "At eight o'clock.", "At nine o'clock."], ans: 1 },
     /* ── 중 (중1~3) ── */
-    { k: "vocab", d: 2, band: "중1~3", q: "밑줄 친 낱말과 뜻이 가장 가까운 것을 고르세요.",
+    { k: "vocab", d: 2, band: "중1~3", q: "밑줄 친 낱말과 뜻이 가장 가까운 것을 고르세요.", ul: 1,
       word: "ancient", opts: ["very new", "very small", "very fast", "very old"], ans: 3 },
     { k: "vocab", d: 2, band: "중1~3", q: "빈칸에 알맞은 낱말을 고르세요.",
       sent: "She is very ___. She always shares her lunch with her friends.",
@@ -285,13 +288,7 @@
     stopAudio();
     var i = S.i, q = QS[i], tot = QS.length;
     var body = "";
-    if (q.k === "vocab") {
-      body = '<div class="elt-word" lang="en">' + esc(q.word) + "</div>";
-    } else if (q.k === "grammar") {
-      body = '<div class="elt-sent" lang="en">' + esc(q.sent) + "</div>";
-    } else if (q.k === "read") {
-      body = '<div class="elt-pass" lang="en">' + esc(q.passage) + "</div>";
-    } else if (q.k === "listen") {
+    if (q.k === "listen") {
       body = '<div class="elt-listen-wrap">' +
         '<button type="button" class="elt-listen" data-elt="listen" aria-label="영어 문장 듣기">' +
           '<span class="elt-listen-ic" aria-hidden="true">🔊</span>' +
@@ -299,6 +296,12 @@
         "</button>" +
         '<audio id="eltAudio" preload="none" src="' + esc(q.audio) + '"></audio>' +
         "</div>";
+    } else {
+      /* 2026-12-22 수정 — 종류(vocab)만 보고 그리던 탓에 sent만 있는 어휘 빈칸 문항(Q6·Q9)의 빈칸 문장이 통째로 빠졌다.
+         문제 종류가 아니라 실제로 가진 지문(sent·word·passage)을 모두 그린다. */
+      if (q.sent) body += '<div class="elt-sent" lang="en">' + blankify(q.sent) + "</div>";
+      if (q.word) body += '<div class="elt-word' + (q.ul ? " elt-ul" : "") + '" lang="en">' + esc(q.word) + "</div>";
+      if (q.passage) body += '<div class="elt-pass" lang="en">' + esc(q.passage) + "</div>";
     }
     var opts = q.opts.map(function (o, k) {
       return '<button type="button" class="elt-opt" data-elt="pick" data-i="' + k + '"><i>' + (k + 1) + "</i><span>" + esc(o) + "</span></button>";

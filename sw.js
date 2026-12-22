@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v216";
+const CACHE = "samdung-olbaek-v217";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -23,7 +23,7 @@ const ASSETS = [
   "./assets/audio/bgm-04-slow-christmas-morning.mp3",
   "./assets/audio/bgm-05-warm-socks-morning.mp3",
   "./assets/audio/hanlib/hr-yu-gwansun.mp3",
-  "./assets/css/library.css?v=20261222-1", "./assets/css/enlevel.css?v=20261222-1", "./assets/css/v11home.css?v=20261222-2",
+  "./assets/css/library.css?v=20261222-1", "./assets/css/enlevel.css?v=20261222-2", "./assets/css/v11home.css?v=20261222-2",
   "./assets/css/hanja.css?v=20261216-6",
   "./assets/js/v11/hanja/hanja-data.js?v=20261209-1",
   "./assets/js/v11/hanja/hanja.js?v=20261216-6",
@@ -49,7 +49,7 @@ const ASSETS = [
   "./assets/js/v11/enlib/enbook_more14_data.js?v=20261222-2",
   "./assets/js/v11/enlib/enbook.js?v=20261222-1",
   "./assets/js/v11/enlib/enlib.js?v=20261222-1",
-  "./assets/js/v11/enlib/enlevel.js?v=20261222-2",
+  "./assets/js/v11/enlib/enlevel.js?v=20261222-3",
   "./assets/audio/enlevel/q04.mp3",
   "./assets/audio/enlevel/q08.mp3",
   "./assets/css/mathlab.css?v=20261205-10",
