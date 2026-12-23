@@ -154,10 +154,19 @@
 .wd-result.ok { background: linear-gradient(170deg, #F7FDF9, #FFFFFF); border-color: #BFE3CC; }
 
 /* ---------- 홈 화면 '세계 독서 순위' 막대 (빛든말씀 hx-rank 참고) ---------- */
-.wd-rank { margin: 12px 0 0; }
-.wd-rank-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 4px; }
+/* 2026-12-23 v222 — 카드 전체를 누르면 세계 독서 지도·도장으로 이동, 오른쪽에 뚜렷한 '지도·도장' 버튼 */
+.wd-rank { margin: 12px 0 0; cursor: pointer; }
+.wd-rank-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 6px; min-height: 34px; text-decoration: none; color: inherit; }
 .wd-rank-cap b { font-size: 13px; font-weight: 900; letter-spacing: -.02em; color: #17203A; }
 .wd-rank-cap span { font-size: 10.5px; color: #8A93A9; font-weight: 700; }
+.wd-rank-cap .wd-rank-go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  min-height: 36px; padding: 0 14px; border-radius: 999px;
+  background: #1B44B8; border: 1.5px solid #1B44B8; color: #FFFFFF !important;
+  font-size: 12.5px; font-weight: 900; letter-spacing: -.02em; white-space: nowrap;
+  box-shadow: 0 2px 7px rgba(27,68,184,.24);
+}
+.wd-rank-go:active { transform: scale(.97); }
 .wd-rank-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .wd-rm {
   display: flex; align-items: center; gap: 7px; min-width: 0;
@@ -189,7 +198,7 @@
 .wd-rt-nick { max-width: 100%; font-size: 11px; font-weight: 800; color: #17203A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.02em; }
 .wd-rt-ch { font-size: 9.5px; font-weight: 800; color: #7A849E; line-height: 1.25; }
 .wd-rt.empty .wd-rt-nick, .wd-rt.empty .wd-rt-ch { opacity: .55; }
-.wd-rank-note { margin: 6px 2px 0; font-size: 10px; color: #9AA3B8; line-height: 1.5; word-break: keep-all; }
+.wd-rank-note { display: block; margin: 6px 2px 0; font-size: 10px; color: #9AA3B8; line-height: 1.5; word-break: keep-all; text-decoration: none; }
 
 /* ---------- 도서관 화면의 '세계 독서 지도' 입구 ---------- */
 .lb-world {

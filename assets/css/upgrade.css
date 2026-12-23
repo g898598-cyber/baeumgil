@@ -204,10 +204,16 @@
   .sheet-head h2 { font-size: 18px; font-weight: 850; letter-spacing: -.04em; }
 
   /* ---------- 봇교사 ---------- */
+  /* 2026-12-23 v222 — 화면 안쪽 안전 자리(right 16px, 탭바 바로 위) · 끌어서 이동(botdrag.js) */
   .tutor-fab.bot-fab {
     background: transparent; box-shadow: none; padding: 0;
     width: 66px; height: 66px; border-radius: 50%;
+    right: 16px; bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 32px);
+    touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab;
   }
+  .tutor-fab.bot-fab.dragging { z-index: 70; cursor: grabbing; transform: scale(1.06); }
+  .tutor-fab.bot-fab img { pointer-events: none; -webkit-user-drag: none; }
   .tutor-fab.bot-fab img { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 8px 22px rgba(18,32,58,.28); }
   .tutor-fab.bot-fab .tf-txt {
     position: absolute; left: 50%; transform: translateX(-50%); bottom: -2px;

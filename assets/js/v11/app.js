@@ -287,14 +287,16 @@
         <section class="h2-today">
           <div class="h2-today-top">
             <div class="eyebrow">오늘도 올백 도전!</div>
-            <button type="button" class="h2-call" data-v="daily-en" aria-haspopup="dialog" aria-label="매일 전화영어 안내 열기">📞 매일 전화영어</button>
           </div>
           <h1>전과목 올백이 쏟아진다!!</h1>
           <p>${esc(gname(g))} · ${sem}학기 · 오늘 ${t.units}단원 완료</p>
           <img class="h2-char" src="assets/images/v11/trio_cheer.png" alt="공부를 응원하는 삼둥이 캐릭터">
           <div class="h2-bar"><i style="width:${Math.max(6, pct)}%"></i></div>
           <div class="meta">오늘의 학습 진행률 ${pct}% · 목표 ${t.target}단원</div>
-          <a class="h2-cta" href="${startAt}">${t.units ? "이어서 공부하기" : "공부 시작하기"} ›</a>
+          <div class="h2-cta-row">
+            <a class="h2-cta" href="${startAt}">${t.units ? "이어서 공부하기" : "공부 시작하기"} ›</a>
+            <a class="h2-cta h2-cta--call" href="${DAILY_ENGLISH_URL}" target="_blank" rel="noopener noreferrer">매일 전화영어 ›</a>
+          </div>
         </section>
 
         ${(window.OLWORLD && window.OLWORLD.rankStrip) ? window.OLWORLD.rankStrip() : ""}

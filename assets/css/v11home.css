@@ -7,7 +7,7 @@
 
 .h2-home { padding-bottom: 10px; }
 .h2-top {
-  display: flex; align-items: center; gap: 10px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; row-gap: 6px;
   padding: 4px 2px 10px;
 }
 .h2-brand { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
@@ -16,7 +16,7 @@
   background: #218C4B; color: #fff; font-style: normal; font-size: 14px; font-weight: 800;
   align-items: center; justify-content: center;
 }
-.h2-stats { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.h2-stats { margin-left: auto; display: flex; gap: 6px; align-items: center; min-width: 0; flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
 .h2-me { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 15px; background: #FFFFFF; border: 1px solid #E6E8EC; font-size: 12.5px; color: #374151; text-decoration: none; }
 .h2-stat {
   display: inline-flex; align-items: center; gap: 4px;
@@ -45,6 +45,15 @@
   border-radius: 12px; background: #FFFFFF; color: #176537;
   font-size: 16px; font-weight: 800; text-decoration: none;
   color: #176537 !important;
+}
+/* 2026-12-23 v222 — 초록 배너 버튼 2분할: 공부 시작하기 | 매일 전화영어 (한 줄 · 높이 48px) */
+.h2-cta-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+.v11 .h2-cta-row .h2-cta, .h2-today .h2-cta-row .h2-cta {
+  margin-top: 0; min-width: 0; width: 100%; min-height: 48px; padding: 0 6px;
+  font-size: 15px; line-height: 1.1; letter-spacing: -.03em; white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .v11 .h2-cta-row .h2-cta, .h2-today .h2-cta-row .h2-cta { font-size: 13.5px; padding: 0 4px; gap: 4px; }
 }
 
 /* 12칸 그리드 — 2026-12-21 #77263·#77325·#77365 대표님 지시, #77495:
@@ -229,21 +238,10 @@ body.olg-on { overflow: hidden; }
 
 /* ==========================================================
    2026-12-23 v221 — 📞 매일 전화영어 (홈 초록 배너 오른쪽 버튼 + 안내 시트)
+   2026-12-23 v222 — 알약 버튼 제거 → 배너 하단 버튼 2분할(.h2-cta-row)로 이동
    ========================================================== */
 .h2-today-top { display: flex; align-items: center; gap: 8px; }
 .h2-today-top .eyebrow { flex: 1; min-width: 0; }
-.h2-call {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  min-height: 44px; padding: 0 14px; border-radius: 22px;
-  background: #FFFFFF; color: #14532D !important; border: 1.5px solid #FFFFFF;
-  font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: -.02em;
-  white-space: nowrap; cursor: pointer;
-  box-shadow: 0 3px 10px rgba(0, 55, 25, .22);
-}
-.h2-call:active { transform: scale(.97); }
-@media (max-width: 359px) {
-  .h2-call { font-size: 13px; padding: 0 10px; }
-}
 /* 안내 시트 */
 .de-backdrop { z-index: 95; }
 .de-sheet { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }

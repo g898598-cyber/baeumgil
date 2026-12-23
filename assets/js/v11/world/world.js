@@ -385,7 +385,7 @@
       var pct = Math.min(100, Math.round(n / GOLD_NEED * 100));
       var medal = medalOf(n);
       return "<section class='wd-rank' aria-label='세계 독서 순위'>" +
-        "<div class='wd-rank-cap'><b>🏆 세계 독서 순위</b><span>이 기기 기록 · 도장 나라 수</span></div>" +
+        "<a class='wd-rank-cap' href='#/v/world' aria-label='세계 독서 지도·도장 열기'><b>🏆 세계 독서 순위</b><span class='wd-rank-go'>🗺️ 지도·도장 ›</span></a>" +
         "<div class='wd-rank-grid'>" +
           "<a class='wd-rm' href='#/v/world' aria-label='나의 순위 " + n + "개국 " + bks + "권 · 세계 독서 지도 열기'>" +
             "<span class='wd-rm-k'>나의 순위</span>" +
@@ -400,7 +400,7 @@
             "<a class='wd-rt r3 empty' href='#/v/world'><span class='wd-rt-medal'>" + sealSvg(3, "h") + "</span><span class='wd-rt-txt'><span class='wd-rt-nick'>빈 자리</span><span class='wd-rt-ch'>도전!</span></span></a>" +
           "</div>" +
         "</div>" +
-        "<p class='wd-rank-note'>도장을 모아 🥉동(3)·🥈은(7)·🥇금(12) 메달에 도전! · 온라인 순위는 서버 표를 만들면 함께 보여요.</p>" +
+        "<a class='wd-rank-note' href='#/v/world'>도장을 모아 🥉동(3)·🥈은(7)·🥇금(12) 메달에 도전!</a>" +
       "</section>";
     },
     reset: resetAll
@@ -409,6 +409,12 @@
 
   /* ---------------- 이벤트 ---------------- */
   document.addEventListener("click", function (e) {
+    /* 2026-12-23 v222 — '세계 독서 순위' 카드는 어디를 눌러도 세계 독서 지도·도장으로 이동 */
+    var rk = e.target.closest ? e.target.closest(".wd-rank") : null;
+    if (rk) {
+      var inner = e.target.closest("a[href], button, input");
+      if (!inner) { e.preventDefault(); location.hash = "#/v/world"; return; }
+    }
     var t = e.target.closest ? e.target.closest("[data-wd]") : null;
     if (!t) return;
     var act = t.getAttribute("data-wd");

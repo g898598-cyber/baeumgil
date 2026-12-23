@@ -1,15 +1,15 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v221";
+const CACHE = "samdung-olbaek-v222";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
   "./assets/css/app.css", "./assets/css/refresh.css?v=20261202-4", "./assets/css/app.css?v=20261202-1",
   "./assets/css/design.css?v=20261202-1",
-  "./assets/css/upgrade.css?v=20261221-4", "./assets/css/v11.css?v=20261209-1", "./assets/fonts/PretendardVariable.woff2",
+  "./assets/css/upgrade.css?v=20261223-1", "./assets/css/v11.css?v=20261223-1", "./assets/fonts/PretendardVariable.woff2",
   "./assets/js/v11/curriculum.js?v=20261221-1", "./assets/js/v11/mathgen.js?v=20261202-2",
   "./assets/js/v11/content.js?v=20261202-2", "./assets/js/v11/characters.js?v=20261202-5",
   "./assets/js/v11/news-data.js?v=20261202-2", "./assets/js/v11/books-data.js?v=20261202-2",
-  "./assets/js/v11/app.js?v=20261223-2", "./assets/js/v11/speech.js?v=20261222-1",
+  "./assets/js/v11/app.js?v=20261223-3", "./assets/js/v11/speech.js?v=20261222-1",
   "./assets/images/v11/icon-math.svg", "./assets/images/v11/icon-flag.svg", "./assets/images/v11/icon-soc.svg", "./assets/images/v11/icon-blog.svg",
   "./assets/js/data.js?v=20261202-1", "./assets/js/quiz.js?v=20261202-1", "./assets/js/tutor.js?v=20261202-1", "./assets/js/app.js?v=20261223-1",
   "./assets/js/media.js?v=20261222-1", "./assets/js/prints2.js?v=20261202-1",
@@ -23,7 +23,7 @@ const ASSETS = [
   "./assets/audio/bgm-04-slow-christmas-morning.mp3",
   "./assets/audio/bgm-05-warm-socks-morning.mp3",
   "./assets/audio/hanlib/hr-yu-gwansun.mp3",
-  "./assets/css/library.css?v=20261222-1", "./assets/css/enlevel.css?v=20261222-2", "./assets/css/v11home.css?v=20261223-1",
+  "./assets/css/library.css?v=20261222-1", "./assets/css/enlevel.css?v=20261222-2", "./assets/css/v11home.css?v=20261223-2",
   "./assets/css/hanja.css?v=20261216-6",
   "./assets/js/v11/hanja/hanja-data.js?v=20261209-1",
   "./assets/js/v11/hanja/hanja.js?v=20261216-6",
@@ -66,10 +66,11 @@ const ASSETS = [
   "./assets/js/v11/wordbook/wb-elem.js?v=20261223-1",
   "./assets/js/v11/wordbook/wb-mid.js?v=20261223-1",
   "./assets/js/v11/wordbook/wb-high.js?v=20261223-1",
-  "./assets/css/world.css?v=20261223-1",
+  "./assets/css/world.css?v=20261223-2",
   "./assets/js/v11/world/world-data.js?v=20261223-1",
   "./assets/js/v11/world/quiz-data.js?v=20261223-1",
-  "./assets/js/v11/world/world.js?v=20261223-1",
+  "./assets/js/v11/world/world.js?v=20261223-2",
+  "./assets/js/v11/botdrag.js?v=20261223-1",
   "./assets/js/concept-data.js?v=20261206-2",
   "./assets/js/concept-bundles.js?v=20261207-6",
   "./assets/js/concept.js?v=20261216-10",
