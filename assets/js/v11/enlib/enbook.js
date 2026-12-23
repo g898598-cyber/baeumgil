@@ -4,13 +4,15 @@
      The Little Prince 전체(6챕터 × 3쪽)에 적용합니다.
    · 데이터: window.OLENBOOK_DATA[bookId] = { chapters:[{no,title,pages:[{paras,vignette,img}],audio,dur,spans}] }
    · 낭독: 챕터 MP3 + 쪽별 spans(초) — 재생 중 spans 경계를 지나면 책장이 자동으로 넘어갑니다.
-   · 배경음악: 대표님 자작곡 Moonlit Chapel Bells — 누를 때만(수동 토글), 오디오북 중엔 0.14로 잔잔히.
+   · 배경음악: 대표님 자작곡 Moonlit Chapel Bells — 누를 때만(수동 토글), 2026-12-23부터 0.03으로 아주 잔잔히.
    · 다른 책들은 enlib.js 의 기존 읽기 화면(lb-reader)을 그대로 씁니다(has(id)가 false).
    ========================================================== */
 (function () {
   "use strict";
   var DATA = window.OLENBOOK_DATA || {};
   var BGM_SRC = "assets/audio/enlib/moonlit_chapel_bells.mp3";
+  /* 2026-12-23 — 영어도서관 책 듣기 배경음악이 너무 크다는 대표님 지적으로 0.14·0.22 → 0.03 */
+  var BGM_VOL = 0.03;
   var PAGE_KEY_PREFIX = "olbaek.enbook.";
   var active = null;
 
@@ -152,7 +154,7 @@
     var toastEl = document.getElementById("ebToast");
     var pageEls = pagesEl.querySelectorAll(".page");
     var toastT = 0;
-    bgm.volume = 0.22;
+    bgm.volume = BGM_VOL;
 
     var S = { page: start, nar: false, playing: false, bgm: false, bgmAuto: false, ended: false, curCh: -1, error: false, errName: "" };
     var tts = { on: false, utter: null };
@@ -316,7 +318,7 @@
           if (!S.nar || S.curCh !== ci) return;
           S.playing = true;
           S.error = false;
-          if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = 0.14; }
+          if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = BGM_VOL; }
           paintControls();
         }).catch(function (err) {
           if (S.curCh !== ci) return;
@@ -331,7 +333,7 @@
       } else if (!threw) {
         /* Promise를 반환하지 않는 구형 환경 */
         S.playing = true;
-        if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = 0.14; }
+        if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = BGM_VOL; }
       } else {
         S.playing = false;
         S.error = true;
@@ -374,7 +376,7 @@
       stopFallback();
       clearTimers();
       if (S.bgmAuto) { S.bgmAuto = false; setBgm(false, false); }
-      else if (S.bgm) { bgm.volume = 0.22; }
+      else if (S.bgm) { bgm.volume = BGM_VOL; }
       try { narr.pause(); } catch (e) { }
       narr.removeAttribute("data-ch");
       narr.removeAttribute("src");
@@ -512,7 +514,7 @@
     /* ---------------- 배경음악: 대표님 자작곡(Moonlit Chapel Bells) · 누를 때만 ---------------- */
     function setBgm(on, duck) {
       S.bgm = !!on;
-      bgm.volume = duck ? 0.14 : 0.22;
+      bgm.volume = BGM_VOL;
       if (S.bgm) {
         var p = bgm.play();
         if (p && p.catch) p.catch(function () { });
@@ -572,7 +574,7 @@
             if (!S.nar) return;
             S.playing = true;
             S.error = false;
-            if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = 0.14; }
+            if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = BGM_VOL; }
             paintControls();
           }).catch(function () {
             S.playing = false;

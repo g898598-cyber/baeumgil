@@ -83,11 +83,12 @@
 
   /* ---------------- TTS ---------------- */
   let speaking = null, speakEpoch = 0;
-  /* ---------------- 낭독 배경음악 (대표님 자작곡 Moonlit Chapel Bells · 은은하게) ----------------
+  /* ---------------- 낭독 배경음악 (대표님 자작곡 Moonlit Chapel Bells · 아주 잔잔하게) ----------------
      2026-12-21 #77236 — 도서관의 모든 책도 낭독·오디오북을 들을 때 배경음악이 잔잔히 깔립니다.
+     2026-12-23 — 책 들을 때 배경음악이 너무 크다는 대표님 지적으로 0.14 → 0.03 (목소리가 또렷하게).
      낭독을 멈추거나 화면을 벗어나면 함께 멈춥니다. */
   const LB_BGM_SRC = "assets/audio/enlib/moonlit_chapel_bells.mp3";
-  const LB_BGM_VOL = 0.14;
+  const LB_BGM_VOL = 0.03;
   const LB_BGM = { el: null, on: true, timer: null };
   function bgmEl() {
     if (LB_BGM.el) return LB_BGM.el;
