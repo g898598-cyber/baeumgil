@@ -12,6 +12,7 @@
     "cl-odyssey": 1,
     "cl-three-kingdoms": 1,
     "cr-4am-bus": 1,
+    "cr-cloud-bakery": 1,
     "cr-first-bike": 1,
     "cr-moon-post": 1,
     "cr-number-cat": 1,
