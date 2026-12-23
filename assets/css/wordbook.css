@@ -1,0 +1,199 @@
+/* ==========================================================
+   삼둥올백 — 영어 단어책 (wordbook.css) · 2026-12-23
+   교육부 기본 어휘 3,000 · 초등 / 중등 / 고등·수능
+   ========================================================== */
+.wb-home, .wb-level { color: #17203A; }
+
+/* 영어 화면의 '📘 단어책' 입구 */
+.v12-stabs a.wb-lvbtn { background: #EAF2FF; border-color: #BFD3FB; color: #1B44B8; }
+.v12-wronglink.wb-entry { background: #F1F7FF; border-color: #BFD3FB; margin-top: 2px; margin-bottom: 4px; }
+.v12-wronglink.wb-entry b { color: #1740A8; }
+.v12-wronglink.wb-entry small { color: #5A76B8; }
+.v12-wronglink.wb-entry .go { color: #7AA0E8; }
+
+/* ---------- 수준 고르기 ---------- */
+.wb-hero {
+  padding: 16px 15px 15px; border-radius: 18px; color: #fff;
+  background: linear-gradient(140deg, #16324A 0%, #1B4B7A 55%, #0B8A76 130%);
+  box-shadow: 0 8px 20px rgba(20, 50, 90, .18);
+}
+.wb-hero-k { font-size: 11px; font-weight: 800; color: #9FE3D2; letter-spacing: .04em; }
+.wb-hero h1 { margin: 4px 0 5px; font-size: 22px; font-weight: 900; letter-spacing: -.03em; }
+.wb-hero p { margin: 0; font-size: 12px; line-height: 1.55; color: #CDEBF5; word-break: keep-all; }
+
+.wb-levels { display: grid; gap: 9px; margin-top: 12px; }
+.wb-lvl {
+  position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px;
+  padding: 13px 14px 16px; border-radius: 15px; background: #fff; border: 1px solid #DFE7F5;
+  box-shadow: 0 2px 6px rgba(30, 60, 110, .06); color: #17203A;
+}
+.wb-lvl:active { background: #F4F8FF; }
+.wb-lvl-ic { font-size: 26px; line-height: 1; grid-row: 1; }
+.wb-lvl-t { grid-row: 1; min-width: 0; }
+.wb-lvl-t b { display: block; font-size: 17px; font-weight: 900; letter-spacing: -.02em; }
+.wb-lvl-t small { display: block; margin-top: 1px; font-size: 11px; color: #7A849E; font-weight: 600; }
+.wb-lvl-p { grid-row: 1; font-size: 16px; font-weight: 900; color: #1B44B8; font-variant-numeric: tabular-nums; }
+.wb-lvl-bar { grid-column: 1 / -1; display: block; height: 7px; border-radius: 999px; background: #EAF0FB; overflow: hidden; margin-top: 2px; }
+.wb-lvl-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5A8DFF, #1B44B8); }
+.wb-src { margin: 14px 2px 0; font-size: 10.5px; line-height: 1.65; color: #7A849E; word-break: keep-all; }
+
+/* ---------- 수준 화면 머리 ---------- */
+.wb-head { padding: 2px 0 0; }
+.wb-hrow { display: flex; align-items: center; gap: 8px; }
+.wb-back { flex: none; font-size: 12px; font-weight: 800; color: #1B44B8; padding: 5px 9px; border-radius: 999px; background: #EEF3FF; }
+.wb-ht { min-width: 0; }
+.wb-ht b { font-size: 17px; font-weight: 900; letter-spacing: -.02em; }
+.wb-ht small { margin-left: 6px; font-size: 11px; color: #7A849E; font-weight: 600; }
+.wb-prog { margin-top: 9px; }
+.wb-prog-t { display: flex; align-items: baseline; justify-content: space-between; font-size: 11.5px; color: #5A6685; font-weight: 700; }
+.wb-prog-t b { color: #1B44B8; }
+.wb-pct { font-size: 14px; font-weight: 900; }
+.wb-track { height: 9px; margin-top: 4px; border-radius: 999px; background: #EAF0FB; overflow: hidden; }
+.wb-track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #63A0FF, #1B44B8); transition: width .25s ease; }
+
+.wb-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 9px; }
+.wb-act {
+  height: 38px; border-radius: 11px; border: 1px solid #D7E1F5; background: #fff;
+  font-family: inherit; font-size: 12.5px; font-weight: 800; color: #2B4A8A; cursor: pointer;
+}
+.wb-act:active { background: #F1F6FF; }
+
+.wb-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 11px 0 9px; }
+.wb-tabs button {
+  height: 38px; border-radius: 11px; border: 1px solid #E3E8F4; background: #fff;
+  font-family: inherit; font-size: 12px; font-weight: 800; color: #5A6685; cursor: pointer;
+  white-space: nowrap;
+}
+.wb-tabs button.on { background: #1B44B8; border-color: #1B44B8; color: #fff; }
+
+/* ---------- 단어 목록 ---------- */
+.wb-list { display: grid; gap: 0; border-radius: 14px; background: #fff; border: 1px solid #E3E8F4; overflow: hidden; }
+.wb-row { display: flex; align-items: flex-start; gap: 7px; padding: 9px 10px; border-top: 1px solid #EEF2F9; }
+.wb-row:first-child { border-top: 0; }
+.wb-row.on { background: #F4FAF2; }
+.wb-no { flex: none; width: 22px; padding-top: 1px; font-size: 10px; font-weight: 700; color: #A7B0C4; text-align: right; font-variant-numeric: tabular-nums; }
+.wb-row-t { flex: 1; min-width: 0; }
+.wb-w { font-size: 15px; font-weight: 900; color: #14203C; letter-spacing: -.01em; }
+.wb-say {
+  display: inline-flex; align-items: center; gap: 3px; margin-left: 5px; padding: 3px 8px;
+  border-radius: 999px; border: 1px solid #C9DBFF; background: #F2F7FF; color: #1B44B8;
+  font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; vertical-align: 1px;
+}
+.wb-say.sm { margin-left: 4px; padding: 1px 6px; font-size: 11px; }
+.wb-say:active { background: #E1EDFF; }
+.wb-ko { display: block; margin-top: 1px; font-size: 12.5px; font-weight: 700; color: #2B5CE6; }
+.wb-ex { display: block; margin-top: 1px; font-size: 11.5px; color: #6A748C; line-height: 1.45; word-break: break-word; }
+.wb-chk {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #D5DDEE; background: #fff;
+  font-family: inherit; font-size: 14px; font-weight: 900; color: #C2CADB; cursor: pointer;
+}
+.wb-chk.on { border-color: #2E9E5B; background: #E9F8EE; color: #1E8449; }
+.wb-more {
+  display: block; width: 100%; margin-top: 9px; height: 42px; border-radius: 12px; border: 1px dashed #BCCBEA;
+  background: #F7FAFF; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #2B4A8A; cursor: pointer;
+}
+.wb-endnote { margin: 12px 0 2px; text-align: center; font-size: 11px; color: #A7B0C4; }
+
+/* ---------- 카드 외우기 ---------- */
+.wb-cardwrap { padding-bottom: 8px; }
+.wb-cardno { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 6px; font-size: 11.5px; color: #7A849E; font-weight: 700; }
+.wb-cardno b { color: #1B44B8; }
+.wb-cstate { color: #1E8449; font-weight: 800; }
+.wb-card {
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 250px;
+  padding: 20px 16px; border-radius: 20px; cursor: pointer;
+  background: linear-gradient(160deg, #FFFFFF 0%, #F2F7FF 100%);
+  border: 1.5px solid #CFDCF5; box-shadow: 0 8px 22px rgba(27, 68, 184, .12);
+  user-select: none; -webkit-user-select: none; touch-action: pan-y;
+}
+.wb-card.on { background: linear-gradient(160deg, #FFFFFF 0%, #EEF9F2 100%); border-color: #BFE3CC; }
+.wb-card-in { width: 100%; text-align: center; }
+.wb-card-w { font-size: 40px; font-weight: 900; letter-spacing: -.02em; color: #12204A; line-height: 1.15; word-break: break-word; }
+.wb-card .wb-say { margin: 10px 0 0; font-size: 12px; padding: 5px 12px; }
+.wb-card-hint { margin-top: 18px; font-size: 12px; color: #8A93A9; font-weight: 600; }
+.wb-card-a { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #C7D5EE; }
+.wb-card-ko { font-size: 20px; font-weight: 900; color: #1B44B8; letter-spacing: -.01em; }
+.wb-card-ex { margin-top: 8px; font-size: 13px; color: #4B5674; line-height: 1.55; word-break: break-word; }
+
+.wb-cardbtns { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 6px; margin-top: 11px; }
+.wb-cbtn {
+  height: 46px; border-radius: 12px; border: 1px solid #D7E1F5; background: #fff;
+  font-family: inherit; font-size: 13px; font-weight: 800; color: #2B4A8A; cursor: pointer;
+}
+.wb-cbtn:active { background: #F1F6FF; }
+.wb-cbtn.ck { border-color: #BFE3CC; background: #F2FBF5; color: #1E8449; }
+.wb-cbtn.ck.on { background: #2E9E5B; border-color: #2E9E5B; color: #fff; }
+.wb-cardnote { margin: 9px 2px 0; text-align: center; font-size: 10.5px; color: #9AA3B8; }
+
+/* ---------- 4지선다 퀴즈 ---------- */
+.wb-qintro { text-align: center; padding: 28px 16px 20px; border-radius: 18px; background: #fff; border: 1px solid #E3E8F4; }
+.wb-qic { font-size: 34px; line-height: 1; }
+.wb-qintro b { display: block; margin-top: 6px; font-size: 17px; font-weight: 900; color: #17203A; }
+.wb-qintro p { margin: 8px 0 16px; font-size: 12.5px; line-height: 1.6; color: #5A6685; word-break: keep-all; }
+.wb-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 150px; height: 46px; padding: 0 20px;
+  border-radius: 13px; border: 1px solid #D7E1F5; background: #fff; font-family: inherit;
+  font-size: 14px; font-weight: 900; color: #2B4A8A; cursor: pointer;
+}
+.wb-btn.primary { background: #1B44B8; border-color: #1B44B8; color: #fff; box-shadow: 0 5px 12px rgba(27, 68, 184, .22); }
+.wb-btn:active { filter: brightness(.96); }
+
+.wb-quiz { padding: 4px 0 8px; }
+.wb-qtop { display: flex; justify-content: space-between; gap: 6px; font-size: 11.5px; color: #7A849E; font-weight: 700; margin: 0 2px 10px; }
+.wb-qtop b { color: #1B44B8; font-size: 13px; }
+.wb-qword {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 104px; padding: 16px 12px;
+  border-radius: 18px; background: linear-gradient(160deg, #FFFFFF, #F2F7FF); border: 1.5px solid #CFDCF5;
+  font-size: 34px; font-weight: 900; color: #12204A; letter-spacing: -.02em; text-align: center; word-break: break-word;
+}
+.wb-qword .wb-say { margin: 0; font-size: 12px; padding: 5px 10px; }
+.wb-qopts { display: grid; gap: 7px; margin-top: 12px; }
+.wb-qopt {
+  display: block; width: 100%; min-height: 46px; padding: 9px 12px; text-align: left;
+  border-radius: 12px; border: 1.5px solid #D7E1F5; background: #fff;
+  font-family: inherit; font-size: 13.5px; font-weight: 700; color: #24304A; line-height: 1.45; cursor: pointer;
+}
+.wb-qopt:active { background: #F1F6FF; }
+.wb-qopt.right { border-color: #2E9E5B; background: #E9F8EE; color: #17663A; }
+.wb-qopt.wrong { border-color: #E05A4E; background: #FDEEEC; color: #A32B20; }
+.wb-qopt[disabled] { cursor: default; }
+.wb-qfb { margin: 11px 2px 0; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; line-height: 1.55; word-break: keep-all; }
+.wb-qfb.ok { background: #E9F8EE; color: #17663A; }
+.wb-qfb.no { background: #FDEEEC; color: #A32B20; }
+.wb-quiz .wb-btn { display: flex; margin: 12px auto 0; }
+
+.wb-qdone { text-align: center; padding: 18px 14px; margin-bottom: 11px; border-radius: 18px; background: #F2FBF5; border: 1px solid #BFE3CC; }
+.wb-qdone-ic { font-size: 34px; line-height: 1; }
+.wb-qdone b { display: block; margin-top: 4px; font-size: 18px; font-weight: 900; color: #17663A; }
+.wb-qdone p { margin: 6px 0 12px; font-size: 12.5px; color: #3D6B50; line-height: 1.55; }
+
+.wb-loading { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 46px 10px; color: #5A6685; font-size: 13px; font-weight: 700; }
+.wb-loading .sp { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #DCE6FA; border-top-color: #1B44B8; animation: wbSpin .8s linear infinite; }
+@keyframes wbSpin { to { transform: rotate(360deg); } }
+
+/* ---------- A4 인쇄 (저장) ---------- */
+#printRoot .wb-print-doc { display: block; }
+.wb-print-doc { color: #000; font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+.wb-print-doc .wb-phead { border-bottom: 1.6pt solid #000; padding-bottom: 5px; margin-bottom: 7px; }
+.wb-print-doc .wb-phead .k { font-size: 7.5pt; font-weight: 700; letter-spacing: .04em; }
+.wb-print-doc .wb-phead h1 { margin: 2px 0 2px; font-size: 16pt; font-weight: 900; letter-spacing: -.02em; }
+.wb-print-doc .wb-phead p { margin: 1px 0; font-size: 8pt; color: #333; }
+.wb-print-doc .wb-phead .who { margin-top: 4px; font-size: 8.5pt; color: #000; }
+.wb-print-doc .wb-ptable { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.wb-print-doc .wb-ptable thead { display: table-header-group; }
+.wb-print-doc .wb-ptable th { font-size: 7.8pt; font-weight: 800; text-align: left; padding: 3px 4px; border-bottom: 1pt solid #000; background: #F1F1F1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.wb-print-doc .wb-ptable td { font-size: 8.2pt; padding: 2px 4px; border-bottom: .5pt solid #DDD; vertical-align: top; line-height: 1.35; }
+.wb-print-doc .wb-ptable tr { break-inside: avoid; page-break-inside: avoid; }
+.wb-print-doc .wb-ptable .c-no { width: 24px; text-align: right; color: #777; font-size: 7pt; }
+.wb-print-doc .wb-ptable .c-w { width: 84px; font-weight: 800; }
+.wb-print-doc .wb-ptable .c-k { width: 112px; color: #222; }
+.wb-print-doc .wb-ptable .c-e { color: #333; }
+.wb-print-doc .wb-pfoot { margin-top: 5px; padding-top: 3px; border-top: .5pt solid #999; font-size: 7pt; color: #777; text-align: center; }
+
+@media print {
+  @page { size: A4 portrait; margin: 12mm 11mm; }
+  body.wb-printing #app { display: none !important; }
+  body.wb-printing #printRoot { display: block !important; }
+  body.wb-printing .v11-top, body.wb-printing .v11-tabs, body.wb-printing .toast { display: none !important; }
+  body.wb-printing .wb-print-doc { display: block !important; }
+}

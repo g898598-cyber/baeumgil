@@ -149,7 +149,7 @@
     var tabs = SUBORD.map(function (id) {
       var tabHtml = "<a href='#/v12/" + id + "' class='" + (id === sub ? "on" : "") + "'>" + subIcon(id) + " " + esc(subName(id)) + "</a>";
       /* 2026-12-22 — 영어 과목 화면 상단 버튼 줄에 '🎯 레벨 진단' 보조 버튼 1개 */
-      if (id === sub && sub === "eng") tabHtml += "<a href='#/en-level-test' class='v12-lvbtn'>🎯 레벨 진단</a>";
+      if (id === sub && sub === "eng") tabHtml += "<a href='#/en-level-test' class='v12-lvbtn'>🎯 레벨 진단</a><a href='#/v12/wordbook' class='v12-lvbtn wb-lvbtn'>📘 단어책</a>";
       return tabHtml;
     }).join("");
     /* 그 과목 단원이 있는 학년만 보여 줍니다 — 한국사(중1·중2·고1), 세계사(중1·중3·고3), 사회(초~고) */
@@ -164,6 +164,9 @@
     var body =
       "<div class='v12-stabs'>" + tabs + "</div>" +
       crumbs(["<a href='#/v12'>전과목</a>", "<b>" + esc(subName(sub)) + "</b>"]) +
+      (sub === "eng"
+        ? "<a class='v12-wronglink wb-entry' href='#/v12/wordbook'><span class='ico'>📘</span><span><b>영어 단어책 — 교육부 기본 어휘 3,000</b><small>초등 800 · 중등 1,200 · 고등·수능 1,000 · 카드 외우기와 4지선다 퀴즈</small></span><span class='go'>›</span></a>"
+        : "") +
       "<div class='v12-sec-h'><h2>" + esc(subName(sub)) + " — 학년 선택</h2><small>9학년</small></div>" +
       "<div class='v12-gradegrid'>" + cards + "</div>" +
       "<a class='v12-wronglink' href='#/v12/csat" + (CSAT_AREA_OF[sub] ? "?area=" + CSAT_AREA_OF[sub] : "") + "'><span class='ico'>🎯</span><span><b>고3(수능) · 수능·모평</b><small>" +
@@ -1357,6 +1360,8 @@
     var my = seq;
     var a = parts[1] || "";
     if (!a) { paintSubjects(); return true; }
+    /* 2026-12-23 — 영어 > 단어책 (교육부 기본 어휘 3,000) */
+    if (a === "wordbook") { if (window.OLWORDBOOK && window.OLWORDBOOK.render(parts, q)) return true; }
     if (a === "wrong") { paintWrong(parts[2] || ""); return true; }
     if (a === "csat") { paintCsat(q); return true; }
     if (a === "retry") {
