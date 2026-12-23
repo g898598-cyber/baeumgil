@@ -2700,9 +2700,31 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
   else setTimeout(render, 0);
 
-  // PWA 서비스 워커
+  // PWA 서비스 워커 — 2026-12-23 v221: 자동 최신 반영
+  //  · 앱 열림 / 다시 보임(visibilitychange) 때마다 reg.update() 로 새 sw.js 확인
+  //  · 새 워커가 화면을 넘겨받으면(controllerchange) 한 번만 location.reload()
+  //    (sessionStorage.reloading 플래그로 무한 새로고침 방지)
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}));
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+        const ask = () => { try { reg.update(); } catch (e) { } };
+        ask();
+        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") ask(); });
+        window.addEventListener("focus", ask);
+        window.addEventListener("pageshow", (ev) => { if (ev.persisted) ask(); });
+        const hadController = !!navigator.serviceWorker.controller;
+        let reloading = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!hadController || reloading) return;
+          try { if (sessionStorage.getItem("olbaek.sw.reloading") === "1") return; } catch (e) { }
+          reloading = true;
+          try { sessionStorage.setItem("olbaek.sw.reloading", "1"); } catch (e) { }
+          location.reload();
+        });
+        try { setTimeout(() => { sessionStorage.removeItem("olbaek.sw.reloading"); }, 4000); } catch (e) { }
+        if (reg.waiting) { try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (e) { } }
+      }).catch(() => { });
+    });
   }
 })();
 

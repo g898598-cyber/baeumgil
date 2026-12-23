@@ -301,6 +301,8 @@
     var out = { cards: [], grade: "" };
     if (!CUR) return out;
     var sname = subName(CUR.sub);
+    /* 요점정리(단원별 개념장)가 있는 과목(영어)은 그림 개념장 대신 단원별 개념장을 씁니다 */
+    if (window.OLNOTES && OLNOTES.has("elem", sname)) return out;
     var gid = elemG();
     out.cards = bundleCardsOf(gid, sname);
     out.grade = gid;
@@ -355,6 +357,9 @@
     }
     return cards[0];
   }
+  function elemNotes() {
+    return !!(window.OLNOTES && CUR && CUR.g === "elem" && OLNOTES.has("elem", subName(CUR.sub)));
+  }
   function conceptSheet() {
     var u = CUR.u;
     /* 중·고등 요점정리 — 노란 형광펜 학습노트 2~3장 (2026-12-16 대표님 승인 모형) */
@@ -365,8 +370,9 @@
         return OLNOTES.sheetsHTML(CUR.g, nsub, { id: CUR.noteId || "", unit: u.t, sem: CUR.sem, no: CUR.no });
       }
     }
-    /* 초1~4 그림 개념장 — '초등 기초'에서도 학년별 개념장이 바로 보이게 */
-    if (CUR.g === "elem" && !CUR.forceTextConcept) {
+    /* 초1~4 그림 개념장 — '초등 기초'에서도 학년별 개념장이 바로 보이게
+       (요점정리 8단원이 있는 영어는 위 notes 분기에서 이미 나옵니다) */
+    if (CUR.g === "elem" && !CUR.forceTextConcept && !elemNotes()) {
       var ec = elemCards();
       if (ec.length) {
         var eact = null, ei;
@@ -742,7 +748,7 @@
     }
     /* 초1~4 학년별 그림 개념장 고르기 */
     var elemNav = "";
-    if (CUR.tab === "concept" && CUR.g === "elem" && !CUR.forceTextConcept) {
+    if (CUR.tab === "concept" && CUR.g === "elem" && !CUR.forceTextConcept && !elemNotes()) {
       var ecs = elemCards();
       if (ecs.length) {
         var eg = elemCardsWithGrade().grade;
@@ -1343,13 +1349,21 @@
         (window.OLNOTES && OLNOTES.has("h3", "수능") ? " " + OLNOTES.pageCount("h3", "수능") + "장" : "") + "</small></span><span class='go'>›</span></a>";
     }
     if (g === "elem") {
-      out += "<div class='v12-stat' style='gap:6px;flex-wrap:wrap;padding:2px 0 8px'>" +
-        ELEMG.map(function (id) {
-          return "<button type='button' data-v12='elemg' data-g='" + id + "' style='" +
-            (id === elemG() ? "background:#1B44B8;color:#fff;border-color:#1B44B8;" : "") + "'>" +
-            ELEMG_NAME[id] + " 개념장</button>";
-        }).join("") +
-        "<span style='font-size:12px;font-weight:700;color:#5A6685'>단원 [개념]에서 그림 개념장을 봐요</span></div>";
+      if (window.OLNOTES && OLNOTES.has("elem", subName(sub))) {
+        /* 2026-12-23 v221 — 초1~4 중복 학년 버튼 대신 '초등 기초' 단일 진입(8단원 전용 개념장) */
+        var ncnt = OLNOTES.unitCount("elem", subName(sub));
+        out += "<a class='v12-wronglink' href='#/concept/elem/" + encodeURIComponent(subName(sub)) + "/" + encodeURIComponent("nt1") + "'>" +
+          "<span class='ico'>📘</span><span><b>초등 기초 개념장 — " + esc(subName(sub)) + " " + ncnt + "단원</b>" +
+          "<small>단원을 고르면 그 단원 전용 개념장만 나와요 · 1학기 4단원 · 2학기 4단원</small></span><span class='go'>›</span></a>";
+      } else {
+        out += "<div class='v12-stat' style='gap:6px;flex-wrap:wrap;padding:2px 0 8px'>" +
+          ELEMG.map(function (id) {
+            return "<button type='button' data-v12='elemg' data-g='" + id + "' style='" +
+              (id === elemG() ? "background:#1B44B8;color:#fff;border-color:#1B44B8;" : "") + "'>" +
+              ELEMG_NAME[id] + " 개념장</button>";
+          }).join("") +
+          "<span style='font-size:12px;font-weight:700;color:#5A6685'>단원 [개념]에서 그림 개념장을 봐요</span></div>";
+      }
     }
     return out;
   }

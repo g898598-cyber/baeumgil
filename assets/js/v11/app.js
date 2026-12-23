@@ -9,6 +9,10 @@
   const app = () => document.getElementById("app");
   const KEY = ["olbaek", "v11"].join(".");
   const $ = (sel) => document.querySelector(sel);
+  /* 2026-12-23 v221 — 📞 매일 전화영어(피클 미니앱 '삼둥올백 매일 영어') 스토어 공개 링크.
+     링크가 바뀌면 이 한 줄만 고치면 됩니다. */
+  const DAILY_ENGLISH_URL = "https://pickle.com/s/_eAb7xoDKGrSilf4sNSoMg";
+  const DAILY_ENGLISH_APP = "pickle://mini-app?id=2543a309-5f45-486f-baa3-0f4fc6c54d2b";
 
   /* ---------------- 상태 ---------------- */
   /* 안드로이드 WebView(앱)에서는 상태바가 화면을 덮으므로 상단 여백을 따로 확보합니다. */
@@ -281,7 +285,10 @@
         </div>
 
         <section class="h2-today">
-          <div class="eyebrow">오늘도 올백 도전!</div>
+          <div class="h2-today-top">
+            <div class="eyebrow">오늘도 올백 도전!</div>
+            <button type="button" class="h2-call" data-v="daily-en" aria-haspopup="dialog" aria-label="매일 전화영어 안내 열기">📞 매일 전화영어</button>
+          </div>
           <h1>전과목 올백이 쏟아진다!!</h1>
           <p>${esc(gname(g))} · ${sem}학기 · 오늘 ${t.units}단원 완료</p>
           <img class="h2-char" src="assets/images/v11/trio_cheer.png" alt="공부를 응원하는 삼둥이 캐릭터">
@@ -1015,6 +1022,8 @@
     if (act === "go") { e.preventDefault(); go(t.dataset.href); return; }
     if (act === "print") { e.preventDefault(); window.print(); return; }
     if (act === "tutor") { e.preventDefault(); openBot(); return; }
+    if (act === "daily-en") { e.preventDefault(); openDailyEnglish(); return; }
+    if (act === "daily-en-close") { e.preventDefault(); closeDailyEnglish(); return; }
     if (act === "tutor-close") { e.preventDefault(); closeBot(); return; }
     if (act === "tutor-q") { e.preventDefault(); askBot(t.dataset.q); return; }
     if (act === "unit-open") { go("#/v/unit/" + t.dataset.id); return; }
@@ -1086,6 +1095,40 @@
     }
   });
 
+  /* 2026-12-23 v221 — 📞 매일 전화영어 안내 시트 (실제 피클 스토어 공개 링크) */
+  function openDailyEnglish() {
+    const old = document.querySelector(".sheet-backdrop.de-backdrop");
+    if (old) old.remove();
+    const bd = document.createElement("div");
+    bd.className = "sheet-backdrop de-backdrop";
+    bd.innerHTML =
+      '<div class="modal de-sheet" role="dialog" aria-modal="true" aria-labelledby="deTitle" tabindex="-1">' +
+        '<div class="modal-grip"></div>' +
+        '<div class="de-kicker">삼둥올백 영어 · 매일 습관</div>' +
+        '<h3 id="deTitle">📞 삼둥올백 매일 전화영어</h3>' +
+        '<div class="de-sub">유아 · 학생 · 성인 맞춤 전화·화상 영어</div>' +
+        '<ul class="de-list">' +
+          '<li><b>유아 · 학생 · 성인</b> 맞춤 수업</li>' +
+          '<li><b>화상영어 프리토킹</b> · 교재 사진으로 복습</li>' +
+          '<li><b>시사 뉴스 토론</b> (학생 · 성인 기본)</li>' +
+          '<li><b>완료 기록장</b>으로 매일 쌓는 학습 기록</li>' +
+        '</ul>' +
+        '<a class="de-go" href="' + DAILY_ENGLISH_URL + '" target="_blank" rel="noopener noreferrer">지금 시작하기 <span aria-hidden="true">›</span></a>' +
+        '<a class="de-app" href="' + DAILY_ENGLISH_APP + '">피클 앱에서 바로 열기</a>' +
+        '<p class="de-note">피클 앱이 없어도 위 링크에서 먼저 체험해 보실 수 있어요.<br>(내 기기에 저장 · 유아·학생·성인 맞춤 · 화상영어/교재 사진 복습 · 시사 뉴스 토론)</p>' +
+        '<button type="button" class="de-close" data-v="daily-en-close">닫기</button>' +
+      '</div>';
+    bd.addEventListener("click", function (e) { if (e.target === bd) closeDailyEnglish(); });
+    document.body.appendChild(bd);
+    try { history.pushState({ olbaekModal: 1, de: 1 }, "", location.hash || "#/v/home"); } catch (e) { }
+  }
+  function closeDailyEnglish() {
+    const bd = document.querySelector(".sheet-backdrop.de-backdrop");
+    if (!bd) return;
+    if (history.state && history.state.de) { history.back(); return; }
+    bd.remove();
+  }
+
   function openBot() {
     const p = document.querySelector(".v11-bot-panel");
     if (!p) return;
@@ -1140,6 +1183,9 @@
     /* 2026-12-21 — 봇교사 패널 기록에서 되돌아오면 패널을 닫는다(왔던 화면 그대로) */
     const botPanel = document.querySelector(".v11-bot-panel:not([hidden])");
     if (botPanel && !(e.state && e.state.olbaekBot)) botPanel.hidden = true;
+    /* 2026-12-23 v221 — 📞 매일 전화영어 안내 시트도 뒤로가기로 닫는다 */
+    const deSheet = document.querySelector(".sheet-backdrop.de-backdrop");
+    if (deSheet && !(e.state && e.state.de)) deSheet.remove();
   });
 
   /* ---------------- 안드로이드 시스템 뒤로가기 ---------------- */

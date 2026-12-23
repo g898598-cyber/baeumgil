@@ -92,7 +92,7 @@
   margin-top: .8mm; padding: .7mm 1.6mm;
   background: #F7FAFF; border: .5pt solid #D5DFEF; border-radius: 1.4mm;
 }
-.v12-sheet.nt .nt-fig svg { display: block; width: 100%; height: var(--figh, 21mm); }
+.v12-sheet.nt .nt-fig svg { display: block; width: 100%; height: auto; max-height: calc(var(--figh, 21mm) * 1.2); }
 .v12-sheet.nt.nt-loose .nt-fig { margin-top: 2mm; }
 
 /* ---------- 오른쪽: 자료 · 핵심 정리 ---------- */

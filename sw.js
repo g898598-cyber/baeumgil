@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v220";
+const CACHE = "samdung-olbaek-v221";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -9,9 +9,9 @@ const ASSETS = [
   "./assets/js/v11/curriculum.js?v=20261221-1", "./assets/js/v11/mathgen.js?v=20261202-2",
   "./assets/js/v11/content.js?v=20261202-2", "./assets/js/v11/characters.js?v=20261202-5",
   "./assets/js/v11/news-data.js?v=20261202-2", "./assets/js/v11/books-data.js?v=20261202-2",
-  "./assets/js/v11/app.js?v=20261223-1", "./assets/js/v11/speech.js?v=20261222-1",
+  "./assets/js/v11/app.js?v=20261223-2", "./assets/js/v11/speech.js?v=20261222-1",
   "./assets/images/v11/icon-math.svg", "./assets/images/v11/icon-flag.svg", "./assets/images/v11/icon-soc.svg", "./assets/images/v11/icon-blog.svg",
-  "./assets/js/data.js?v=20261202-1", "./assets/js/quiz.js?v=20261202-1", "./assets/js/tutor.js?v=20261202-1", "./assets/js/app.js?v=20261221-5",
+  "./assets/js/data.js?v=20261202-1", "./assets/js/quiz.js?v=20261202-1", "./assets/js/tutor.js?v=20261202-1", "./assets/js/app.js?v=20261223-1",
   "./assets/js/media.js?v=20261222-1", "./assets/js/prints2.js?v=20261202-1",
   "./assets/js/home.js?v=20261203-1", "./assets/js/english.js?v=20261221-1",
   "./assets/js/learn.js?v=20261202-1", "./assets/js/roadmap.js?v=20261221-6", "./assets/js/exam.js?v=20261202-1", "./assets/og-share.png?v=4",
@@ -23,7 +23,7 @@ const ASSETS = [
   "./assets/audio/bgm-04-slow-christmas-morning.mp3",
   "./assets/audio/bgm-05-warm-socks-morning.mp3",
   "./assets/audio/hanlib/hr-yu-gwansun.mp3",
-  "./assets/css/library.css?v=20261222-1", "./assets/css/enlevel.css?v=20261222-2", "./assets/css/v11home.css?v=20261222-2",
+  "./assets/css/library.css?v=20261222-1", "./assets/css/enlevel.css?v=20261222-2", "./assets/css/v11home.css?v=20261223-1",
   "./assets/css/hanja.css?v=20261216-6",
   "./assets/js/v11/hanja/hanja-data.js?v=20261209-1",
   "./assets/js/v11/hanja/hanja.js?v=20261216-6",
@@ -57,10 +57,10 @@ const ASSETS = [
   "./assets/css/kslab.css?v=20261206-2",
   "./assets/css/videos.css?v=20261205-1",
   "./assets/css/concept.css?v=20261207-1",
-  "./assets/css/notes.css?v=20261221-2",
+  "./assets/css/notes.css?v=20261223-1",
   "./assets/css/v12lab.css?v=20261222-1",
   "./assets/js/v12/index.js?v=20261221-1",
-  "./assets/js/v11/v12lab.js?v=20261223-1",
+  "./assets/js/v11/v12lab.js?v=20261223-2",
   "./assets/css/wordbook.css?v=20261223-1",
   "./assets/js/v11/wordbook/wordbook.js?v=20261223-1",
   "./assets/js/v11/wordbook/wb-elem.js?v=20261223-1",
@@ -73,11 +73,11 @@ const ASSETS = [
   "./assets/js/concept-data.js?v=20261206-2",
   "./assets/js/concept-bundles.js?v=20261207-6",
   "./assets/js/concept.js?v=20261216-10",
-  "./assets/js/v11/notes-data.js?v=20261221-4",
+  "./assets/js/v11/notes-data.js?v=20261223-1",
   "./assets/js/v11/notes-diagrams.js?v=20261219-2",
-  "./assets/js/v11/notes-figs.js?v=20261221-4",
+  "./assets/js/v11/notes-figs.js?v=20261223-1",
   "./assets/js/v11/notes-rich.js?v=20261221-4",
-  "./assets/js/v11/notes.js?v=20261221-4",
+  "./assets/js/v11/notes.js?v=20261223-1",
   "./assets/concept/e1_kor.webp",
   "./assets/concept/e1_kor@2x.webp",
   "./assets/concept/e1_kor_2.webp",
@@ -289,22 +289,45 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
-  if (request.headers.has("range") || request.destination === "audio" || /\.(mp3|m4a|ogg|wav)$/i.test(url.pathname)) return; event.respondWith((async () => {
+  if (request.headers.has("range") || request.destination === "audio" || /\.(mp3|m4a|ogg|wav)$/i.test(url.pathname)) return;
+  /* 2026-12-23 v221 — 자동 최신 반영:
+     · 화면(navigate · index.html)과 .js · .css 는 네트워크 우선(fetch(req, {cache:'no-store'})),
+       오프라인·실패 시에만 저장해 둔 캐시로 폴백
+     · 이미지·폰트 등 나머지는 캐시 우선(빠르고 오프라인에서도 그대로) */
+  const isHTML = request.mode === "navigate" || /\/index\.html$/i.test(url.pathname) || url.pathname === new URL(self.registration.scope).pathname || url.pathname.endsWith("/");
+  const isCode = /\.(js|css)$/i.test(url.pathname);
+  event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    if (isHTML || isCode) {
+      try {
+        const response = await fetch(request, { cache: "no-store" });
+        if (response && response.status === 200 && response.type === "basic") {
+          try { await cache.put(request, response.clone()); } catch (e) { }
+        }
+        return response;
+      } catch (error) {
+        const saved = (await cache.match(request)) || (await cache.match(request, { ignoreSearch: true }));
+        if (saved) return saved;
+        if (isHTML) return (await cache.match("./index.html")) || (await cache.match("./")) || Response.error();
+        return Response.error();
+      }
+    }
+    const hit = (await cache.match(request)) || (await cache.match(request, { ignoreSearch: true }));
+    if (hit) return hit;
     try {
-      /* 2026-12-21 2차 — 화면(index.html)은 브라우저 HTTP 캐시(최대 10분)를 건너뛰고 항상 새로 받습니다.
-         (GitHub Pages 캐시 때문에 새 버전을 올려도 폰이 옛 스크립트를 계속 보던 문제) */
-      const response = await fetch(request, request.mode === "navigate" ? { cache: "no-store" } : undefined);
-      if (response.status === 200 && response.type === "basic" && !request.headers.has("range")) await cache.put(request, response.clone());
+      const response = await fetch(request);
+      if (response && response.status === 200 && response.type === "basic") {
+        try { await cache.put(request, response.clone()); } catch (e) { }
+      }
       return response;
     } catch (error) {
-      const saved = await cache.match(request);
-      if (saved) return saved;
-      if (request.mode === "navigate") return (await cache.match("./index.html")) || Response.error();
       return Response.error();
     }
   })());
