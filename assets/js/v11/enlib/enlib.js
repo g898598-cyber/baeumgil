@@ -200,9 +200,11 @@
           '<p class="au">' + esc(b.author) + "</p>" +
           '<p class="meta">' + esc(b.ko) + " · " + esc(b.era || "") + "</p>" +
           '<div class="lb-badges"><span>Level ' + esc(b.lv) + "</span>" + (U ? "<span>GRL " + esc(U.grl) + "</span><span>Lexile " + U.lex + "L</span>" : "") +
-            (bandTxt ? "<span>" + esc(bandTxt) + "</span>" : "") + "<span>" + b.pages.length + "장</span></div>" +
+            (bandTxt ? "<span>" + esc(bandTxt) + "</span>" : "") + "<span>" + b.pages.length + "장</span>" +
+            (function () { var wc = (window.OLWORLD && window.OLWORLD.countryOf) ? window.OLWORLD.countryOf(b.id) : null; return wc ? '<span class="lb-wbadge">' + wc.ic + " " + esc(wc.n) + "</span>" : ""; })() + "</div>" +
           '<div class="lb-dacts">' +
             '<a class="lb-btn primary" href="#/v/en-book/' + b.id + '/read">읽기 시작</a>' +
+            '<a class="lb-btn quiz" href="#/v/world/quiz/en/' + b.id + '">🎯 완독 퀴즈</a>' +
             '<button class="lb-btn" data-en="tts" data-t="' + esc(b.pages[0][0] + ". " + b.pages[0][1]) + '">🔊 소리로 듣기</button>' +
           "</div></div></div>" +
         '<figure class="lb-figure"><div class="lb-art-wrap">' + O.art(b) +

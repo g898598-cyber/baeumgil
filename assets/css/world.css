@@ -1,0 +1,212 @@
+/* ==========================================================
+   삼둥올백 — 세계 독서 지도 · 완독 퀴즈 · 도장 · 메달 · 홈 순위
+   world.css · 2026-12-23
+   ========================================================== */
+.wd-mapview, .wd-quizview { color: #17203A; }
+
+/* ---------- 머리 ---------- */
+.wd-hero {
+  padding: 15px 15px 14px; border-radius: 18px; color: #fff;
+  background: linear-gradient(140deg, #14304A 0%, #1B4B7A 52%, #0B8A76 130%);
+  box-shadow: 0 8px 20px rgba(20, 50, 90, .18);
+}
+.wd-hero-k { font-size: 11px; font-weight: 800; color: #9FE3D2; letter-spacing: .04em; }
+.wd-hero h1 { margin: 4px 0 5px; font-size: 22px; font-weight: 900; letter-spacing: -.03em; }
+.wd-hero p { margin: 0; font-size: 12px; line-height: 1.6; color: #CDEBF5; word-break: keep-all; }
+.wd-hero p b { color: #fff; }
+.wd-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; margin-top: 10px; font-size: 12px; font-weight: 700; color: #BFE6DA; }
+.wd-sum b { font-size: 15px; font-weight: 900; color: #fff; }
+.wd-curmedal { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 800; background: rgba(255, 255, 255, .16); padding: 3px 9px; border-radius: 999px; }
+
+/* ---------- 메달 ---------- */
+.wd-medals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 11px; }
+.wd-medal {
+  padding: 8px 8px 9px; border-radius: 13px; background: #fff; border: 1px solid #E3E8F4;
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 5px;
+  filter: grayscale(1); opacity: .62;
+}
+.wd-medal.on { filter: none; opacity: 1; border-color: #E7D5A8; box-shadow: 0 2px 8px rgba(160, 120, 30, .12); }
+.wd-medal.bronze.on { border-color: #E6D4C3; }
+.wd-medal.silver.on { border-color: #DCE0E6; }
+.wd-medal.gold.on { border-color: #E7D5A8; }
+.wd-medal-ic { font-size: 22px; line-height: 1; }
+.wd-medal-t { min-width: 0; }
+.wd-medal-t b { display: block; font-size: 12px; font-weight: 900; color: #22304E; }
+.wd-medal-t small { display: block; font-size: 9.5px; color: #7A849E; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wd-medal-bar { grid-column: 1 / -1; height: 5px; border-radius: 999px; background: #EAF0FB; overflow: hidden; margin-top: 4px; }
+.wd-medal-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #F2D37C, #D9A331); }
+
+/* ---------- 지도 ---------- */
+.wd-mapwrap { margin-top: 10px; padding: 8px 8px 6px; border-radius: 16px; background: #F4F8FE; border: 1px solid #DCE7F9; }
+.wd-map { display: block; width: 100%; height: auto; }
+.wd-map .wd-c { stroke: #FFFFFF; stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wd-map .wd-c.off { fill: #E3EAF5; pointer-events: none; }
+.wd-map .wd-c.on { cursor: pointer; }
+.wd-map .wd-c.sel { stroke: #14203C; stroke-width: 2.4; }
+.wd-legend { display: flex; align-items: center; gap: 5px; padding: 4px 2px 0; font-size: 10px; color: #7A849E; font-weight: 600; flex-wrap: wrap; }
+.wd-legend .k { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #2563EB; }
+.wd-legend .selk { background: #fff; border: 2px solid #14203C; margin-left: 5px; }
+
+/* ---------- 나라 칩 ---------- */
+.wd-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.wd-chip {
+  position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 7px;
+  padding: 8px 9px; border-radius: 12px; background: #fff; border: 1.5px solid #E3E8F4;
+  font-family: inherit; text-align: left; cursor: pointer; color: #22304E;
+}
+.wd-chip i { font-size: 19px; grid-row: 1 / 3; line-height: 1; }
+.wd-chip b { font-size: 12.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wd-chip small { font-size: 10px; color: #7A849E; font-weight: 700; }
+.wd-chip.st { border-color: var(--cc, #2563EB); background: #FBFDFF; }
+.wd-chip.st b { color: #14203C; }
+.wd-chip.on { box-shadow: 0 0 0 2px #1B44B8; border-color: #1B44B8; }
+.wd-chip-st { position: absolute; right: 7px; top: 7px; font-size: 11px; font-weight: 900; color: #1E8449; }
+
+/* ---------- 고른 나라 책 목록 ---------- */
+.wd-country { margin-top: 11px; padding: 12px 11px 11px; border-radius: 16px; background: #fff; border: 1px solid #E3E8F4; }
+.wd-chead { display: flex; align-items: center; gap: 9px; }
+.wd-cflag { font-size: 28px; line-height: 1; }
+.wd-chead b { display: block; font-size: 16px; font-weight: 900; letter-spacing: -.02em; }
+.wd-chead small { display: block; font-size: 10.5px; color: #7A849E; font-weight: 700; margin-top: 1px; }
+.wd-csec { margin-top: 10px; }
+.wd-csh { font-size: 11.5px; font-weight: 800; color: #5A6685; margin: 0 2px 5px; }
+.wd-csh b { color: #1B44B8; }
+.wd-csh small { font-weight: 600; color: #9AA3B8; }
+.wd-brow { border: 1px solid #E7ECF7; border-radius: 12px; padding: 8px 9px; margin-bottom: 6px; background: #fff; }
+.wd-brow.is-pass { background: #F4FAF2; border-color: #CDE7D7; }
+.wd-bin { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1px 6px; color: #17203A; }
+.wd-bkind { grid-row: 1 / 3; font-size: 9.5px; font-weight: 800; padding: 3px 6px; border-radius: 7px; background: #EEF3FF; color: #2B4A8A; white-space: nowrap; }
+.wd-bkind.en { background: #EAF7F2; color: #1C6B54; }
+.wd-btitle { font-size: 13px; font-weight: 900; min-width: 0; word-break: keep-all; }
+.wd-bsub { font-size: 10.5px; color: #7A849E; font-weight: 600; grid-column: 2 / 4; }
+.wd-bst { grid-row: 1; grid-column: 3; font-size: 10px; font-weight: 800; color: #1E8449; white-space: nowrap; }
+.wd-brow:not(.is-pass) .wd-bst { color: #7A849E; }
+.wd-bact { display: flex; gap: 6px; margin-top: 6px; padding-left: 2px; }
+.wd-bact a { flex: 1; text-align: center; padding: 6px 4px; border-radius: 9px; background: #F2F7FF; border: 1px solid #D7E1F5; font-size: 11px; font-weight: 800; color: #2B4A8A; }
+.wd-empty { margin-top: 9px; padding: 12px; text-align: center; border-radius: 11px; background: #F7FAFE; font-size: 11.5px; color: #7A849E; font-weight: 600; }
+.wd-alldone { margin-top: 9px; padding: 10px; text-align: center; border-radius: 11px; background: #F2FBF5; font-size: 12px; font-weight: 800; color: #17663A; }
+
+/* ---------- 별명 ---------- */
+.wd-nick { margin-top: 11px; padding: 11px 12px; border-radius: 15px; background: #FFFDF6; border: 1px solid #F0E3BF; }
+.wd-nick label { display: block; font-size: 12px; font-weight: 900; color: #7A5306; }
+.wd-nick div { display: flex; gap: 6px; margin-top: 6px; }
+.wd-nick input {
+  flex: 1; min-width: 0; height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid #E6D6AC;
+  font-family: inherit; font-size: 13px; font-weight: 700; color: #3D3418; background: #fff;
+}
+.wd-nick button { height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid #E1C576; background: #F8E9B8; font-family: inherit; font-size: 12.5px; font-weight: 900; color: #6A4A05; cursor: pointer; }
+.wd-nick small { display: block; margin-top: 6px; font-size: 10px; line-height: 1.5; color: #A08B54; font-weight: 600; }
+.wd-src { margin: 14px 2px 0; font-size: 10px; line-height: 1.65; color: #8A93A9; word-break: keep-all; }
+
+/* ---------- 완독 퀴즈 ---------- */
+.wd-qhead { display: flex; align-items: center; gap: 9px; }
+.wd-qflag { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 22px; color: #fff; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5); }
+.wd-qhead b { display: block; font-size: 15px; font-weight: 900; letter-spacing: -.02em; }
+.wd-qhead small { display: block; margin-top: 1px; font-size: 11px; color: #7A849E; font-weight: 700; }
+.wd-qbar { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 11px; }
+.wd-qbar::before { content: ""; flex: 1; height: 8px; border-radius: 999px; background: #EAF0FB; }
+.wd-qbar i { position: absolute; left: 0; top: 50%; transform: translateY(-50%); height: 8px; border-radius: 999px; background: linear-gradient(90deg, #63A0FF, #1B44B8); max-width: calc(100% - 70px); }
+.wd-qbar span { flex: none; font-size: 11.5px; font-weight: 800; color: #5A6685; }
+.wd-qbar b { color: #1B44B8; }
+.wd-qcard { margin-top: 11px; padding: 14px 13px 13px; border-radius: 16px; background: #fff; border: 1px solid #E3E8F4; box-shadow: 0 4px 14px rgba(30, 60, 110, .06); }
+.wd-qq { margin: 0; font-size: 15.5px; font-weight: 900; line-height: 1.5; color: #14203C; word-break: keep-all; }
+.wd-qq i { display: inline-grid; place-items: center; width: 21px; height: 21px; margin-right: 6px; border-radius: 50%; background: #1B44B8; color: #fff; font-style: normal; font-size: 11px; font-weight: 900; vertical-align: 2px; }
+.wd-qopts { display: grid; gap: 7px; margin-top: 11px; }
+.wd-qopt {
+  display: block; width: 100%; min-height: 46px; padding: 9px 12px; text-align: left;
+  border-radius: 12px; border: 1.5px solid #D7E1F5; background: #fff;
+  font-family: inherit; font-size: 13.5px; font-weight: 700; color: #24304A; line-height: 1.45; cursor: pointer; word-break: keep-all;
+}
+.wd-qopt:active { background: #F1F6FF; }
+.wd-qopt.right { border-color: #2E9E5B; background: #E9F8EE; color: #17663A; }
+.wd-qopt.wrong { border-color: #E05A4E; background: #FDEEEC; color: #A32B20; }
+.wd-qex { margin: 11px 0 0; padding: 9px 11px; border-radius: 11px; font-size: 12px; font-weight: 700; line-height: 1.55; word-break: keep-all; }
+.wd-qex.ok { background: #E9F8EE; color: #17663A; }
+.wd-qex.no { background: #FDEEEC; color: #A32B20; }
+.wd-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 132px; height: 46px; padding: 0 18px;
+  border-radius: 13px; border: 1px solid #D7E1F5; background: #fff; font-family: inherit;
+  font-size: 13.5px; font-weight: 900; color: #2B4A8A; cursor: pointer;
+}
+.wd-btn.primary { background: #1B44B8; border-color: #1B44B8; color: #fff; box-shadow: 0 5px 12px rgba(27, 68, 184, .22); }
+.wd-btn.wide { display: flex; width: 100%; margin-top: 11px; }
+.wd-backlink { display: block; margin-top: 12px; text-align: center; font-size: 12px; font-weight: 800; color: #5A6685; }
+
+.wd-result { text-align: center; padding: 20px 14px 18px; border-radius: 18px; background: #fff; border: 1px solid #E3E8F4; }
+.wd-result h2 { margin: 10px 0 4px; font-size: 20px; font-weight: 900; letter-spacing: -.02em; }
+.wd-result p { margin: 4px 0; font-size: 12.5px; line-height: 1.55; color: #5A6685; word-break: keep-all; }
+.wd-rscore b { color: #1B44B8; font-size: 15px; }
+.wd-rnote { color: #7A849E; }
+.wd-rmedal { font-size: 15px; font-weight: 900; color: #7A5306; }
+.wd-rbtns { display: flex; justify-content: center; gap: 7px; margin-top: 13px; flex-wrap: wrap; }
+.wd-stamp {
+  position: relative; display: inline-grid; place-items: center; width: 108px; height: 108px; border-radius: 50%;
+  font-size: 52px; line-height: 1;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--sc, #999) 28%, #fff), #fff 72%);
+  border: 5px dashed var(--sc, #888);
+  box-shadow: 0 8px 18px rgba(30, 40, 70, .14);
+  transform: rotate(-8deg);
+}
+.wd-stamp span { position: absolute; bottom: 8px; font-size: 10px; font-weight: 900; letter-spacing: .1em; color: var(--sc, #666); }
+.wd-stamp.got { animation: wdStampIn .45s cubic-bezier(.2, 1.4, .5, 1) both; }
+.wd-stamp.muted { filter: grayscale(.7); opacity: .75; }
+@keyframes wdStampIn { 0% { transform: scale(1.7) rotate(-18deg); opacity: 0; } 100% { transform: scale(1) rotate(-8deg); opacity: 1; } }
+.wd-result.ok { background: linear-gradient(170deg, #F7FDF9, #FFFFFF); border-color: #BFE3CC; }
+
+/* ---------- 홈 화면 '세계 독서 순위' 막대 (빛든말씀 hx-rank 참고) ---------- */
+.wd-rank { margin: 12px 0 0; }
+.wd-rank-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 4px; }
+.wd-rank-cap b { font-size: 13px; font-weight: 900; letter-spacing: -.02em; color: #17203A; }
+.wd-rank-cap span { font-size: 10.5px; color: #8A93A9; font-weight: 700; }
+.wd-rank-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.wd-rm {
+  display: flex; align-items: center; gap: 7px; min-width: 0;
+  padding: 7px 11px; border-radius: 12px; text-align: left;
+  background: #FFFFFF; border: 1px solid #E7ECF7; box-shadow: 0 1px 3px rgba(30, 50, 90, .06); color: #22304E;
+}
+.wd-rm:active { background: #FAFCFF; }
+.wd-rm-k { flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: -.01em; color: #8C6420; line-height: 1.2; }
+.wd-rm-rank { flex: none; font-size: 19px; font-weight: 900; color: #1B44B8; line-height: 1.1; letter-spacing: -.02em; }
+.wd-rm-nick { flex: 0 1 auto; min-width: 0; max-width: 5.2em; font-size: 12px; font-weight: 800; color: #17203A; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wd-rm-meter { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.wd-rm-track { flex: 1 1 auto; display: block; min-width: 34px; height: 8px; border-radius: 999px; background: #EAF0FB; box-shadow: inset 0 0 0 1px #DCE5F6; overflow: hidden; }
+.wd-rm-track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #63A0FF, #1B44B8); }
+.wd-rm-pct { flex: none; font-size: 10.5px; font-weight: 900; color: #1B44B8; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wd-rm-ch { flex: none; font-size: 10.5px; font-weight: 800; color: #6A748C; line-height: 1.2; white-space: nowrap; }
+.wd-rt-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+.wd-rt {
+  display: flex; align-items: center; gap: 4px; min-width: 0; text-align: left;
+  padding: 4px 6px 4px 4px; border-radius: 12px;
+  background: #FFFFFF; border: 1px solid #E7ECF7; box-shadow: 0 1px 3px rgba(30, 50, 90, .06); color: #22304E;
+}
+.wd-rt:active { background: #FAFCFF; }
+.wd-rt.r1 { border-color: #E7D5A8; }
+.wd-rt.r2 { border-color: #DCE0E6; }
+.wd-rt.r3 { border-color: #E6D4C3; }
+.wd-rt-medal { flex: none; display: grid; place-items: center; width: 26px; height: 28px; line-height: 0; }
+.wd-rt-medal svg { display: block; width: 26px; height: 28px; }
+.wd-rt-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.wd-rt-nick { max-width: 100%; font-size: 11px; font-weight: 800; color: #17203A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.02em; }
+.wd-rt-ch { font-size: 9.5px; font-weight: 800; color: #7A849E; line-height: 1.25; }
+.wd-rt.empty .wd-rt-nick, .wd-rt.empty .wd-rt-ch { opacity: .55; }
+.wd-rank-note { margin: 6px 2px 0; font-size: 10px; color: #9AA3B8; line-height: 1.5; word-break: keep-all; }
+
+/* ---------- 도서관 화면의 '세계 독서 지도' 입구 ---------- */
+.lb-world {
+  display: flex; align-items: center; gap: 9px; margin-top: 10px; padding: 11px 12px;
+  border-radius: 14px; background: linear-gradient(120deg, #EEF5FF, #F3FBF8); border: 1px solid #C9DDF8;
+}
+.lb-world-ic { font-size: 24px; line-height: 1; }
+.lb-world-t { flex: 1; min-width: 0; }
+.lb-world-t b { display: block; font-size: 13.5px; font-weight: 900; color: #1740A8; }
+.lb-world-t small { display: block; font-size: 10.5px; color: #5A76B8; font-weight: 700; }
+.lb-world-go { color: #7AA0E8; font-size: 18px; font-weight: 900; }
+.lb-wbadge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: #1B44B8; background: #EEF5FF; border: 1px solid #C9DDF8; border-radius: 999px; padding: 2px 8px; }
+.lb-btn.quiz { background: #EEF5FF; border-color: #C9DDF8; color: #1740A8; }
+.lb-wdone { margin-top: 10px; padding: 11px 12px; border-radius: 13px; background: #F1F7FF; border: 1px solid #C9DDF8; text-align: left; }
+.lb-wdone b { display: block; font-size: 12.5px; font-weight: 900; color: #1740A8; }
+.lb-wdone small { display: block; margin-top: 2px; font-size: 10.5px; color: #5A76B8; font-weight: 700; }
+.lb-wdone .lb-btn { margin-top: 8px; width: 100%; justify-content: center; }
+
+/* 영어도서관 책 모양 리더 — 마지막 쪽의 '🎯 완독 퀴즈' 버튼 */
+.enbook .ctl.is-quiz{background:linear-gradient(180deg,#6E9BFF 0%,#1B44B8 100%);color:#fff;border-color:#8FB6FF;font-weight:800}

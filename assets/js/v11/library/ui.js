@@ -261,6 +261,12 @@
         <div class="lb-hero-ch"><img class="lb-ch" src="assets/images/lib/girl-study.png" alt="책을 펴 놓고 열공하는 삼둥이" width="86" height="88"></div>
       </section>
 
+      ${(() => { const ws = (window.OLWORLD && window.OLWORLD.stats) ? window.OLWORLD.stats() : null;
+        return `<a class="lb-world" href="#/v/world">
+          <span class="lb-world-ic">🌍</span>
+          <span class="lb-world-t"><b>세계 독서 지도</b><small>${ws ? "도장 " + ws.stamps + "개국 / 13개국 · 통과한 책 " + ws.passed + "권 · 동(3)·은(7)·금(12) 메달" : "도장을 모아 동·은·금 메달에 도전!"}</small></span>
+          <span class="lb-world-go">›</span></a>`; })()}
+
       <form class="lb-search" data-lib="search-form" role="search">
         <span aria-hidden="true">🔍</span>
         <input type="search" data-lib="q" name="q" placeholder="책 제목이나 작가를 검색해 보세요" autocomplete="off" aria-label="책 검색">
@@ -472,9 +478,10 @@
             <h1>${esc(b.title)}</h1>
             <p class="au">${esc(b.author)}</p>
             <p class="meta">${esc(b.era)}</p>
-            <div class="lb-badges"><span>${esc(gradeTxt)}</span>${b.pages ? `<span>${b.pages}</span>` : ""}</div>
+            <div class="lb-badges"><span>${esc(gradeTxt)}</span>${b.pages ? `<span>${b.pages}</span>` : ""}${(() => { const wc = (window.OLWORLD && window.OLWORLD.countryOf) ? window.OLWORLD.countryOf(b.id) : null; return wc ? `<span class="lb-wbadge">${wc.ic} ${esc(wc.n)}</span>` : ""; })()}</div>
             <div class="lb-dacts">
               <a class="lb-btn primary" href="#/v/book/${b.id}/read${mk ? "?i=" + mk.i : ""}">${mk ? "이어 읽기" : "읽기 시작"}</a>
+              <a class="lb-btn quiz" href="#/v/world/quiz/kr/${b.id}">🎯 완독 퀴즈</a>
               <a class="lb-btn audio" href="#/v/book/${b.id}/audio">🎧 오디오북 듣기</a>
               <button class="lb-btn" data-lib="shelf" data-id="${b.id}">${onShelf ? "책장에 있음" : "책장에 담기"}</button>
               <button class="lb-icon ${fav ? "on" : ""}" data-lib="fav" data-id="${b.id}" aria-label="즐겨찾기">${fav ? "♥" : "♡"}</button>
@@ -997,6 +1004,7 @@
       if (sh) sh.st = "done"; else S.shelf.unshift({ id: id, st: "done", at: day() });
       S.marks[id] = { i: O.byId(id).plot.length - 1, at: Date.now() };
       save();
+      try { if (window.OLWORLD && window.OLWORLD.markRead) window.OLWORLD.markRead("kr", id); } catch (err) { }
       go("#/v/book/" + id + "/done"); return;
     }
     if (act === "ab-play") {
@@ -1049,6 +1057,16 @@
         <div class="lb-done-ch"><img class="lb-ch lg" src="assets/images/lib/boy-best.png" alt="최고! 하고 엄지를 든 삼둥이" width="120"></div>
         <h1>끝까지 읽었어요!</h1>
         <p><b>${esc(b.title)}</b>의 줄거리를 모두 읽었습니다.<br>한 줄 소감을 남겨 볼까요?</p>
+        ${(() => {
+          const wc = (window.OLWORLD && window.OLWORLD.countryOf) ? window.OLWORLD.countryOf(b.id) : null;
+          if (!wc) return "";
+          const qi = (window.OLWORLD.quizInfo) ? window.OLWORLD.quizInfo("kr", b.id) : { n: 5, need: 3 };
+          const ok = (window.OLWORLD.isPassed) ? window.OLWORLD.isPassed("kr:" + b.id) : false;
+          return `<div class="lb-wdone">
+            <b>${wc.ic} ${esc(wc.n)} · 완독 퀴즈</b>
+            <small>${ok ? "이미 통과했어요 — " + esc(wc.n) + "에 도장이 찍힌 나라예요." : "퀴즈 " + qi.n + "문항 중 " + qi.need + "개 이상 맞히면 " + esc(wc.n) + "에 도장이 찍혀요!"}</small>
+            <a class="lb-btn primary quiz" href="#/v/world/quiz/kr/${b.id}">🎯 완독 퀴즈 풀기</a>
+          </div>`; })()}
         <div class="lb-logform">
           <label>별점
             <select data-lib="lograte">${[5, 4, 3, 2, 1].map((n) => `<option value="${n}">${"★".repeat(n)}${"☆".repeat(5 - n)}</option>`).join("")}</select>

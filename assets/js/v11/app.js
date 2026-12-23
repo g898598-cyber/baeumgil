@@ -135,6 +135,7 @@
     if (a === "grade") return paintGrade(p[2] || me().grade, Number(p[3] || 0), p[4] ? Number(p[4]) : null, Number(p[5] || 0));
     if (a === "unit") return paintUnit(p[2], p[3] || "text", q);
     if (a === "news") return paintNews();
+    if (a === "world") { if (window.OLWORLD && window.OLWORLD.render(p, q)) return true; }
     if (a === "library" || a === "book") {
       if (window.OLLIB && window.OLLIB.render && window.OLLIB.render(p, q)) return true;
     }
@@ -289,6 +290,8 @@
           <a class="h2-cta" href="${startAt}">${t.units ? "이어서 공부하기" : "공부 시작하기"} ›</a>
         </section>
 
+        ${(window.OLWORLD && window.OLWORLD.rankStrip) ? window.OLWORLD.rankStrip() : ""}
+
         <section class="h2-sec">
           <div class="h2-sec-head"><h2>무엇을 공부할까요?</h2><a href="#/v/grade/${g}">전체 ›</a></div>
           <div class="h2-grid">${tiles}</div>
@@ -309,6 +312,7 @@
             <a href="https://samdungolbaek.blogspot.com/" target="_blank" rel="noopener">✍️ 개념정리 블로그</a>
             <a href="https://www.youtube.com/@삼둥올백" target="_blank" rel="noopener">📺 삼둥올백 유튜브</a>
             <a href="${startAt}">✏️ 문제풀이</a>
+            <a href="#/v/world">🌍 세계 독서 지도</a>
             <a href="#/v/news">📰 뉴스·핫이슈</a>
             <a href="#/v/search">🔎 검색</a>
           </div>

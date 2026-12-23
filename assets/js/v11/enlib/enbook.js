@@ -180,6 +180,8 @@
         pageEls[i].classList.toggle("is-reading", S.nar && i === S.page);
       }
       if (subEl) subEl.textContent = "삼둥올백 영어도서관 · " + pages[S.page].ch.title;
+      /* 2026-12-23 — 마지막 쪽에 닿으면 '읽은 책'으로 기록 (세계 독서 지도) */
+      if (S.page === LAST) { try { if (window.OLWORLD && OLWORLD.markRead) OLWORLD.markRead("en", id); } catch (e) { } }
     }
 
     function paintControls() {
@@ -188,15 +190,15 @@
       var single = isSingle();
       if (single) {
         prevBtn.textContent = "‹ 이전";
-        nextBtn.textContent = "다음 ›";
         prevBtn.disabled = S.page === 0;
-        nextBtn.disabled = S.page === LAST;
+        if (S.page === LAST) { nextBtn.textContent = "🎯 완독 퀴즈"; nextBtn.disabled = false; nextBtn.classList.add("is-quiz"); }
+        else { nextBtn.textContent = "다음 ›"; nextBtn.disabled = false; nextBtn.classList.remove("is-quiz"); }
       } else {
         var s = spreadStart(S.page);
         prevBtn.textContent = "‹ 이전 장";
-        nextBtn.textContent = "다음 장 ›";
         prevBtn.disabled = s === 0;
-        nextBtn.disabled = s + 2 >= total;
+        if (s + 2 >= total) { nextBtn.textContent = "🎯 완독 퀴즈"; nextBtn.disabled = false; nextBtn.classList.add("is-quiz"); }
+        else { nextBtn.textContent = "다음 장 ›"; nextBtn.disabled = false; nextBtn.classList.remove("is-quiz"); }
       }
       listenBtn.textContent = S.page === LAST ? "🎧 이 쪽부터 듣기" : "🎧 오디오북 듣기";
       aSub.textContent = (S.page + 1) + " / " + total + "쪽";
@@ -531,8 +533,14 @@
     });
     nextBtn.addEventListener("click", function () {
       if (S.nar) stopNarration();
-      if (isSingle()) { if (S.page < LAST) goPage(S.page + 1, 1); }
-      else { var s = spreadStart(S.page); if (s + 2 < total) goPage(s + 2, 1); }
+      var atEnd = isSingle() ? (S.page >= LAST) : (spreadStart(S.page) + 2 >= total);
+      if (atEnd) { /* 2026-12-23 — 책을 다 읽으면 완독 퀴즈로 */
+        try { if (window.OLWORLD && OLWORLD.markRead) OLWORLD.markRead("en", id); } catch (e) { }
+        window.location.hash = "#/v/world/quiz/en/" + encodeURIComponent(id);
+        return;
+      }
+      if (isSingle()) goPage(S.page + 1, 1);
+      else goPage(spreadStart(S.page) + 2, 1);
     });
     listenBtn.addEventListener("click", function () { startNarration(); });
     pauseBtn.addEventListener("click", function () {
