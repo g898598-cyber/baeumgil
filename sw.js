@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v222";
+const CACHE = "samdung-olbaek-v223";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -238,11 +238,11 @@ const ASSETS = [
   "./assets/js/v11/library/cover-manifest.js?v=20261207-1",
   "./assets/js/v11/library/covers.js?v=20261216-3",
   "./assets/js/v11/library/media.js?v=20261206-1",
-  "./assets/js/v11/library/ui.js?v=20261223-2",
+  "./assets/js/v11/library/ui.js?v=20261223-3",
   "./assets/js/v11/library/data/classic.js?v=20261216-2",
   "./assets/js/v11/library/data/world.js?v=20261216-5",
-  "./assets/js/v11/library/data/create.js?v=20261216-5",
-  "./assets/js/v11/library/data/fairy.js?v=20261216-2",
+  "./assets/js/v11/library/data/create.js?v=20261223-1",
+  "./assets/js/v11/library/data/fairy.js?v=20261223-1",
   "./assets/js/v11/library/data/hero.js?v=20261221-2",
   "./assets/js/v11/library/data/korean.js?v=20261216-2",
   "./assets/js/v11/library/data/history.js?v=20261216-3",
@@ -257,9 +257,9 @@ const ASSETS = [
   "./assets/js/v11/library/data/upgrade4.js?v=20261221-1",
   "./assets/js/v11/library/data/upgrade5.js?v=20261221-1",
   "./assets/js/v11/library/data/upgrade6.js?v=20261221-1",
-  "./assets/js/v11/library/data/upgrade7.js?v=20261221-1",
-  "./assets/js/v11/library/data/upgrade8.js?v=20261222-1",
-  "./assets/js/v11/library/data/upgrade9.js?v=20261222-1",
+  "./assets/js/v11/library/data/upgrade7.js?v=20261223-1",
+  "./assets/js/v11/library/data/upgrade8.js?v=20261223-1",
+  "./assets/js/v11/library/data/upgrade9.js?v=20261223-1",
   "./assets/js/v11/library/data/upgrade10.js?v=20261222-1",
   "./assets/js/v11/library/data/upgrade11.js?v=20261222-1",
   "./assets/js/v11/library/data/upgrade12.js?v=20261222-1",
