@@ -314,7 +314,7 @@
       "<div class='act3'>" +
         "<button type='button' class='act3-print' data-act='cc-print'>🖨️ 인쇄</button>" +
         "<button type='button' data-act='cc-download' data-img='" + esc(card.img2x || card.img || "") + "'>⬇️ 다운로드</button>" +
-        "<button type='button' data-act='cc-share' data-img='" + esc(card.img2x || card.img || "") + "'>📤 공유</button>" +
+        "<button type='button' data-act='cc-share' data-img='" + esc(card.img2x || card.img || "") + "' data-name='" + esc(gname + " " + sname + " " + cardLabel(card)) + "'>📤 공유</button>" +
       "</div></div>";
     return { header: OL.headerHTML({ plain: true, title: "개념장" }), body: body, section: "home", tab: false };
   }
@@ -459,11 +459,42 @@
       var isSh = act === "cc-share";
       var fn = (imgSrc.split("?")[0].split("/").pop() || "삼둥올백_개념장.png");
       if (fn.indexOf(".") < 0) fn += ".png";
-      fetch(imgSrc, { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error("img"); return r.blob(); }).then(function (b) {
-        if (isSh && navigator.share && navigator.canShare && window.File) {
+      var getBlob0 = function () {
+        return fetch(imgSrc, { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw new Error("img"); return r.blob(); });
+      };
+      if (!isSh) {
+        getBlob0().then(function (b) { ccSaveBlob(b, fn); }).catch(function () { if (OL.toast) OL.toast("이미지를 불러오지 못했어요"); });
+        return;
+      }
+      /* 2026-12-24 · 📤 공유 — 3대 앱 공용 공유 시트(BDShare): 카톡 피드 카드(그림+[공부하러 가기])·이미지 보내기·링크 복사·저장 */
+      var cname = t.getAttribute("data-name") || document.title || "삼둥올백 개념장";
+      var link = location.href;
+      var ogUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "assets/og-share.png?v=5";
+      var noteToast = function (m) { if (OL.toast) OL.toast(m); };
+      if (window.BDShare) {
+        window.BDShare.open({
+          title: "공유하기",
+          sub: cname + " · 삼둥올백",
+          accent: "#2B5CE6",
+          link: link,
+          card: { title: cname + " · 삼둥올백", description: "단원 핵심 개념 요점정리 — 버튼을 누르면 이 개념장이 앱으로 열려요", link: link, buttonTitle: "공부하러 가기", imageUrl: ogUrl },
+          getFile: function () { return getBlob0().then(function (b) { return new File([b], fn, { type: b.type || "image/png" }); }); },
+          onSave: function (file) { ccSaveBlob(file, fn); return true; },
+          saveLabel: "이미지 저장",
+          saveSub: "개념장 이미지를 저장해요",
+          photoLabel: "이미지로 보내기",
+          photoSub: "휴대폰 공유창(카톡·문자·인스타)에 개념장 이미지로 보내요",
+          photoTitle: cname + " · 삼둥올백",
+          photoText: cname + " · 삼둥올백\n" + link,
+          toast: noteToast
+        });
+        return;
+      }
+      getBlob0().then(function (b) {
+        if (navigator.share && navigator.canShare && window.File) {
           var f = new File([b], fn, { type: b.type || "image/png" });
           if (navigator.canShare({ files: [f] })) {
-            return navigator.share({ files: [f], title: document.title || "삼둥올백 개념장" }).catch(function (err) {
+            return navigator.share({ files: [f], title: cname }).catch(function (err) {
               if (err && err.name === "AbortError") return;
               ccSaveBlob(b, fn);
             });

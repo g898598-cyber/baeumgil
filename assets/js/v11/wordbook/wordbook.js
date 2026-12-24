@@ -345,8 +345,28 @@
       return ok;
     } catch (e) { return false; }
   }
+  /* 2026-12-24 · 공유 통일 — 3대 앱 공용 공유 시트(BDShare, assets/js/share.js)
+     카톡 피드 카드([공부하러 가기] 버튼) · 문구·링크 보내기 · 링크 복사 */
   function doShare(lv) {
     var text = shareText(lv);
+    var link = "https://g898598-cyber.github.io/baeumgil/#/v12/wordbook/" + lv.id;
+    var title = "삼둥올백 영어 단어책 · " + lv.n;
+    var ogUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "assets/og-share.png?v=5";
+    if (window.BDShare) {
+      window.BDShare.open({
+        title: "공유하기",
+        sub: title + " (" + lv.N + "단어)",
+        accent: "#2B5CE6",
+        link: link,
+        card: { title: title, description: "교육부 기본 어휘 3,000 · " + lv.n + " " + lv.N + "단어 — 버튼을 누르면 이 단어책이 앱으로 열려요", link: link, buttonTitle: "공부하러 가기", imageUrl: ogUrl },
+        photoLabel: "문구·링크 보내기",
+        photoSub: "휴대폰 공유창(카톡·문자·SNS)으로 보내요",
+        photoTitle: "삼둥올백 영어 단어책",
+        photoText: text,
+        toast: toast
+      });
+      return;
+    }
     if (navigator.share) {
       navigator.share({ title: "삼둥올백 영어 단어책", text: text }).then(function () { }, function (err) {
         if (err && err.name === "AbortError") return;

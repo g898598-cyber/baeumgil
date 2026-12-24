@@ -1186,17 +1186,42 @@
       readForm();
       const p = roadmapPrintPayload(info());
       const base = (p.title || "삼둥올백_로드맵").replace(/[\\/:*?"<>|]/g, "_").slice(0, 80);
-      /* 공유: 휴대폰이 파일 공유(navigator.share)를 지원하면 A4 PNG 이미지를 공유 시트로 넘기고,
-         지원하지 않거나 막히면 같은 PNG를 바로 저장한다 */
+      const rtitle = (p.title || "우리 아이 학습 로드맵");
+      const link = location.href;
+      const ogUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "assets/og-share.png?v=5";
+      const makeBlob = () => {
+        const run = () => OL.customPngBlob(p);
+        return document.fonts && document.fonts.ready ? document.fonts.ready.then(run) : run();
+      };
+      /* 2026-12-24 · 공유 통일 — 3대 앱 공용 공유 시트(BDShare): 카톡 피드 카드(그림+[공부하러 가기])·이미지 보내기·링크 복사·저장 */
+      if (window.BDShare && OL.customPngBlob) {
+        let blobP = null;
+        const getBlob = () => { if (!blobP) blobP = makeBlob(); return blobP; };
+        window.BDShare.open({
+          title: "공유하기",
+          sub: rtitle + " · 삼둥올백",
+          accent: "#2B5CE6",
+          link: link,
+          card: { title: rtitle + " · 삼둥올백", description: "주·달·연도별 학습 로드맵 A4 한 장 — 버튼을 누르면 로드맵 화면이 앱으로 열려요", link: link, buttonTitle: "공부하러 가기", imageUrl: ogUrl },
+          getFile: () => getBlob().then((b) => new File([b], base + ".png", { type: "image/png" })),
+          onSave: (file) => { downloadRmBlob(file, base); return true; },
+          saveLabel: "이미지 저장",
+          saveSub: "A4 로드맵 PNG로 저장해요",
+          photoLabel: "이미지로 보내기",
+          photoSub: "휴대폰 공유창(카톡·문자·인스타)에 이미지로 보내요",
+          photoTitle: rtitle + " · 삼둥올백",
+          photoText: rtitle + " · 삼둥올백\n" + link,
+          toast: (m) => OL.toast(m)
+        });
+        return true;
+      }
       if (!(navigator.share && navigator.canShare && window.File && OL.customPngBlob)) {
         if (OL.saveCustomPng) OL.saveCustomPng(p);
         else OL.toast("인쇄 · PDF로 저장한 뒤 이미지로 쓸 수 있어요");
         return true;
       }
       OL.toast("공유할 이미지를 만드는 중…");
-      const run = () => OL.customPngBlob(p);
-      const pr = document.fonts && document.fonts.ready ? document.fonts.ready.then(run) : run();
-      pr.then((blob) => {
+      makeBlob().then((blob) => {
         const file = new File([blob], base + ".png", { type: "image/png" });
         if (!navigator.canShare({ files: [file] })) { downloadRmBlob(blob, base); return; }
         return navigator.share({ files: [file], title: p.title }).catch((err) => {

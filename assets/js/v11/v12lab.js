@@ -1121,9 +1121,58 @@
       toast("저장이 안 되면 🖨️ 인쇄를 눌러 주세요");
     });
   }
-  /* 2026-12-21 #78496 — 공유: 휴대폰 공유 시트(navigator.share)로 PNG 파일을 넘기고,
-     지원하지 않거나 막히면 같은 이미지를 다운로드로 저장한다 */
+  /* 2026-12-24 · 공유 통일 — 3대 앱 공용 공유 시트(BDShare, assets/js/share.js)
+     카톡 피드 카드(그림 + [공부하러 가기] 버튼) · 이미지로 보내기 · 링크 복사 · 이미지 저장
+     (2026-12-21 #78496 의 navigator.share 직접 호출은 공용 모듈을 못 읽은 경우의 예비 경로) */
   function sharePng(base) {
+    var nm = base || (CUR && CUR.u && CUR.u.t ? CUR.u.t : "");
+    var title = nm ? nm + " · 삼둥올백" : (document.title || "삼둥올백");
+    var link = location.href;
+    var ogUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "assets/og-share.png?v=5";
+    if (window.BDShare) {
+      var cached = null;
+      function getBlobs() {
+        if (cached) return Promise.resolve(cached);
+        return collectPngBlobs().then(function (bs) { cached = bs; return bs; });
+      }
+      window.BDShare.open({
+        title: "공유하기",
+        sub: title,
+        accent: "#2B5CE6",
+        link: link,
+        card: { title: title, description: "삼둥올백 A4 학습지 — 버튼을 누르면 이 화면이 앱으로 열려요", link: link, buttonTitle: "공부하러 가기", imageUrl: ogUrl },
+        getFile: function () {
+          return getBlobs().then(function (bs) { return bs.length ? new File([bs[0]], pngName(1, base), { type: "image/png" }) : null; });
+        },
+        onPhoto: function () {
+          getBlobs().then(function (bs) {
+            if (!bs.length) return;
+            var files = bs.map(function (b, i) { return new File([b], pngName(i + 1, base), { type: "image/png" }); });
+            var canF = navigator.share && (!navigator.canShare || navigator.canShare({ files: files }));
+            if (canF) {
+              navigator.share({ files: files, title: title }).catch(function (err) {
+                if (err && err.name === "AbortError") return;
+                bs.forEach(function (b, i) { downloadOneBlob(b, pngName(i + 1, base)); });
+                toast("공유가 되지 않아 이미지로 저장했어요");
+              });
+            } else {
+              bs.forEach(function (b, i) { downloadOneBlob(b, pngName(i + 1, base)); });
+              toast("공유 대신 이미지로 저장했어요");
+            }
+          }).catch(function () { toast("공유할 이미지를 만들지 못했어요"); });
+          return true;
+        },
+        onSave: function () { savePng(base); return true; },
+        saveLabel: "이미지 저장",
+        saveSub: "A4 학습지 PNG로 저장해요",
+        photoLabel: "이미지로 보내기",
+        photoSub: "휴대폰 공유창(카톡·문자·인스타)에 이미지로 보내요",
+        photoTitle: title,
+        photoText: title + "\n" + link,
+        toast: toast
+      });
+      return;
+    }
     if (!(navigator.share && navigator.canShare && window.File)) {
       toast("이 브라우저는 공유를 지원하지 않아 다운로드로 저장했어요");
       savePng(base);
@@ -1137,8 +1186,6 @@
         toast("공유 대신 이미지로 저장했어요");
         return;
       }
-      var nm = base || (CUR && CUR.u && CUR.u.t ? CUR.u.t : "");
-      var title = nm ? nm + " · 삼둥올백" : (document.title || "삼둥올백");
       return navigator.share({ files: files, title: title }).catch(function (err) {
         if (err && err.name === "AbortError") return;
         blobs.forEach(function (b, i) { downloadOneBlob(b, pngName(i + 1, base)); });

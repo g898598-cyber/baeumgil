@@ -579,26 +579,51 @@
       toast("한자 " + lv + " " + rows.length + "자 다운로드 시작 (" + f.pages + "장)");
     });
   }
-  /* 2026-12-21 #78496 — 공유: 휴대폰 공유 시트(navigator.share)로 한자 파일을 넘기고,
-     지원하지 않거나 막히면 같은 파일을 다운로드로 저장한다 */
+  /* 2026-12-24 · 공유 통일 — 3대 앱 공용 공유 시트(BDShare, assets/js/share.js)
+     카톡 피드 카드([공부하러 가기] 버튼) · PDF 보내기 · 링크 복사 · PDF 저장
+     (2026-12-21 #78496 의 navigator.share 직접 호출은 공용 모듈을 못 읽은 경우의 예비 경로) */
   function shareFile() {
     const btn = document.querySelector('[data-hj="share"]');
     const lv = S.lv, rows = list(lv);
     if (!rows.length) return;
+    const lvName = (typeof LVNAME !== "undefined" && LVNAME[lv]) ? LVNAME[lv] : lv;
+    const f = makeHanjaFile(lv, rows);
+    const file = new File([f.blob], f.name, { type: "application/pdf" });
+    const htitle = "삼둥올백 한자 " + lv + " " + rows.length + "자";
+    const link = location.href;
+    const ogUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "assets/og-share.png?v=5";
+    if (window.BDShare) {
+      window.BDShare.open({
+        title: "공유하기",
+        sub: htitle,
+        accent: "#2B5CE6",
+        link: link,
+        card: { title: htitle + " · 삼둥올백", description: "급수별 한자 쓰기 노트 PDF — 버튼을 누르면 한자 학습 화면이 앱으로 열려요", link: link, buttonTitle: "공부하러 가기", imageUrl: ogUrl },
+        getFile: function () { return Promise.resolve(file); },
+        fileKind: "pdf",
+        onSave: function () { saveBlob(f.blob, f.name); return true; },
+        saveLabel: "PDF 저장",
+        saveSub: "한자 쓰기 노트 PDF로 저장해요",
+        photoLabel: "PDF 보내기",
+        photoSub: "휴대폰 공유창(카톡·문자·메일)에 PDF 파일로 보내요",
+        photoTitle: htitle,
+        photoText: htitle + " · 삼둥올백\n" + link,
+        toast: toast
+      });
+      return;
+    }
     if (!(navigator.share && navigator.canShare && window.File)) {
       toast("이 브라우저는 공유를 지원하지 않아 다운로드로 저장했어요");
       download();
       return;
     }
     busy(btn, "📤 공유", function () {
-      const f = makeHanjaFile(lv, rows);
-      const file = new File([f.blob], f.name, { type: "application/pdf" });
       if (!navigator.canShare({ files: [file] })) {
         saveBlob(f.blob, f.name);
         toast("공유 대신 다운로드로 저장했어요");
         return;
       }
-      navigator.share({ files: [file], title: "삼둥올백 한자 " + lv + " " + rows.length + "자" }).catch(function (err) {
+      navigator.share({ files: [file], title: htitle }).catch(function (err) {
         if (err && err.name === "AbortError") return;
         saveBlob(f.blob, f.name);
         toast("공유가 되지 않아 다운로드로 저장했어요");

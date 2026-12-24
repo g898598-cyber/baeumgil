@@ -407,8 +407,28 @@
     return shell(html, "영어 레벨 진단");
   }
 
+  /* 2026-12-24 · 공유 통일 — 3대 앱 공용 공유 시트(BDShare, assets/js/share.js)
+     카톡 피드 카드([공부하러 가기] 버튼) · 문구·링크 보내기 · 링크 복사 */
   function shareResult() {
     var data = { title: shareCache.title, text: shareCache.text };
+    var link = location.href;
+    var ogUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "assets/og-share.png?v=5";
+    if (window.BDShare) {
+      var brief = String(data.text || "").replace(/\s+/g, " ").slice(0, 110);
+      window.BDShare.open({
+        title: "공유하기",
+        sub: data.title,
+        accent: "#2B5CE6",
+        link: link,
+        card: { title: data.title, description: brief || "영어 레벨 3분 진단 결과 — 버튼을 누르면 앱으로 열려요", link: link, buttonTitle: "공부하러 가기", imageUrl: ogUrl },
+        photoLabel: "문구·링크 보내기",
+        photoSub: "휴대폰 공유창(카톡·문자·SNS)으로 보내요",
+        photoTitle: data.title,
+        photoText: data.text,
+        toast: toast
+      });
+      return;
+    }
     function copyFallback() {
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
