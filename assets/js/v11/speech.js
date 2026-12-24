@@ -149,7 +149,7 @@
     return out.filter(function (x) { return !!(x && x.length); });
   }
 
-  const stream = { frame: null, audios: [], waiting: null, epoch: 0, chunks: [], idx: 0, opts: null, alt: false, turn: 0, rate: 1 };
+  const stream = { frame: null, audios: [], waiting: null, epoch: 0, chunks: [], idx: 0, opts: null, alt: false, turn: 0, rate: 1, retryN: 0 };
   /* 구글 번역 음성은 다른 사이트의 Referer가 붙으면 404를 돌려줍니다.
      그래서 Referer를 보내지 않는(no-referrer) 숨은 같은 출처 iframe 안에서 오디오를 재생합니다.
      조각을 미리 받아 곧바로 이어 붙일 수 있게 <audio>를 두 개 만듭니다. */
@@ -225,6 +225,7 @@
       } catch (e) { }
       cur.onended = function () {
         if (epoch !== stream.epoch) return;
+        stream.retryN = 0;
         stream.idx++;
         if (stream.idx >= stream.chunks.length) {
           if (typeof o.onend === "function") { try { o.onend(); } catch (e) { } }
@@ -235,8 +236,16 @@
       };
       cur.onerror = function () {
         if (epoch !== stream.epoch) return;
-        if (!stream.alt) { stream.alt = true; streamPlay(epoch, 0); return; }
+        if (!stream.alt) { stream.alt = true; stream.retryN = 0; streamPlay(epoch, 0); return; }
+        /* 2026-12-24 — 일시적인 네트워크 흔들림이면 바로 끊지 않고 3회 조용히 다시 받아 이어 읽습니다 */
+        if ((stream.retryN || 0) < 3) {
+          stream.retryN = (stream.retryN || 0) + 1;
+          var dl = [600, 1800, 4200][stream.retryN - 1] || 4200;
+          setTimeout(function () { if (epoch === stream.epoch) streamPlay(epoch, 0); }, dl);
+          return;
+        }
         stream.epoch++;
+        stream.retryN = 0;
         try { cur.pause(); } catch (e) { }
         if (typeof o.onerror === "function") { try { o.onerror(); } catch (e) { } }
       };
@@ -281,7 +290,7 @@
     if (!chunks.length) return false;
     stopStream();
     const epoch = stream.epoch;
-    stream.chunks = chunks; stream.idx = 0; stream.opts = o; stream.alt = false; stream.turn = 0;
+    stream.chunks = chunks; stream.idx = 0; stream.opts = o; stream.alt = false; stream.turn = 0; stream.retryN = 0;
     stream.rate = streamRate(o.rate, o.lang);   /* 기기 음성용 느린 배속을 그대로 쓰지 않습니다 */
     streamPlay(epoch, 0);
     return true;

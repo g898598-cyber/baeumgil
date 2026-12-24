@@ -129,7 +129,7 @@
   function myNick() { return String(S.nick || "").replace(/</g, "").trim().slice(0, 12) || "삼둥이"; }
 
   /* ---------------- 1. 세계 지도 ---------------- */
-  function pathHTML(selCode, stats) {
+  function pathHTML(selCode, stats, interactive) {
     var p = (window.OLWORLD_MAP || {}).p || {};
     var cs = C();
     var out = "";
@@ -138,7 +138,7 @@
       var meta = cs[code];
       if (meta) {
         var st = !!S.stamps[code];
-        out += "<path class='wd-c" + (st ? " on" : "") + (code === selCode ? " sel" : "") + "' data-wd='sel' data-c='" + code + "' d='" + p[code] + "' fill='" + (st ? meta.c : (meta.cl || "#CBD8EE")) + "'></path>";
+        out += "<path class='wd-c" + (st ? " on" : "") + (code === selCode ? " sel" : "") + "'" + (interactive ? " data-wd='zsel'" : "") + " data-c='" + code + "' d='" + p[code] + "' fill='" + (st ? meta.c : (meta.cl || "#CBD8EE")) + "'></path>";
       } else {
         out += "<path class='wd-c off' d='" + p[code] + "'></path>";
       }
@@ -193,6 +193,118 @@
     catch (e) { return ""; }
   }
 
+  /* ---------------- 2026-12-24 #88847 — 채우기 진행 통계 · 지도 크게 보기 · 자랑 공유 ---------------- */
+  function pctOf(a, b) { return b > 0 ? Math.round(a / b * 100) : 0; }
+  function nextMedalText(n) {
+    if (n < MEDALS[0].need) return { left: MEDALS[0].need - n, txt: "🥉 동메달까지 <b>" + (MEDALS[0].need - n) + "개국</b> 남았어요" };
+    if (n < MEDALS[1].need) return { left: MEDALS[1].need - n, txt: "🥈 은메달까지 <b>" + (MEDALS[1].need - n) + "개국</b> 남았어요" };
+    if (n < MEDALS[2].need) return { left: MEDALS[2].need - n, txt: "🥇 금메달까지 <b>" + (MEDALS[2].need - n) + "개국</b> 남았어요" };
+    return { left: 0, txt: "🏆 <b>전 세계 완주!</b> 도장을 모두 모았어요" };
+  }
+  function progressHTML(n, totalCountries) {
+    var totalBooks = allBooks().length || 1, read = readCount();
+    var ps = pctOf(n, totalCountries), pr = pctOf(read, totalBooks);
+    var nm = nextMedalText(n);
+    return "<div class='wd-prog' aria-label='세계 독서 지도 진행 통계'>" +
+      "<div class='wd-prog-row'><span>도장 진행률</span><b>" + n + " / " + totalCountries + "개국 · " + ps + "%</b></div>" +
+      "<div class='wd-prog-bar'><i style='width:" + Math.max(ps > 0 ? 3 : 0, ps) + "%'></i></div>" +
+      "<div class='wd-prog-row'><span>전체 완독률</span><b>" + read + " / " + totalBooks + "권 · " + pr + "%</b></div>" +
+      "<div class='wd-prog-bar'><i style='width:" + Math.max(pr > 0 ? 3 : 0, pr) + "%'></i></div>" +
+      "<div class='wd-prog-next'>" + nm.txt + "</div>" +
+    "</div>";
+  }
+  function shareText() {
+    var cs = C(), codes = Object.keys(cs);
+    var n = stampCount(), totalBooks = allBooks().length || 1, read = readCount();
+    var medal = medalOf(n), nm = nextMedalText(n);
+    var line2 = medal ? (medal.ic + " " + medal.n + " 획득!") : (nm.txt.replace(/<[^>]+>/g, ""));
+    return "🌍 세계 독서 지도 · " + myNick() + "\n" +
+      "도장 " + n + "/" + codes.length + "개국 (" + pctOf(n, codes.length) + "%) · 완독 " + read + "/" + totalBooks + "권 (" + pctOf(read, totalBooks) + "%)\n" +
+      line2 + "\n" + location.origin + location.pathname + "#/v/world";
+  }
+  /* 자랑 카드 그림(1:1 PNG) — 지금 도장·완독·메달을 그대로 그립니다 */
+  function shareCanvasBlob() {
+    return new Promise(function (resolve, reject) {
+      try {
+        var cs = C(), codes = Object.keys(cs);
+        var n = stampCount(), totalBooks = allBooks().length || 1, read = readCount();
+        var medal = medalOf(n), nm = nextMedalText(n);
+        var cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1080;
+        var x = cv.getContext("2d");
+        var g = x.createLinearGradient(0, 0, 1080, 1080);
+        g.addColorStop(0, "#14304A"); g.addColorStop(0.55, "#1B4B7A"); g.addColorStop(1, "#0B8A76");
+        x.fillStyle = g; x.fillRect(0, 0, 1080, 1080);
+        x.fillStyle = "rgba(255,255,255,.08)"; x.beginPath(); x.arc(980, 90, 260, 0, Math.PI * 2); x.fill();
+        x.fillStyle = "#9FE3D2"; x.font = "800 34px 'Pretendard','Noto Sans KR',sans-serif"; x.fillText("책을 읽고 도장을 모아요", 76, 122);
+        x.fillStyle = "#FFFFFF"; x.font = "900 88px 'Pretendard','Noto Sans KR',sans-serif"; x.fillText("🌍 세계 독서 지도", 72, 232);
+        x.fillStyle = "#CDEBF5"; x.font = "700 42px 'Pretendard','Noto Sans KR',sans-serif"; x.fillText(myNick(), 76, 310);
+        x.fillStyle = "rgba(255,255,255,.14)"; x.beginPath(); x.roundRect(72, 366, 936, 470, 34); x.fill();
+        x.fillStyle = "#BFE6DA"; x.font = "800 34px 'Pretendard','Noto Sans KR',sans-serif"; x.fillText("도장 진행률", 112, 440);
+        x.fillStyle = "#FFFFFF"; x.font = "900 54px 'Pretendard','Noto Sans KR',sans-serif"; x.fillText(n + " / " + codes.length + "개국 · " + pctOf(n, codes.length) + "%", 112, 506);
+        x.fillStyle = "rgba(255,255,255,.22)"; x.beginPath(); x.roundRect(112, 528, 856, 26, 13); x.fill();
+        x.fillStyle = "#F5D17F"; x.beginPath(); x.roundRect(112, 528, Math.max(12, 856 * n / codes.length), 26, 13); x.fill();
+        x.fillStyle = "#BFE6DA"; x.font = "800 34px 'Pretendard','Noto Sans KR',sans-serif"; x.fillText("전체 완독률", 112, 632);
+        x.fillStyle = "#FFFFFF"; x.font = "900 54px 'Pretendard','Noto Sans KR',sans-serif"; x.fillText(read + " / " + totalBooks + "권 · " + pctOf(read, totalBooks) + "%", 112, 698);
+        x.fillStyle = "rgba(255,255,255,.22)"; x.beginPath(); x.roundRect(112, 720, 856, 26, 13); x.fill();
+        x.fillStyle = "#9FE3D2"; x.beginPath(); x.roundRect(112, 720, Math.max(12, 856 * read / totalBooks), 26, 13); x.fill();
+        x.fillStyle = "#FFFFFF"; x.font = "800 38px 'Pretendard','Noto Sans KR',sans-serif";
+        x.fillText(medal ? (medal.ic + " " + medal.n + " 획득!") : nm.txt.replace(/<[^>]+>/g, ""), 112, 800);
+        x.font = "900 46px 'Noto Color Emoji','Apple Color Emoji',sans-serif";
+        x.fillText(codes.map(function (c) { return S.stamps[c] ? cs[c].ic : "▫️"; }).join(" "), 76, 930);
+        x.fillStyle = "#9FE3D2"; x.font = "800 30px 'Pretendard','Noto Sans KR',sans-serif";
+        x.fillText("삼둥올백 도서관 · 영어도서관 147권 · 세계 독서 지도", 76, 1012);
+        if (cv.toBlob) cv.toBlob(function (b) { if (b) resolve(b); else reject(new Error("canvas")); }, "image/png");
+        else reject(new Error("canvas"));
+      } catch (e) { reject(e); }
+    });
+  }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return false; });
+    try {
+      var ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta); ta.select(); var ok = document.execCommand("copy"); ta.remove(); return Promise.resolve(ok);
+    } catch (e) { return Promise.resolve(false); }
+  }
+  function doShare() {
+    var text = shareText();
+    var link = location.origin + location.pathname + "#/v/world";
+    var cs = C(), codes = Object.keys(cs);
+    var n = stampCount(), totalBooks = allBooks().length || 1, read = readCount();
+    var ogUrl = location.origin + location.pathname.replace(/[^/]*$/, "") + "assets/og-share.png?v=5";
+    if (window.BDShare) {
+      var fileP = null;
+      var getFile = function () {
+        if (!fileP) fileP = shareCanvasBlob().then(function (b) { return new File([b], "세계독서지도.png", { type: "image/png" }); });
+        return fileP;
+      };
+      window.BDShare.open({
+        title: "공유하기",
+        sub: "🌍 세계 독서 지도 · 도장 " + n + "/" + codes.length + "개국 · 완독 " + read + "/" + totalBooks + "권",
+        accent: "#1B44B8",
+        link: link,
+        card: {
+          title: "🌍 세계 독서 지도 · " + myNick(),
+          description: "도장 " + n + "/" + codes.length + "개국 · 완독 " + read + "/" + totalBooks + "권 · 버튼을 누르면 세계 독서 지도가 앱으로 열려요",
+          link: link, buttonTitle: "독서 지도 보기", imageUrl: ogUrl
+        },
+        getFile: getFile,
+        saveLabel: "이미지 저장",
+        saveSub: "자랑 카드 PNG로 저장해요",
+        photoLabel: "이미지로 보내기",
+        photoSub: "휴대폰 공유창(카톡·문자·인스타)에 자랑 카드로 보내요",
+        photoTitle: "세계 독서 지도 · 삼둥올백",
+        photoText: text,
+        toast: toast
+      });
+      return;
+    }
+    if (navigator.share) {
+      navigator.share({ title: "세계 독서 지도 · 삼둥올백", text: text, url: link }).catch(function () { });
+      return;
+    }
+    copyText(text).then(function (ok) { toast(ok ? "공유할 내용을 복사했어요" : "공유를 지원하지 않는 기기예요"); });
+  }
+
   function paintMap(q) {
     var cs = C();
     var codes = Object.keys(cs);
@@ -211,12 +323,15 @@
         "<p>도서관 · 영어도서관 147권이 13개 나라에 이어져 있어요. 책을 다 읽고 <b>완독 퀴즈</b>를 통과하면 그 나라에 도장이 찍혀요.</p>" +
         "<div class='wd-sum'><span>도장 <b>" + n + "</b> / " + codes.length + "개국</span><span>읽은 책 <b>" + readCount() + "</b>권</span><span>통과 <b>" + passedCount() + "</b>권</span>" +
         (medal ? "<em class='wd-curmedal'>" + medal.ic + " " + medal.n + "</em>" : "") + "</div>" +
+        progressHTML(n, codes.length) +
+        "<button type='button' class='wd-share' data-wd='share' aria-label='세계 독서 지도 공유하기'>" + (window.BDShare ? window.BDShare.iconShare : "") + "공유하기</button>" +
       "</div>" +
       medalHTML() +
-      "<div class='wd-mapwrap'>" +
+      "<div class='wd-mapwrap' data-wd='zoom' role='button' tabindex='0' aria-label='세계 지도 크게 확대해서 보기'>" +
         "<svg class='wd-map' viewBox='" + ((window.OLWORLD_MAP || {}).vb || "0 0 2000 1001") + "' role='img' aria-label='세계 지도 — 도장 찍은 나라를 색으로 표시'>" +
         pathHTML(sel, stats) + "</svg>" +
-        "<div class='wd-legend'><span class='k'></span> 도장 찍은 나라 <span class='k selk'></span> 고른 나라 — 지도에서 나라를 눌러 보세요</div>" +
+        "<span class='wd-zoomhint'>🔍 터치하면 크게 확대</span>" +
+        "<div class='wd-legend'><span class='k'></span> 도장 찍은 나라 <span class='k selk'></span> 고른 나라 — 크게 연 지도에서 나라를 눌러 보세요</div>" +
       "</div>" +
       "<div class='wd-chips' role='group' aria-label='나라 고르기'>" +
         codes.map(function (code) {
@@ -363,6 +478,111 @@
       "<text x='16' y='18.05' text-anchor='middle' font-size='8' font-weight='900' font-family=\"'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif\" fill='#fff' style='letter-spacing:-.03em'>" + n + "등</text></svg>";
   }
 
+  /* ---------------- 지도 크게 보기 — 핀치 줌·버튼 확대/축소·끌어 옮기기 (2026-12-24 #88847) ---------------- */
+  var Z = { s: 1, tx: 0, ty: 0, el: null, stage: null, pan: null, justDragged: 0 };
+  var Z_MIN = 1, Z_MAX = 8;
+  var zDrag = null;
+  function zoomClamp() {
+    if (!Z.pan) return;
+    var w = Z.pan.offsetWidth, h = Z.pan.offsetHeight;
+    var minTx = w - Z.s * w, minTy = h - Z.s * h;
+    if (Z.tx > 0) Z.tx = 0;
+    if (Z.tx < minTx) Z.tx = minTx;
+    if (Z.ty > 0) Z.ty = 0;
+    if (Z.ty < minTy) Z.ty = minTy;
+  }
+  function zoomApply() {
+    if (!Z.pan) return;
+    zoomClamp();
+    Z.pan.style.transform = "translate(" + Z.tx + "px," + Z.ty + "px) scale(" + Z.s + ")";
+  }
+  function zoomAround(cx, cy, ns) {
+    if (!Z.pan) return;
+    ns = Math.max(Z_MIN, Math.min(Z_MAX, ns));
+    var px = (cx - Z.tx) / Z.s, py = (cy - Z.ty) / Z.s;
+    Z.s = ns; Z.tx = cx - Z.s * px; Z.ty = cy - Z.s * py;
+    zoomApply();
+  }
+  function zoomReset() { Z.s = 1; Z.tx = 0; Z.ty = 0; zoomApply(); }
+  function closeZoom() {
+    if (Z.el && Z.el.parentNode) Z.el.parentNode.removeChild(Z.el);
+    Z.el = null; Z.stage = null; Z.pan = null;
+    try { document.body.style.overflow = ""; } catch (e) { }
+  }
+  function openZoom() {
+    closeZoom();
+    var vbStr = (window.OLWORLD_MAP || {}).vb || "0 0 2000 1001";
+    var el = document.createElement("div");
+    el.className = "wdz"; el.id = "wdZoom";
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "세계 지도 크게 보기");
+    el.innerHTML =
+      "<div class='wdz-top'><b>🌍 세계 지도 크게 보기</b><button type='button' class='wdz-x' data-wd='zclose' aria-label='닫기'>✕</button></div>" +
+      "<div class='wdz-stage' id='wdzStage'>" +
+        "<div class='wdz-pan' id='wdzPan'>" +
+          "<svg class='wd-map wd-mapz' viewBox='" + vbStr + "' role='img' aria-label='세계 지도 크게 보기 — 나라를 누르면 그 나라 책을 보여 줘요'>" +
+            pathHTML(sel, countryStats(), true) + "</svg>" +
+        "</div>" +
+      "</div>" +
+      "<div class='wdz-ctrl'><button type='button' data-wd='zout' aria-label='축소'>−</button><button type='button' data-wd='zall'>전체</button><button type='button' data-wd='zin' aria-label='확대'>＋</button></div>" +
+      "<p class='wdz-tip'>두 손가락으로 벌리거나 ＋ − 로 확대·축소 · 끌어서 옮겨요 · 나라를 누르면 그 나라 책을 보여 줘요</p>";
+    document.body.appendChild(el);
+    Z.el = el; Z.stage = el.querySelector("#wdzStage"); Z.pan = el.querySelector("#wdzPan");
+    try { document.body.style.overflow = "hidden"; } catch (e) { }
+    bindZoomGestures(Z.stage);
+    /* 처음에는 유럽(작은 나라들이 모인 곳)이 크게 보이도록 그쪽을 중심으로 확대해 열어 둡니다 */
+    var W = Z.stage.clientWidth || 390, H = Z.stage.clientHeight || 600;
+    var panH = Z.pan.offsetHeight || (W * 1001 / 2000);
+    Z.s = 2.6;
+    var ex = 0.555 * W, ey = 0.275 * panH;
+    Z.tx = W / 2 - Z.s * ex; Z.ty = H / 2 - Z.s * ey;
+    zoomApply();
+  }
+  function bindZoomGestures(stage) {
+    if (!stage) return;
+    var pts = null, drag = null;
+    function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy) || 1; }
+    function mid(t) { var r = stage.getBoundingClientRect(); return { x: (t[0].clientX + t[1].clientX) / 2 - r.left, y: (t[0].clientY + t[1].clientY) / 2 - r.top }; }
+    stage.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 2) {
+        var m = mid(e.touches);
+        pts = { d: dist(e.touches), s: Z.s, tx: Z.tx, ty: Z.ty, mx: m.x, my: m.y };
+        drag = null;
+      } else if (e.touches.length === 1) {
+        drag = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx: Z.tx, ty: Z.ty, moved: false };
+      }
+    }, { passive: true });
+    stage.addEventListener("touchmove", function (e) {
+      if (e.touches.length === 2 && pts) {
+        e.preventDefault();
+        var m = mid(e.touches);
+        var ns = Math.max(Z_MIN, Math.min(Z_MAX, pts.s * (dist(e.touches) / pts.d)));
+        var px = (pts.mx - pts.tx) / pts.s, py = (pts.my - pts.ty) / pts.s;
+        Z.s = ns; Z.tx = m.x - Z.s * px; Z.ty = m.y - Z.s * py;
+        zoomApply();
+      } else if (e.touches.length === 1 && drag) {
+        var dx = e.touches[0].clientX - drag.x, dy = e.touches[0].clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 6) { drag.moved = true; }
+        if (drag.moved) { if (e.cancelable) e.preventDefault(); Z.tx = drag.tx + dx; Z.ty = drag.ty + dy; zoomApply(); }
+      }
+    }, { passive: false });
+    stage.addEventListener("touchend", function (e) {
+      if (e.touches.length < 2) pts = null;
+      if (e.touches.length === 0) { if (drag && drag.moved) Z.justDragged = Date.now(); drag = null; }
+    });
+    stage.addEventListener("mousedown", function (e) {
+      drag = { x: e.clientX, y: e.clientY, tx: Z.tx, ty: Z.ty, moved: false };
+    });
+    stage.addEventListener("mousemove", function (e) {
+      if (!drag || !Z.pan) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+      if (drag.moved) { Z.tx = drag.tx + dx; Z.ty = drag.ty + dy; zoomApply(); }
+    });
+    stage.addEventListener("mouseup", function () { if (drag && drag.moved) Z.justDragged = Date.now(); drag = null; });
+    stage.addEventListener("mouseleave", function () { drag = null; });
+  }
+  window.addEventListener("hashchange", function () { closeZoom(); });
+
   window.OLWORLD = {
     render: function (parts, q) {
       var a = parts[2] || "";
@@ -426,6 +646,28 @@
       paintMap();
       return;
     }
+    if (act === "zoom") { e.preventDefault(); openZoom(); return; }
+    if (act === "zclose") { e.preventDefault(); closeZoom(); return; }
+    if (act === "zin" || act === "zout" || act === "zall") {
+      e.preventDefault();
+      if (!Z.stage) return;
+      var zr = Z.stage.getBoundingClientRect();
+      if (act === "zall") zoomReset();
+      else zoomAround(zr.width / 2, zr.height / 2, act === "zin" ? Z.s * 1.5 : Z.s / 1.5);
+      return;
+    }
+    if (act === "zsel") {
+      e.preventDefault();
+      if (Z.justDragged && Date.now() - Z.justDragged < 350) return;
+      var zc = t.getAttribute("data-c");
+      if (!C()[zc]) return;
+      sel = zc;
+      closeZoom();
+      paintMap();
+      toast(C()[zc].n + " 선택 — 아래에서 책을 볼 수 있어요");
+      return;
+    }
+    if (act === "share") { e.preventDefault(); doShare(); return; }
     if (act === "nick-save") {
       e.preventDefault();
       var inp = document.getElementById("wdNick");

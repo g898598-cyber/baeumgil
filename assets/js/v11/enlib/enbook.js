@@ -15,6 +15,35 @@
   var BGM_VOL = 0.03;
   var PAGE_KEY_PREFIX = "olbaek.enbook.";
   var active = null;
+  /* 2026-12-24 — 재생 <audio> 는 화면(책)을 다시 그려도 사라지지 않도록 body 에 한 번만 만들어 계속 재사용합니다.
+     (백그라운드·화면 꺼짐에서 다음 장이 끊기지 않게 · Media Session · 다음 장 미리 받기) */
+  var narrEl = null, bgmEl = null, preEl = null;
+  function ensureBgm() {
+    if (bgmEl) return bgmEl;
+    var a = document.createElement("audio");
+    a.id = "ebBgm"; a.loop = true; a.preload = "none";
+    a.setAttribute("playsinline", ""); a.setAttribute("webkit-playsinline", "");
+    a.src = BGM_SRC; a.volume = BGM_VOL;
+    document.body.appendChild(a);
+    bgmEl = a; return a;
+  }
+  function ensureNarr() {
+    if (narrEl) return narrEl;
+    var a = document.createElement("audio");
+    a.id = "ebNarr"; a.preload = "none";
+    a.setAttribute("playsinline", ""); a.setAttribute("webkit-playsinline", "");
+    document.body.appendChild(a);
+    narrEl = a; return a;
+  }
+  function ensurePre() {
+    if (preEl) return preEl;
+    var a = document.createElement("audio");
+    a.preload = "auto"; a.setAttribute("playsinline", "");
+    a.dataset.role = "eb-preload-next"; a.style.display = "none";
+    a.addEventListener("error", function () { });
+    document.body.appendChild(a);
+    preEl = a; return a;
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -131,8 +160,6 @@
           '</footer>' +
         '</div>' +
       '</div>' +
-      '<audio id="ebBgm" loop preload="none" playsinline webkit-playsinline src="' + BGM_SRC + '"></audio>' +
-      '<audio id="ebNarr" preload="none" playsinline webkit-playsinline></audio>' +
       '<div class="toast" id="ebToast" role="status"></div>';
 
     var host = document.getElementById("app");
@@ -149,7 +176,7 @@
     var aTitle = document.getElementById("ebATitle"), aSub = document.getElementById("ebASub"),
         aMsg = document.getElementById("ebAMsg"), aBar = document.getElementById("ebABar"), narrEq = document.getElementById("ebNarrEq");
     var subEl = document.getElementById("ebSub");
-    var narr = document.getElementById("ebNarr"), bgm = document.getElementById("ebBgm");
+    var narr = ensureNarr(), bgm = ensureBgm();
     var bgmBtn = document.getElementById("ebBgmBtn"), bgmLabel = document.getElementById("ebBgmLabel"), bgmEq = document.getElementById("ebBgmEq");
     var toastEl = document.getElementById("ebToast");
     var pageEls = pagesEl.querySelectorAll(".page");
@@ -158,6 +185,45 @@
 
     var S = { page: start, nar: false, playing: false, bgm: false, bgmAuto: false, ended: false, curCh: -1, error: false, errName: "" };
     var tts = { on: false, utter: null };
+    var narrRetry = { n: 0, timer: 0 };
+    /* 2026-12-24 — 잠금화면·알림·이어폰 버튼(Media Session) + Android 포그라운드 서비스 + 다음 장 미리 받기 */
+    function ebSession(st) {
+      if (!window.OLAudioBg) return;
+      var ci = S.curCh >= 0 ? S.curCh : chapterOfPage(S.page);
+      var ch = chapters[ci] || chapters[0];
+      window.OLAudioBg.session({
+        title: bookTitle + " · " + (ch.no ? "Chapter " + ch.no + " " : "") + ch.title,
+        subtitle: bookTitle, artist: "삼둥올백 영어도서관", album: "삼둥올백 영어도서관",
+        state: st,
+        duration: (narr.duration && isFinite(narr.duration)) ? narr.duration : undefined,
+        position: narr.currentTime || 0, rate: narr.playbackRate || 1,
+        handlers: {
+          play: function () {
+            if (!S.nar) { startNarration(); return; }
+            if (narr.paused) {
+              var pr2 = null; try { pr2 = narr.play(); } catch (e) { }
+              if (pr2 && pr2.then) pr2.then(function () { if (!S.nar) return; S.playing = true; S.error = false; narrRetry.n = 0; paintControls(); ebSession("playing"); });
+              else { S.playing = true; ebSession("playing"); }
+            }
+          },
+          pause: function () { if (S.nar) { narr.pause(); S.playing = false; paintControls(); ebSession("paused"); } },
+          stop: function () { if (S.nar) stopNarration(); },
+          previoustrack: function () { if (S.nar) { var c = S.curCh - 1; if (c >= 0) { goPage(chapterStart[c], -1); loadChapterAudio(c, 0); } } },
+          nexttrack: function () { if (S.nar) { var c = S.curCh + 1; if (c < chapters.length) { goPage(chapterStart[c], 1); loadChapterAudio(c, 0); } } },
+          seekto: function (e) { try { if (e && typeof e.seekTime === "number") narr.currentTime = e.seekTime; } catch (x) { } }
+        }
+      });
+    }
+    function ebSessionEnd() { if (window.OLAudioBg) window.OLAudioBg.end(); }
+    function preloadNextChapter(ci) {
+      if (ci + 1 >= chapters.length) return;
+      try {
+        var p = ensurePre(), url = chapters[ci + 1].audio;
+        if (p.dataset.url === url) return;
+        p.dataset.url = url; p.preload = "auto"; p.src = url;
+        try { p.load(); } catch (e) { }
+      } catch (e) { }
+    }
     var timers = [];
 
     function later(fn, ms) { var t = setTimeout(function () { var k = timers.indexOf(t); if (k >= 0) timers.splice(k, 1); fn(); }, ms); timers.push(t); return t; }
@@ -318,8 +384,10 @@
           if (!S.nar || S.curCh !== ci) return;
           S.playing = true;
           S.error = false;
+          narrRetry.n = 0;
           if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = BGM_VOL; }
           paintControls();
+          ebSession("playing"); preloadNextChapter(ci);
         }).catch(function (err) {
           if (S.curCh !== ci) return;
           if (tts.on) return;   /* 이미 기기 음성 대체 낭독으로 넘어감 */
@@ -350,6 +418,7 @@
         narr.addEventListener("canplay", once);
       }
       paintControls();
+      if (S.playing) { ebSession("playing"); preloadNextChapter(ci); }
     }
 
     function startNarration() {
@@ -382,11 +451,12 @@
       narr.removeAttribute("src");
       try { narr.load(); } catch (e) { }
       aBar.style.width = "0%";
+      ebSessionEnd();
       paintPages();
       paintControls();
     }
 
-    narr.addEventListener("timeupdate", function () {
+    narr.ontimeupdate = function () {
       if (!S.nar || S.curCh < 0) return;
       var ch = chapters[S.curCh], spans = ch.spans, t = narr.currentTime, pi = -1;
       for (var k = 0; k < spans.length; k++) {
@@ -410,19 +480,37 @@
       var sp = spans[pi];
       var frac = Math.max(0, Math.min(1, (t - sp[0]) / Math.max(0.1, sp[1] - sp[0])));
       aBar.style.width = (frac * 100).toFixed(1) + "%";
-    });
+      if (window.OLAudioBg && narr.duration && isFinite(narr.duration)) window.OLAudioBg.position(narr.duration, narr.currentTime, narr.playbackRate || 1);
+    };
 
-    narr.addEventListener("error", function () {
+    narr.onerror = function () {
       if (!S.nar) return;
       var code = narr.error ? narr.error.code : 0;
-      S.playing = false;
-      S.error = true;
       S.errName = mediaErrName(code);
       /* 2026-12-21 2차 — MP3를 읽지 못하면(디코딩·형식 오류) 기기 음성으로라도 이어 읽습니다. */
       if ((code === 3 || code === 4) && startFallbackSpeech()) return;
+      /* 2026-12-24 — 일시적인 네트워크 흔들림이면 바로 꺼지지 않고 3회 조용히 다시 이어 받습니다 */
+      if (S.nar && narrRetry.n < 3) {
+        narrRetry.n++;
+        var delay = [600, 1800, 4200][narrRetry.n - 1] || 4200;
+        clearTimeout(narrRetry.timer);
+        S.error = true; S.playing = false;
+        paintControls();
+        narrRetry.timer = setTimeout(function () {
+          if (!S.nar || !active || active.id !== id) return;
+          var ci2 = S.curCh >= 0 ? S.curCh : chapterOfPage(S.page);
+          var sp2 = spanOfPage(S.page);
+          loadChapterAudio(ci2, sp2[0] + 0.01);
+        }, delay);
+        return;
+      }
+      narrRetry.n = 0;
+      S.playing = false;
+      S.error = true;
       paintControls();
+      ebSessionEnd();
       toast("오디오북 파일 오류: " + S.errName);
-    });
+    };
 
     /* ---------------- 대체 낭독(기기 음성) — MP3를 재생할 수 없을 때만 ---------------- */
     function stopFallback() {
@@ -480,7 +568,7 @@
       return true;
     }
 
-    narr.addEventListener("ended", function () {
+    narr.onended = function () {
       if (!S.nar) return;
       var ci = S.curCh;
       if (ci + 1 < chapters.length) {
@@ -498,7 +586,9 @@
         }
         fitPages();
         savePage(id, S.page);
-        later(function () { if (S.nar) loadChapterAudio(nextCi, 0); }, 1000);
+        /* 2026-12-24 — 화면이 꺼져 있거나 다른 앱을 쓰는 중이어도 끊기지 않게 ended 안에서 곧바로(동기) 다음 장 시작 */
+        narrRetry.n = 0;
+        if (S.nar) loadChapterAudio(nextCi, 0);
       } else {
         S.playing = false; S.ended = true;
         aTitle.textContent = "한 권을 다 읽었어요";
@@ -506,10 +596,11 @@
         aBar.style.width = "100%";
         narrEq.classList.remove("on");
         pauseBtn.textContent = "↺";
+        ebSessionEnd();
         paintPages();
         paintControls();
       }
-    });
+    };
 
     /* ---------------- 배경음악: 대표님 자작곡(Moonlit Chapel Bells) · 누를 때만 ---------------- */
     function setBgm(on, duck) {
@@ -574,8 +665,10 @@
             if (!S.nar) return;
             S.playing = true;
             S.error = false;
+            narrRetry.n = 0;
             if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = BGM_VOL; }
             paintControls();
+            ebSession("playing"); preloadNextChapter(S.curCh);
           }).catch(function () {
             S.playing = false;
             S.error = true;
@@ -584,12 +677,13 @@
         } else if (!threw) {
           S.playing = true;
           S.error = false;
+          ebSession("playing"); preloadNextChapter(S.curCh);
         } else {
           S.playing = false;
           S.error = true;
         }
       }
-      else { narr.pause(); S.playing = false; S.error = false; }
+      else { narr.pause(); S.playing = false; S.error = false; ebSession("paused"); }
       paintControls();
     });
     stopBtn.addEventListener("click", function () { stopNarration(); });
@@ -612,14 +706,18 @@
 
     active = {
       id: id, S: S,
+      refresh: function () { try { paintPages(); paintControls(); } catch (e) { } },
       teardown: function () {
         window.removeEventListener("resize", onResize);
         document.removeEventListener("keydown", onKey);
         clearTimeout(rsT);
         clearTimeout(toastT);
+        clearTimeout(narrRetry.timer);
         clearTimers();
+        try { narr.onended = null; narr.onerror = null; narr.ontimeupdate = null; } catch (e) { }
         try { narr.pause(); } catch (e) { }
         try { bgm.pause(); } catch (e) { }
+        ebSessionEnd();
       }
     };
 
@@ -641,6 +739,11 @@
 
   window.addEventListener("hashchange", function () {
     if (active && bookHashId() !== active.id) teardown();
+  });
+  /* 앱으로 돌아왔을 때 화면(진행바·쪽 표시)만 지금 재생 위치에 맞춰 새로 그립니다 — 소리는 건드리지 않습니다 */
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible" || !active) return;
+    try { if (typeof active.refresh === "function") active.refresh(); } catch (e) { }
   });
 
   window.OLENBOOK = { has: has, render: render, data: DATA };

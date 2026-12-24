@@ -10,7 +10,7 @@
   background: var(--bg); color: var(--ink);
   font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   font-size: 14px; line-height: 1.45; letter-spacing: -0.01em;
-  min-height: 100vh; padding-bottom: 68px; box-sizing: border-box;
+  min-height: 100vh; padding-bottom: calc(68px + max(env(safe-area-inset-bottom,0px), 56px)); box-sizing: border-box;
 }
 .v11 *, .v11 *::before, .v11 *::after { box-sizing: border-box; }
 .v11 button { font-family: inherit; cursor: pointer; }
@@ -47,7 +47,7 @@
   grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
   width: 100%; max-width: 100%; box-sizing: border-box;
   background: rgba(255,255,255,.96); backdrop-filter: blur(12px);
-  border-top: 1px solid var(--line); padding: 4px 2px calc(4px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line); padding: 4px 2px calc(4px + max(env(safe-area-inset-bottom,0px), 56px));
 }
 .v11-tabs a {
   min-width: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -360,7 +360,7 @@
 
 /* ---------- 봇교사 ---------- */
 /* 2026-12-23 v222 — 기본 자리: right 16px · 하단 탭바 바로 위. 손가락으로 끌어 화면 안쪽 어디로든 옮길 수 있음(botdrag.js) */
-.v11-bot { position: fixed; right: 16px; bottom: calc(62px + env(safe-area-inset-bottom, 0px)); z-index: 60; }
+.v11-bot { position: fixed; right: 16px; bottom: calc(62px + max(env(safe-area-inset-bottom, 0px), 56px)); z-index: 60; }
 .v11-bot-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
   min-width: 46px; min-height: 48px;
@@ -373,7 +373,7 @@
 .v11-bot.dragging .v11-bot-btn { cursor: grabbing; transform: scale(1.06); box-shadow: 0 10px 24px rgba(30,50,110,.3); }
 .v11-bot-panel[hidden] { display: none !important; }
 .v11-bot-panel {
-  position: fixed; right: 10px; left: 10px; bottom: 66px; max-height: 70vh;
+  position: fixed; right: 10px; left: 10px; bottom: calc(66px + max(env(safe-area-inset-bottom, 0px), 56px)); max-height: 70vh;
   display: flex; flex-direction: column; background: #fff; border-radius: 16px;
   border: 1px solid #DCE4F7; box-shadow: 0 16px 40px rgba(20,35,80,.26); overflow: hidden;
 }
@@ -499,7 +499,7 @@ mark.hl { background: linear-gradient(transparent 45%, #FFE27A 45%); color: inhe
 body.v11-inapp .v11-top { padding-top: calc(30px + env(safe-area-inset-top, 0px)); }
 body.v11-inapp .topbar { padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important; }
 .topbar { padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
-.v11-tabs { padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+.v11-tabs { padding-bottom: calc(4px + max(env(safe-area-inset-bottom, 0px), 56px)); }
 .ic-box.keys .kw { display: flex; flex-wrap: wrap; gap: 3px; }
 .ic-box.keys .kw span { font-size: 9.5px; font-weight: 800; color: var(--c); background: #fff; border: 1px solid var(--c); border-radius: 99px; padding: 1px 6px; }
 .ic-box.keys .use { margin-top: 5px; font-size: 10.5px; color: #4B5674; }
