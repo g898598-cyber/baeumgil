@@ -263,7 +263,7 @@
       "<div class='act3'>" +
         "<button type='button' class='act3-print' data-act='nt-print'>🖨️ 인쇄</button>" +
         "<button type='button' data-act='nt-download' data-name='" + esc(cur.unit || cur.title || "요점정리") + "'>⬇️ 다운로드</button>" +
-        "<button type='button' data-act='nt-share' data-name='" + esc(cur.unit || cur.title || "요점정리") + "'>📤 공유</button>" +
+        "<button type='button' data-act='nt-share' data-name='" + esc(cur.unit || cur.title || "요점정리") + "'>" + (OL.ICONS && OL.ICONS.share ? OL.ICONS.share : "") + "공유하기</button>" +
       "</div></div>";
     setTimeout(function () { if (window.OLV12 && OLV12.postSheets) OLV12.postSheets(); }, 0);
     return { header: OL.headerHTML({ plain: true, title: "요점정리" }), body: body, section: "home", tab: false };
@@ -314,7 +314,7 @@
       "<div class='act3'>" +
         "<button type='button' class='act3-print' data-act='cc-print'>🖨️ 인쇄</button>" +
         "<button type='button' data-act='cc-download' data-img='" + esc(card.img2x || card.img || "") + "'>⬇️ 다운로드</button>" +
-        "<button type='button' data-act='cc-share' data-img='" + esc(card.img2x || card.img || "") + "' data-name='" + esc(gname + " " + sname + " " + cardLabel(card)) + "'>📤 공유</button>" +
+        "<button type='button' data-act='cc-share' data-img='" + esc(card.img2x || card.img || "") + "' data-name='" + esc(gname + " " + sname + " " + cardLabel(card)) + "'>" + (OL.ICONS && OL.ICONS.share ? OL.ICONS.share : "") + "공유하기</button>" +
       "</div></div>";
     return { header: OL.headerHTML({ plain: true, title: "개념장" }), body: body, section: "home", tab: false };
   }

@@ -37,7 +37,9 @@
     doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h7l4.5 4.5V21h-11.5z"/><path d="M13.5 3v4.5H18"/><path d="M9.5 12.5h5"/><path d="M9.5 16h5"/></svg>',
     bookOpen: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.4 5.2 7.9 4.6 4 4.6v12.8c3.9 0 6.4.6 8 2 1.6-1.4 4.1-2 8-2V4.6c-3.9 0-6.4.6-8 2z"/><path d="M12 6.6v12.8"/></svg>',
     exam: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8.5h8"/><path d="M8 12.5h8"/><path d="M8 16.5h4"/></svg>',
-    flame: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.6 3 2.3 4.2 3.7 6 1.2 1.5 1.8 3 1.8 4.9a5.5 5.5 0 0 1-11 0c0-2 .8-3.6 2.2-5.2.2 1.3.7 2.2 1.6 2.7 0-3 .6-5.6 1.7-8.4z"/></svg>'
+    flame: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.6 3 2.3 4.2 3.7 6 1.2 1.5 1.8 3 1.8 4.9a5.5 5.5 0 0 1-11 0c0-2 .8-3.6 2.2-5.2.2 1.3.7 2.2 1.6 2.7 0-3 .6-5.6 1.7-8.4z"/></svg>',
+    /* 2026-12-24 · [공유하기] 버튼 아이콘 — 점 3개 연결(공유) 스티커 */
+    share: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.35 10.7l7.3-4.4M8.35 13.3l7.3 4.4"/></svg>'
   };
 
   /* ---------------- 저장소 ---------------- */

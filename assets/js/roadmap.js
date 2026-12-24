@@ -525,7 +525,7 @@
   function rmBarHTML() {
     return `<div class="rm-bar" id="rmBar">
       <button type="button" class="rm-act rm-act-print" data-act="rm-print">🖨️ 인쇄</button>
-      <button type="button" class="rm-act rm-act-share" data-act="rm-share">📤 공유</button>
+      <button type="button" class="rm-act rm-act-share" data-act="rm-share">${I.share || ""}공유하기</button>
     </div>`;
   }
   function rmPreviewHTML(o) {

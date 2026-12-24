@@ -267,7 +267,7 @@
           '<div class="act3 hj-act3">' +
             '<button type="button" class="act3-print" data-hj="print" aria-label="인쇄용으로 보기">🖨️ 인쇄</button>' +
             '<button type="button" data-hj="download" aria-label="한자 다운로드">⬇️ 다운로드</button>' +
-            '<button type="button" data-hj="share" aria-label="한자 공유">📤 공유</button>' +
+            '<button type="button" data-hj="share" aria-label="한자 공유하기">' + ((window.OL && OL.ICONS && OL.ICONS.share) ? OL.ICONS.share : "") + '공유하기</button>' +
           "</div>" +
         "</div>" +
       "</div>" +
@@ -617,7 +617,7 @@
       download();
       return;
     }
-    busy(btn, "📤 공유", function () {
+    busy(btn, "공유하기", function () {
       if (!navigator.canShare({ files: [file] })) {
         saveBlob(f.blob, f.name);
         toast("공유 대신 다운로드로 저장했어요");

@@ -25,7 +25,7 @@
 .elt-page { display: flex; flex-direction: column; gap: 10px; padding-bottom: 84px; }
 .elt-note { margin: 2px 2px 0; font-size: 10.5px; line-height: 1.5; color: #8A93A8; text-align: center; }
 .elt-btn {
-  display: inline-flex; align-items: center; justify-content: center;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   height: 46px; padding: 0 14px; border-radius: 12px;
   border: 1px solid #DDE4F2; background: #fff; color: #26314F;
   font-family: inherit; font-size: 14px; font-weight: 800; text-decoration: none; cursor: pointer;

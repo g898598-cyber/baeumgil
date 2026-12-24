@@ -89,7 +89,7 @@
       "<div class='wb-track'><i style='width:" + (p > 0 ? Math.max(2, p) : 0) + "%'></i></div></div>" +
       "<div class='wb-acts'>" +
       "<button type='button' class='wb-act' data-wb='print'>🖨️ A4 저장/인쇄</button>" +
-      "<button type='button' class='wb-act' data-wb='share'>🔗 공유하기</button></div>" +
+      "<button type='button' class='wb-act' data-wb='share'>" + ((window.OL && OL.ICONS && OL.ICONS.share) ? OL.ICONS.share : "") + "공유하기</button></div>" +
       "</div>";
   }
 

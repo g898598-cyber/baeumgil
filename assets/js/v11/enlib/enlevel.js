@@ -400,7 +400,7 @@
       "</section>" +
       '<div class="elt-acts">' +
         '<a class="elt-btn primary" href="#/en-level-test?start=1">다시 진단</a>' +
-        '<button type="button" class="elt-btn" data-elt="share">📤 공유</button>' +
+        '<button type="button" class="elt-btn" data-elt="share">' + ((window.OL && OL.ICONS && OL.ICONS.share) ? OL.ICONS.share : "") + '공유하기</button>' +
       "</div>" +
       '<p class="elt-note">GRL·추정 Lexile은 실제 공식 점수가 아닌 삼둥올백 자체 추정 참고치입니다.</p>' +
       "</div>";

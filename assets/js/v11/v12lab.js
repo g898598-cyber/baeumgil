@@ -784,7 +784,7 @@
       return "<div class='v12-pbar v12-pbar3'>" +
         "<button type='button' class='v12-pbtn main' data-v12='print'>🖨️ 인쇄</button>" +
         "<button type='button' class='v12-pbtn dl' data-v12='png' aria-label='이미지 다운로드'>⬇️ 다운로드</button>" +
-        "<button type='button' class='v12-pbtn sh' data-v12='share' aria-label='공유'>📤 공유</button>" +
+        "<button type='button' class='v12-pbtn sh' data-v12='share' aria-label='공유하기'>" + ((window.OL && OL.ICONS && OL.ICONS.share) ? OL.ICONS.share : "") + "공유하기</button>" +
       "</div>" + noteNav + elemNav + bundleNav;
     }
     return "<div class='v12-pbar'>" +
