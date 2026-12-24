@@ -11,7 +11,7 @@ const ASSETS = [
   "./assets/js/v11/news-data.js?v=20261224-1", "./assets/js/v11/books-data.js?v=20261202-2",
   "./assets/js/v11/app.js?v=20261223-3", "./assets/js/v11/speech.js?v=20261222-1",
   "./assets/images/v11/icon-math.svg", "./assets/images/v11/icon-flag.svg", "./assets/images/v11/icon-soc.svg", "./assets/images/v11/icon-blog.svg",
-  "./assets/js/data.js?v=20261202-1", "./assets/js/quiz.js?v=20261202-1", "./assets/js/tutor.js?v=20261202-1", "./assets/js/share.js?v=1", "./assets/js/app.js?v=20261223-1",
+  "./assets/js/data.js?v=20261202-1", "./assets/js/quiz.js?v=20261202-1", "./assets/js/tutor.js?v=20261202-1", "./assets/js/share.js?v=2", "./assets/js/app.js?v=20261223-1",
   "./assets/js/media.js?v=20261222-1", "./assets/js/prints2.js?v=20261202-1",
   "./assets/js/home.js?v=20261203-1", "./assets/js/english.js?v=20261221-1",
   "./assets/js/learn.js?v=20261202-1", "./assets/js/roadmap.js?v=20261221-7", "./assets/js/exam.js?v=20261202-1", "./assets/og-share.png?v=4",
