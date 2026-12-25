@@ -1172,6 +1172,7 @@
     if (deStep === 2) return deLaunchHTML();
     const onCount = DE_RULES.filter(function (r) { return DES.rules[r.key]; }).length;
     return '' +
+      '<div class="de-freebar"><span class="de-freebar-tag">완전 무료</span>설정도 수업도 결제 없이 무료로 시작해요</div>' +
       '<div class="de-sec">' +
         '<div class="de-sec-title"><h4>대상</h4><span>누구와 수업할까요?</span></div>' +
         '<div class="de-chips" role="group" aria-label="대상 선택">' +
@@ -1213,14 +1214,14 @@
       '<div class="de-launch">' +
         '<div class="de-launch-t">어떻게 시작할까요?</div>' +
         '<p class="de-launch-s">설정은 이 기기에 저장돼 있어요. 편한 방법을 골라 주세요.</p>' +
+        '<div class="de-freebar"><span class="de-freebar-tag">완전 무료</span>결제 없이 오늘 바로 무료로 시작해요</div>' +
         '<section class="de-path">' +
-          '<div class="de-phead"><span class="de-num">1</span><div><b>피클이 이미 있어요</b><small>피클 앱에서 매일 영어를 바로 열어요.</small></div></div>' +
+          '<div class="de-phead"><span class="de-num">1</span><div><b>피클이 이미 있어요 <em class="de-pill">무료</em></b><small>피클 앱에서 매일 영어를 무료로 바로 열어요.</small></div></div>' +
           '<a class="de-btn de-btn--app" href="' + DAILY_ENGLISH_APP + '">' + DE_PHONE_SVG + '피클에서 바로 열기</a>' +
-          '<a class="de-btn de-btn--ghost" href="' + DAILY_ENGLISH_URL + '" target="_blank" rel="noopener noreferrer">웹에서 열기</a>' +
         '</section>' +
         '<section class="de-path de-path--invite">' +
-          '<div class="de-phead"><span class="de-num de-num--gold">2</span><div><b>피클이 없어요</b><small>초대장으로 설치하시면 바로 매일 영어 화면으로 이어서 쓰실 수 있어요!</small></div></div>' +
-          '<a class="de-btn de-btn--invite" href="' + DAILY_ENGLISH_INVITE + '" target="_blank" rel="noopener noreferrer">초대장으로 피클 설치하고 시작하기</a>' +
+          '<div class="de-phead"><span class="de-num de-num--gold">2</span><div><b>피클이 없어요 <em class="de-pill de-pill--gold">무료</em></b><small>초대장으로 피클을 무료로 설치하면 바로 매일 영어 화면으로 이어서 쓸 수 있어요!</small></div></div>' +
+          '<a class="de-btn de-btn--invite" href="' + DAILY_ENGLISH_INVITE + '" target="_blank" rel="noopener noreferrer">초대장으로 피클 무료 설치하고 시작하기</a>' +
         '</section>' +
         '<button type="button" class="de-back" data-v="de-back-setup">‹ 설정으로 돌아가기</button>' +
       '</div>';
@@ -1231,7 +1232,7 @@
       '<div class="de-sheet-head">' +
         '<div class="modal-grip"></div>' +
         '<button type="button" class="de-x" data-v="daily-en-close" aria-label="닫기">✕</button>' +
-        '<div class="de-kicker">삼둥올백 영어 · 매일 습관</div>' +
+        '<div class="de-kicker">삼둥올백 영어 · 매일 습관 <span class="de-freepill">완전 무료</span></div>' +
         '<h3 id="deTitle">삼둥올백 매일 영어</h3>' +
         '<p class="de-lead">유아 파닉스부터 성인 회화까지, 교재는 선택·뉴스 토론 기본·맞춤 규칙·기록장이 있는 매일 영어</p>' +
       '</div>' +
