@@ -13,6 +13,11 @@
      링크가 바뀌면 이 한 줄만 고치면 됩니다. */
   const DAILY_ENGLISH_URL = "https://pickle.com/s/_eAb7xoDKGrSilf4sNSoMg";
   const DAILY_ENGLISH_APP = "pickle://mini-app?id=2543a309-5f45-486f-baa3-0f4fc6c54d2b";
+  /* 2026-12-25 v230 — 대표님 승인(#90642) 방식 A: 전상숙 대표님 개인 피클 초대장.
+     ※ 삼둥올백 웹앱 안(설정 → 시작 안내)에만 사용. 피클 스토어 미니앱 파일은 건드리지 않습니다. */
+  const DAILY_ENGLISH_INVITE = "https://pickle.com/i/W6DD2JD29KM2";
+  /* 전화기 아이콘(흰 원·포인트 컬러 대비) — 홈 배너 버튼과 설정 시트 CTA에 함께 사용 */
+  const DE_PHONE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';
 
   /* ---------------- 상태 ---------------- */
   /* 안드로이드 WebView(앱)에서는 상태바가 화면을 덮으므로 상단 여백을 따로 확보합니다. */
@@ -295,7 +300,7 @@
           <div class="meta">오늘의 학습 진행률 ${pct}% · 목표 ${t.target}단원</div>
           <div class="h2-cta-row">
             <a class="h2-cta" href="${startAt}">${t.units ? "이어서 공부하기" : "공부 시작하기"} ›</a>
-            <a class="h2-cta h2-cta--call" href="${DAILY_ENGLISH_URL}" target="_blank" rel="noopener noreferrer">매일 전화영어 ›</a>
+            <a class="h2-cta h2-cta--call" href="${DAILY_ENGLISH_URL}" target="_blank" rel="noopener noreferrer" data-v="daily-en" aria-label="전화영어 설정 열기"><span class="h2-call-badge" aria-hidden="true">${DE_PHONE_SVG}</span><span class="h2-call-tx">전화영어</span><span class="h2-call-go" aria-hidden="true">›</span></a>
           </div>
         </section>
 
@@ -1026,6 +1031,13 @@
     if (act === "tutor") { e.preventDefault(); openBot(); return; }
     if (act === "daily-en") { e.preventDefault(); openDailyEnglish(); return; }
     if (act === "daily-en-close") { e.preventDefault(); closeDailyEnglish(); return; }
+    /* 2026-12-25 v230 — 전화영어 설정 시트(대상·수업 방식·맞춤 규칙·요약 복사 → 시작 안내) */
+    if (act === "de-course") { e.preventDefault(); deSetCourse(t.dataset.val); return; }
+    if (act === "de-mode") { e.preventDefault(); deSetMode(t.dataset.val); return; }
+    if (act === "de-rule") { e.preventDefault(); deToggleRule(t.dataset.key); return; }
+    if (act === "de-copy") { e.preventDefault(); deCopy(); return; }
+    if (act === "de-start") { e.preventDefault(); deStart(); return; }
+    if (act === "de-back-setup") { e.preventDefault(); deBackSetup(); return; }
     if (act === "tutor-close") { e.preventDefault(); closeBot(); return; }
     if (act === "tutor-q") { e.preventDefault(); askBot(t.dataset.q); return; }
     if (act === "unit-open") { go("#/v/unit/" + t.dataset.id); return; }
@@ -1097,29 +1109,147 @@
     }
   });
 
-  /* 2026-12-23 v221 — 📞 매일 전화영어 안내 시트 (실제 피클 스토어 공개 링크) */
+  /* ==========================================================
+     2026-12-25 v230 — 📞 삼둥올백 매일 영어 설정 시트 (대표님 승인 #90642 · 방식 A)
+     ① 홈 배너 [전화영어] → 앱 안 설정 화면(대상 · 수업 방식 · 맞춤 규칙 · 요약 복사)
+     ② [설정 완료 · 전화영어 시작하기] → 피클 있음(앱 딥링크 · 웹) / 피클 없음(대표님 초대장)
+     설정값은 이 기기 localStorage(olbaek.de.setup.v1)에 저장됩니다.
+     ========================================================== */
+  const DE_KEY = "olbaek.de.setup.v1";
+  const DE_COURSES = [
+    { id: "phonics", label: "유아 파닉스", mode: "video", rules: ["warmup", "wait", "moretalk", "allwords"] },
+    { id: "student", label: "초·중·고 학생", mode: "news", rules: ["wait", "allwords", "help", "recap"] },
+    { id: "adult", label: "성인 회화", mode: "news", rules: ["moretalk", "help", "wait", "recap"] }
+  ];
+  const DE_MODES = [
+    { id: "news", ico: "📰", label: "뉴스 브리핑&토론", tag: "기본 포함", desc: "오늘 뉴스 영어 브리핑 & 토론" },
+    { id: "photo", ico: "📷", label: "교재·사진 복습", tag: "선택", desc: "교재·문제집 사진으로 본문·단어까지" },
+    { id: "video", ico: "💬", label: "화상영어 프리토킹", tag: "추천", desc: "교재 없이 안부 수다 → 역할극 → 자유 대화" }
+  ];
+  const DE_RULES = [
+    { key: "warmup", label: "시작 2~3분 가벼운 안부 수다" },
+    { key: "wait", label: "생각·멈춤도 끝까지 기다려 주기" },
+    { key: "moretalk", label: "학생 발화량이 더 많게" },
+    { key: "allwords", label: "교재 아래 단어까지 확인" },
+    { key: "help", label: "막히면 문장 완성 돕기" },
+    { key: "recap", label: "끝나면 표현·단어·원문+뜻 정리" }
+  ];
+  function deDefault(courseId) {
+    const c = DE_COURSES.find(function (x) { return x.id === courseId; }) || DE_COURSES[0];
+    const rules = {};
+    DE_RULES.forEach(function (r) { rules[r.key] = c.rules.indexOf(r.key) !== -1; });
+    return { course: c.id, mode: c.mode, rules: rules };
+  }
+  function deLoad() {
+    const base = deDefault("phonics");
+    try {
+      const raw = JSON.parse(localStorage.getItem(DE_KEY) || "null");
+      if (!raw || typeof raw !== "object") return base;
+      const course = DE_COURSES.some(function (c) { return c.id === raw.course; }) ? raw.course : base.course;
+      const d = deDefault(course);
+      const mode = DE_MODES.some(function (m) { return m.id === raw.mode; }) ? raw.mode : d.mode;
+      const rules = {};
+      DE_RULES.forEach(function (r) { rules[r.key] = (raw.rules && typeof raw.rules[r.key] === "boolean") ? raw.rules[r.key] : d.rules[r.key]; });
+      return { course: course, mode: mode, rules: rules };
+    } catch (e) { return base; }
+  }
+  let DES = deLoad();
+  let deStep = 1;
+  function deSave() { try { localStorage.setItem(DE_KEY, JSON.stringify(DES)); } catch (e) { } }
+  function deCourse() { return DE_COURSES.find(function (c) { return c.id === DES.course; }) || DE_COURSES[0]; }
+  function deMode() { return DE_MODES.find(function (m) { return m.id === DES.mode; }) || DE_MODES[0]; }
+  function deSummaryText() {
+    const c = deCourse(), m = deMode();
+    const on = DE_RULES.filter(function (r) { return DES.rules[r.key]; }).map(function (r) { return r.label; });
+    /* 학생·성인은 뉴스 브리핑&토론이 기본 포함(피클 미니앱과 같은 규칙) */
+    const modeLine = (c.id !== "phonics" && DES.mode !== "news") ? ("뉴스 브리핑&토론(기본 포함) + " + m.label) : m.label;
+    return "삼둥올백 매일 영어 설정\n" +
+      "· 대상: " + c.label + "\n" +
+      "· 수업 방식: " + modeLine + "\n" +
+      "· 맞춤 규칙: " + (on.length ? on.join(" / ") : "선택 없음");
+  }
+  function deBodyHTML() {
+    if (deStep === 2) return deLaunchHTML();
+    const onCount = DE_RULES.filter(function (r) { return DES.rules[r.key]; }).length;
+    return '' +
+      '<div class="de-sec">' +
+        '<div class="de-sec-title"><h4>대상</h4><span>누구와 수업할까요?</span></div>' +
+        '<div class="de-chips" role="group" aria-label="대상 선택">' +
+          DE_COURSES.map(function (x) {
+            return '<button type="button" class="de-chip" data-v="de-course" data-val="' + x.id + '" aria-pressed="' + (x.id === DES.course) + '">' + esc(x.label) + '</button>';
+          }).join("") +
+        '</div>' +
+      '</div>' +
+      '<div class="de-sec">' +
+        '<div class="de-sec-title"><h4>수업 방식</h4><span>하나를 골라 주세요</span></div>' +
+        '<div class="de-modes" role="group" aria-label="수업 방식 선택">' +
+          DE_MODES.map(function (x) {
+            return '<button type="button" class="de-mode" data-v="de-mode" data-val="' + x.id + '" aria-pressed="' + (x.id === DES.mode) + '">' +
+              '<span class="de-mico" aria-hidden="true">' + x.ico + '</span>' +
+              '<span class="de-mtx"><b>' + esc(x.label) + '</b><small>' + esc(x.desc) + '</small></span>' +
+              '<em class="de-badge de-badge--' + x.id + '">' + esc(x.tag) + '</em>' +
+            '</button>';
+          }).join("") +
+        '</div>' +
+      '</div>' +
+      '<div class="de-sec">' +
+        '<div class="de-sec-title"><h4>맞춤 수업 규칙</h4><span class="de-count">' + onCount + '개 켜짐</span></div>' +
+        '<div class="de-rules" role="group" aria-label="맞춤 수업 규칙">' +
+          DE_RULES.map(function (r) {
+            return '<button type="button" class="de-rule" data-v="de-rule" data-key="' + r.key + '" aria-pressed="' + (!!DES.rules[r.key]) + '">' +
+              '<span class="de-sw" aria-hidden="true"></span>' +
+              '<span class="de-rtx"><b>' + esc(r.label) + '</b></span>' +
+            '</button>';
+          }).join("") +
+        '</div>' +
+      '</div>' +
+      '<div class="de-sec de-sumsec">' +
+        '<div class="de-sec-title"><h4>오늘의 설정 요약</h4><button type="button" class="de-copy" data-v="de-copy">요약 복사</button></div>' +
+        '<div class="de-summary" id="deSummary">' + esc(deSummaryText()) + '</div>' +
+      '</div>';
+  }
+  function deLaunchHTML() {
+    return '' +
+      '<div class="de-launch">' +
+        '<div class="de-launch-t">어떻게 시작할까요?</div>' +
+        '<p class="de-launch-s">설정은 이 기기에 저장돼 있어요. 편한 방법을 골라 주세요.</p>' +
+        '<section class="de-path">' +
+          '<div class="de-phead"><span class="de-num">1</span><div><b>피클이 이미 있어요</b><small>피클 앱에서 매일 영어를 바로 열어요.</small></div></div>' +
+          '<a class="de-btn de-btn--app" href="' + DAILY_ENGLISH_APP + '">' + DE_PHONE_SVG + '피클에서 바로 열기</a>' +
+          '<a class="de-btn de-btn--ghost" href="' + DAILY_ENGLISH_URL + '" target="_blank" rel="noopener noreferrer">웹에서 열기</a>' +
+        '</section>' +
+        '<section class="de-path de-path--invite">' +
+          '<div class="de-phead"><span class="de-num de-num--gold">2</span><div><b>피클이 없어요</b><small>초대장으로 설치하시면 바로 매일 영어 화면으로 이어서 쓰실 수 있어요!</small></div></div>' +
+          '<a class="de-btn de-btn--invite" href="' + DAILY_ENGLISH_INVITE + '" target="_blank" rel="noopener noreferrer">초대장으로 피클 설치하고 시작하기</a>' +
+        '</section>' +
+        '<button type="button" class="de-back" data-v="de-back-setup">‹ 설정으로 돌아가기</button>' +
+      '</div>';
+  }
+  function deSheetHTML() {
+    const step1 = deStep === 1;
+    return '' +
+      '<div class="de-sheet-head">' +
+        '<div class="modal-grip"></div>' +
+        '<button type="button" class="de-x" data-v="daily-en-close" aria-label="닫기">✕</button>' +
+        '<div class="de-kicker">삼둥올백 영어 · 매일 습관</div>' +
+        '<h3 id="deTitle">삼둥올백 매일 영어</h3>' +
+        '<p class="de-lead">유아 파닉스부터 성인 회화까지, 교재는 선택·뉴스 토론 기본·맞춤 규칙·기록장이 있는 매일 영어</p>' +
+      '</div>' +
+      '<div class="de-body">' + deBodyHTML() + '</div>' +
+      '<div class="de-foot">' +
+        (step1
+          ? '<button type="button" class="de-cta" data-v="de-start">' + DE_PHONE_SVG + '설정 완료 · 전화영어 시작하기</button>'
+          : '<button type="button" class="de-cta de-cta--close" data-v="daily-en-close">닫기</button>') +
+      '</div>';
+  }
   function openDailyEnglish() {
     const old = document.querySelector(".sheet-backdrop.de-backdrop");
     if (old) old.remove();
+    DES = deLoad();
+    deStep = 1;
     const bd = document.createElement("div");
     bd.className = "sheet-backdrop de-backdrop";
-    bd.innerHTML =
-      '<div class="modal de-sheet" role="dialog" aria-modal="true" aria-labelledby="deTitle" tabindex="-1">' +
-        '<div class="modal-grip"></div>' +
-        '<div class="de-kicker">삼둥올백 영어 · 매일 습관</div>' +
-        '<h3 id="deTitle">📞 삼둥올백 매일 전화영어</h3>' +
-        '<div class="de-sub">유아 · 학생 · 성인 맞춤 전화·화상 영어</div>' +
-        '<ul class="de-list">' +
-          '<li><b>유아 · 학생 · 성인</b> 맞춤 수업</li>' +
-          '<li><b>화상영어 프리토킹</b> · 교재 사진으로 복습</li>' +
-          '<li><b>시사 뉴스 토론</b> (학생 · 성인 기본)</li>' +
-          '<li><b>완료 기록장</b>으로 매일 쌓는 학습 기록</li>' +
-        '</ul>' +
-        '<a class="de-go" href="' + DAILY_ENGLISH_URL + '" target="_blank" rel="noopener noreferrer">지금 시작하기 <span aria-hidden="true">›</span></a>' +
-        '<a class="de-app" href="' + DAILY_ENGLISH_APP + '">피클 앱에서 바로 열기</a>' +
-        '<p class="de-note">피클 앱이 없어도 위 링크에서 먼저 체험해 보실 수 있어요.<br>(내 기기에 저장 · 유아·학생·성인 맞춤 · 화상영어/교재 사진 복습 · 시사 뉴스 토론)</p>' +
-        '<button type="button" class="de-close" data-v="daily-en-close">닫기</button>' +
-      '</div>';
+    bd.innerHTML = '<div class="modal de-sheet" role="dialog" aria-modal="true" aria-labelledby="deTitle" tabindex="-1">' + deSheetHTML() + '</div>';
     bd.addEventListener("click", function (e) { if (e.target === bd) closeDailyEnglish(); });
     document.body.appendChild(bd);
     try { history.pushState({ olbaekModal: 1, de: 1 }, "", location.hash || "#/v/home"); } catch (e) { }
@@ -1129,6 +1259,55 @@
     if (!bd) return;
     if (history.state && history.state.de) { history.back(); return; }
     bd.remove();
+  }
+  function deRender(scrollTop) {
+    const sheet = document.querySelector(".de-sheet");
+    if (!sheet) return;
+    const body = sheet.querySelector(".de-body");
+    const y = (scrollTop == null) ? (body ? body.scrollTop : 0) : scrollTop;
+    sheet.innerHTML = deSheetHTML();
+    const nb = sheet.querySelector(".de-body");
+    if (nb) nb.scrollTop = y;
+  }
+  function deSetCourse(id) {
+    const c = DE_COURSES.find(function (x) { return x.id === id; });
+    if (!c || DES.course === id) return;
+    DES = deDefault(id);   /* 과정을 바꾸면 그 과정에 맞는 추천 방식·규칙으로 */
+    deSave(); deRender();
+  }
+  function deSetMode(id) {
+    if (!DE_MODES.some(function (m) { return m.id === id; })) return;
+    DES.mode = id; deSave(); deRender();
+  }
+  function deToggleRule(key) {
+    if (!DE_RULES.some(function (r) { return r.key === key; })) return;
+    DES.rules[key] = !DES.rules[key]; deSave(); deRender();
+  }
+  function deCopy() {
+    const txt = deSummaryText();
+    const done = function () { toast("오늘의 설정 요약을 복사했어요"); };
+    const fail = function () {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = txt; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.left = "-9999px";
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand("copy"); ta.remove();
+        if (ok) done(); else toast("복사가 안 돼요. 요약을 길게 눌러 복사해 주세요");
+      } catch (e) { toast("복사가 안 돼요. 요약을 길게 눌러 복사해 주세요"); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(fail);
+    } else fail();
+  }
+  function deStart() {
+    deSave();
+    deStep = 2;
+    deRender(0);
+  }
+  function deBackSetup() {
+    deStep = 1;
+    deRender(0);
   }
 
   function openBot() {
