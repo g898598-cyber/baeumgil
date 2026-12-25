@@ -13,6 +13,12 @@
   var bound = null;        /* 지금 재생 중인 플레이어의 조작 함수들 */
   var nativeOn = false;    /* Android 포그라운드 서비스가 떠 있는지 */
   var nativePaused = false;
+  /* 2026-12-25 · 대표님 확정 오디오 영구 지침 [#89969] ② — 오디오 포커스 처리
+     · focusloss(일시적 상실: 전화 통화 등) → 멈춤 + focusLost=true → focusgain(GAIN) 때만 이어서 재생
+     · 사용자가 직접 멈춘 경우(focusPausing 밖에서 paused)는 focusLost=false → focusgain 이 와도 재생 안 함
+     · AUDIOFOCUS_LOSS(유튜브 등 다른 미디어) 뒤에는 Android 가 focusgain 을 보내지 않음 → 강제 재개 0회
+     · duck/unduck: 짧은 안내·알림 때 잠깐 볼륨만 낮춤 */
+  var focusLost = false, focusPausing = false;
 
   function ms() {
     try { return (typeof navigator !== "undefined" && navigator.mediaSession) ? navigator.mediaSession : null; }
@@ -52,7 +58,7 @@
       try { m.setActionHandler(k, h[k]); } catch (e) { }
     });
   }
-  function syncNative(st, title, subtitle) {
+  function syncNative(st, title, subtitle, external) {
     var n = native(); if (!n) return;
     try {
       if (st === "playing") {
@@ -61,7 +67,11 @@
         else { n.update(String(title || app), String(subtitle || "")); }
         nativePaused = false;
       } else if (st === "paused") {
-        if (nativeOn && !nativePaused) { n.pause(); nativePaused = true; }
+        if (nativeOn && !nativePaused) {
+          /* 2026-12-25 — 포커스 상실·기기 사정으로 멈춘 경우는 pauseExternal() (사용자 정지가 아님) */
+          if (external && typeof n.pauseExternal === "function") n.pauseExternal(); else n.pause();
+          nativePaused = true;
+        }
       } else if (st === "none") {
         if (nativeOn) { n.stop(); }
         nativeOn = false; nativePaused = false;
@@ -75,15 +85,51 @@
     if (o.title !== undefined) metadata({ title: o.title, artist: o.artist || app, album: o.album || app });
     if (o.state) state(o.state);
     if (o.duration !== undefined) position(o.duration, o.position || 0, o.rate || 1);
-    if (o.state) syncNative(o.state, o.title || (bound && bound.__title) || app, o.subtitle !== undefined ? o.subtitle : (o.artist || ""));
+    if (o.state === "playing") focusLost = false;
+    if (o.state === "paused" && !focusPausing) focusLost = false;   /* 사용자·앱이 직접 멈춘 것 → focusgain 으로 재개 금지 */
+    if (o.state) syncNative(o.state, o.title || (bound && bound.__title) || app, o.subtitle !== undefined ? o.subtitle : (o.artist || ""), o.external !== undefined ? !!o.external : focusPausing);
+  }
+  /* CAN_DUCK — 지금 재생 중인 <audio> 들의 볼륨만 잠깐 낮춘다 */
+  function setDuck(on) {
+    try {
+      var list = (typeof document !== "undefined" && document.querySelectorAll) ? document.querySelectorAll("audio") : [];
+      for (var i = 0; i < list.length; i++) {
+        var a = list[i];
+        if (on) {
+          if (!a.paused && !(a.dataset && a.dataset.olDuck != null)) {
+            if (a.dataset) a.dataset.olDuck = String(a.volume);
+            a.volume = Math.max(0.02, a.volume * 0.25);
+          }
+        } else if (a.dataset && a.dataset.olDuck != null) {
+          try { a.volume = Number(a.dataset.olDuck); } catch (e) { }
+          delete a.dataset.olDuck;
+        }
+      }
+    } catch (e) { }
   }
   /* 재생을 완전히 끝냈을 때 — 잠금화면 정보와 포그라운드 서비스를 함께 정리 */
   function end() {
     var m = ms();
     if (m) { try { m.metadata = null; m.playbackState = "none"; } catch (e) { } }
+    focusLost = false;
     syncNative("none");
   }
   window.__olMediaAction = function (act) {
+    /* 2026-12-25 · [#89969] ② — Android 오디오 포커스 변화 */
+    if (act === "focusloss") {
+      focusLost = true; focusPausing = true;
+      try { if (bound && typeof bound.pause === "function") bound.pause(); } catch (e) { }
+      focusPausing = false;
+      return;
+    }
+    if (act === "focusgain") {
+      var was = focusLost; focusLost = false;
+      if (was) { try { if (bound && typeof bound.play === "function") bound.play(); } catch (e) { } }
+      return;
+    }
+    if (act === "duck") { setDuck(true); return; }
+    if (act === "unduck") { setDuck(false); return; }
+    if (act === "pause" || act === "stop") focusLost = false;
     if (!bound) return;
     var fn = bound[act];
     if (typeof fn === "function") { try { fn(); } catch (e) { } }
