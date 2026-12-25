@@ -23,7 +23,7 @@ const ASSETS = [
   "./assets/audio/bgm-04-slow-christmas-morning.mp3",
   "./assets/audio/bgm-05-warm-socks-morning.mp3",
   "./assets/audio/hanlib/hr-yu-gwansun.mp3",
-  "./assets/css/library.css?v=20261222-1", "./assets/css/enlevel.css?v=20261224-1", "./assets/css/v11home.css?v=20261226-1",
+  "./assets/css/library.css?v=20261222-1", "./assets/css/enlevel.css?v=20261224-1", "./assets/css/v11home.css?v=20261226-2",
   "./assets/css/hanja.css?v=20261216-6",
   "./assets/js/v11/hanja/hanja-data.js?v=20261209-1",
   "./assets/js/v11/hanja/hanja.js?v=20261224-1",

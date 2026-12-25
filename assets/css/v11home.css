@@ -398,7 +398,7 @@ body.olg-on { overflow: hidden; }
 .de-launch-s { margin: 3px 0 0; font-size: 12px; color: #6B7280; font-weight: 600; }
 .de-freebar {
   display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
-  margin-top: 8px; padding: 8px 10px; border-radius: 12px;
+  margin-top: 6px; padding: 7px 10px; border-radius: 12px;
   background: #EAF7EF; border: 1px solid #BFE0CB;
   font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; color: #176537;
   word-break: keep-all;
@@ -416,7 +416,7 @@ body.olg-on { overflow: hidden; }
 }
 .de-pill--gold { background: #FFE08A; color: #5A3E00; border-color: #F1D889; }
 .de-path {
-  margin-top: 10px; padding: 12px; border-radius: 16px;
+  margin-top: 8px; padding: 12px; border-radius: 16px;
   background: #F4FAF6; border: 1.5px solid #CDE7D7;
 }
 .de-path--invite { background: #FFF9E6; border-color: #F1D889; }
@@ -440,6 +440,6 @@ body.olg-on { overflow: hidden; }
 .de-btn--ghost { margin-top: 6px; min-height: 42px; background: #FFFFFF; border: 1.5px solid #BFE0CB; color: #176537 !important; font-size: 13.5px; font-weight: 800; }
 .de-btn--invite { background: linear-gradient(135deg, #FFD34D, #FFBF1F); color: #3D2A00 !important; box-shadow: 0 3px 10px rgba(224, 164, 0, .28); }
 .de-back {
-  display: block; margin: 10px auto 0; padding: 6px 10px; border: 0; background: none;
+  display: block; margin: 6px auto 0; padding: 5px 10px; border: 0; background: none;
   font-family: inherit; font-size: 12.5px; font-weight: 800; color: #5A6685; cursor: pointer;
 }
