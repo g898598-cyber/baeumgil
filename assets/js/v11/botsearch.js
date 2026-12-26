@@ -236,7 +236,7 @@
   function gLabel(g) { return GRADE_N[g] || g; }
   function sLabel(s) { return SUB_N[s] || s; }
   function hrefOf(d) {
-    if (d.kind === "v12") return "#/v12/" + d.sub + "/" + d.g + "/" + d.sem + "/" + d.no;
+    if (d.kind === "v12" || (!d.olcId && SUB_N[d.sub])) return "#/v12/" + d.sub + "/" + d.g + "/" + d.sem + "/" + d.no;
     return "#/v/unit/" + d.id;
   }
   var CARD = "display:block;text-decoration:none;background:#F2F6FF;border:1px solid #C7D6F5;border-radius:12px;padding:10px 12px;margin:6px 0;color:#17203A;";
