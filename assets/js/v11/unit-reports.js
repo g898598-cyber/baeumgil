@@ -175,8 +175,6 @@ window.OLUnitReports = function ({shell, loadData, subName, gradeName, kindName,
     out+='</div>';
     if(!review){
       out+='<div id="or-progress">'+progress(m)+'</div>';
-
-
       if(one)out+=chip(address(u)+"/"+(m.focus||units[0].attempts[0].kind),"시험지로 돌아가기")+" "+chip(link(sub),subName(sub)+" 누적 분석 보기");
       out+='<p>이 기기에서 완료한 시험을 모았습니다. 유사 문제는 별도로 기록합니다.</p>';
     }else out+=chip(m.back,"문제로 돌아가기");
@@ -261,7 +259,7 @@ window.OLUnitReports = function ({shell, loadData, subName, gradeName, kindName,
   }
   // Export from the same measured values as the visible report. No student data in URLs.
   function lines(m){
-    const rows=[["title",m.title],["text",[m.scope,m.one&&subName(m.sub),m.at].filter(Boolean).join(" · ")],["score",pct(m.total)+"   정답 "+m.total.ok+"개   오답 "+m.wrong+"개   총 "+m.total.n+"개"],["text",m.note]];
+    const rows=[["title",m.title],["text",[m.scope,m.one&&subName(m.sub),m.at].filter(Boolean).join(" · ")],["score",pct(m.total)+"   정답 "+m.total.ok+"개   오답 "+m.wrong+"개   총 "+m.total.n+"개",m.total],["text",m.note]];
     if(m.missing?.length)rows.push(["text","일부 학년 미포함 · "+m.missing.join(", ")]);
     if(m.first.n&&!m.pending&&m.units.some(r=>r.attempts.some(a=>a.count>1)))rows.push(["text","첫 시험 "+pct(m.first)+" → 최근 "+pct(m.total)]);
     if(m.units.length){
@@ -297,7 +295,26 @@ window.OLUnitReports = function ({shell, loadData, subName, gradeName, kindName,
     }
     begin();
     for(const [type,str,r] of rows){
-      const size=type==="title"?52:type==="score"?42:type==="head"?38:32;
+      if(type==="score"){
+        ctx.save();
+        const x=184,cy=y+152;
+        ctx.fillStyle="#fff";ctx.fillRect(44,y+20,992,264);
+        ctx.lineWidth=18;
+        for(const [portion,color] of [[1,"#e2ecf6"],[r.ok/r.n,accent]]){
+          ctx.beginPath();ctx.strokeStyle=color;
+          ctx.save();ctx.translate(x,cy);ctx.rotate(-Math.PI/2);ctx.arc(0,0,103,0,Math.PI*2*portion);ctx.stroke();ctx.restore();
+        }
+        ctx.textAlign="center";ctx.fillStyle=accent;ctx.font="bold 46px sans-serif";
+        ctx.fillText(pct(r),x,cy+3,177);
+        ctx.font="28px sans-serif";ctx.fillStyle="#465c78";ctx.fillText("정답률",x,cy+48);
+        [["맞힌 문제",r.ok,"#007c69"],["틀린 문제",r.n-r.ok,"#b3461a"],["전체 문제",r.n,accent]].forEach(([name,count,color],i)=>{
+          const cx=434+220*i;
+          ctx.fillStyle="#465c78";ctx.font="32px sans-serif";ctx.fillText(name,cx,cy-21);
+          ctx.fillStyle=color;ctx.font="bold 48px sans-serif";ctx.fillText(count+"개",cx,cy+50,204);
+        });
+        ctx.restore();y+=304;continue;
+      }
+      const size=type==="title"?52:type==="head"?38:32;
       ctx.font=(size>32?"bold ":"")+size+"px sans-serif";
       const parts=[];let buf="";
       for(const c of String(str)){

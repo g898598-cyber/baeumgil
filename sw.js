@@ -60,7 +60,7 @@ const ASSETS = [
   "./assets/css/notes.css?v=20261223-1",
   "./assets/css/v12lab.css?v=20261226-6",
   "./assets/js/v12/index.js?v=20261226-6",
-  "./assets/css/unit-reports.css?v=1", "./assets/js/v11/unit-reports.js?v=1",
+  "./assets/css/unit-reports.css?v=1", "./assets/js/v11/unit-reports.js?v=2",
   "./assets/js/v11/v12lab.js?v=20261226-report1",
   "./assets/css/wordbook.css?v=20261224-1",
   "./assets/js/v11/wordbook/wordbook.js?v=20261224-1",
