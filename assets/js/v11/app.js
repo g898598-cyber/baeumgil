@@ -12,7 +12,10 @@
   /* 2026-12-23 v221 — 📞 매일 전화영어(피클 미니앱 '삼둥올백 매일 영어') 스토어 공개 링크.
      링크가 바뀌면 이 한 줄만 고치면 됩니다. */
   const DAILY_ENGLISH_URL = "https://pickle.com/s/_eAb7xoDKGrSilf4sNSoMg";
-  const DAILY_ENGLISH_APP = "pickle://mini-app?id=2543a309-5f45-486f-baa3-0f4fc6c54d2b";
+  /* 2026-12-26 v232 — 피클 앱 밖(삼둥올백 앱 WebView·브라우저)에서 '삼둥올백 매일 영어' 미니앱을 여는 공식 딥링크.
+     피클 공개 페이지(pickle.com/s/…, /run)의 [피클에서 열기] 버튼과 똑같은 주소입니다: pickle://mini-app-store?token=<공개 토큰>.
+     ※ v230의 pickle://mini-app?id=<uuid>는 피클 앱 '안'의 카드에서만 쓰는 주소라 밖에서는 열리지 않았습니다. */
+  const DAILY_ENGLISH_APP = "pickle://mini-app-store?token=_eAb7xoDKGrSilf4sNSoMg";
   /* 2026-12-25 v230 — 대표님 승인(#90642) 방식 A: 전상숙 대표님 개인 피클 초대장.
      ※ 삼둥올백 웹앱 안(설정 → 시작 안내)에만 사용. 피클 스토어 미니앱 파일은 건드리지 않습니다. */
   const DAILY_ENGLISH_INVITE = "https://pickle.com/i/W6DD2JD29KM2";
@@ -1037,6 +1040,8 @@
     if (act === "de-rule") { e.preventDefault(); deToggleRule(t.dataset.key); return; }
     if (act === "de-copy") { e.preventDefault(); deCopy(); return; }
     if (act === "de-start") { e.preventDefault(); deStart(); return; }
+    /* 2026-12-26 v232 — [피클에서 바로 열기]: 기본 링크 이동(피클 딥링크)은 그대로 두고, 안 열리면 공개 페이지로 넘긴다 */
+    if (act === "de-open-app") { deOpenPickleApp(); return; }
     if (act === "de-back-setup") { e.preventDefault(); deBackSetup(); return; }
     if (act === "tutor-close") { e.preventDefault(); closeBot(); return; }
     if (act === "tutor-q") { e.preventDefault(); askBot(t.dataset.q); return; }
@@ -1217,7 +1222,7 @@
         '<div class="de-freebar"><span class="de-freebar-tag">완전 무료</span>결제 없이 오늘 바로 무료로 시작해요</div>' +
         '<section class="de-path">' +
           '<div class="de-phead"><span class="de-num">1</span><div><b>피클이 이미 있어요 <em class="de-pill">무료</em></b><small>피클 앱에서 매일 영어를 무료로 바로 열어요.</small></div></div>' +
-          '<a class="de-btn de-btn--app" href="' + DAILY_ENGLISH_APP + '">' + DE_PHONE_SVG + '피클에서 바로 열기</a>' +
+          '<a class="de-btn de-btn--app" href="' + DAILY_ENGLISH_APP + '" data-v="de-open-app" aria-label="피클 앱에서 삼둥올백 매일 영어 열기">' + DE_PHONE_SVG + '피클에서 바로 열기</a>' +
         '</section>' +
         '<section class="de-path de-path--invite">' +
           '<div class="de-phead"><span class="de-num de-num--gold">2</span><div><b>피클이 없어요 <em class="de-pill de-pill--gold">무료</em></b><small>초대장으로 피클을 무료로 설치하면 바로 매일 영어 화면으로 이어서 쓸 수 있어요!</small></div></div>' +
@@ -1309,6 +1314,26 @@
   function deBackSetup() {
     deStep = 1;
     deRender(0);
+  }
+  /* 2026-12-26 v232 — [피클에서 바로 열기] 가 앱(WebView)·브라우저 모두에서 실제 피클 미니앱으로 열리게.
+     ① 링크 기본 동작: 피클 공개 페이지와 같은 공식 딥링크(pickle://mini-app-store?token=…) → 피클 앱이 미니앱을 엽니다.
+     ② 1.8초 안에 화면이 그대로면(피클 앱이 없거나 딥링크를 받지 못하면) 공개 페이지(https://pickle.com/s/…)로 넘깁니다.
+        공개 페이지에서도 피클 앱(앱 링크) 또는 피클 무료 설치 안내로 이어집니다. (별도 '웹에서 열기' 버튼은 두지 않음) */
+  let deOpenT = null;
+  function deOpenPickleCancel() { if (deOpenT) { clearTimeout(deOpenT); deOpenT = null; } }
+  function deOpenPickleApp() {
+    deOpenPickleCancel();
+    const leave = function () {
+      deOpenT = null;
+      if (document.hidden) return;
+      try { window.location.href = DAILY_ENGLISH_URL; } catch (e) { }
+    };
+    deOpenT = setTimeout(leave, 1800);
+    /* 다른 앱(피클)으로 넘어가 창이 흐려지거나 숨겨지면 대체 이동을 취소 */
+    const cancel = function () { deOpenPickleCancel(); };
+    document.addEventListener("visibilitychange", cancel, { once: true });
+    window.addEventListener("blur", cancel, { once: true });
+    window.addEventListener("pagehide", cancel, { once: true });
   }
 
   function openBot() {
