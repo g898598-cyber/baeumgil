@@ -483,7 +483,7 @@
             <div class="lb-dacts">
               <a class="lb-btn primary" href="#/v/book/${b.id}/read${mk ? "?i=" + mk.i : ""}">${mk ? "이어 읽기" : "읽기 시작"}</a>
               <a class="lb-btn quiz" href="#/v/world/quiz/kr/${b.id}">🎯 완독 퀴즈</a>
-              <a class="lb-btn audio" href="#/v/book/${b.id}/audio">🎧 오디오북 듣기</a>
+              <a class="lb-btn audio" href="#/v/book/${b.id}/audio?go=1">🎧 오디오북 듣기</a>
               <button class="lb-btn" data-lib="shelf" data-id="${b.id}">${onShelf ? "책장에 있음" : "책장에 담기"}</button>
               <button class="lb-icon ${fav ? "on" : ""}" data-lib="fav" data-id="${b.id}" aria-label="즐겨찾기">${fav ? "♥" : "♡"}</button>
             </div>
@@ -608,16 +608,13 @@
           ${String(e.p).split("\n").map((x) => `<p>${esc(x)}</p>`).join("")}
         </article>
         <div class="lb-rtools">
-          <a class="lb-btn audio" href="#/v/book/${b.id}/audio?s=${i + 1}" aria-label="오디오북으로 듣기">🎧 오디오북</a>
-          <button class="lb-btn" data-lib="tts" data-t="${esc(text)}">🔊 이 페이지만</button>
-          <button class="lb-btn" data-lib="stop" aria-label="읽기 멈춤">■</button>
           <button class="lb-btn" data-lib="mark" data-id="${b.id}" data-i="${i}">🔖 책갈피</button>
         </div>
         ${i === total - 1 ? `<div class="lb-read-end"><img class="lb-ch" src="assets/images/lib/trio-cheer.png" alt="끝까지 읽은 것을 축하하는 삼둥이"></div>` : ""}
         <div class="lb-rnav">
-          <a class="lb-btn ${i === 0 ? "off" : ""}" ${i === 0 ? "" : `href="#/v/book/${b.id}/read?i=${i - 1}"`} data-lib="prev" data-id="${b.id}" data-i="${i - 1}">‹ 이전</a>
+          <a class="lb-btn ${i === 0 ? "off" : ""}" ${i === 0 ? "" : `href="#/v/book/${b.id}/read?i=${i - 1}"`} data-lib="prev" data-id="${b.id}" data-i="${i - 1}">◀ 이전</a>
           ${i === total - 1 ? `<button class="lb-btn primary" data-lib="finish" data-id="${b.id}">다 읽었어요</button>`
-        : `<a class="lb-btn primary" href="#/v/book/${b.id}/read?i=${i + 1}" data-lib="pnext" data-id="${b.id}" data-i="${i + 1}">다음 ›</a>`}
+        : `<a class="lb-btn primary" href="#/v/book/${b.id}/read?i=${i + 1}" data-lib="pnext" data-id="${b.id}" data-i="${i + 1}">다음 ▶</a>`}
         </div>
         <p class="lb-note">책을 다시 열면 1쪽부터 시작해요. 🔖 책갈피를 누르면 이 자리를 기억해요. ${markOf(b.id) ? "책갈피: " + (markOf(b.id).i + 1) + "번째 사건" : ""}</p>
       </div>
@@ -946,6 +943,11 @@
       </div>
     `, { tab: "home", back: true, title: "오디오북" });
     abPaint();
+    /* 2026-12-26 — 바깥 책 정보의 '🎧 오디오북 듣기'(?go=1)를 누르면 그 한 번의 탭으로 바로 재생을 시작합니다.
+       (사용자 제스처가 살아 있을 때만: 이미 듣는 중이거나 제스처가 없으면 그대로 두고 ▶ 로 기다립니다) */
+    if (q && q.get && q.get("go") === "1" && !AB.on && !(b && b.audio)) {
+      try { if (navigator.userActivation && navigator.userActivation.isActive) { AB.on = true; abSay(); abPaint(); } } catch (e) { }
+    }
     return ok;
   }
 
@@ -1319,6 +1321,12 @@
     /* 2026-12-25 · [#89969] ① — 다른 메뉴·화면을 열기만 해서는 MP3 오디오북을 멈추지 않습니다 (요소만 body 로 옴겨 계속 재생) */
     if (a && !audioBook()) {
       if (a.parentNode !== document.body) document.body.appendChild(a);   /* 화면을 떠나도 요소는 body 에 남겨 재사용 */
+    }
+    inject();
+    /* 2026-12-26 — 바깥 책 정보의 '🎧 오디오북 듣기'(?go=1) 한 번의 탭으로 바로 재생 */
+    if (/[?&]go=1/.test(location.hash)) {
+      var bk = audioBook();
+      if (bk && bk.audio) { var x = document.querySelector(".ab-file") || AB_EL; if (x && x.paused) play(x); }
     }
     setTimeout(inject, 50);
     setTimeout(inject, 300);

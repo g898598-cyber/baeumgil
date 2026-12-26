@@ -288,16 +288,16 @@
       audioRow.hidden = !S.nar;
       var single = isSingle();
       if (single) {
-        prevBtn.textContent = "‹ 이전";
+        prevBtn.textContent = "◀ 이전";
         prevBtn.disabled = S.page === 0;
         if (S.page === LAST) { nextBtn.textContent = "🎯 완독 퀴즈"; nextBtn.disabled = false; nextBtn.classList.add("is-quiz"); }
-        else { nextBtn.textContent = "다음 ›"; nextBtn.disabled = false; nextBtn.classList.remove("is-quiz"); }
+        else { nextBtn.textContent = "다음 ▶"; nextBtn.disabled = false; nextBtn.classList.remove("is-quiz"); }
       } else {
         var s = spreadStart(S.page);
-        prevBtn.textContent = "‹ 이전 장";
+        prevBtn.textContent = "◀ 이전 장";
         prevBtn.disabled = s === 0;
         if (s + 2 >= total) { nextBtn.textContent = "🎯 완독 퀴즈"; nextBtn.disabled = false; nextBtn.classList.add("is-quiz"); }
-        else { nextBtn.textContent = "다음 장 ›"; nextBtn.disabled = false; nextBtn.classList.remove("is-quiz"); }
+        else { nextBtn.textContent = "다음 장 ▶"; nextBtn.disabled = false; nextBtn.classList.remove("is-quiz"); }
       }
       listenBtn.textContent = S.page === LAST ? "🎧 이 쪽부터 듣기" : "🎧 오디오북 듣기";
       aSub.textContent = (S.page + 1) + " / " + total + "쪽";

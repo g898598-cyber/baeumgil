@@ -138,6 +138,10 @@
 .enbook .ctl-main{flex:1.55 1 0;background:linear-gradient(180deg,#E8C572 0%,#BB8E41 100%);color:#281c0a;border-color:rgba(255,236,185,.85);
     box-shadow:0 8px 20px rgba(170,120,35,.35),inset 0 1px 0 rgba(255,255,255,.5);}
 .enbook .ctl-ic{flex:0 0 48px;width:48px;padding:0;font-size:16px}
+/* 2026-12-26 — 대표님 지시: 이전/다음 장 화살표를 더 크고 또렷하게 (크기·명암·테두리) */
+.enbook #ebPrev,.enbook #ebNext{font-weight:900;font-size:15.5px;letter-spacing:-.2px;border:2px solid rgba(255,236,185,.62);background:rgba(255,246,226,.18);color:#fff8e6;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.enbook.single #ebPrev,.enbook.single #ebNext{font-size:15px;height:50px}
+.enbook #ebPrev:disabled{opacity:.42}
 .enbook .audio-row .audio-box{flex:1 1 auto;min-width:0;border-radius:14px;padding:5px 14px 6px;
     background:rgba(255,246,226,.10);border:1px solid rgba(255,240,210,.24);backdrop-filter:blur(6px);}
 .enbook .a-line1{display:flex;align-items:center;gap:7px;font:700 12px/1.15 var(--sans);color:#f7e9cb}

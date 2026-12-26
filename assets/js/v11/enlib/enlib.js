@@ -257,9 +257,9 @@
           '<button class="lb-btn" data-en="stop">■</button>' +
           '<button class="lb-btn" data-en="tts-all">🎧 처음부터 듣기</button></div>' +
         '<div class="lb-rnav">' +
-          (i === 0 ? '<span class="lb-btn off">‹ 이전</span>' : '<a class="lb-btn" href="#/v/en-book/' + b.id + '/read?i=' + (i - 1) + '">‹ 이전</a>') +
+          (i === 0 ? '<span class="lb-btn off">◀ 이전</span>' : '<a class="lb-btn" href="#/v/en-book/' + b.id + '/read?i=' + (i - 1) + '">◀ 이전</a>') +
           (i === total - 1 ? '<a class="lb-btn primary" href="#/v/en-book/' + b.id + '">다 읽었어요</a>'
-            : '<a class="lb-btn primary" href="#/v/en-book/' + b.id + '/read?i=' + (i + 1) + '">다음 ›</a>') +
+            : '<a class="lb-btn primary" href="#/v/en-book/' + b.id + '/read?i=' + (i + 1) + '">다음 ▶</a>') +
         "</div>" +
         '<p class="lb-note">영어 본문은 기기 음성으로 읽어 주며, 기기 음성이 없으면 인터넷 음성으로 자동으로 읽어 줍니다. 읽던 장은 자동으로 저장됩니다.</p>' +
       "</div>", { tab: "home", back: true, title: b.title });

@@ -272,8 +272,14 @@
 @media print { .lb-fig { display: none; } }
 .lb-rtools { display: flex; gap: 5px; margin-top: 9px; }
 .lb-rtools .lb-btn { flex: 1; padding: 0 4px; font-size: 11px; }
-.lb-rnav { display: flex; gap: 7px; margin-top: 8px; }
-.lb-rnav .lb-btn { flex: 1; min-height: 42px; font-size: 13px; }
+/* 2026-12-26 — 대표님 지시: 읽기 화면의 '이전 · 다음' 화살표를 크기·대비·테두리 모두 확실히 보이게 */
+.lb-rnav { display: flex; gap: 9px; margin-top: 10px; }
+.lb-rnav .lb-btn { flex: 1; min-height: 52px; font-size: 16px; font-weight: 900; letter-spacing: -.2px;
+  border-width: 2px; border-color: #9FB6EA; color: #14265C; background: #F4F7FF; box-shadow: 0 2px 0 #C7D5F4; }
+.lb-rnav .lb-btn.primary { background: #2B5CE6; border-color: #1E45B8; color: #fff; box-shadow: 0 2px 0 #16318A; }
+.lb-rnav .lb-btn.off { opacity: .5; background: #EEF1F8; border-color: #C9D2E4; color: #6B7691; box-shadow: none; }
+/* 2026-12-26 — 책 읽기 화면에서는 봇교사 플로팅 버튼을 숨겨 본문 글자를 가리지 않게 (상단 머리말의 봇교사 버튼은 그대로) */
+.v11-host:has(.lb-reader) .v11-bot { display: none !important; }
 
 /* ---------- 완독 ---------- */
 .lb-done { text-align: center; padding: 18px 4px 0; }
