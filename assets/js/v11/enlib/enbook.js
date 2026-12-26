@@ -218,6 +218,13 @@
     var tts = { on: false, utter: null };
     var narrRetry = { n: 0, timer: 0 };
     /* 2026-12-24 — 잠금화면·알림·이어폰 버튼(Media Session) + Android 포그라운드 서비스 + 다음 장 미리 받기 */
+    /* 2026-12-27 #93616 — 알림창 미디어 카드용 책 표지(artwork) */
+    var ebArt = (function () {
+      try {
+        var src = (info && info.img) || ("assets/images/lib/cover/" + id + ".jpg");
+        return [{ src: new URL(src, location.href).href }];
+      } catch (e) { return undefined; }
+    })();
     function ebSession(st) {
       if (!window.OLAudioBg) return;
       var ci = S.curCh >= 0 ? S.curCh : chapterOfPage(S.page);
@@ -225,6 +232,7 @@
       window.OLAudioBg.session({
         title: bookTitle + " · " + (ch.no ? "Chapter " + ch.no + " " : "") + ch.title,
         subtitle: bookTitle, artist: "삼둥올백 영어도서관", album: "삼둥올백 영어도서관",
+        artwork: ebArt,
         state: st,
         duration: (narr.duration && isFinite(narr.duration)) ? narr.duration : undefined,
         position: narr.currentTime || 0, rate: narr.playbackRate || 1,
@@ -397,7 +405,9 @@
       S.error = false;
       S.errName = "";
       var start = Math.max(0, startAt || 0);
-      if (narr.error || narr.getAttribute("data-ch") !== String(ci)) {
+      /* 2026-12-27 — 다른 책으로 바로 넘어오면 같은 장 번호(0)라도 앞 책의 MP3 가 남아 있지 않도록 책 id 도 함께 봅니다 */
+      if (narr.error || narr.getAttribute("data-book") !== id || narr.getAttribute("data-ch") !== String(ci)) {
+        narr.setAttribute("data-book", id);
         narr.setAttribute("data-ch", String(ci));
         narr.src = ch.audio;
       }
@@ -422,6 +432,8 @@
         }).catch(function (err) {
           if (S.curCh !== ci) return;
           if (tts.on) return;   /* 이미 기기 음성 대체 낭독으로 넘어감 */
+          /* 2026-12-27 — 일시정지·같은 장 다시 로드로 play() 가 취소된 정상 AbortError 는 오류가 아닙니다 */
+          if (err && err.name === "AbortError") return;
           S.playing = false;
           S.error = true;
           S.errName = (err && err.name) ? String(err.name) : "PlayFailed";
@@ -700,7 +712,8 @@
             if (!S.bgm) { S.bgmAuto = true; setBgm(true, true); } else { bgm.volume = BGM_VOL; }
             paintControls();
             ebSession("playing"); preloadNextChapter(S.curCh);
-          }).catch(function () {
+          }).catch(function (err) {
+            if (err && err.name === "AbortError") return;
             S.playing = false;
             S.error = true;
             paintControls();

@@ -30,11 +30,14 @@
   function metadata(o) {
     var m = ms(); if (!m || typeof MediaMetadata === "undefined") return;
     try {
-      m.metadata = new MediaMetadata({
+      var md = {
         title: o.title || app,
         artist: o.artist || app,
         album: o.album || app
-      });
+      };
+      /* 2026-12-27 #93616 — 알림창 미디어 카드에 책 표지 그림(artwork) 표시 */
+      if (o.artwork && o.artwork.length) md.artwork = o.artwork;
+      m.metadata = new MediaMetadata(md);
     } catch (e) { }
   }
   function state(s) {
@@ -82,7 +85,7 @@
   function session(o) {
     o = o || {};
     if (o.handlers) setHandlers(o.handlers);
-    if (o.title !== undefined) metadata({ title: o.title, artist: o.artist || app, album: o.album || app });
+    if (o.title !== undefined) metadata({ title: o.title, artist: o.artist || app, album: o.album || app, artwork: o.artwork });
     if (o.state) state(o.state);
     if (o.duration !== undefined) position(o.duration, o.position || 0, o.rate || 1);
     if (o.state === "playing") focusLost = false;

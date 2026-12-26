@@ -2719,9 +2719,19 @@
         navigator.serviceWorker.addEventListener("controllerchange", () => {
           if (!hadController || reloading) return;
           try { if (sessionStorage.getItem("olbaek.sw.reloading") === "1") return; } catch (e) { }
-          reloading = true;
-          try { sessionStorage.setItem("olbaek.sw.reloading", "1"); } catch (e) { }
-          location.reload();
+          /* 2026-12-27 — 도서관 오디오북·낭독이 재생 중이면 끊지 않도록 재생이 끝난 뒤에 새로고침합니다 */
+          const reloadNow = () => {
+            if (reloading) return;
+            reloading = true;
+            try { sessionStorage.setItem("olbaek.sw.reloading", "1"); } catch (e) { }
+            location.reload();
+          };
+          const abPlaying = () => { try { return !!(window.OLAbPlaying && window.OLAbPlaying()); } catch (e) { return false; } };
+          if (abPlaying()) {
+            const t = setInterval(() => { if (!abPlaying()) { clearInterval(t); reloadNow(); } }, 2000);
+            return;
+          }
+          reloadNow();
         });
         try { setTimeout(() => { sessionStorage.removeItem("olbaek.sw.reloading"); }, 4000); } catch (e) { }
         if (reg.waiting) { try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (e) { } }
