@@ -127,7 +127,16 @@
     if (SUB_SVG[id]) return "<img class='v12-icimg' src='assets/images/v11/" + SUB_SVG[id] + "' alt=''>";
     return (SUBJ[id] && SUBJ[id].ic) || "📘";
   }
-  function gradeName(id) { return id === "h3" ? "고3(수능)" : ((GRADE[id] && GRADE[id].n) || id); }
+  function gradeName(id, sub) {
+    /* 2026-12-26 v235 — 세계사처럼 따로 ‘수능’ 학년(csat) 자료가 있으면 고3은 ‘고3’, 없으면 기존대로 ‘고3(수능)’ */
+    if (id === "h3") return (sub && hasCsat(sub)) ? "고3" : "고3(수능)";
+    return (GRADE[id] && GRADE[id].n) || id;
+  }
+  function hasCsat(sub) {
+    var us = IDX.units || [];
+    for (var i = 0; i < us.length; i++) if (us[i].sub === sub && us[i].g === "csat") return true;
+    return false;
+  }
   function kindName(k) { return k === "chk" ? "개념 확인" : k === "type" ? "유형 연습" : k === "deep" ? "심화 사고" : k; }
 
   /* ---------------- 자료 ---------------- */
@@ -179,7 +188,7 @@
     return "<div class='v12-crumb'>" + parts.join("<span>›</span>") + "</div>";
   }
   function loadingHTML(sub, g) {
-    return "<div class='v12-loading'><span class='sp'></span><b>" + esc(subName(sub)) + " " + esc(gradeName(g)) +
+    return "<div class='v12-loading'><span class='sp'></span><b>" + esc(subName(sub)) + " " + esc(gradeName(g, sub)) +
       "</b><small>단원 자료를 불러오는 중…</small></div>";
   }
   function errorHTML(sub, g, err) {
@@ -207,7 +216,7 @@
         "</div>" +
         "<img src='assets/images/v11/trio_cheer.png' alt=''>" +
       "</div>" +
-      "<div class='v12-sec-h'><h2>과목</h2><small>" + (IDX.subjects || []).length + "과목 · 9학년 · 1·2학기</small></div>" +
+      "<div class='v12-sec-h'><h2>과목</h2><small>" + (IDX.subjects || []).length + "과목 · " + (IDX.grades || []).length + "학년 · 1·2학기</small></div>" +
       "<div class='v12-subgrid'>" + cards + "</div>" +
       "<a class='v12-wronglink' href='#/v12/wrong'>" +
         "<span class='ico'>📒</span>" +
@@ -225,14 +234,15 @@
       if (id === sub && sub === "eng") tabHtml += "<a href='#/en-level-test' class='v12-lvbtn'>🎯 레벨 진단</a><a href='#/v12/wordbook' class='v12-lvbtn wb-lvbtn'>📘 단어책</a>";
       return tabHtml;
     }).join("");
-    /* 그 과목 단원이 있는 학년만 보여 줍니다 — 한국사(중1·중2·고1), 세계사(중1·중2·중3·고3), 사회(초~고) */
+    /* 그 과목 단원이 있는 학년만 보여 줍니다 — 한국사(중1·중2·고1), 세계사(중1·중2·중3·고1·고2·고3·수능), 사회(초~고) */
     var visGrades = (IDX.grades || []).filter(function (g) { return countOf(sub, g.id, 1) + countOf(sub, g.id, 2) > 0; });
+    var ownCsat = hasCsat(sub);
     var cards = visGrades.map(function (g) {
       var a = countOf(sub, g.id, 1), b = countOf(sub, g.id, 2);
       var h3 = g.id === "h3";
       return "<a class='v12-gradecard' href='#/v12/" + sub + "/" + g.id + "'>" +
-        "<b>" + (h3 ? "고3(수능)" : esc(g.n)) + "</b>" +
-        "<small>" + esc(h3 ? "수능·모평 대비" : (g.sub || "")) + "</small>" +
+        "<b>" + (h3 && !ownCsat ? "고3(수능)" : esc(g.n)) + "</b>" +
+        "<small>" + esc(h3 && !ownCsat ? "수능·모평 대비" : (g.sub || "")) + "</small>" +
         "<span>" + (a + b) + "단원</span></a>";
     }).join("");
     var body =
@@ -273,22 +283,22 @@
         "<div class='v12-ulist'>" + rows + "</div></section>";
     }
     var pills = (IDX.grades || []).filter(function (x) { return countOf(sub, x.id, 1) + countOf(sub, x.id, 2) > 0; }).map(function (x) {
-      return "<a href='#/v12/" + sub + "/" + x.id + "' class='" + ((x.id === g || (x.id === "elem" && junior(g))) ? "on" : "") + "'>" + esc(x.id === "h3" ? "고3(수능)" : x.n) + "</a>";
+      return "<a href='#/v12/" + sub + "/" + x.id + "' class='" + ((x.id === g || (x.id === "elem" && junior(g))) ? "on" : "") + "'>" + esc(x.id === "h3" ? (hasCsat(sub) ? "고3" : "고3(수능)") : x.n) + "</a>";
     }).join("") +
       "<a href='#/v12/csat" + (CSAT_AREA_OF[sub] ? "?area=" + CSAT_AREA_OF[sub] : "") + "' class='v12-csatpill'>🎯 수능</a>";
     var body =
-      crumbs(["<a href='#/v12'>전과목</a>", "<a href='#/v12/" + sub + "'>" + esc(subName(sub)) + "</a>", "<b>" + esc(gradeName(g)) + "</b>"]) +
+      crumbs(["<a href='#/v12'>전과목</a>", "<a href='#/v12/" + sub + "'>" + esc(subName(sub)) + "</a>", "<b>" + esc(gradeName(g, sub)) + "</b>"]) +
       "<div class='v12-gradepills'>" + pills + "</div>" +
       extraLinks(sub, g) +
-      "<div class='v12-split-head'><div><b>" + esc(subName(sub)) + " · " + esc(gradeName(g)) + (sub === "eng" && (g === "e1" || g === "e2") ? " 기초" : "") + "</b>" +
+      "<div class='v12-split-head'><div><b>" + esc(subName(sub)) + " · " + esc(gradeName(g, sub)) + (sub === "eng" && (g === "e1" || g === "e2") ? " 기초" : "") + "</b>" +
         "<small>1학기 " + countOf(sub, g, 1) + "단원 · 2학기 " + countOf(sub, g, 2) + "단원</small></div>" +
         "<div class='v12-split-tools'>" +
           (sub === "eng" ? "<a class='v12-lvbtn' href='#/en-level-test'>🎯 레벨 진단</a>" : "") +
           "<a class='v12-subjump' href='#/v12'>과목 바꾸기 ›</a></div></div>" +
       (junior(g) && !juniorSource(sub, g)
-        ? "<div class='v12-empty'><b>" + esc(gradeName(g)) + "에는 " + esc(subName(sub)) + " 별도 교과가 없어요.</b><p>초1·2는 통합교과에서 배우고 사회·과학은 초3부터 배워요.</p><a class='v12-btn primary' href='#/v/grade/" + g + "/3/1'>통합교과 보기 ›</a></div>"
+        ? "<div class='v12-empty'><b>" + esc(gradeName(g, sub)) + "에는 " + esc(subName(sub)) + " 별도 교과가 없어요.</b><p>초1·2는 통합교과에서 배우고 사회·과학은 초3부터 배워요.</p><a class='v12-btn primary' href='#/v/grade/" + g + "/3/1'>통합교과 보기 ›</a></div>"
         : "<div class='v12-halves'>" + half(1) + half(2) + "</div>");
-    return shell(body, { tab: "grade", back: true, title: subName(sub) + " " + gradeName(g) });
+    return shell(body, { tab: "grade", back: true, title: subName(sub) + " " + gradeName(g, sub) });
   }
 
   /* ==========================================================
@@ -302,7 +312,7 @@
   }
   function whereText() {
     if (!CUR) return "삼둥올백";
-    if (CUR.sub && CUR.g && CUR.no) return gradeName(CUR.g) + " · " + subName(CUR.sub) + " · " + CUR.sem + "학기 " + CUR.no + "단원";
+    if (CUR.sub && CUR.g && CUR.no) return gradeName(CUR.g, CUR.sub) + " · " + subName(CUR.sub) + " · " + CUR.sem + "학기 " + CUR.no + "단원";
     return "삼둥올백 · 다시 풀기";
   }
   function sheetHead(o) {
@@ -846,13 +856,13 @@
     return window.OLVID.unitHTML({
       id: uidOf(sub, g, sem, no), t: u.t || "", keys: u.keys || [],
       facts: (u.facts || []).map(function (f) { return { t: f.t }; })
-    }, { sub: sub, gid: g, subName: subName(sub), gName: gradeName(g), sem: sem, no: no });
+    }, { sub: sub, gid: g, subName: subName(sub), gName: gradeName(g, sub), sem: sem, no: no });
   }
   function paintUnit(sub, g, sem, no, wantTab, d) {
     var uid = uidOf(sub, g, sem, no);
     var u = (d.units || {})[uid];
     if (!u) {
-      return shell("<div class='v12-empty'><b>단원을 찾지 못했어요.</b><p>" + esc(gradeName(g)) + " " + sem + "학기 " + no +
+      return shell("<div class='v12-empty'><b>단원을 찾지 못했어요.</b><p>" + esc(gradeName(g, sub)) + " " + sem + "학기 " + no +
         "단원이 없습니다.</p><a class='v12-btn primary' href='#/v12/" + sub + "/" + g + "'>단원 목록</a></div>",
         { tab: "grade", back: true, title: "단원" });
     }
@@ -909,7 +919,7 @@
     });
     if (!nos.length) { toast("틀린 문제가 없어요. 완벽합니다!"); return; }
     var label = (!CUR.g && !CUR.sub) ? CUR.u.t
-      : [CUR.g ? gradeName(CUR.g) : "", CUR.sub ? subName(CUR.sub) : "", CUR.u.t, kindName(CUR.kind)]
+      : [CUR.g ? gradeName(CUR.g, CUR.sub) : "", CUR.sub ? subName(CUR.sub) : "", CUR.u.t, kindName(CUR.kind)]
         .filter(function (x) { return !!x; }).join(" · ");
     pushWrong({
       id: "w" + Date.now(), ts: new Date().toISOString(),
@@ -1318,7 +1328,7 @@
   ];
   var csatArea = 0;
   /* 과목 → 수능·모평 화면에서 바로 열 영역 (2026-12-21 #76322 고3(수능) 복원) */
-  var CSAT_AREA_OF = { kor: "kor", math: "math", eng: "eng", soc: "his", his: "his", wh: "his", sci: "tamgu" };
+  var CSAT_AREA_OF = { kor: "kor", math: "math", eng: "eng", soc: "his", his: "his", wh: "tamgu", sci: "tamgu" };
   function csatUnits(a) {
     if (a.unitTitle) {
       return (IDX.units || []).filter(function (u) {
@@ -1450,7 +1460,7 @@
         lsave(KEY_ELEMG, g);
         return paintSplit(sub, g);
       }
-      shell(loadingHTML(sub, g), { tab: "grade", back: true, title: subName(sub) + " " + gradeName(g) });
+      shell(loadingHTML(sub, g), { tab: "grade", back: true, title: subName(sub) + " " + gradeName(g, sub) });
       loadData(sub, g).then(function () { if (my === seq) paintSplit(sub, g); },
         function (err) { if (my === seq) shell(errorHTML(sub, g, err), { tab: "grade", back: true, title: "단원" }); });
       return true;
