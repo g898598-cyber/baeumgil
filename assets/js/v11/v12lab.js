@@ -838,7 +838,7 @@
     if (isQuiz()) {
       return "<div class='v12-actions'>" +
         "<button type='button' class='v12-btn' data-v12='reset'>다시 풀기</button>" +
-        "<button type='button' class='v12-btn primary' data-v12='savewrong'>📒 오답에 저장</button>" +
+        "<button type='button' class='v12-btn primary' data-v12='savewrong'>📊 오답분석</button>" +
       "</div><div class='v12-done' id='v12Done' hidden></div>";
     }
     if (CUR.tab === "concept") {
@@ -969,7 +969,7 @@
       }).join("") + "</div></div>" : "") +
       (list.length ? "<div class='v12-rowbtns'><a class='v12-btn primary' href='#/v12/retry'>🎯 틀린 유형 다시 뽑기 (20문항)</a></div>" : "") +
       "<div class='v12-sec-h'><h2>저장한 오답</h2><small>" + list.length + "건</small></div>" +
-      (list.length ? recs : "<div class='v12-empty'><b>아직 저장한 오답이 없습니다.</b><p>문제를 풀다가 <b>틀린 문제 오답 노트에 저장</b>을 누르면 이곳에 쌓입니다.</p><a class='v12-btn primary' href='#/v12'>단원 학습하러 가기</a></div>") +
+      (list.length ? recs : "<div class='v12-empty'><b>아직 저장한 오답이 없습니다.</b><p>문제를 풀다가 <b>오답분석</b>을 누르면 이곳에 쌓입니다.</p><a class='v12-btn primary' href='#/v12'>단원 학습하러 가기</a></div>") +
       "<div class='v12-note'>오답은 이 기기에 저장됩니다. 약점 개념을 모아 <b>틀린 유형 다시 뽑기</b>로 복습할 수 있어요.</div>";
     return shell(body, { tab: "grade", back: true, title: "오답 노트" });
   }
@@ -980,7 +980,7 @@
       "<div class='v12-viewer' id='v12Viewer'>" + docHTML() + "</div>" +
       "<div class='v12-actions'>" +
         "<button type='button' class='v12-btn' data-v12='reset'>다시 풀기</button>" +
-        "<button type='button' class='v12-btn primary' data-v12='savewrong'>📒 오답에 저장</button>" +
+        "<button type='button' class='v12-btn primary' data-v12='savewrong'>📊 오답분석</button>" +
       "</div><div class='v12-done' id='v12Done' hidden></div>" + body;
   }
   function paintWrongOne(id) {
@@ -1291,6 +1291,7 @@
     if (PICKS[key][qi] != null) return;
     PICKS[key][qi] = oi;
     lsave(KEY_PICKS, PICKS);
+    if (reports && CUR.ctx === "unit" && scoreNow().answered === CUR.items.length) reports.complete(CUR);
     var card = document.querySelector(".v12-sq[data-i='" + qi + "']");
     if (card) {
       Array.prototype.forEach.call(card.querySelectorAll("button[data-o]"), function (b) {
@@ -1431,11 +1432,16 @@
     return out;
   }
 
+  const reports = window.OLUnitReports && window.OLUnitReports({
+    shell, loadData, subName, gradeName, kindName, txt, toast, downloadOneBlob, picks: PICKS,
+    valid: id => id === seq && location.hash.startsWith("#/v12/report/")
+  });
   function render(parts, q) {
     document.body.classList.add("v12-active");
     seq++;
     var my = seq;
     var a = parts[1] || "";
+    if (a === "report" && reports) { reports.open(parts, my); return true; }
     if (!a) { paintSubjects(); return true; }
     /* 2026-12-23 — 영어 > 단어책 (교육부 기본 어휘 3,000) */
     if (a === "wordbook") { if (window.OLWORDBOOK && window.OLWORDBOOK.render(parts, q)) return true; }
@@ -1448,7 +1454,7 @@
         buildRetry().then(function (out) {
           if (my !== seq) return;
           if (out && out.items && out.items.length) { render(parts, q); return; }
-          shell("<div class='v12-empty'><b>아직 저장한 오답이 없습니다.</b><p>문제를 풀다가 <b>틀린 문제 오답 노트에 저장</b>을 누르면,<br>그 약점 개념으로 새 문제를 뽑아 드려요.</p>" +
+          shell("<div class='v12-empty'><b>아직 저장한 오답이 없습니다.</b><p>문제를 풀다가 <b>오답분석</b>을 누르면,<br>그 약점 개념으로 새 문제를 뽑아 드려요.</p>" +
             "<a class='v12-btn primary' href='#/v12'>단원 학습하러 가기</a></div>",
             { tab: "grade", back: true, title: "틀린 유형 다시 뽑기" });
         });
@@ -1553,13 +1559,21 @@
     if (act === "reset") {
       e.preventDefault();
       if (!CUR) return;
+      if (reports && CUR.ctx === "unit") reports.preserve(CUR);
       delete PICKS[CUR.key];
       lsave(KEY_PICKS, PICKS);
       rerender();
       window.scrollTo(0, 0);
       return;
     }
-    if (act === "savewrong") { e.preventDefault(); saveWrong(); return; }
+    if (act === "savewrong") {
+      e.preventDefault();
+      if (!reports || !isQuiz()) { saveWrong(); return; }
+      const score = scoreNow();
+      if (score.answered > score.ok) saveWrong();
+      reports.showQuiz(CUR);
+      return;
+    }
     if (act === "delwrong") {
       e.preventDefault();
       var id = t.getAttribute("data-id");

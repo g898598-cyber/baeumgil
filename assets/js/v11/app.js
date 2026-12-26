@@ -789,21 +789,13 @@
 
       <div class="v11-sec">
         <div class="v11-h"><h2>내 기록</h2></div>
-        <div class="v11-card">
-          <div class="v11-stat">
-            <div>최근 학습<b>${(S.recent || []).length}단원</b></div>
-            <div>읽은 책<b>${(S.read || []).length}권</b></div>
+        <div class="v11-card olr-menu">
+          <strong>과목별 학습 분석표</strong>
+          <div class="olr-grid">
+            ${[["kor","국어","📖"],["math","수학","🧮"],["eng","영어","🔤"],["soc","사회","🌏"],["sci","과학","🔬"],["his","한국사","🏛️"],["wh","세계사","🌍"]].map(([id,n,ic]) =>
+              `<a href="#/v12/report/${id}"><span aria-hidden="true">${ic}</span>${n}</a>`).join("")}
           </div>
-          <div class="v11-muted" style="margin-top:6px">기록은 이 기기에 저장됩니다.</div>
-          ${window.OLKS ? `<div class="v11-muted" style="margin:9px 0 5px;font-weight:800;color:var(--ink)">국어·사회·과학 오답 공부방</div>
-          <div class="v11-src">
-            ${[["kor", "국어"], ["soc", "사회"], ["sci", "과학"]].map(([k, n]) => `<a href="#/v/${k}/room"><b>${n}</b>오답 ${window.OLKS.recordsOf(k).length}건</a>`).join("")}
-          </div>` : ""}
-          <div class="v11-muted" style="margin:9px 0 5px;font-weight:800;color:var(--ink)">전과목 단원 학습</div>
-          <div class="v11-src">
-            <a href="#/v12"><b>단원</b>${window.OLBAEK_V12_INDEX ? window.OLBAEK_V12_INDEX.unitCount + "단원 · " + window.OLBAEK_V12_INDEX.itemCount.toLocaleString() + "문항" : "전과목 단원"}</a>
-            <a href="#/v12/wrong"><b>오답</b>전과목 오답 노트 ${window.OLV12 ? window.OLV12.wrongCount() : 0}건</a>
-          </div>
+          <div class="v11-muted">이 기기에 저장된 단원 시험을 모아 보여 줍니다.</div>
         </div>
       </div>
 
