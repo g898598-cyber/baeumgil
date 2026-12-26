@@ -90,6 +90,18 @@
       out.push({ id: String(v.id), t: v.t || "", ch: v.ch || "" });
     }
     var uv = window.LEARN_UNIT_VIDEOS || UNITV || {};
+    /* 초1~4의 새 학년별 단원에서는 상위 학년·다른 단원 영상을 채워 넣지 않는다.
+       정확한 단원 id의 검증된 영상만, 없으면 학년·과목·단원명 검색 카드만 유지. */
+    if (meta && meta.strictUnit) {
+      var normalized = function (v) { return String(v || "").replace(/\s/g, ""); };
+      var label = normalized(meta.gName);
+      var numericGrade = label.replace("초", "") + "학년";
+      (uv[unit.id] || []).forEach(function (v) {
+        var t = normalized(v.t);
+        if (t.indexOf(normalized(unit.t)) >= 0 && (t.indexOf(label) >= 0 || t.indexOf(numericGrade) >= 0)) add(v);
+      });
+      return out.slice(0, 2);
+    }
     (uv[unit.id] || []).forEach(add);
     if (out.length < 2) {
       var words = unitWords(unit);
@@ -125,7 +137,7 @@
     meta = meta || {};
     var vids = unitVideoList(unit, meta);
     var q = [meta.gName || "", meta.subName || "", unit.t || ""].join(" ").trim();
-    if (unit.keys && unit.keys.length) q += " " + unit.keys[0];
+    if (!meta.strictUnit && unit.keys && unit.keys.length) q += " " + unit.keys[0];
     var surl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " 수업");
     var cards = vids.map(function (v) {
       var thumb = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/hqdefault.jpg";
@@ -135,11 +147,11 @@
     }).join("");
     var more = '<a class="uv-card uv-more" href="' + esc(surl) + '" target="_blank" rel="noopener">' +
       '<span class="uv-thumb uv-search"><i class="uv-play" aria-hidden="true">🔎</i></span>' +
-      '<b>유튜브에서 ‘' + esc(unit.t) + '’ 수업 영상 더 찾기</b><em>YouTube 검색</em></a>';
+      '<b>유튜브에서 ‘' + esc(unit.t) + '’ 수업 영상 ' + (meta.strictUnit && !vids.length ? '찾기' : '더 찾기') + '</b><em>YouTube 검색</em></a>';
     return '<section class="uv-sec" id="v12UnitVideos" aria-label="관련 수업 영상">' +
       '<div class="uv-h"><h2>📺 관련 수업 영상</h2><span>' + esc((meta.gName || "") + " " + (meta.subName || "")) + ' · ' + esc(unit.t) + '</span></div>' +
       '<div class="uv-row">' + cards + more + '</div>' +
-      '<p class="uv-note">영상을 누르면 유튜브에서 열립니다. 수업 영상을 본 뒤 <b>개념 확인 20문제</b>로 넘어가세요.</p>' +
+      '<p class="uv-note">' + (meta.strictUnit && !vids.length ? '이 학년·단원에 맞는 영상은 검색으로 찾을 수 있어요.' : '영상을 누르면 유튜브에서 열립니다. 수업 영상을 본 뒤 <b>개념 확인 20문제</b>로 넘어가세요.') + '</p>' +
     '</section>';
   }
   window.OLVID = { sectionHTML: sectionHTML, rowHTML: rowHTML, groupFor: groupFor, data: DATA, unitHTML: unitHTML, unitVideoList: unitVideoList };

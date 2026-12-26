@@ -6,7 +6,7 @@ let html='',title='';
 const ctx={console,URLSearchParams,Date,setTimeout(){},clearTimeout(){},location:{hash:''},localStorage:{getItem(k){return store.get(k)||null},setItem(k,v){store.set(k,v)}},document:{body:{classList:{add(){}}},querySelector(){return null},querySelectorAll(){return []},getElementById(){return null},addEventListener(){}},window:{addEventListener(){},OLV11:{shell(h,o){html=h;title=o.title;return true;}}}};
 vm.createContext(ctx);
 function run(f){vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f})}
-for(const f of ['assets/js/v11/curriculum.js','assets/js/v11/mathgen.js','assets/js/v11/content.js','assets/js/concept-data.js','assets/js/concept-bundles.js','assets/js/v12/index.js','assets/js/v11/v12lab.js'])run(f);
+for(const f of ['assets/js/v11/curriculum.js','assets/js/v11/mathgen.js','assets/js/v11/content.js','assets/js/concept-data.js','assets/js/concept-bundles.js','assets/js/v12/index.js','assets/js/v11/learn-videos.js','assets/js/v11/unit-videos.js','assets/js/v11/videos.js','assets/js/v11/v12lab.js'])run(f);
 const w=ctx.window;
 function render(...p){w.OLV12.render(['v12',...p],{})}
 const phase=()=>new Promise(r=>setImmediate(r));
@@ -24,7 +24,7 @@ for(const sub of ['kor','math','eng','soc','sci']){
   if(!src){assert.match(html,/통합교과 보기/);noSubject++;continue;}
   for(const u of expect){
    let id=[sub,g,u.sem,u.no].join('-');render(sub,g,String(u.sem),String(u.no),'concept');await phase();
-   assert.equal(title,u.t);
+   assert.equal(title,u.t);assert(html.includes('search_query='+encodeURIComponent('초'+g[1]+' '+({kor:'국어',math:'수학',eng:'영어',soc:'사회',sci:'과학'}[sub])+' '+u.t+' 수업')));assert(!html.includes('youtube.com/watch?v='),id+' unexpected unrelated video');
    let d=w.OLBAEK_V12[sub+'-'+g],v=d.units[id];assert(v);assert.equal(v.t,u.t);
    assert.equal(JSON.stringify(v.facts.map(f=>[f.t,f.d,f.ex])),JSON.stringify(u.c.map(f=>[f[0],f[1],f[2]||''])));
    let im=html.match(/class='v12-concept-img' src='([^']+)'/);
@@ -40,7 +40,8 @@ for(const sub of ['kor','math','eng','soc','sci']){
  }
 }
 // Verify grade option routes and actual unit actions
-render('math','e1');assert.match(html,/9까지의 수/);
+render();const expected=w.OLBAEK_V12_INDEX.units.filter(u=>u.g!=='elem').length+n;assert(html.includes(expected+'단원 · '+(expected*60).toLocaleString()+'문항'));render('kor');assert.match(html,/초1~4 학년별 선택<\/small><span>55단원/);
+render('math','e1');assert.match(html,/9까지의 수/);assert.match(html,/물건을 하나씩 짚으며 9까지 세어요/);
 render('math','e2');assert.match(html,/세 자리 수/);assert(!html.includes('9까지의 수'));
 render('math','e3');assert.match(html,/평면도형/);
 render('math','e4');assert.match(html,/큰 수/);

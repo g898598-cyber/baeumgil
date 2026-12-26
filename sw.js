@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v237";
+const CACHE = "samdung-olbaek-v238";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -60,7 +60,7 @@ const ASSETS = [
   "./assets/css/notes.css?v=20261223-1",
   "./assets/css/v12lab.css?v=20261226-6",
   "./assets/js/v12/index.js?v=20261226-6",
-  "./assets/js/v11/v12lab.js?v=20261226-6",
+  "./assets/js/v11/v12lab.js?v=20261226-junior2",
   "./assets/css/wordbook.css?v=20261224-1",
   "./assets/js/v11/wordbook/wordbook.js?v=20261224-1",
   "./assets/js/v11/wordbook/wb-elem.js?v=20261223-1",
@@ -229,7 +229,7 @@ const ASSETS = [
   "./assets/images/lib/cover/cl-three-kingdoms.jpg",
   "./assets/js/v11/learn-videos.js?v=20261205-1",
   "./assets/js/v11/unit-videos.js?v=20261226-6",
-  "./assets/js/v11/videos.js?v=20261226-1",
+  "./assets/js/v11/videos.js?v=20261226-junior2",
   "./assets/js/v11/botsearch.js?v=20261226-6",
   "./assets/js/v11/mathbank.js?v=20261205-4",
   "./assets/js/v11/mathlab.js?v=20261205-9",

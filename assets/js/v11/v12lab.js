@@ -36,7 +36,7 @@
   function juniorUnit(sub, g, u) {
     var facts = (u.c || []).map(function (c) { return { t: c[0], d: c[1], ex: c[2] || "", k: [] }; });
     return { id: uidOf(sub, g, u.sem, u.no), sub: sub, g: g, sem: u.sem, no: u.no,
-      t: u.t, keys: facts.map(function (f) { return f.t; }), facts: facts, tip: u.tip || "",
+      t: u.t, summary: u.k || "", keys: facts.map(function (f) { return f.t; }), facts: facts, tip: u.tip || "",
       kick: gradeName(g) + " · " + subName(sub), passage: sub === "math" ? "" : uidOf(sub, g, u.sem, u.no) + ":pass" };
   }
   function juniorUnits(sub, g, sem) {
@@ -163,7 +163,13 @@
       .sort(function (a, b) { return a.no - b.no; });
   }
   function countOf(sub, g, sem) { return unitsOf(sub, g, sem).length; }
-  function subjectUnits(sub) { return (IDX.units || []).filter(function (u) { return u.sub === sub; }).length; }
+  function juniorCount(sub, sem) {
+    return JUNIOR.reduce(function (n, g) { return n + countOf(sub, g, sem); }, 0);
+  }
+  function subjectUnits(sub) {
+    return (IDX.units || []).filter(function (u) { return u.sub === sub && u.g !== "elem"; }).length +
+      juniorCount(sub, 1) + juniorCount(sub, 2);
+  }
   function uidOf(sub, g, sem, no) { return sub + "-" + g + "-" + sem + "-" + no; }
   function wrongList() { var r = ls(KEY_WRONG, []); return Array.isArray(r) ? r : []; }
   function weakOf() {
@@ -199,6 +205,7 @@
   /* ---------------- 1. 과목 ---------------- */
   function paintSubjects() {
     var wk = weakOf(), wl = wrongList();
+    var visibleUnits = (IDX.subjects || []).reduce(function (n, s) { return n + subjectUnits(s.id); }, 0);
     var cards = (IDX.subjects || []).map(function (s) {
       var n = subjectUnits(s.id);
       return "<a class='v12-subcard' href='#/v12/" + s.id + "'>" +
@@ -211,7 +218,7 @@
       "<div class='v12-hero'>" +
         "<div class='v12-hero-tx'>" +
           "<div class='kick'>전과목 단원 학습</div>" +
-          "<h1>" + (IDX.unitCount || 0) + "단원 · " + (IDX.itemCount || 0).toLocaleString() + "문항</h1>" +
+          "<h1>" + visibleUnits + "단원 · " + (visibleUnits * 60).toLocaleString() + "문항</h1>" +
           "<div class='subs'>" + (IDX.subjects || []).map(function (s) { return esc(s.n); }).join(" · ") + "</div>" +
         "</div>" +
         "<img src='assets/images/v11/trio_cheer.png' alt=''>" +
@@ -238,11 +245,11 @@
     var visGrades = (IDX.grades || []).filter(function (g) { return countOf(sub, g.id, 1) + countOf(sub, g.id, 2) > 0; });
     var ownCsat = hasCsat(sub);
     var cards = visGrades.map(function (g) {
-      var a = countOf(sub, g.id, 1), b = countOf(sub, g.id, 2);
+      var a = g.id === "elem" ? juniorCount(sub, 1) : countOf(sub, g.id, 1), b = g.id === "elem" ? juniorCount(sub, 2) : countOf(sub, g.id, 2);
       var h3 = g.id === "h3";
       return "<a class='v12-gradecard' href='#/v12/" + sub + "/" + g.id + "'>" +
         "<b>" + (h3 && !ownCsat ? "고3(수능)" : esc(g.n)) + "</b>" +
-        "<small>" + esc(h3 && !ownCsat ? "수능·모평 대비" : (g.sub || "")) + "</small>" +
+        "<small>" + esc(h3 && !ownCsat ? "수능·모평 대비" : (g.id === "elem" ? "초1~4 학년별 선택" : (g.sub || ""))) + "</small>" +
         "<span>" + (a + b) + "단원</span></a>";
     }).join("");
     var body =
@@ -251,7 +258,7 @@
       (sub === "eng"
         ? "<a class='v12-wronglink wb-entry' href='#/v12/wordbook'><span class='ico'>📘</span><span><b>영어 단어책 — 교육부 기본 어휘 3,000</b><small>초등 800 · 중등 1,200 · 고등·수능 1,000 · 카드 외우기와 4지선다 퀴즈</small></span><span class='go'>›</span></a>"
         : "") +
-      "<div class='v12-sec-h'><h2>" + esc(subName(sub)) + " — 학년 선택</h2><small>" + visGrades.length + "학년</small></div>" +
+      "<div class='v12-sec-h'><h2>" + esc(subName(sub)) + " — 학년 선택</h2><small>" + visGrades.length + (visGrades.some(function (g) { return g.id === "elem"; }) ? "학년군" : "학년") + "</small></div>" +
       "<div class='v12-gradegrid'>" + cards + "</div>" +
       "<a class='v12-wronglink' href='#/v12/csat" + (CSAT_AREA_OF[sub] ? "?area=" + CSAT_AREA_OF[sub] : "") + "'><span class='ico'>🎯</span><span><b>고3(수능) · 수능·모평</b><small>" +
         esc(subName(sub)) + " 수능 영역 문항·시간과 단원 문제</small></span><span class='go'>›</span></a>" +
@@ -273,7 +280,7 @@
       var rows = list.length ? list.map(function (u) {
         return "<a class='v12-u' href='#/v12/" + sub + "/" + g + "/" + sem + "/" + u.no + "'>" +
           "<span class='no'>" + u.no + "</span>" +
-          "<span class='tx'><b>" + esc(u.t) + "</b><small>" + (u.keys || []).slice(0, 3).map(esc).join(" · ") + "</small></span>" +
+          "<span class='tx'><b>" + esc(u.t) + "</b><small>" + (junior(g) && u.summary ? esc(u.summary) : (u.keys || []).slice(0, 3).map(esc).join(" · ")) + "</small></span>" +
           "<span class='meta'>" + (wm[u.id] ? "<i class='w'>오답 " + wm[u.id] + "</i>" : "") +
             "<i class='q'>60문항</i><i class='g'>›</i></span>" +
         "</a>";
@@ -856,7 +863,7 @@
     return window.OLVID.unitHTML({
       id: uidOf(sub, g, sem, no), t: u.t || "", keys: u.keys || [],
       facts: (u.facts || []).map(function (f) { return { t: f.t }; })
-    }, { sub: sub, gid: g, subName: subName(sub), gName: gradeName(g, sub), sem: sem, no: no });
+    }, { sub: sub, gid: g, subName: subName(sub), gName: gradeName(g, sub), sem: sem, no: no, strictUnit: junior(g) });
   }
   function paintUnit(sub, g, sem, no, wantTab, d) {
     var uid = uidOf(sub, g, sem, no);
