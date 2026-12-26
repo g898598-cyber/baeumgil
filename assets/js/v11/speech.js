@@ -180,6 +180,19 @@
     stream.frame = f;
     (document.body || document.documentElement).appendChild(f);
   }
+  /* 2026-12-26 — 첫 탭 즉시 재생: 탭하는 순간 iframe 과 <audio> 두 개가 이미 만들어져 있어야
+     사용자 제스처가 살아 있는 같은 호출 안에서 cur.play() 를 동기로 부를 수 있습니다.
+     (예전에는 첫 탭에서 iframe 을 만들느라 onload 뒤에야 play() 가 불려 모바일 웹뷰에서 차단되고
+      두 번째 탭에야 소리가 났습니다) */
+  function warmStream() {
+    try { if (stream.audios.length >= 2 || stream.frame) return; whenAudio(function () { }); } catch (e) { }
+  }
+  try {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", warmStream, { once: true });
+    else warmStream();
+    document.addEventListener("pointerdown", warmStream, true);
+    document.addEventListener("touchstart", warmStream, true);
+  } catch (e) { }
   function stopStream() {
     stream.epoch++;
     stream.chunks = []; stream.idx = 0; stream.opts = null; stream.alt = false;
@@ -307,6 +320,7 @@
     markDeviceBad: markDeviceBad,
     streamRate: streamRate,
     streamSay: streamSay,
-    stopStream: stopStream
+    stopStream: stopStream,
+    warmStream: warmStream
   };
 })();

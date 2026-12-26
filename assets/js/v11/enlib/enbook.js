@@ -14,7 +14,7 @@
   /* 2026-12-23 — 영어도서관 책 듣기 배경음악이 너무 크다는 대표님 지적으로 0.14·0.22 → 0.03 */
   var BGM_VOL = 0.03;
   var PAGE_KEY_PREFIX = "olbaek.enbook.";
-  var active = null;
+  var active = null, detached = null;
   /* 2026-12-24 — 재생 <audio> 는 화면(책)을 다시 그려도 사라지지 않도록 body 에 한 번만 만들어 계속 재사용합니다.
      (백그라운드·화면 꺼짐에서 다음 장이 끊기지 않게 · Media Session · 다음 장 미리 받기) */
   var narrEl = null, bgmEl = null, preEl = null;
@@ -66,7 +66,28 @@
 
   function render(id, q) {
     if (!has(id)) return false;
-    if (active) teardown();
+    /* 2026-12-26 — 다른 화면에 갔다가 같은 책으로 돌아왔을 때, 낭독이 아직 재생 중이면
+       끊지 않고 듣던 장·쪽을 그대로 이어 갑니다. */
+    function snap(S0) { return { ch: S0.curCh, page: S0.page, bgm: S0.bgm, bgmAuto: S0.bgmAuto, ended: S0.ended }; }
+    var carry = null;
+    if (active) {
+      var keep = active.id === id && active.S && active.S.nar && narrEl && !narrEl.paused && !narrEl.ended;
+      if (keep) carry = snap(active.S);
+      teardown(keep ? { keep: true } : null);
+    }
+    if (!carry && detached) {
+      if (detached.id === id && detached.S && detached.S.nar && narrEl && !narrEl.paused && !narrEl.ended) {
+        carry = snap(detached.S);
+      } else if (detached.S && detached.S.nar) {
+        /* 다른 책을 열었음: 떠나 있던 이전 책 낭독은 여기서 정리합니다 */
+        detached.S.nar = false; detached.S.playing = false; detached.S.ended = false; detached.S.curCh = -1;
+        try { narr.pause(); } catch (e) { }
+        try { narr.removeAttribute("data-ch"); narr.removeAttribute("src"); narr.load(); } catch (e) { }
+        try { bgm.pause(); } catch (e) { }
+        if (window.OLAudioBg) window.OLAudioBg.end();
+      }
+    }
+    detached = null;
 
     var book = DATA[id];
     var chapters = book.chapters;
@@ -184,6 +205,16 @@
     bgm.volume = BGM_VOL;
 
     var S = { page: start, nar: false, playing: false, bgm: false, bgmAuto: false, ended: false, curCh: -1, error: false, errName: "" };
+    /* 2026-12-26 — 돌아와서 이어 듣는 경우: 듣던 장·쪽·배경음악 상태를 그대로 이어받습니다 */
+    if (carry) {
+      S.page = Math.max(0, Math.min(LAST, carry.page));
+      S.nar = true;
+      S.playing = !narr.paused;
+      S.curCh = carry.ch;
+      S.bgm = !!carry.bgm;
+      S.bgmAuto = !!carry.bgmAuto;
+      S.ended = !!carry.ended;
+    }
     var tts = { on: false, utter: null };
     var narrRetry = { n: 0, timer: 0 };
     /* 2026-12-24 — 잠금화면·알림·이어폰 버튼(Media Session) + Android 포그라운드 서비스 + 다음 장 미리 받기 */
@@ -707,13 +738,17 @@
     active = {
       id: id, S: S,
       refresh: function () { try { paintPages(); paintControls(); } catch (e) { } },
-      teardown: function () {
+      teardown: function (opts) {
         window.removeEventListener("resize", onResize);
         document.removeEventListener("keydown", onKey);
         clearTimeout(rsT);
         clearTimeout(toastT);
         clearTimeout(narrRetry.timer);
         clearTimers();
+        if (opts && opts.keep) {
+          /* 2026-12-26 — 화면만 떠남: narr·bgm 재생과 narr 이벤트(다음 장 자동 진행)는 그대로 둡니다 */
+          return;
+        }
         try { narr.onended = null; narr.onerror = null; narr.ontimeupdate = null; } catch (e) { }
         try { narr.pause(); } catch (e) { }
         try { bgm.pause(); } catch (e) { }
@@ -723,6 +758,7 @@
 
     /* 초기 상태 */
     applyMode();
+    if (carry) { try { setBgm(!!carry.bgm, true); paintControls(); } catch (e) { } }
     savePage(id, S.page);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { if (active && active.id === id) { fitPages(); } });
@@ -730,15 +766,17 @@
     return true;
   }
 
-  function teardown() {
+  function teardown(opts) {
     if (!active) return;
     var a = active;
     active = null;
-    try { a.teardown(); } catch (e) { }
+    try { a.teardown(opts); } catch (e) { }
+    detached = (opts && opts.keep) ? { id: a.id, S: a.S } : null;
   }
 
   window.addEventListener("hashchange", function () {
-    if (active && bookHashId() !== active.id) teardown();
+    /* 2026-12-26 — 다른 방·다른 화면을 열어도 낭독·배경음악을 끊지 않습니다 (멈춤은 ■ 버튼을 누를 때만). */
+    if (active && bookHashId() !== active.id) teardown({ keep: true });
   });
   /* 앱으로 돌아왔을 때 화면(진행바·쪽 표시)만 지금 재생 위치에 맞춰 새로 그립니다 — 소리는 건드리지 않습니다 */
   document.addEventListener("visibilitychange", function () {

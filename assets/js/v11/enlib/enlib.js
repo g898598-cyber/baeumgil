@@ -375,7 +375,8 @@
     const v = (f.querySelector("[data-en='q']") || {}).value || "";
     go("#/v/en-library/search?q=" + encodeURIComponent(v.trim()));
   });
-  window.addEventListener("hashchange", function () { if (speaking) stop(); });
+  /* 2026-12-26 — 다른 화면·다른 방을 열어도 영어도서관 낭독은 끊지 않습니다 (멈춤은 ■ 버튼을 누를 때만). */
+  /* window.addEventListener("hashchange", function () { if (speaking) stop(); }); */
 
   window.OLENLIB = { books: BOOKS, byId: byId, render: O.renderEN, say: say };
 })();

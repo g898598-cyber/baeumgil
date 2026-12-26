@@ -277,9 +277,15 @@
   /* ---------------- 2. 문제 화면 ---------------- */
   var S = { i: 0, ans: [], busy: false };
 
+  /* 2026-12-26 — 레벨 진단이 '직접' 낸 소리만 멈춥니다.
+     전에는 화면을 옮길 때마다(hashchange) 무조건 OLSAY.stopStream()·speechSynthesis.cancel() 을 불러
+     도서관·영어도서관 오디오북이 다른 방을 열면 꺼졌습니다. */
+  var eltSpoke = false;
   function stopAudio() {
     var a = document.getElementById("eltAudio");
     try { if (a) { a.onended = null; a.onerror = null; a.pause(); } } catch (e) { }
+    if (!eltSpoke) return;
+    eltSpoke = false;
     try { if (window.OLSAY) { window.OLSAY.stop(); window.OLSAY.stopStream(); } } catch (e) { }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
   }
@@ -449,6 +455,7 @@
 
   /* ---------------- 듣기 ---------------- */
   function fallbackSay(q) {
+    eltSpoke = true;
     if (window.OLENLIB && window.OLENLIB.say) { window.OLENLIB.say(q.say); return; }
     if (window.OLSAY && window.OLSAY.streamSay) window.OLSAY.streamSay(q.say, { lang: "en-US", rate: 1 });
   }
