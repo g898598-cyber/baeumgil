@@ -62,5 +62,85 @@
     return '<section class="lv-sec"><div class="lv-h"><h2>🎬 ' + esc(title(sub, gid)) + "</h2>" +
       '<span>유튜브에서 바로 재생</span></div>' + html + "</section>";
   }
-  window.OLVID = { sectionHTML: sectionHTML, rowHTML: rowHTML, groupFor: groupFor, data: DATA };
+
+  /* ==========================================================
+     2026-12-26 대표님 지시 — 단원 요점정리 바로 아래 '📺 관련 수업 영상'
+     · 1순위: window.LEARN_UNIT_VIDEOS[단원 id] (YouTube 검색 + oEmbed 검증된 실제 영상)
+     · 2순위: LEARN_VIDEOS(과목·학년별 검증 영상)에서 단원 제목·핵심어 키워드 매칭
+     · 영상이 아직 없는 단원도 유튜브 공식 검색 카드로 빈칸 0건 (가짜 URL 없음)
+     ========================================================== */
+  var UNITV = window.LEARN_UNIT_VIDEOS || {};
+  function unitWords(unit) {
+    var out = [];
+    function push(w) {
+      w = String(w == null ? "" : w).trim();
+      if (w.length >= 2 && out.indexOf(w) < 0) out.push(w);
+    }
+    push(unit.t);
+    String(unit.t || "").split(/[\s·,]+/).forEach(push);
+    (unit.keys || []).forEach(push);
+    (unit.facts || []).forEach(function (f) { if (f && f.t) push(f.t); });
+    return out;
+  }
+  function unitVideoList(unit, meta) {
+    var out = [], seen = {};
+    function add(v) {
+      if (!v || !v.id || seen[v.id]) return;
+      seen[v.id] = 1;
+      out.push({ id: String(v.id), t: v.t || "", ch: v.ch || "" });
+    }
+    var uv = window.LEARN_UNIT_VIDEOS || UNITV || {};
+    (uv[unit.id] || []).forEach(add);
+    if (out.length < 2) {
+      var words = unitWords(unit);
+      var cand = [];
+      Object.keys(DATA).forEach(function (k) {
+        (DATA[k].videos || []).forEach(function (v) {
+          var blob = String(v.t || "") + " " + String(v.q || "");
+          var sc = 0;
+          words.forEach(function (w) {
+            if (w.length >= 2 && blob.indexOf(w) >= 0) sc += (w === unit.t ? 3 : 1);
+          });
+          if (sc >= 2) cand.push({ v: v, sc: sc });
+        });
+      });
+      cand.sort(function (a, b) { return b.sc - a.sc; });
+      cand.forEach(function (c) { if (out.length < 2) add(c.v); });
+    }
+    /* 단원에 맞는 영상을 못 찾으면 같은 과목·학년 영상으로 채워 빈칸을 만들지 않습니다 */
+    if (out.length < 2 && meta && meta.subName) {
+      var g = DATA[groupFor(meta.subName, meta.gid)];
+      if (g && g.videos) g.videos.forEach(function (v) { if (out.length < 2) add(v); });
+      if (out.length < 2) {
+        Object.keys(DATA).forEach(function (k) {
+          if (out.length >= 2) return;
+          (DATA[k].videos || []).forEach(function (v) { if (out.length < 2) add(v); });
+        });
+      }
+    }
+    return out.slice(0, 2);
+  }
+  function unitHTML(unit, meta) {
+    if (!unit || !unit.t) return "";
+    meta = meta || {};
+    var vids = unitVideoList(unit, meta);
+    var q = [meta.gName || "", meta.subName || "", unit.t || ""].join(" ").trim();
+    if (unit.keys && unit.keys.length) q += " " + unit.keys[0];
+    var surl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " 수업");
+    var cards = vids.map(function (v) {
+      var thumb = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/hqdefault.jpg";
+      return '<a class="uv-card" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener">' +
+        '<span class="uv-thumb" style="background-image:url(\'' + thumb + '\')"><i class="uv-play" aria-hidden="true">▶</i></span>' +
+        '<b>' + esc(v.t) + '</b><em>' + esc(v.ch) + ' · 재생</em></a>';
+    }).join("");
+    var more = '<a class="uv-card uv-more" href="' + esc(surl) + '" target="_blank" rel="noopener">' +
+      '<span class="uv-thumb uv-search"><i class="uv-play" aria-hidden="true">🔎</i></span>' +
+      '<b>유튜브에서 ‘' + esc(unit.t) + '’ 수업 영상 더 찾기</b><em>YouTube 검색</em></a>';
+    return '<section class="uv-sec" id="v12UnitVideos" aria-label="관련 수업 영상">' +
+      '<div class="uv-h"><h2>📺 관련 수업 영상</h2><span>' + esc((meta.gName || "") + " " + (meta.subName || "")) + ' · ' + esc(unit.t) + '</span></div>' +
+      '<div class="uv-row">' + cards + more + '</div>' +
+      '<p class="uv-note">영상을 누르면 유튜브에서 열립니다. 수업 영상을 본 뒤 <b>개념 확인 20문제</b>로 넘어가세요.</p>' +
+    '</section>';
+  }
+  window.OLVID = { sectionHTML: sectionHTML, rowHTML: rowHTML, groupFor: groupFor, data: DATA, unitHTML: unitHTML, unitVideoList: unitVideoList };
 })();

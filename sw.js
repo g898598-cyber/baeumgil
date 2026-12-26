@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v233";
+const CACHE = "samdung-olbaek-v234";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -9,7 +9,7 @@ const ASSETS = [
   "./assets/js/v11/curriculum.js?v=20261221-1", "./assets/js/v11/mathgen.js?v=20261202-2",
   "./assets/js/v11/content.js?v=20261202-2", "./assets/js/v11/characters.js?v=20261202-5",
   "./assets/js/v11/news-data.js?v=20261224-1", "./assets/js/v11/books-data.js?v=20261202-2",
-  "./assets/js/v11/app.js?v=20261226-3", "./assets/js/v11/speech.js?v=20261224-1", "./assets/js/v11/audio-continuity.js?v=2",
+  "./assets/js/v11/app.js?v=20261226-4", "./assets/js/v11/speech.js?v=20261224-1", "./assets/js/v11/audio-continuity.js?v=2",
   "./assets/images/v11/icon-math.svg", "./assets/images/v11/icon-flag.svg", "./assets/images/v11/icon-soc.svg", "./assets/images/v11/icon-blog.svg",
   "./assets/js/data.js?v=20261202-1", "./assets/js/quiz.js?v=20261202-1", "./assets/js/tutor.js?v=20261202-1", "./assets/js/share.js?v=3", "./assets/js/app.js?v=20261224-1",
   "./assets/js/media.js?v=20261222-1", "./assets/js/prints2.js?v=20261202-1",
@@ -55,12 +55,12 @@ const ASSETS = [
   "./assets/css/mathlab.css?v=20261205-10",
   "./assets/css/englab.css?v=20261205-3",
   "./assets/css/kslab.css?v=20261206-2",
-  "./assets/css/videos.css?v=20261205-1",
+  "./assets/css/videos.css?v=20261226-1",
   "./assets/css/concept.css?v=20261207-1",
   "./assets/css/notes.css?v=20261223-1",
   "./assets/css/v12lab.css?v=20261222-1",
-  "./assets/js/v12/index.js?v=20261221-1",
-  "./assets/js/v11/v12lab.js?v=20261224-1",
+  "./assets/js/v12/index.js?v=20261226-1",
+  "./assets/js/v11/v12lab.js?v=20261226-1",
   "./assets/css/wordbook.css?v=20261224-1",
   "./assets/js/v11/wordbook/wordbook.js?v=20261224-1",
   "./assets/js/v11/wordbook/wb-elem.js?v=20261223-1",
@@ -74,7 +74,7 @@ const ASSETS = [
   "./assets/js/concept-data.js?v=20261206-2",
   "./assets/js/concept-bundles.js?v=20261207-6",
   "./assets/js/concept.js?v=20261224-1",
-  "./assets/js/v11/notes-data.js?v=20261223-1",
+  "./assets/js/v11/notes-data.js?v=20261226-1",
   "./assets/js/v11/notes-diagrams.js?v=20261219-2",
   "./assets/js/v11/notes-figs.js?v=20261223-1",
   "./assets/js/v11/notes-rich.js?v=20261221-4",
@@ -228,7 +228,9 @@ const ASSETS = [
   "./assets/images/lib/art/hi-french-revolution.jpg",
   "./assets/images/lib/cover/cl-three-kingdoms.jpg",
   "./assets/js/v11/learn-videos.js?v=20261205-1",
-  "./assets/js/v11/videos.js?v=20261221-1",
+  "./assets/js/v11/unit-videos.js?v=20261226-1",
+  "./assets/js/v11/videos.js?v=20261226-1",
+  "./assets/js/v11/botsearch.js?v=20261226-1",
   "./assets/js/v11/mathbank.js?v=20261205-4",
   "./assets/js/v11/mathlab.js?v=20261205-9",
   "./assets/js/v11/engbank.js?v=20261205-4",

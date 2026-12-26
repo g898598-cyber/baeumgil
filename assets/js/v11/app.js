@@ -842,7 +842,7 @@
         <div class="v11-bot-head"><span class="v11-bot-av">${CH.pose("him_aha", 24)}</span><b>봇교사</b><span>학년·단원·개념·인물까지</span><button data-v="tutor-close" aria-label="닫기">✕</button></div>
         <div class="v11-bot-log" id="v11BotLog"></div>
         <div class="v11-bot-chips">
-          ${["중1 수학", "중1 1단원 핵심요약", "분수의 나눗셈", "광합성", "세종대왕", "내 진도 어때?"].map((x) => `<button data-v="tutor-q" data-q="${esc(x)}">${esc(x)}</button>`).join("")}
+          ${["사대문명", "중2 세계사", "중1 수학", "분수의 나눗셈", "광합성", "세종대왕", "내 진도 어때?"].map((x) => `<button data-v="tutor-q" data-q="${esc(x)}">${esc(x)}</button>`).join("")}
         </div>
         <form class="v11-bot-form" data-v="tutor-form">
           <input class="v11-input" id="v11BotInput" placeholder="무엇이든 물어보세요" autocomplete="off" />
@@ -872,7 +872,8 @@
     const wait = addBot('<span class="v11-typing">답을 찾는 중…</span>', false);
     let html = "";
     try {
-      html = curriculumAnswer(t);
+      /* 2026-12-26 — 봇교사: 위키·일반 답변보다 먼저 앱 안의 전과목 단원 자료에서 찾습니다 (사대문명 → 중1 세계사 문명의 발생) */
+      html = (window.OLBOT ? window.OLBOT.answer(t) : "") || curriculumAnswer(t);
       if (!html) {
         const local = window.TUTOR ? window.TUTOR.review(t, ctxForTutor()) : null;
         if (local && local.kind && !["unknown", "hello"].includes(local.kind)) html = local.html;
@@ -1353,7 +1354,7 @@
     const log = document.getElementById("v11BotLog");
     if (log && !log.dataset.init) {
       log.dataset.init = "1";
-      addBot(`<b>안녕하세요, 삼둥 봇교사예요!</b><br>학년·단원·개념은 물론 인물·역사·과학 상식까지 찾아 답해 드려요.<br>예: “중1의 1단원 핵심요약”, “중1 수학”, “광합성”, “세종대왕”`, false);
+      addBot(`<b>안녕하세요, 삼둥 봇교사예요!</b><br>학년·단원·개념은 물론 인물·역사·과학 상식까지 찾아 답해 드려요.<br>예: “사대문명”, “중2 세계사”, “중1 1단원 핵심요약”, “광합성”, “세종대왕”`, false);
     }
     const i = document.getElementById("v11BotInput"); if (i) i.focus();
   }

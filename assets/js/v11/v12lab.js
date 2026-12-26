@@ -152,8 +152,9 @@
       if (id === sub && sub === "eng") tabHtml += "<a href='#/en-level-test' class='v12-lvbtn'>🎯 레벨 진단</a><a href='#/v12/wordbook' class='v12-lvbtn wb-lvbtn'>📘 단어책</a>";
       return tabHtml;
     }).join("");
-    /* 그 과목 단원이 있는 학년만 보여 줍니다 — 한국사(중1·중2·고1), 세계사(중1·중3·고3), 사회(초~고) */
-    var cards = (IDX.grades || []).filter(function (g) { return countOf(sub, g.id, 1) + countOf(sub, g.id, 2) > 0; }).map(function (g) {
+    /* 그 과목 단원이 있는 학년만 보여 줍니다 — 한국사(중1·중2·고1), 세계사(중1·중2·중3·고3), 사회(초~고) */
+    var visGrades = (IDX.grades || []).filter(function (g) { return countOf(sub, g.id, 1) + countOf(sub, g.id, 2) > 0; });
+    var cards = visGrades.map(function (g) {
       var a = countOf(sub, g.id, 1), b = countOf(sub, g.id, 2);
       var h3 = g.id === "h3";
       return "<a class='v12-gradecard' href='#/v12/" + sub + "/" + g.id + "'>" +
@@ -167,7 +168,7 @@
       (sub === "eng"
         ? "<a class='v12-wronglink wb-entry' href='#/v12/wordbook'><span class='ico'>📘</span><span><b>영어 단어책 — 교육부 기본 어휘 3,000</b><small>초등 800 · 중등 1,200 · 고등·수능 1,000 · 카드 외우기와 4지선다 퀴즈</small></span><span class='go'>›</span></a>"
         : "") +
-      "<div class='v12-sec-h'><h2>" + esc(subName(sub)) + " — 학년 선택</h2><small>9학년</small></div>" +
+      "<div class='v12-sec-h'><h2>" + esc(subName(sub)) + " — 학년 선택</h2><small>" + visGrades.length + "학년</small></div>" +
       "<div class='v12-gradegrid'>" + cards + "</div>" +
       "<a class='v12-wronglink' href='#/v12/csat" + (CSAT_AREA_OF[sub] ? "?area=" + CSAT_AREA_OF[sub] : "") + "'><span class='ico'>🎯</span><span><b>고3(수능) · 수능·모평</b><small>" +
         esc(subName(sub)) + " 수능 영역 문항·시간과 단원 문제</small></span><span class='go'>›</span></a>" +
@@ -842,6 +843,15 @@
     if (CUR.tab === "pass") return passageSheet();
     return problemSheets();
   }
+  /* 단원 요점정리(개념 화면) 바로 아래 '📺 관련 수업 영상' (2026-12-26 대표님 지시) */
+  function unitVideosHTML(sub, g, sem, no) {
+    if (!window.OLVID || !window.OLVID.unitHTML || !CUR || !CUR.u) return "";
+    var u = CUR.u;
+    return window.OLVID.unitHTML({
+      id: uidOf(sub, g, sem, no), t: u.t || "", keys: u.keys || [],
+      facts: (u.facts || []).map(function (f) { return { t: f.t }; })
+    }, { sub: sub, gid: g, subName: subName(sub), gName: gradeName(g), sem: sem, no: no });
+  }
   function paintUnit(sub, g, sem, no, wantTab, d) {
     var uid = uidOf(sub, g, sem, no);
     var u = (d.units || {})[uid];
@@ -863,6 +873,7 @@
         tabsHTML(sub, g, sem, no, u, tab) + barHTML(sub, g, sem, no) + statHTML() +
       "</div>" +
       "<div class='v12-viewer' id='v12Viewer'>" + docHTML() + "</div>" +
+      (tab === "concept" ? unitVideosHTML(sub, g, sem, no) : "") +
       actionsHTML(sub, g, sem, no) +
       unitNav(sub, g, sem, no);
     shell(body, { tab: "grade", back: true, title: u.t });
