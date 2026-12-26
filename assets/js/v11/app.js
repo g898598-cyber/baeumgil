@@ -303,7 +303,7 @@
           <div class="meta">오늘의 학습 진행률 ${pct}% · 목표 ${t.target}단원</div>
           <div class="h2-cta-row">
             <a class="h2-cta" href="${startAt}">${t.units ? "이어서 공부하기" : "공부 시작하기"} ›</a>
-            <a class="h2-cta h2-cta--call" href="${DAILY_ENGLISH_URL}" target="_blank" rel="noopener noreferrer" data-v="daily-en" aria-label="전화영어 설정 열기"><span class="h2-call-badge" aria-hidden="true">${DE_PHONE_SVG}</span><span class="h2-call-tx">전화영어</span><span class="h2-call-go" aria-hidden="true">›</span></a>
+            <a class="h2-cta h2-cta--call" href="${DAILY_ENGLISH_URL}" target="_blank" rel="noopener noreferrer" data-v="daily-en" aria-label="전화영어 열기"><span class="h2-call-badge" aria-hidden="true">${DE_PHONE_SVG}</span><span class="h2-call-tx">전화영어</span><span class="h2-call-go" aria-hidden="true">›</span></a>
           </div>
         </section>
 
@@ -1040,6 +1040,7 @@
     if (act === "de-rule") { e.preventDefault(); deToggleRule(t.dataset.key); return; }
     if (act === "de-copy") { e.preventDefault(); deCopy(); return; }
     if (act === "de-start") { e.preventDefault(); deStart(); return; }
+    if (act === "de-open-setup") { e.preventDefault(); deOpenSetup(); return; }
     /* 2026-12-26 v232 — [피클에서 바로 열기]: 기본 링크 이동(피클 딥링크)은 그대로 두고, 안 열리면 공개 페이지로 넘긴다 */
     if (act === "de-open-app") { deOpenPickleApp(); return; }
     if (act === "de-back-setup") { e.preventDefault(); deBackSetup(); return; }
@@ -1123,11 +1124,11 @@
   const DE_KEY = "olbaek.de.setup.v1";
   const DE_COURSES = [
     { id: "phonics", label: "유아 파닉스", mode: "video", rules: ["warmup", "wait", "moretalk", "allwords"] },
-    { id: "student", label: "초·중·고 학생", mode: "news", rules: ["wait", "allwords", "help", "recap"] },
-    { id: "adult", label: "성인 회화", mode: "news", rules: ["moretalk", "help", "wait", "recap"] }
+    { id: "student", label: "초·중·고 학생", mode: "video", rules: ["wait", "allwords", "help", "recap"] },
+    { id: "adult", label: "성인 회화", mode: "video", rules: ["moretalk", "help", "wait", "recap"] }
   ];
   const DE_MODES = [
-    { id: "news", ico: "📰", label: "뉴스 브리핑&토론", tag: "기본 포함", desc: "오늘 뉴스 영어 브리핑 & 토론" },
+    { id: "news", ico: "📰", label: "뉴스 브리핑&토론", tag: "선택", desc: "직접 고를 때만: 오늘 뉴스 영어 브리핑 & 토론" },
     { id: "photo", ico: "📷", label: "교재·사진 복습", tag: "선택", desc: "교재·문제집 사진으로 본문·단어까지" },
     { id: "video", ico: "💬", label: "화상영어 프리토킹", tag: "추천", desc: "교재 없이 안부 수다 → 역할극 → 자유 대화" }
   ];
@@ -1166,15 +1167,14 @@
   function deSummaryText() {
     const c = deCourse(), m = deMode();
     const on = DE_RULES.filter(function (r) { return DES.rules[r.key]; }).map(function (r) { return r.label; });
-    /* 학생·성인은 뉴스 브리핑&토론이 기본 포함(피클 미니앱과 같은 규칙) */
-    const modeLine = (c.id !== "phonics" && DES.mode !== "news") ? ("뉴스 브리핑&토론(기본 포함) + " + m.label) : m.label;
+    /* 2026-12-26 v233 — 대표님 "뉴스를 보내지마": 뉴스는 기본 포함하지 않고 고른 방식만 요약 */
+    const modeLine = m.label;
     return "삼둥올백 매일 영어 설정\n" +
       "· 대상: " + c.label + "\n" +
       "· 수업 방식: " + modeLine + "\n" +
       "· 맞춤 규칙: " + (on.length ? on.join(" / ") : "선택 없음");
   }
   function deBodyHTML() {
-    if (deStep === 2) return deLaunchHTML();
     const onCount = DE_RULES.filter(function (r) { return DES.rules[r.key]; }).length;
     return '' +
       '<div class="de-freebar"><span class="de-freebar-tag">완전 무료</span>설정도 수업도 결제 없이 무료로 시작해요</div>' +
@@ -1214,34 +1214,38 @@
         '<div class="de-summary" id="deSummary">' + esc(deSummaryText()) + '</div>' +
       '</div>';
   }
-  function deLaunchHTML() {
+  /* 2026-12-26 v233 — 대표님 지시: "피클 이미 있는 사람은 절차 복잡하지 않게"
+     홈 [전화영어] → 첫 화면 맨 위 [1. 피클 있어요 · 바로 열기] 원탭(공식 딥링크 + 1.8초 공개페이지 폴백 그대로)
+     → 그 아래 [2. 피클 없어요 · 무료 초대장 설치] → 맨 아래(선택) [앱에서 미리 과정·시간 고르기] */
+  function deQuickHTML(fromSetup) {
     return '' +
-      '<div class="de-launch">' +
-        '<div class="de-launch-t">어떻게 시작할까요?</div>' +
-        '<p class="de-launch-s">설정은 이 기기에 저장돼 있어요. 편한 방법을 골라 주세요.</p>' +
+      '<div class="de-launch de-quick">' +
         '<div class="de-freebar"><span class="de-freebar-tag">완전 무료</span>결제 없이 오늘 바로 무료로 시작해요</div>' +
-        '<section class="de-path">' +
-          '<div class="de-phead"><span class="de-num">1</span><div><b>피클이 이미 있어요 <em class="de-pill">무료</em></b><small>피클 앱에서 매일 영어를 무료로 바로 열어요.</small></div></div>' +
-          '<a class="de-btn de-btn--app" href="' + DAILY_ENGLISH_APP + '" data-v="de-open-app" aria-label="피클 앱에서 삼둥올백 매일 영어 열기">' + DE_PHONE_SVG + '피클에서 바로 열기</a>' +
+        '<section class="de-path de-path--first">' +
+          '<div class="de-phead"><span class="de-num">1</span><div><b>피클이 이미 있어요 <em class="de-pill">무료</em></b><small>설정을 거치지 않고 버튼 한 번으로 매일 영어 화면이 바로 열려요.</small></div></div>' +
+          '<a class="de-btn de-btn--app de-btn--big" href="' + DAILY_ENGLISH_APP + '" data-v="de-open-app" aria-label="피클 앱에서 삼둥올백 매일 영어 바로 열기">' + DE_PHONE_SVG + '피클 있어요 · 바로 열기</a>' +
         '</section>' +
         '<section class="de-path de-path--invite">' +
           '<div class="de-phead"><span class="de-num de-num--gold">2</span><div><b>피클이 없어요 <em class="de-pill de-pill--gold">무료</em></b><small>초대장으로 피클을 무료로 설치하면 바로 매일 영어 화면으로 이어서 쓸 수 있어요!</small></div></div>' +
           '<a class="de-btn de-btn--invite" href="' + DAILY_ENGLISH_INVITE + '" target="_blank" rel="noopener noreferrer">초대장으로 피클 무료 설치하고 시작하기</a>' +
         '</section>' +
-        '<button type="button" class="de-back" data-v="de-back-setup">‹ 설정으로 돌아가기</button>' +
+        (fromSetup
+          ? '<button type="button" class="de-back" data-v="de-back-setup">‹ 설정으로 돌아가기</button>'
+          : '<div class="de-more"><button type="button" class="de-more-btn" data-v="de-open-setup">앱에서 미리 과정·시간 고르기 ›</button><p class="de-more-s">선택 사항이에요. 건너뛰고 위 [피클 있어요 · 바로 열기]를 눌러도 돼요.</p></div>') +
       '</div>';
   }
   function deSheetHTML() {
     const step1 = deStep === 1;
+    const quick = (deStep === 0 || deStep === 2);
     return '' +
       '<div class="de-sheet-head">' +
         '<div class="modal-grip"></div>' +
         '<button type="button" class="de-x" data-v="daily-en-close" aria-label="닫기">✕</button>' +
         '<div class="de-kicker">삼둥올백 영어 · 매일 습관 <span class="de-freepill">완전 무료</span></div>' +
         '<h3 id="deTitle">삼둥올백 매일 영어</h3>' +
-        '<p class="de-lead">유아 파닉스부터 성인 회화까지, 교재는 선택·뉴스 토론 기본·맞춤 규칙·기록장이 있는 매일 영어</p>' +
+        '<p class="de-lead">유아 파닉스부터 성인 회화까지, 교재는 선택·맞춤 규칙·기록장이 있는 매일 영어</p>' +
       '</div>' +
-      '<div class="de-body">' + deBodyHTML() + '</div>' +
+      '<div class="de-body">' + (quick ? deQuickHTML(deStep === 2) : deBodyHTML()) + '</div>' +
       '<div class="de-foot">' +
         (step1
           ? '<button type="button" class="de-cta" data-v="de-start">' + DE_PHONE_SVG + '설정 완료 · 전화영어 시작하기</button>'
@@ -1252,7 +1256,7 @@
     const old = document.querySelector(".sheet-backdrop.de-backdrop");
     if (old) old.remove();
     DES = deLoad();
-    deStep = 1;
+    deStep = 0;   /* v233 — 설정 없이 첫 화면에 [피클 있어요 · 바로 열기] */
     const bd = document.createElement("div");
     bd.className = "sheet-backdrop de-backdrop";
     bd.innerHTML = '<div class="modal de-sheet" role="dialog" aria-modal="true" aria-labelledby="deTitle" tabindex="-1">' + deSheetHTML() + '</div>';
@@ -1312,6 +1316,10 @@
     deRender(0);
   }
   function deBackSetup() {
+    deStep = 1;
+    deRender(0);
+  }
+  function deOpenSetup() {
     deStep = 1;
     deRender(0);
   }
