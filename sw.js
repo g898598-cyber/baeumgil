@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v236";
+const CACHE = "samdung-olbaek-v237";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -58,9 +58,9 @@ const ASSETS = [
   "./assets/css/videos.css?v=20261226-1",
   "./assets/css/concept.css?v=20261207-1",
   "./assets/css/notes.css?v=20261223-1",
-  "./assets/css/v12lab.css?v=20261222-1",
+  "./assets/css/v12lab.css?v=20261226-junior1",
   "./assets/js/v12/index.js?v=20261226-1",
-  "./assets/js/v11/v12lab.js?v=20261226-1",
+  "./assets/js/v11/v12lab.js?v=20261226-junior1",
   "./assets/css/wordbook.css?v=20261224-1",
   "./assets/js/v11/wordbook/wordbook.js?v=20261224-1",
   "./assets/js/v11/wordbook/wb-elem.js?v=20261223-1",
