@@ -342,8 +342,26 @@ window.OLUnitReports = function ({shell, loadData, subName, gradeName, kindName,
       if(share){
         const files=images.map((b,i)=>new File([b],names[i],{type:"image/png"}));
         const text=rows.map(r=>r[1]).join("\n");
-        if(navigator.share&&navigator.canShare?.({files})){await navigator.share({title:m.title,files});return;}
-        if(navigator.share){await navigator.share({title:m.title,text});return;}
+        /* 2026-12-27 · 3대 앱 공통 공유 시트(BDShare) — 사진 그대로 1장 + 누르면 앱으로 열리는 주소 1개 */
+        if(window.BDShare){
+          const url=location.href;
+          const ogUrl=location.origin+location.pathname.replace(/[^/]*$/,"")+"assets/og-share.png?v=5";
+          window.BDShare.open({
+            title:"공유하기", sub:m.title+" · 삼둥올백", accent:"#2B5CE6", link:url,
+            card:{title:m.title+" · 삼둥올백", description:"학습 분석표 — 버튼을 누르면 이 분석 화면이 앱으로 열려요", link:url, buttonTitle:"공부하러 가기", imageUrl:ogUrl},
+            getFile:()=>Promise.resolve(files[0]||null),
+            onPhoto:()=>{ try{ navigator.share({title:m.title,files,text:text+"\n"+url}).catch(err=>{if(err&&err.name!=="AbortError")toast("공유할 수 없어요.");}); }catch(_){ toast("공유할 수 없어요."); } return true; },
+            onSave:()=>{ images.forEach((b,i)=>downloadOneBlob(b,names[i])); return true; },
+            saveLabel:"이미지 저장",
+            photoLabel:"분석표 이미지로 보내기",
+            photoSub:"휴대폰 공유창(카톡·문자·인스타)에 분석표 이미지로 보내요",
+            photoTitle:m.title+" · 삼둥올백", photoText:text+"\n"+url,
+            toast:toast
+          });
+          return;
+        }
+        if(navigator.share&&navigator.canShare?.({files})){await navigator.share({title:m.title,files,text:text+"\n"+location.href});return;}
+        if(navigator.share){await navigator.share({title:m.title,text:text+"\n"+location.href});return;}
         if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);toast("공유할 분석표 내용을 복사했어요.");return;}
       }
       images.forEach((b,i)=>downloadOneBlob(b,names[i]));
