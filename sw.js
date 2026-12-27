@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v242";
+const CACHE = "samdung-olbaek-v243";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -11,7 +11,7 @@ const ASSETS = [
   "./assets/js/v11/news-data.js?v=20261224-1", "./assets/js/v11/books-data.js?v=20261202-2",
   "./assets/js/v11/app.js?v=20261227-back1", "./assets/js/v11/speech.js?v=20261226-3", "./assets/js/v11/audio-continuity.js?v=20261227-1",
   "./assets/images/v11/icon-math.svg", "./assets/images/v11/icon-flag.svg", "./assets/images/v11/icon-soc.svg", "./assets/images/v11/icon-blog.svg",
-  "./assets/js/data.js?v=20261202-1", "./assets/js/quiz.js?v=20261202-1", "./assets/js/tutor.js?v=20261202-1", "./assets/js/share.js?v=4", "./assets/js/app.js?v=20261227-back1",
+  "./assets/js/data.js?v=20261202-1", "./assets/js/quiz.js?v=20261202-1", "./assets/js/tutor.js?v=20261202-1", "./assets/js/share.js?v=5", "./assets/js/app.js?v=20261227-back1",
   "./assets/js/media.js?v=20261222-1", "./assets/js/prints2.js?v=20261202-1",
   "./assets/js/home.js?v=20261203-1", "./assets/js/english.js?v=20261221-1",
   "./assets/js/learn.js?v=20261202-1", "./assets/js/roadmap.js?v=20261224-1", "./assets/js/exam.js?v=20261202-1", "./assets/og-share.png?v=4",
