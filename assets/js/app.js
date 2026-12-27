@@ -339,7 +339,7 @@
   function removeModalDOM() { const a = $(".sheet-backdrop"); if (a) a.remove(); const b = $(".tutor-backdrop"); if (b) b.remove(); }
   function pushModalHistory() {
     modalDepth += 1;
-    try { history.pushState({ olbaekModal: modalDepth }, "", location.hash || "#/home"); }
+    try { history.pushState({ olbaekModal: modalDepth, olbaekD: navDepth }, "", location.hash || "#/home"); }
     catch (e) { modalDepth -= 1; }
   }
 

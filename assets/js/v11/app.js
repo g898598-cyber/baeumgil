@@ -1077,6 +1077,19 @@
     }
   });
 
+  /* 2026-12-27 — 봇교사 답변 안의 화면 링크를 누르면, 봇 패널 기록({olbaekBot})을 먼저 한 칸 닫고 그 화면으로 간다.
+     (패널을 연 채 링크로 넘어가면 기록에 패널 칸이 남아, 뒤로가기를 한 번 눌러도 화면이 그대로인 '빈 뒤로가기'가 생김) */
+  document.addEventListener("click", function (e) {
+    const a = e.target.closest && e.target.closest(".v11-bot-panel a[href^='#']");
+    if (!a) return;
+    const st = history.state || {};
+    const href = a.getAttribute("href");
+    if (!st.olbaekBot || !href || href === location.hash) return;
+    e.preventDefault();
+    window.addEventListener("popstate", function () { location.hash = href; }, { once: true });
+    history.back();
+  });
+
   document.addEventListener("change", function (e) {
     const t = e.target.closest("[data-v]");
     if (!t) return;
@@ -1255,7 +1268,7 @@
     bd.innerHTML = '<div class="modal de-sheet" role="dialog" aria-modal="true" aria-labelledby="deTitle" tabindex="-1">' + deSheetHTML() + '</div>';
     bd.addEventListener("click", function (e) { if (e.target === bd) closeDailyEnglish(); });
     document.body.appendChild(bd);
-    try { history.pushState({ olbaekModal: 1, de: 1 }, "", location.hash || "#/v/home"); } catch (e) { }
+    try { history.pushState({ olbaekModal: 1, de: 1, olbaekD: navDepth }, "", location.hash || "#/v/home"); } catch (e) { }
   }
   function closeDailyEnglish() {
     const bd = document.querySelector(".sheet-backdrop.de-backdrop");
@@ -1341,7 +1354,7 @@
     const p = document.querySelector(".v11-bot-panel");
     if (!p) return;
     /* 2026-12-21 — 봇교사 패널도 뒤로가기 한 칸: 열 때 기록을 남겨, 폰 뒤로가기·✕ 가 패널만 닫는다 */
-    if (p.hidden) { try { history.pushState({ olbaekBot: 1 }, "", location.hash || "#/v/home"); } catch (e) { } }
+    if (p.hidden) { try { history.pushState({ olbaekBot: 1, olbaekD: navDepth }, "", location.hash || "#/v/home"); } catch (e) { } }
     p.hidden = false;
     const log = document.getElementById("v11BotLog");
     if (log && !log.dataset.init) {
@@ -1408,6 +1421,16 @@
       if (sheet) { sheet.remove(); return "handled"; }
       const tutor = document.querySelector(".tutor-backdrop");
       if (tutor) { tutor.remove(); return "handled"; }
+      /* 2026-12-27 — 문제지 '오답정리'·세계 지도 크게 보기·한자 크게 쓰기처럼 기록 없이 화면 위에 열리는 모달도 뒤로가기 한 칸:
+         닫기 버튼을 눌러 닫기만 하고 화면은 그대로 둔다(모달을 연 화면으로 복귀). */
+      const refModals = [["#ksBack", "[data-act='ks-close']"], ["#mlBack", "[data-act='ml-close']"], ["#egBack", "[data-act='eg-close']"], ["#wdZoom", ".wdz-x"], [".hj-write.on", "[data-hj='close']"]];
+      for (let mi = 0; mi < refModals.length; mi++) {
+        const box = document.querySelector(refModals[mi][0]);
+        if (!box) continue;
+        const x = box.querySelector(refModals[mi][1]);
+        if (x) x.click(); else box.remove();
+        return "handled";
+      }
       const h = location.hash || "#/v/home";
       const isHome = h === "" || h === "#" || h === "#/" || h === "#/home" || h === "#/v/home";
       if (!isHome) {

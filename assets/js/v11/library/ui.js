@@ -1072,7 +1072,7 @@
       const pid = t.dataset.id, to = Number(t.dataset.i);
       if (!pid || isNaN(to) || to < 0) return;
       e.preventDefault();
-      try { history.replaceState(null, "", "#/v/book/" + pid + "/read?i=" + to); } catch (err) { }
+      try { history.replaceState(history.state || null, "", "#/v/book/" + pid + "/read?i=" + to); } catch (err) { }
       if (window.OLV11 && window.OLV11.rerender) window.OLV11.rerender(); else render();
       /* 2026-12-27 — 낭독 중에 ◀ 이전 / 다음 ▶ 으로 쪽을 넘기면 그 쪽부터 이어서 읽습니다 */
       if (AB.rd && AB.id === pid && !(O.byId(pid) || {}).audio) { AB.i = to + 1; AB.part = 0; if (AB.on) abSay(); abPaint(); }
