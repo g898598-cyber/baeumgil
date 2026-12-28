@@ -9,15 +9,14 @@
   const app = () => document.getElementById("app");
   const KEY = ["olbaek", "v11"].join(".");
   const $ = (sel) => document.querySelector(sel);
-  /* 2026-12-23 v221 — 📞 매일 전화영어(피클 미니앱 '삼둥올백 매일 영어') 스토어 공개 링크.
-     링크가 바뀌면 이 한 줄만 고치면 됩니다. */
-  const DAILY_ENGLISH_URL = "https://pickle.com/s/_eAb7xoDKGrSilf4sNSoMg";
   /* 2026-12-26 v232 — 피클 앱 밖(삼둥올백 앱 WebView·브라우저)에서 '삼둥올백 매일 영어' 미니앱을 여는 공식 딥링크.
-     피클 공개 페이지(pickle.com/s/…, /run)의 [피클에서 열기] 버튼과 똑같은 주소입니다: pickle://mini-app-store?token=<공개 토큰>.
+     피클 공개 페이지의 [피클에서 열기] 버튼과 똑같은 주소입니다: pickle://mini-app-store?token=<공개 토큰>.
      ※ v230의 pickle://mini-app?id=<uuid>는 피클 앱 '안'의 카드에서만 쓰는 주소라 밖에서는 열리지 않았습니다. */
   const DAILY_ENGLISH_APP = "pickle://mini-app-store?token=_eAb7xoDKGrSilf4sNSoMg";
   /* 2026-12-25 v230 — 대표님 승인(#90642) 방식 A: 전상숙 대표님 개인 피클 초대장.
-     ※ 삼둥올백 웹앱 안(설정 → 시작 안내)에만 사용. 피클 스토어 미니앱 파일은 건드리지 않습니다. */
+     ※ 삼둥올백 웹앱 안(설정 → 시작 안내)에만 사용. 피클 스토어 미니앱 파일은 건드리지 않습니다.
+     ※ 2026-12-28 v245 — 스토어 공개 페이지로 빠지던 경로를 없애고 이 초대링크 하나로 통일.
+        피클이 없으면 반드시 이 초대링크로 들어와야 대표님 초대 크레딧이 들어옵니다. */
   const DAILY_ENGLISH_INVITE = "https://pickle.com/i/W6DD2JD29KM2";
   /* 전화기 아이콘(흰 원·포인트 컬러 대비) — 홈 배너 버튼과 설정 시트 CTA에 함께 사용 */
   const DE_PHONE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';
@@ -303,7 +302,7 @@
           <div class="meta">오늘의 학습 진행률 ${pct}% · 목표 ${t.target}단원</div>
           <div class="h2-cta-row">
             <a class="h2-cta" href="${startAt}">${t.units ? "이어서 공부하기" : "공부 시작하기"} ›</a>
-            <a class="h2-cta h2-cta--call" href="${DAILY_ENGLISH_URL}" target="_blank" rel="noopener noreferrer" data-v="daily-en" aria-label="전화영어 열기"><span class="h2-call-badge" aria-hidden="true">${DE_PHONE_SVG}</span><span class="h2-call-tx">전화영어</span><span class="h2-call-go" aria-hidden="true">›</span></a>
+            <a class="h2-cta h2-cta--call" href="${DAILY_ENGLISH_INVITE}" target="_blank" rel="noopener noreferrer" data-v="daily-en" aria-label="전화영어 열기"><span class="h2-call-badge" aria-hidden="true">${DE_PHONE_SVG}</span><span class="h2-call-tx">전화영어</span><span class="h2-call-go" aria-hidden="true">›</span></a>
           </div>
         </section>
 
@@ -1183,7 +1182,6 @@
   function deBodyHTML() {
     const onCount = DE_RULES.filter(function (r) { return DES.rules[r.key]; }).length;
     return '' +
-      '<div class="de-freebar"><span class="de-freebar-tag">완전 무료</span>설정도 수업도 결제 없이 무료로 시작해요</div>' +
       '<div class="de-sec">' +
         '<div class="de-sec-title"><h4>대상</h4><span>누구와 수업할까요?</span></div>' +
         '<div class="de-chips" role="group" aria-label="대상 선택">' +
@@ -1220,24 +1218,19 @@
         '<div class="de-summary" id="deSummary">' + esc(deSummaryText()) + '</div>' +
       '</div>';
   }
-  /* 2026-12-26 v233 — 대표님 지시: "피클 이미 있는 사람은 절차 복잡하지 않게"
-     홈 [전화영어] → 첫 화면 맨 위 [1. 피클 있어요 · 바로 열기] 원탭(공식 딥링크 + 1.8초 공개페이지 폴백 그대로)
-     → 그 아래 [2. 피클 없어요 · 무료 초대장 설치] → 맨 아래(선택) [앱에서 미리 과정·시간 고르기] */
+  /* 2026-12-28 v245 — 대표님 지시(#95574·#95590): "쓸데없는 글씨는 빼고 딱 버튼 2개"
+     설정 완료 → [1. 피클 있어요 · 바로 시작](공식 딥링크, 1.8초 폴백도 대표님 초대링크)
+     → 한 줄 안내 → [2. 피클 없어요 · 초대링크로 바로 시작](대표님 초대링크) → 맨 아래 작은 보안 안내 1줄 */
   function deQuickHTML(fromSetup) {
     return '' +
       '<div class="de-launch de-quick">' +
-        '<div class="de-freebar"><span class="de-freebar-tag">완전 무료</span>결제 없이 오늘 바로 무료로 시작해요</div>' +
-        '<section class="de-path de-path--first">' +
-          '<div class="de-phead"><span class="de-num">1</span><div><b>피클이 이미 있어요 <em class="de-pill">무료</em></b><small>설정을 거치지 않고 버튼 한 번으로 매일 영어 화면이 바로 열려요.</small></div></div>' +
-          '<a class="de-btn de-btn--app de-btn--big" href="' + DAILY_ENGLISH_APP + '" data-v="de-open-app" aria-label="피클 앱에서 삼둥올백 매일 영어 바로 열기">' + DE_PHONE_SVG + '피클 있어요 · 바로 열기</a>' +
-        '</section>' +
-        '<section class="de-path de-path--invite">' +
-          '<div class="de-phead"><span class="de-num de-num--gold">2</span><div><b>피클이 없어요 <em class="de-pill de-pill--gold">무료</em></b><small>초대장으로 피클을 무료로 설치하면 바로 매일 영어 화면으로 이어서 쓸 수 있어요!</small></div></div>' +
-          '<a class="de-btn de-btn--invite" href="' + DAILY_ENGLISH_INVITE + '" target="_blank" rel="noopener noreferrer">초대장으로 피클 무료 설치하고 시작하기</a>' +
-        '</section>' +
+        '<a class="de-btn de-btn--app de-btn--big" href="' + DAILY_ENGLISH_APP + '" data-v="de-open-app" aria-label="피클 앱에서 삼둥올백 매일 영어 바로 시작">' + DE_PHONE_SVG + '피클 있어요 · 바로 시작</a>' +
+        '<p class="de-apptip">열리면 <b>[지금 바로 영어 시작하기]</b> → <b>[보내기]</b> 누르면 바로 시작돼요</p>' +
+        '<a class="de-btn de-btn--invite de-btn--big" href="' + DAILY_ENGLISH_INVITE + '" target="_blank" rel="noopener noreferrer">피클 없어요 · 초대링크로 바로 시작</a>' +
+        '<p class="de-fineprint">피클 보안상 [보내기] 확인창이 한 번 뜰 수 있어요.</p>' +
         (fromSetup
           ? '<button type="button" class="de-back" data-v="de-back-setup">‹ 설정으로 돌아가기</button>'
-          : '<div class="de-more"><button type="button" class="de-more-btn" data-v="de-open-setup">앱에서 미리 과정·시간 고르기 ›</button><p class="de-more-s">선택 사항이에요. 건너뛰고 위 [피클 있어요 · 바로 열기]를 눌러도 돼요.</p></div>') +
+          : '<div class="de-more"><button type="button" class="de-more-btn" data-v="de-open-setup">앱에서 미리 과정·시간 고르기 ›</button></div>') +
       '</div>';
   }
   function deSheetHTML() {
@@ -1247,22 +1240,18 @@
       '<div class="de-sheet-head">' +
         '<div class="modal-grip"></div>' +
         '<button type="button" class="de-x" data-v="daily-en-close" aria-label="닫기">✕</button>' +
-        '<div class="de-kicker">삼둥올백 영어 · 매일 습관 <span class="de-freepill">완전 무료</span></div>' +
         '<h3 id="deTitle">삼둥올백 매일 영어</h3>' +
-        '<p class="de-lead">유아 파닉스부터 성인 회화까지, 교재는 선택·맞춤 규칙·기록장이 있는 매일 영어</p>' +
       '</div>' +
       '<div class="de-body">' + (quick ? deQuickHTML(deStep === 2) : deBodyHTML()) + '</div>' +
-      '<div class="de-foot">' +
-        (step1
-          ? '<button type="button" class="de-cta" data-v="de-start">' + DE_PHONE_SVG + '설정 완료 · 전화영어 시작하기</button>'
-          : '<button type="button" class="de-cta de-cta--close" data-v="daily-en-close">닫기</button>') +
-      '</div>';
+      (step1
+        ? '<div class="de-foot"><button type="button" class="de-cta" data-v="de-start">' + DE_PHONE_SVG + '설정 완료 · 전화영어 시작하기</button></div>'
+        : '');
   }
   function openDailyEnglish() {
     const old = document.querySelector(".sheet-backdrop.de-backdrop");
     if (old) old.remove();
     DES = deLoad();
-    deStep = 0;   /* v233 — 설정 없이 첫 화면에 [피클 있어요 · 바로 열기] */
+    deStep = 1;   /* v245 — 홈 [전화영어] → 바로 설정 화면 */
     const bd = document.createElement("div");
     bd.className = "sheet-backdrop de-backdrop";
     bd.innerHTML = '<div class="modal de-sheet" role="dialog" aria-modal="true" aria-labelledby="deTitle" tabindex="-1">' + deSheetHTML() + '</div>';
@@ -1329,10 +1318,10 @@
     deStep = 1;
     deRender(0);
   }
-  /* 2026-12-26 v232 — [피클에서 바로 열기] 가 앱(WebView)·브라우저 모두에서 실제 피클 미니앱으로 열리게.
-     ① 링크 기본 동작: 피클 공개 페이지와 같은 공식 딥링크(pickle://mini-app-store?token=…) → 피클 앱이 미니앱을 엽니다.
-     ② 1.8초 안에 화면이 그대로면(피클 앱이 없거나 딥링크를 받지 못하면) 공개 페이지(https://pickle.com/s/…)로 넘깁니다.
-        공개 페이지에서도 피클 앱(앱 링크) 또는 피클 무료 설치 안내로 이어집니다. (별도 '웹에서 열기' 버튼은 두지 않음) */
+  /* 2026-12-26 v232 → 2026-12-28 v245 — [피클 있어요 · 바로 시작] 이 앱(WebView)·브라우저 모두에서 실제 피클 미니앱으로 열리게.
+     ① 링크 기본 동작: 공식 딥링크(pickle://mini-app-store?token=…) → 피클 앱이 미니앱을 엽니다.
+     ② 1.8초 안에 화면이 그대로면(피클 앱이 없거나 딥링크를 받지 못하면) 대표님 초대링크로 넘깁니다.
+        (예전에는 스토어 공개 페이지로 빠져 초대 크레딧이 새는 원인이었음 → 초대링크로 통일) */
   let deOpenT = null;
   function deOpenPickleCancel() { if (deOpenT) { clearTimeout(deOpenT); deOpenT = null; } }
   function deOpenPickleApp() {
@@ -1340,7 +1329,7 @@
     const leave = function () {
       deOpenT = null;
       if (document.hidden) return;
-      try { window.location.href = DAILY_ENGLISH_URL; } catch (e) { }
+      try { window.location.href = DAILY_ENGLISH_INVITE; } catch (e) { }
     };
     deOpenT = setTimeout(leave, 1800);
     /* 다른 앱(피클)으로 넘어가 창이 흐려지거나 숨겨지면 대체 이동을 취소 */
