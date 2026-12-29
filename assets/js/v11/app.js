@@ -1028,6 +1028,9 @@
     if (act === "daily-en-close") { e.preventDefault(); closeDailyEnglish(); return; }
     /* 2026-12-25 v230 — 전화영어 설정 시트(대상·수업 방식·맞춤 규칙·요약 복사 → 시작 안내) */
     if (act === "de-course") { e.preventDefault(); deSetCourse(t.dataset.val); return; }
+    if (act === "de-day") { e.preventDefault(); deToggleDay(t.dataset.val); return; }
+    if (act === "de-ampm") { e.preventDefault(); deSetAmpm(t.dataset.val); return; }
+    if (act === "de-length") { e.preventDefault(); deSetLength(t.dataset.val); return; }
     if (act === "de-mode") { e.preventDefault(); deSetMode(t.dataset.val); return; }
     if (act === "de-rule") { e.preventDefault(); deToggleRule(t.dataset.key); return; }
     if (act === "de-copy") { e.preventDefault(); deCopy(); return; }
@@ -1094,6 +1097,18 @@
     if (!t) return;
     const act = t.dataset.v;
     if (act === "name") { S.name = t.value.trim(); save(); }
+    /* 2026-12-29 v246 — 전화영어 설정: 시·분 선택과 전화번호 입력 */
+    if (act === "de-hour") {
+      const p = deHMParts(deHM()); const v = Number(t.value);
+      if (v >= 1 && v <= 12) { deSetHM(p.ap, v, p.m); deSave(); deRender(); }
+      return;
+    }
+    if (act === "de-min") {
+      const p = deHMParts(deHM()); const v = Number(t.value);
+      if (v >= 0 && v <= 59) { deSetHM(p.ap, p.h12, v); deSave(); deRender(); }
+      return;
+    }
+    if (act === "de-phone") { DES.phone = String(t.value || "").replace(/[^0-9+\-() ]/g, "").slice(0, 20); deSave(); deUpdateSummary(); return; }
     if (act === "grade") {
       if (S.role === "parent" && S.kids[S.active]) { S.kids[S.active].grade = t.value; }
       else S.grade = t.value;
@@ -1104,6 +1119,14 @@
       else S.sem = Number(t.value);
       save(); go("#/v/me");
     }
+  });
+
+  /* 2026-12-29 v246 — 전화번호 입력 중에도 예약 프롬프트를 바로 갱신(입력 칸은 그대로 두어 초점 유지) */
+  document.addEventListener("input", function (e) {
+    const t = e.target.closest("[data-v='de-phone']");
+    if (!t) return;
+    DES.phone = String(t.value || "").replace(/[^0-9+\-() ]/g, "").slice(0, 20);
+    deSave(); deUpdateSummary();
   });
 
   document.addEventListener("submit", function (e) {
@@ -1132,10 +1155,11 @@
     { id: "student", label: "초·중·고 학생", mode: "video", rules: ["wait", "allwords", "help", "recap"] },
     { id: "adult", label: "성인 회화", mode: "video", rules: ["moretalk", "help", "wait", "recap"] }
   ];
+  /* 2026-12-29 v246 — 수업 방식 이름에서 '브리핑·화상'처럼 채팅/영상으로 오해되는 말을 빼고, 전화 통화로 진행한다는 점을 분명히 */
   const DE_MODES = [
-    { id: "news", ico: "📰", label: "뉴스 브리핑&토론", tag: "선택", desc: "직접 고를 때만: 오늘 뉴스 영어 브리핑 & 토론" },
-    { id: "photo", ico: "📷", label: "교재·사진 복습", tag: "선택", desc: "교재·문제집 사진으로 본문·단어까지" },
-    { id: "video", ico: "💬", label: "화상영어 프리토킹", tag: "추천", desc: "교재 없이 안부 수다 → 역할극 → 자유 대화" }
+    { id: "news", ico: "📰", label: "뉴스 토론", tag: "선택", desc: "전화 통화로 오늘 뉴스 주제 영어 토론", say: "오늘 뉴스 주제로 영어 토론" },
+    { id: "photo", ico: "📷", label: "교재·사진 복습", tag: "선택", desc: "전화 통화로 교재·문제집 사진 본문·단어까지", say: "교재·문제집 사진으로 본문·단어 복습" },
+    { id: "video", ico: "💬", label: "전화 프리토킹", tag: "추천", desc: "교재 없이 안부 수다 → 역할극 → 자유 대화", say: "교재 없이 안부 수다 → 역할극 → 자유 대화" }
   ];
   const DE_RULES = [
     { key: "warmup", label: "시작 2~3분 가벼운 안부 수다" },
@@ -1145,6 +1169,13 @@
     { key: "help", label: "막히면 문장 완성 돕기" },
     { key: "recap", label: "끝나면 표현·단어·원문+뜻 정리" }
   ];
+  const DE_DAYS = [
+    { k: "mon", t: "월" }, { k: "tue", t: "화" }, { k: "wed", t: "수" },
+    { k: "thu", t: "목" }, { k: "fri", t: "금" }, { k: "sat", t: "토" }, { k: "sun", t: "일" }
+  ];
+  const DE_LENGTHS = ["5", "10", "15", "20"];
+  function deDefaultDays() { return { mon: true, tue: true, wed: true, thu: true, fri: true, sat: false, sun: false }; }
+  function deValidHM(s) { return typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s); }
   function deDefault(courseId) {
     const c = DE_COURSES.find(function (x) { return x.id === courseId; }) || DE_COURSES[0];
     const rules = {};
@@ -1153,6 +1184,7 @@
   }
   function deLoad() {
     const base = deDefault("phonics");
+    base.days = deDefaultDays(); base.time = "07:00"; base.length = "10"; base.phone = "";
     try {
       const raw = JSON.parse(localStorage.getItem(DE_KEY) || "null");
       if (!raw || typeof raw !== "object") return base;
@@ -1161,7 +1193,13 @@
       const mode = DE_MODES.some(function (m) { return m.id === raw.mode; }) ? raw.mode : d.mode;
       const rules = {};
       DE_RULES.forEach(function (r) { rules[r.key] = (raw.rules && typeof raw.rules[r.key] === "boolean") ? raw.rules[r.key] : d.rules[r.key]; });
-      return { course: course, mode: mode, rules: rules };
+      const days = {};
+      DE_DAYS.forEach(function (x) { days[x.k] = (raw.days && typeof raw.days[x.k] === "boolean") ? raw.days[x.k] : base.days[x.k]; });
+      if (!DE_DAYS.some(function (x) { return days[x.k]; })) days.mon = true;
+      const time = deValidHM(raw.time) ? raw.time : "07:00";
+      const length = DE_LENGTHS.indexOf(String(raw.length)) !== -1 ? String(raw.length) : "10";
+      const phone = typeof raw.phone === "string" ? raw.phone.replace(/[^0-9+\-() ]/g, "").slice(0, 20) : "";
+      return { course: course, mode: mode, rules: rules, days: days, time: time, length: length, phone: phone };
     } catch (e) { return base; }
   }
   let DES = deLoad();
@@ -1169,18 +1207,67 @@
   function deSave() { try { localStorage.setItem(DE_KEY, JSON.stringify(DES)); } catch (e) { } }
   function deCourse() { return DE_COURSES.find(function (c) { return c.id === DES.course; }) || DE_COURSES[0]; }
   function deMode() { return DE_MODES.find(function (m) { return m.id === DES.mode; }) || DE_MODES[0]; }
+  function deHM() { return deValidHM(DES.time) ? DES.time : "07:00"; }
+  function deHMParts(hm) {
+    const p = hm.split(":"); const h = Number(p[0]), m = Number(p[1]);
+    return { ap: h < 12 ? "am" : "pm", h12: (h % 12 === 0 ? 12 : h % 12), m: m };
+  }
+  function deSetHM(ap, h12, m) {
+    if (!(h12 >= 1 && h12 <= 12) || !(m >= 0 && m <= 59)) return;
+    const h24 = (h12 % 12) + (ap === "pm" ? 12 : 0);
+    DES.time = (h24 < 10 ? "0" : "") + h24 + ":" + (m < 10 ? "0" : "") + m;
+  }
+  function deDayShort() {
+    const on = DE_DAYS.filter(function (d) { return DES.days[d.k]; });
+    if (on.length === 7) return "매일";
+    if (on.length === 5 && DES.days.mon && DES.days.tue && DES.days.wed && DES.days.thu && DES.days.fri) return "월~금";
+    return on.map(function (d) { return d.t; }).join("·");
+  }
+  function deDayFull() {
+    const s = deDayShort();
+    return (s === "매일" || s === "월~금") ? (s === "월~금" ? "월~금요일" : s) : (s + "요일");
+  }
+  function deTimeLabel() {
+    const p = deHMParts(deHM());
+    return (p.ap === "am" ? "오전 " : "오후 ") + p.h12 + "시" + (p.m ? " " + p.m + "분" : "");
+  }
+  function deHourOptions() {
+    const p = deHMParts(deHM()); let s = "";
+    for (let h = 1; h <= 12; h++) s += '<option value="' + h + '"' + (h === p.h12 ? " selected" : "") + '>' + h + '</option>';
+    return s;
+  }
+  function deMinOptions() {
+    const p = deHMParts(deHM()); let s = "";
+    for (let m = 0; m < 60; m++) { const v = (m < 10 ? "0" : "") + m; s += '<option value="' + v + '"' + (m === p.m ? " selected" : "") + '>' + v + '</option>'; }
+    return s;
+  }
+  /* 2026-12-29 v246 — 대표님 지시: 채팅 브리핑으로 잘못 예약되던 문제를 고쳐,
+     어떤 새 피클이 읽어도 '지정 요일·시각에 이 번호로 실제 음성 전화(phone)'만 예약하도록 고친 프롬프트 */
   function deSummaryText() {
     const c = deCourse(), m = deMode();
     const on = DE_RULES.filter(function (r) { return DES.rules[r.key]; }).map(function (r) { return r.label; });
-    /* 2026-12-26 v233 — 대표님 "뉴스를 보내지마": 뉴스는 기본 포함하지 않고 고른 방식만 요약 */
-    const modeLine = m.label;
-    return "삼둥올백 매일 영어 설정\n" +
-      "· 대상: " + c.label + "\n" +
-      "· 수업 방식: " + modeLine + "\n" +
-      "· 맞춤 규칙: " + (on.length ? on.join(" / ") : "선택 없음");
+    const phone = String(DES.phone || "").trim();
+    const hm = deHM();
+    return "채팅 메시지/뉴스/텍스트 브리핑 절대 금지! 지정한 요일·시각(" + deDayShort() + " " + hm + ")에 아래 전화번호로 실제 음성 전화(phone)를 걸어 주세요.\n" +
+      "\n" +
+      "[전화 예약 정보]\n" +
+      "· 내 전화번호: " + (phone ? phone : "아직 없음 → 먼저 내 전화번호를 물어본 뒤 저장해 주세요") + "\n" +
+      "· 전화 거는 요일: " + deDayFull() + "\n" +
+      "· 전화 거는 시각: " + deTimeLabel() + " (" + hm + ")\n" +
+      "· 수업 대상·수준: " + c.label + "\n" +
+      "· 수업 방식·주제: " + m.label + " — " + m.say + " (전화 통화로 진행)\n" +
+      "· 수업 시간: " + DES.length + "분\n" +
+      "· 맞춤 수업 규칙: " + (on.length ? on.join(" / ") : "선택 없음") + "\n" +
+      "\n" +
+      "[꼭 지켜 주세요]\n" +
+      "1. 예약 시각이 되면 채팅으로 대본·뉴스를 보내지 말고, 반드시 그 번호로 실제 전화 통화를 걸어 영어로 대화(프리토킹/수업)해 주세요.\n" +
+      "2. 채팅으로 영어 뉴스·질문지·텍스트 브리핑을 보내는 것은 절대 금지입니다. 전화 통화만 해 주세요.\n" +
+      "3. 전화 예약 등록을 마친 뒤, 실제 전화 발신으로 설정됐는지(채팅 알림 아님!) 사용자에게 확인해 주세요." +
+      (phone ? "" : "\n4. 전화번호가 비어 있으니 먼저 내 전화번호를 물어본 뒤 저장해 주세요.");
   }
   function deBodyHTML() {
     const onCount = DE_RULES.filter(function (r) { return DES.rules[r.key]; }).length;
+    const hp = deHMParts(deHM());
     return '' +
       '<div class="de-sec">' +
         '<div class="de-sec-title"><h4>대상</h4><span>누구와 수업할까요?</span></div>' +
@@ -1189,6 +1276,36 @@
             return '<button type="button" class="de-chip" data-v="de-course" data-val="' + x.id + '" aria-pressed="' + (x.id === DES.course) + '">' + esc(x.label) + '</button>';
           }).join("") +
         '</div>' +
+      '</div>' +
+      '<div class="de-sec">' +
+        '<div class="de-sec-title"><h4>요일 · 시간</h4><span class="de-count">' + esc(deDayShort() + " " + deTimeLabel() + " · " + DES.length + "분") + '</span></div>' +
+        '<div class="de-sch">' +
+          '<div class="de-days" role="group" aria-label="전화 거는 요일">' +
+            DE_DAYS.map(function (d) {
+              return '<button type="button" class="de-day" data-v="de-day" data-val="' + d.k + '" aria-pressed="' + (!!DES.days[d.k]) + '" aria-label="' + d.t + '요일">' + d.t + '</button>';
+            }).join("") +
+          '</div>' +
+          '<div class="de-timerow">' +
+            '<div class="de-ampm" role="group" aria-label="오전 오후">' +
+              '<button type="button" class="de-tchip" data-v="de-ampm" data-val="am" aria-pressed="' + (hp.ap === "am") + '">오전</button>' +
+              '<button type="button" class="de-tchip" data-v="de-ampm" data-val="pm" aria-pressed="' + (hp.ap === "pm") + '">오후</button>' +
+            '</div>' +
+            '<select class="de-tsel" data-v="de-hour" aria-label="시">' + deHourOptions() + '</select><span class="de-tunit">시</span>' +
+            '<select class="de-tsel" data-v="de-min" aria-label="분">' + deMinOptions() + '</select><span class="de-tunit">분</span>' +
+          '</div>' +
+          '<div class="de-lenrow">' +
+            '<span class="de-tunit">수업</span>' +
+            '<div class="de-len" role="group" aria-label="수업 시간">' +
+              DE_LENGTHS.map(function (l) {
+                return '<button type="button" class="de-tchip" data-v="de-length" data-val="' + l + '" aria-pressed="' + (DES.length === l) + '">' + l + '분</button>';
+              }).join("") +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="de-sec">' +
+        '<div class="de-sec-title"><h4>내 전화번호</h4><span>선택 · 비워 두면 피클이 먼저 물어봐요</span></div>' +
+        '<input class="de-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" data-v="de-phone" placeholder="예: 010-0000-0000" aria-label="내 전화번호" value="' + esc(DES.phone || "") + '">' +
       '</div>' +
       '<div class="de-sec">' +
         '<div class="de-sec-title"><h4>수업 방식</h4><span>하나를 골라 주세요</span></div>' +
@@ -1214,8 +1331,9 @@
         '</div>' +
       '</div>' +
       '<div class="de-sec de-sumsec">' +
-        '<div class="de-sec-title"><h4>오늘의 설정 요약</h4><button type="button" class="de-copy" data-v="de-copy">요약 복사</button></div>' +
+        '<div class="de-sec-title"><h4>피클에게 보낼 예약 프롬프트</h4><button type="button" class="de-copy" data-v="de-copy">프롬프트 복사</button></div>' +
         '<div class="de-summary" id="deSummary">' + esc(deSummaryText()) + '</div>' +
+        '<p class="de-sumtip">복사해서 피클 채팅에 붙여 넣으면 실제 전화 예약으로 등록돼요.</p>' +
       '</div>';
   }
   /* 2026-12-28 v245 — 대표님 지시(#95574·#95590): "쓸데없는 글씨는 빼고 딱 버튼 2개"
@@ -1277,8 +1395,28 @@
   function deSetCourse(id) {
     const c = DE_COURSES.find(function (x) { return x.id === id; });
     if (!c || DES.course === id) return;
-    DES = deDefault(id);   /* 과정을 바꾸면 그 과정에 맞는 추천 방식·규칙으로 */
+    const d = deDefault(id);   /* 과정을 바꾸면 그 과정에 맞는 추천 방식·규칙으로 (요일·시간·전화번호는 유지) */
+    DES.course = d.course; DES.mode = d.mode; DES.rules = d.rules;
     deSave(); deRender();
+  }
+  function deToggleDay(k) {
+    if (!DE_DAYS.some(function (d) { return d.k === k; })) return;
+    const onCount = DE_DAYS.filter(function (d) { return DES.days[d.k]; }).length;
+    if (DES.days[k] && onCount <= 1) return;
+    DES.days[k] = !DES.days[k]; deSave(); deRender();
+  }
+  function deSetAmpm(ap) {
+    const p = deHMParts(deHM());
+    if (ap === p.ap) return;
+    deSetHM(ap, p.h12, p.m); deSave(); deRender();
+  }
+  function deSetLength(v) {
+    if (DE_LENGTHS.indexOf(v) === -1 || DES.length === v) return;
+    DES.length = v; deSave(); deRender();
+  }
+  function deUpdateSummary() {
+    const sum = document.getElementById("deSummary");
+    if (sum) sum.textContent = deSummaryText();
   }
   function deSetMode(id) {
     if (!DE_MODES.some(function (m) { return m.id === id; })) return;
@@ -1290,7 +1428,7 @@
   }
   function deCopy() {
     const txt = deSummaryText();
-    const done = function () { toast("오늘의 설정 요약을 복사했어요"); };
+    const done = function () { toast("전화영어 예약 프롬프트를 복사했어요"); };
     const fail = function () {
       try {
         const ta = document.createElement("textarea");

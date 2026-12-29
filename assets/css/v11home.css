@@ -476,3 +476,42 @@ body.olg-on { overflow: hidden; }
   font-size: 11px; font-weight: 600; line-height: 1.4; color: #9AA3B2;
   letter-spacing: -.01em; word-break: keep-all;
 }
+
+/* ==========================================================
+   2026-12-29 v246 — 전화영어 설정에 요일·시각·수업시간·전화번호 칸 + 예약 프롬프트
+   (채팅 브리핑으로 잘못 예약되던 문제를 고치기 위한 최소 추가)
+   ========================================================== */
+.de-sch { padding: 8px 8px 9px; border-radius: 14px; background: #EFF6FB; border: 1.5px solid #C9DFF0; }
+.de-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.de-day {
+  min-width: 0; min-height: 44px; border: 0; border-radius: 10px;
+  background: #FFFFFF; color: #374151;
+  font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.de-day[aria-pressed="true"] { background: #1D6FA5; color: #FFFFFF; }
+.de-timerow, .de-lenrow { display: flex; align-items: center; gap: 4px; margin-top: 6px; min-width: 0; }
+.de-ampm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; flex: 1 1 auto; min-width: 0; }
+.de-tchip {
+  min-height: 44px; padding: 2px 4px; border: 0; border-radius: 10px;
+  background: #FFFFFF; color: #374151;
+  font-family: inherit; font-size: 13px; font-weight: 800; white-space: nowrap; cursor: pointer;
+}
+.de-tchip[aria-pressed="true"] { background: #1D6FA5; color: #FFFFFF; }
+.de-tsel {
+  flex: 0 0 auto; height: 44px; min-width: 58px; padding: 0 4px; border: 0; border-radius: 10px;
+  background: #FFFFFF; color: #1F2937;
+  font-family: inherit; font-size: 14.5px; font-weight: 800; text-align: center; text-align-last: center;
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+}
+.de-tunit { flex: none; font-size: 12px; font-weight: 800; color: #1B4C73; }
+.de-len { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; flex: 1 1 auto; min-width: 0; }
+.de-phone {
+  display: block; width: 100%; height: 48px; padding: 0 12px; border-radius: 12px;
+  border: 1.5px solid #D5DBE4; background: #FFFFFF; color: #171717;
+  font-family: inherit; font-size: 16px; font-weight: 700; letter-spacing: .01em;
+  -webkit-appearance: none; appearance: none;
+}
+.de-phone::placeholder { color: #9AA3B2; font-weight: 600; }
+.de-phone:focus { outline: none; border-color: #218C4B; box-shadow: 0 0 0 3px rgba(33, 140, 75, .14); }
+.de-summary { max-height: none; overflow: visible; }
+.de-sumtip { margin: 6px 2px 0; font-size: 11.5px; font-weight: 700; color: #176537; line-height: 1.45; word-break: keep-all; }
