@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v246";
+const CACHE = "samdung-olbaek-v247";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -9,7 +9,7 @@ const ASSETS = [
   "./assets/js/v11/curriculum.js?v=20261221-1", "./assets/js/v11/mathgen.js?v=20261202-2",
   "./assets/js/v11/content.js?v=20261202-2", "./assets/js/v11/characters.js?v=20261202-5",
   "./assets/js/v11/news-data.js?v=20261228-1", "./assets/js/v11/books-data.js?v=20261202-2",
-  "./assets/js/v11/app.js?v=20261229-de2", "./assets/js/v11/speech.js?v=20261226-3", "./assets/js/v11/audio-continuity.js?v=20261227-1",
+  "./assets/js/v11/app.js?v=20261229-de2", "./assets/js/v11/speech.js?v=20261226-3", "./assets/js/v11/audio-continuity.js?v=20261229-lib1",
   "./assets/images/v11/icon-math.svg", "./assets/images/v11/icon-flag.svg", "./assets/images/v11/icon-soc.svg", "./assets/images/v11/icon-blog.svg",
   "./assets/js/data.js?v=20261202-1", "./assets/js/quiz.js?v=20261202-1", "./assets/js/tutor.js?v=20261202-1", "./assets/js/share.js?v=5", "./assets/js/app.js?v=20261227-back1",
   "./assets/js/media.js?v=20261222-1", "./assets/js/prints2.js?v=20261202-1",
@@ -47,7 +47,7 @@ const ASSETS = [
   "./assets/js/v11/enlib/enbook_more12_data.js?v=20261222-1",
   "./assets/js/v11/enlib/enbook_more13_data.js?v=20261222-1",
   "./assets/js/v11/enlib/enbook_more14_data.js?v=20261222-2",
-  "./assets/js/v11/enlib/enbook.js?v=20261227-1",
+  "./assets/js/v11/enlib/enbook.js?v=20261229-lib1",
   "./assets/js/v11/enlib/enlib.js?v=20261226-4",
   "./assets/js/v11/enlib/enlevel.js?v=20261226-3",
   "./assets/audio/enlevel/q04.mp3",
@@ -241,7 +241,7 @@ const ASSETS = [
   "./assets/js/v11/library/cover-manifest.js?v=20261223-1",
   "./assets/js/v11/library/covers.js?v=20261216-3",
   "./assets/js/v11/library/media.js?v=20261206-1",
-  "./assets/js/v11/library/ui.js?v=20261227-back1",
+  "./assets/js/v11/library/ui.js?v=20261229-lib1",
   "./assets/js/v11/library/data/classic.js?v=20261216-2",
   "./assets/js/v11/library/data/world.js?v=20261216-5",
   "./assets/js/v11/library/data/create.js?v=20261223-1",
@@ -300,6 +300,21 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
+  /* 2026-12-29 — 도서관 낭독 음성(TTS) 중계: 구글 음성은 다른 사이트 주소(Referer)가 붙으면 404 로 거절하므로
+     서비스워커가 Referer 없이 받아 그대로 오디오로 돌려줍니다 (빛든말씀 성경 음성 중계와 같은 방식).
+     도서관 <audio id="libAudio"> 가 170자 이하 음성 조각을 이 중계(tts?q=)로 받아 이어 재생합니다. */
+  if (url.pathname.endsWith("/tts")) {
+    const q = url.searchParams.get("q") || "";
+    event.respondWith((async () => {
+      const target = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ko&q=" + encodeURIComponent(q);
+      try {
+        const res = await fetch(target, { mode: "no-cors", referrerPolicy: "no-referrer", cache: "no-store" });
+        if (res && (res.ok || res.type === "opaque")) return res;
+      } catch (e) { }
+      return new Response("", { status: 502 });
+    })());
+    return;
+  }
   if (request.headers.has("range") || request.destination === "audio" || /\.(mp3|m4a|ogg|wav)$/i.test(url.pathname)) return;
   /* 2026-12-23 v221 — 자동 최신 반영:
      · 화면(navigate · index.html)과 .js · .css 는 네트워크 우선(fetch(req, {cache:'no-store'})),

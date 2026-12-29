@@ -25,7 +25,17 @@
     catch (e) { return null; }
   }
   function native() {
-    try { return window.AndroidMediaService || null; } catch (e) { return null; }
+    try {
+      var n = window.AndroidMediaService || null;
+      if (!n) return null;
+      /* 2026-12-29 — 삼둥올백 앱(vc24)의 MediaPlaybackService 는 소리를 내지 않고 스스로 AUDIOFOCUS_GAIN 을 요청하는
+         구형 방식입니다. 그러면 같은 앱 WebView(Chromium)의 <audio> 가 AUDIOFOCUS_LOSS 를 받아 방금 시작한
+         낭독이 0.3초 만에 멈춥니다(빛든말씀 smd-v2.7.71 과 같은 자기충돌 · "상단 카드는 뜨는데 누르면 바로 정지").
+         그래서 낭독 큐(playQueue)를 가진 새 네이티브 서비스가 붙기 전에는 이 브리지를 부르지 않고
+         웹 <audio> + MediaSession 으로만 재생합니다(목소리가 끊기지 않게). */
+      if (typeof n.playQueue !== "function") return null;
+      return n;
+    } catch (e) { return null; }
   }
   function metadata(o) {
     var m = ms(); if (!m || typeof MediaMetadata === "undefined") return;
