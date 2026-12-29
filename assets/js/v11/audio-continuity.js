@@ -28,6 +28,10 @@
     try {
       var n = window.AndroidMediaService || null;
       if (!n) return null;
+      /* 2026-12-29 v248 — 이 구형 브리지(start/update/pause → AUDIOFOCUS_GAIN 요청)는 부르지 않습니다.
+         vc24 앱에서는 같은 앱 WebView <audio> 의 포커스를 빼앗아 소리가 곧바로 멈추고,
+         vc25+ 앱에서는 네이티브 재생 큐(playQueue)가 알림·세션·포커스를 직접 관리합니다. */
+      return null;
       /* 2026-12-29 — 삼둥올백 앱(vc24)의 MediaPlaybackService 는 소리를 내지 않고 스스로 AUDIOFOCUS_GAIN 을 요청하는
          구형 방식입니다. 그러면 같은 앱 WebView(Chromium)의 <audio> 가 AUDIOFOCUS_LOSS 를 받아 방금 시작한
          낭독이 0.3초 만에 멈춥니다(빛든말씀 smd-v2.7.71 과 같은 자기충돌 · "상단 카드는 뜨는데 누르면 바로 정지").

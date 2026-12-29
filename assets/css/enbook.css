@@ -126,7 +126,7 @@
 .enbook .page.is-reading .reading-tag{opacity:1;transform:none}
 .enbook .reading-tag .eq i{background:#3b2a0e}
 /* 2026-12-24 #88806·#88809 — 안드로이드 3버튼 내비게이션 바(≈48dp)에 하단 버튼이 겹치지 않게 최소 56px 안전 여백을 확보 */
-.enbook .controls{flex:0 0 auto;height:calc(70px + max(env(safe-area-inset-bottom,0px),56px));padding:0 16px max(env(safe-area-inset-bottom,0px),56px);display:flex;justify-content:center;align-items:center}
+.enbook .controls{flex:0 0 auto;min-height:calc(70px + max(env(safe-area-inset-bottom,0px),56px));height:auto;padding:0 16px max(env(safe-area-inset-bottom,0px),56px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
 .enbook .row{display:flex;align-items:center;gap:9px;width:100%;max-width:620px}
 .enbook .row[hidden]{display:none}
 .enbook .ctl{flex:1 1 0;height:48px;border-radius:999px;border:1px solid rgba(255,240,210,.24);cursor:pointer;
@@ -135,6 +135,7 @@
     transition:transform .12s,background .2s,opacity .2s;backdrop-filter:blur(6px);}
 .enbook .ctl:active{transform:scale(.97)}
 .enbook .ctl:disabled{opacity:.32;cursor:default}
+.enbook .ctl[hidden]{display:none}
 .enbook .ctl-main{flex:1.55 1 0;background:linear-gradient(180deg,#E8C572 0%,#BB8E41 100%);color:#281c0a;border-color:rgba(255,236,185,.85);
     box-shadow:0 8px 20px rgba(170,120,35,.35),inset 0 1px 0 rgba(255,255,255,.5);}
 .enbook .ctl-ic{flex:0 0 48px;width:48px;padding:0;font-size:16px}
@@ -190,7 +191,7 @@
 .enbook.single .rhead i{font-size:10px}
 .enbook.single .folio{font-size:12px;padding-top:3px}
 .enbook.single .reading-tag{right:18px;padding:7px 9px 8px;font-size:10.5px}
-.enbook.single .controls{height:calc(64px + max(env(safe-area-inset-bottom,0px),56px));padding:0 10px max(env(safe-area-inset-bottom,0px),56px)}
+.enbook.single .controls{min-height:calc(64px + max(env(safe-area-inset-bottom,0px),56px));height:auto;padding:0 10px max(env(safe-area-inset-bottom,0px),56px);gap:7px}
 .enbook.single .row{gap:7px;max-width:460px}
 .enbook.single .ctl{height:46px;font-size:13.5px;padding:0 10px;border-radius:999px}
 .enbook.single .ctl-ic{flex-basis:46px;width:46px}

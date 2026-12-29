@@ -204,6 +204,7 @@
             (function () { var wc = (window.OLWORLD && window.OLWORLD.countryOf) ? window.OLWORLD.countryOf(b.id) : null; return wc ? '<span class="lb-wbadge">' + wc.ic + " " + esc(wc.n) + "</span>" : ""; })() + "</div>" +
           '<div class="lb-dacts">' +
             '<a class="lb-btn primary" href="#/v/en-book/' + b.id + '/read">읽기 시작</a>' +
+            '<a class="lb-btn audio" href="#/v/en-book/' + b.id + '/read?go=1">🎧 오디오북 듣기</a>' +
             '<a class="lb-btn quiz" href="#/v/world/quiz/en/' + b.id + '">🎯 완독 퀴즈</a>' +
             '<button class="lb-btn" data-en="tts" data-t="' + esc(b.pages[0][0] + ". " + b.pages[0][1]) + '">🔊 소리로 듣기</button>' +
           "</div></div></div>" +

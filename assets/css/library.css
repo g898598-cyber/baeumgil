@@ -272,6 +272,10 @@
 @media print { .lb-fig { display: none; } }
 .lb-rtools { display: flex; gap: 5px; margin-top: 9px; }
 .lb-rtools .lb-btn { flex: 1; padding: 0 4px; font-size: 11px; }
+/* 2026-12-29 — 읽기 화면 🎧 오디오북 듣기 버튼(재생 중 ❚❚ 일시정지 · 이전/다음 장 · 그만 듣기) */
+.lb-rtools .lb-btn.lb-abmain { flex: 1.6; font-weight: 900; }
+.lb-rtools .lb-btn.lb-abic { flex: 0 0 40px; width: 40px; padding: 0; font-size: 13px; }
+.lb-rtools .lb-btn.lb-abbm { flex: 0 0 46px; width: 46px; padding: 0; font-size: 14px; }
 /* 2026-12-26 — 대표님 지시: 읽기 화면의 '이전 · 다음' 화살표를 크기·대비·테두리 모두 확실히 보이게 */
 .lb-rnav { display: flex; gap: 9px; margin-top: 10px; }
 .lb-rnav .lb-btn { flex: 1; min-height: 52px; font-size: 16px; font-weight: 900; letter-spacing: -.2px;
