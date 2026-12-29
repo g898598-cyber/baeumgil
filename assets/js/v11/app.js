@@ -302,7 +302,7 @@
           <div class="meta">오늘의 학습 진행률 ${pct}% · 목표 ${t.target}단원</div>
           <div class="h2-cta-row">
             <a class="h2-cta" href="${startAt}">${t.units ? "이어서 공부하기" : "공부 시작하기"} ›</a>
-            <a class="h2-cta h2-cta--call" href="${DAILY_ENGLISH_INVITE}" target="_blank" rel="noopener noreferrer" data-v="daily-en" aria-label="전화영어 열기"><span class="h2-call-badge" aria-hidden="true">${DE_PHONE_SVG}</span><span class="h2-call-tx">전화영어</span><span class="h2-call-go" aria-hidden="true">›</span></a>
+            <a class="h2-cta h2-cta--call" href="${DAILY_ENGLISH_INVITE}" target="_blank" rel="noopener noreferrer" data-v="daily-en" aria-label="무료 전화영어 열기"><span class="h2-call-free">${DE_PHONE_SVG}무료</span><span class="h2-call-tx">전화영어</span><span class="h2-call-go" aria-hidden="true">›</span></a>
           </div>
         </section>
 

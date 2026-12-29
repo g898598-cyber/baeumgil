@@ -55,22 +55,25 @@
 @media (max-width: 359px) {
   .v11 .h2-cta-row .h2-cta, .h2-today .h2-cta-row .h2-cta { font-size: 13.5px; padding: 0 4px; gap: 4px; }
 }
-/* 2026-12-25 v230 — 📞 홈 배너 [전화영어]: 노란 포인트 버튼 + 흰 원 안 전화기 아이콘 (초록 배너와 대비 선명) */
+/* 2026-12-25 v230 — 📞 홈 배너 [전화영어]: 노란 포인트 버튼 (초록 배너와 대비 선명)
+   2026-12-29 v249 — 대표님 #98074: 버튼 앞에 빨간 '무료' 배지(전화기 아이콘 + 무료)를 붙여 돈이 들지 않는다는 점을 한눈에 */
 .v11 .h2-cta-row .h2-cta--call, .h2-today .h2-cta-row .h2-cta--call {
   background: #FFD34D !important; color: #123F28 !important;
-  gap: 5px; box-shadow: 0 2px 10px rgba(15, 60, 38, .22);
+  gap: 4px; box-shadow: 0 2px 10px rgba(15, 60, 38, .22);
 }
-.h2-cta--call .h2-call-badge {
-  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: #FFFFFF; color: #1F8A4C; box-shadow: 0 1px 3px rgba(0, 0, 0, .16);
+.h2-cta--call .h2-call-free {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 28px; padding: 0 9px 0 8px; border-radius: 14px;
+  background: #E53935; color: #FFFFFF !important;
+  font-size: 14px; font-weight: 900; letter-spacing: -.02em; line-height: 1;
+  box-shadow: 0 2px 6px rgba(140, 20, 20, .35);
 }
-.h2-cta--call .h2-call-badge svg { display: block; width: 16px; height: 16px; }
+.h2-cta--call .h2-call-free svg { display: block; width: 15px; height: 15px; flex: 0 0 auto; }
 .h2-cta--call .h2-call-tx { font-weight: 900; }
 .h2-cta--call .h2-call-go { font-size: 17px; line-height: 1; font-weight: 900; margin-left: -1px; }
 @media (max-width: 359px) {
-  .h2-cta--call .h2-call-badge { width: 22px; height: 22px; }
-  .h2-cta--call .h2-call-badge svg { width: 14px; height: 14px; }
+  .h2-cta--call .h2-call-free { height: 24px; padding: 0 6px 0 5px; gap: 2px; font-size: 12px; }
+  .h2-cta--call .h2-call-free svg { width: 12px; height: 12px; }
 }
 
 /* 12칸 그리드 — 2026-12-21 #77263·#77325·#77365 대표님 지시, #77495:
