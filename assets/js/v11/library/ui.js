@@ -745,7 +745,7 @@
      · 글을 170자 이하 조각으로 나눠 <audio src="…translate_tts…"> 로 직접 이어 재생합니다(Referer 없음 · 막히면 SW 중계 tts?q=).
      · 기기 음성(speechSynthesis)·안드로이드 TTS·숨은 iframe 경로는 미디어 요소가 아니라서
        상단 미디어 카드가 뜨지 않고 화면이 꺼지거나 다른 앱으로 가면 끊겨서 더 이상 쓰지 않습니다. */
-  const lbAudio = { el: null, tk: 0, chunks: [], ci: 0, proxy: false, failN: 0, retryT: null };
+  const lbAudio = { el: null, tk: 0, chunks: [], ci: 0, proxy: false, failN: 0, retryT: null, att: 0 };
   function lbAudioEl() {
     let a = document.getElementById("libAudio");
     if (!a) {
@@ -900,6 +900,20 @@
     if (/[!?！？]$/.test(t)) {rate*=1.03;pitch*=1.04;}
     return {rate:Math.max(0.65,Math.min(1.5,rate*AB.rate)),pitch:Math.max(0.7,Math.min(1.4,pitch)),pause:/[!?！？]$/.test(t)?330:230};
   }
+  /* 서비스워커가 아직 화면을 잡기 전(첫 방문)이면, 잡은 뒤에 다시 이어 재생하도록 기다립니다.
+     화면을 잡고 있으면 false 를 돌려 그 자리에서 바로 진행합니다. */
+  function lbAfterSW(tk) {
+    try {
+      var sw = navigator.serviceWorker;
+      if (!sw || sw.controller) return false;
+      var done = false;
+      var go = function () { if (done) return; done = true; if (tk === lbAudio.tk && AB.on) abPlayChunk(); };
+      sw.addEventListener("controllerchange", go, { once: true });
+      try { if (sw.ready && sw.ready.then) sw.ready.then(function () { setTimeout(go, 400); }); } catch (e) { }
+      setTimeout(go, 15000);
+      return true;
+    } catch (e) { return false; }
+  }
   /* 2026-12-29 — 한 글(장)을 170자 이하 조각으로 나눠 전역 <audio id="libAudio"> 하나로 이어 재생합니다.
      (빛든말씀 도서관 LIB_AUDIO 와 같은 방식 · 실패하면 SW 중계 tts?q= 로 한 번 더) */
   function abPlayChunk() {
@@ -921,29 +935,23 @@
       if (lbAudio.ci >= lbAudio.chunks.length) { abStep(1); return; }
       abPlayChunk();
     };
-    a.onerror = function () {
-      if (tk !== lbAudio.tk || !AB.on) return;
-      if (!lbAudio.proxy) {
-        lbAudio.proxy = true;
-        /* 워커가 아직 화면을 잡기 전(첫 방문)이면 워커가 준비된 뒤에 한 번 더 */
-        try {
-          if (navigator.serviceWorker && !navigator.serviceWorker.controller && navigator.serviceWorker.ready) {
-            navigator.serviceWorker.ready.then(function () { if (tk === lbAudio.tk && AB.on) abPlayChunk(); });
-            return;
-          }
-        } catch (e) { }
-        abPlayChunk(); return;
-      }
+    const att = lbAudio.att = (lbAudio.att || 0) + 1;
+    /* 조각 재생 실패(요소 error · play() 거절) 공통 처리 — 한 시도에 한 번만 */
+    function fail(attN) {
+      if (tk !== lbAudio.tk || attN !== lbAudio.att || !AB.on) return;
+      if (!lbAudio.proxy) { lbAudio.proxy = true; if (lbAfterSW(tk)) return; abPlayChunk(); return; }
       lbAudio.failN = (lbAudio.failN || 0) + 1;
       if (lbAudio.failN <= 2) { lbAudio.retryT = setTimeout(function () { if (tk === lbAudio.tk && AB.on) abPlayChunk(); }, 700 * lbAudio.failN); return; }
+      /* 첫 방문이라 서비스워커가 아직 화면을 잡기 전이면, 잡은 뒤에 한 번 더 시도하고 그래도 안 되면 안내 */
+      if (lbAudio.failN === 3 && lbAfterSW(tk)) return;
       AB.on = false; abPaint(); ttsHint();
-    };
+    }
+    a.onerror = function () { fail(att); };
     let p = null;
     try { p = a.play(); } catch (e) { p = null; }
     if (p && p.catch) p.catch(function (err) {
-      if (tk !== lbAudio.tk || !AB.on) return;
       if (err && err.name === "AbortError") return;   /* 다음 조각·다시 시작으로 src 가 바뀌며 생긴 정상 거절 */
-      AB.on = false; abPaint(); ttsHint();
+      fail(att);
     });
   }
   function abSay() {
