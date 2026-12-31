@@ -278,6 +278,19 @@
         ${O.BANDS.map((x) => `<button class="${band === x.id ? "on" : ""}" data-lib="band" data-g="${x.id}">${x.n}</button>`).join("")}
       </div>
 
+      ${(() => { const nw = O.BOOKS.filter((b) => b.isNew); if (!nw.length) return "";
+        return `<section class="lb-sec lb-newsec">
+          <div class="lb-h"><h2>✨ 새로 나온 책</h2><small>${nw.length}권</small></div>
+          ${nw.map((b) => `<a class="lb-newcard" href="#/v/book/${b.id}">
+            <span class="lb-newcv"><span class="lb-cv">${O.cover(b)}</span></span>
+            <span class="lb-newtx">
+              <i>${esc((b.g || []).map(O.bandName).filter(Boolean).join(" · "))}${b.pages ? " · " + esc(b.pages) : ""}</i>
+              <b>${esc(b.title)}</b>
+              <span>${esc(b.blurb || "")}</span>
+              <em>📖 읽기 · 🎧 오디오북 ${mmss(abTotal(b))}</em>
+            </span></a>`).join("")}
+        </section>`; })()}
+
       <section class="lb-sec">
         <div class="lb-h"><h2>갈래로 찾기</h2><small>${O.CATS.length}갈래</small></div>
         <div class="lb-cats">
@@ -615,6 +628,10 @@
     const hereOn = b.audio ? (fileMine || auto) : ((AB.live && AB.id === id && AB.segs.length > 0) || autoTts);
     const herePlaying = b.audio ? !!(fileMine && fSt.playing) : !!(hereOn && AB.on);
     const hereLabel = herePlaying ? "❚❚ 일시정지" : (hereOn ? "▶ 이어 듣기" : "🎧 오디오북 듣기");
+    /* 2026-12-31 — 저학년 그림책(b.picbook): 쪽마다 '위 꽉 찬 삽화 + 밑 글'(다른 책은 그대로). 대사 줄은 와인색 굵게. */
+    const pic = !!b.picbook;
+    const figHTML = e.img ? `<figure class="lb-fig${pic ? " lb-figfull" : ""}"><img src="${esc(e.img.src)}" width="${e.img.w || 1000}" height="${e.img.h || 625}" alt="${esc(e.img.alt || e.h)}" loading="lazy" decoding="async">${e.img.cap ? `<figcaption>${esc(e.img.cap)}</figcaption>` : ""}</figure>` : "";
+    const paraHTML = String(e.p).split("\n").map((x) => `<p${pic && /^[“"]/.test(x) ? " class=\"lb-dlg\"" : ""}>${esc(x)}</p>`).join("");
     const ok = shell(`
       <div class="lb-reader" style="--rf:${S.font}px">
         <div class="lb-rtop">
@@ -626,10 +643,9 @@
           </div>
         </div>
         <div class="lb-prog"><i style="width:${pct}%"></i><span>${i + 1} / ${total} · ${pct}%</span></div>
-        <article class="lb-page">
-          <h2>${esc(e.h)}</h2>
-          ${e.img ? `<figure class="lb-fig"><img src="${esc(e.img.src)}" width="${e.img.w || 1000}" height="${e.img.h || 625}" alt="${esc(e.img.alt || e.h)}" loading="lazy" decoding="async">${e.img.cap ? `<figcaption>${esc(e.img.cap)}</figcaption>` : ""}</figure>` : ""}
-          ${String(e.p).split("\n").map((x) => `<p>${esc(x)}</p>`).join("")}
+        <article class="lb-page${pic ? " lb-pic" : ""}">
+          ${pic ? figHTML + `<h2>${esc(e.h)}</h2>` : `<h2>${esc(e.h)}</h2>` + figHTML}
+          ${paraHTML}
         </article>
         <div class="lb-rtools">
           <button class="lb-btn audio lb-abmain${herePlaying ? " on" : ""}" data-lib="ab-here" data-id="${b.id}" data-i="${i}" aria-label="${herePlaying ? "오디오북 일시정지" : (hereOn ? "오디오북 이어 듣기" : "오디오북 듣기")}">${hereLabel}</button>
@@ -1825,7 +1841,9 @@
     var ac = (b.audioChapters && b.audioChapters.length) ? b.audioChapters : null;
     if (ac) {
       var h = b.plot && b.plot[pi] ? b.plot[pi].h : "";
-      for (var k = 1; k < ac.length; k++) if (ac[k].t === h) return k;
+      /* 2026-12-31 — 0번 장부터 제목으로 찾는다(오디오가 '여는 말' 없이 1쪽부터 시작하는 책: 빨간 리본 종이비행기).
+         '여는 말'로 시작하는 책(유관순)은 plot 제목과 0번 장이 다르므로 그대로 다음 장에서 찾아진다. */
+      for (var k = 0; k < ac.length; k++) if (ac[k].t === h) return k;
       return Math.min(ac.length - 1, pi + 1);
     }
     var cs = chapters(b);

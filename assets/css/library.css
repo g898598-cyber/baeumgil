@@ -270,6 +270,24 @@
 .lb-fig img { display: block; width: auto; height: auto; max-width: min(74%, 300px); max-height: 148px; margin: 0 auto; border-radius: 8px; }
 .lb-fig figcaption { margin: 3px 0 0; font-family: 'Nanum Myeongjo','Noto Serif KR',serif; font-size: 10.5px; line-height: 1.4; color: #8A7B63; text-align: center; word-break: keep-all; }
 @media print { .lb-fig { display: none; } }
+/* ---------- 2026-12-31 — 저학년 그림책(빨간 리본 종이비행기): 위 꽉 찬 삽화 + 밑 글 ---------- */
+/* b.picbook 인 책에만 .lb-pic · .lb-figfull 이 붙는다. 다른 책의 .lb-page · .lb-fig 규칙은 그대로. */
+.lb-page.lb-pic { padding: 0 0 16px; overflow: hidden; }
+.lb-page.lb-pic h2 { margin: 13px 16px 7px; font-size: calc(var(--rf) * 1.08); }
+.lb-page.lb-pic p { margin: 0 16px 8px; }
+.lb-page.lb-pic p.lb-dlg { font-weight: 800; color: #761622; }
+.lb-fig.lb-figfull { margin: 0; }
+.lb-fig.lb-figfull img { width: 100%; max-width: 100%; height: auto; max-height: none; border-radius: 0; margin: 0; }
+/* 도서관 메인 맨 위 '새로 나온 책'(isNew) 한 권 크게 */
+.lb-newsec .lb-h h2 { color: #8A3A20; }
+.lb-newcard { display: flex; gap: 13px; align-items: center; padding: 11px; border-radius: 16px; background: #fff; border: 1px solid #F0E2C8; box-shadow: 0 4px 14px rgba(90,50,10,.10); text-decoration: none; }
+.lb-newcv { flex: 0 0 98px; width: 98px; }
+.lb-newcv .lb-cv { box-shadow: 0 4px 10px rgba(20,28,52,.22); }
+.lb-newtx { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 4px; }
+.lb-newtx i { font-style: normal; font-size: 10px; font-weight: 800; color: #B4674A; letter-spacing: .2px; }
+.lb-newtx b { font-size: 16px; font-weight: 900; color: #1C2540; letter-spacing: -.4px; }
+.lb-newtx span { font-size: 11.5px; line-height: 1.55; color: #56617D; word-break: keep-all; }
+.lb-newtx em { font-style: normal; font-size: 11px; font-weight: 800; color: #8A6412; }
 .lb-rtools { display: flex; gap: 5px; margin-top: 9px; }
 .lb-rtools .lb-btn { flex: 1; padding: 0 4px; font-size: 11px; }
 /* 2026-12-29 — 읽기 화면 🎧 오디오북 듣기 버튼(재생 중 ❚❚ 일시정지 · 이전/다음 장 · 그만 듣기) */

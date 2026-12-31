@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v251";
+const CACHE = "samdung-olbaek-v252";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -23,7 +23,7 @@ const ASSETS = [
   "./assets/audio/bgm-04-slow-christmas-morning.mp3",
   "./assets/audio/bgm-05-warm-socks-morning.mp3",
   "./assets/audio/hanlib/hr-yu-gwansun.mp3",
-  "./assets/css/library.css?v=20261229-lib2", "./assets/css/enlevel.css?v=20261224-1", "./assets/css/v11home.css?v=20261229-2",
+  "./assets/css/library.css?v=20261231-lib3", "./assets/css/enlevel.css?v=20261224-1", "./assets/css/v11home.css?v=20261229-2",
   "./assets/css/hanja.css?v=20261216-6",
   "./assets/js/v11/hanja/hanja-data.js?v=20261209-1",
   "./assets/js/v11/hanja/hanja.js?v=20261224-1",
@@ -68,7 +68,7 @@ const ASSETS = [
   "./assets/js/v11/wordbook/wb-mid.js?v=20261223-1",
   "./assets/js/v11/wordbook/wb-high.js?v=20261223-1",
   "./assets/css/world.css?v=20261224-1",
-  "./assets/js/v11/world/world-data.js?v=20261223-1",
+  "./assets/js/v11/world/world-data.js?v=20261231-1",
   "./assets/js/v11/world/quiz-data.js?v=20261223-1",
   "./assets/js/v11/world/world.js?v=20261224-1",
   "./assets/js/v11/botdrag.js?v=20261223-1",
@@ -238,11 +238,19 @@ const ASSETS = [
   "./assets/js/v11/englab.js?v=20261205-9",
   "./assets/js/v11/ksbank.js?v=20261205-2",
   "./assets/js/v11/kslab.js?v=20261206-2",
-  "./assets/js/v11/library/cover-manifest.js?v=20261223-1",
+  "./assets/js/v11/library/cover-manifest.js?v=20261231-1",
   "./assets/js/v11/library/covers.js?v=20261216-3",
   "./assets/js/v11/library/media.js?v=20261206-1",
-  "./assets/js/v11/library/ui.js?v=20261229-lib2",
+  "./assets/js/v11/library/ui.js?v=20261231-lib3",
+  "./assets/js/v11/library/data/redribbon.js?v=20261231-1",
   "./assets/js/v11/library/data/classic.js?v=20261216-2",
+  "./assets/images/lib/cover/cr-red-ribbon.jpg",
+  "./assets/images/lib/book/cr-red-ribbon/p1.webp",
+  "./assets/images/lib/book/cr-red-ribbon/p2.webp",
+  "./assets/images/lib/book/cr-red-ribbon/p3.webp",
+  "./assets/images/lib/book/cr-red-ribbon/p4.webp",
+  "./assets/images/lib/book/cr-red-ribbon/p5.webp",
+  "./assets/images/lib/book/cr-red-ribbon/p6.webp",
   "./assets/js/v11/library/data/world.js?v=20261216-5",
   "./assets/js/v11/library/data/create.js?v=20261223-1",
   "./assets/js/v11/library/data/fairy.js?v=20261223-1",
