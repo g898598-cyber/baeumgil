@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v252";
+const CACHE = "samdung-olbaek-v253";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -68,7 +68,7 @@ const ASSETS = [
   "./assets/js/v11/wordbook/wb-mid.js?v=20261223-1",
   "./assets/js/v11/wordbook/wb-high.js?v=20261223-1",
   "./assets/css/world.css?v=20261224-1",
-  "./assets/js/v11/world/world-data.js?v=20261231-1",
+  "./assets/js/v11/world/world-data.js?v=20261231-2",
   "./assets/js/v11/world/quiz-data.js?v=20261223-1",
   "./assets/js/v11/world/world.js?v=20261224-1",
   "./assets/js/v11/botdrag.js?v=20261223-1",
@@ -238,12 +238,20 @@ const ASSETS = [
   "./assets/js/v11/englab.js?v=20261205-9",
   "./assets/js/v11/ksbank.js?v=20261205-2",
   "./assets/js/v11/kslab.js?v=20261206-2",
-  "./assets/js/v11/library/cover-manifest.js?v=20261231-1",
+  "./assets/js/v11/library/cover-manifest.js?v=20261231-2",
   "./assets/js/v11/library/covers.js?v=20261216-3",
   "./assets/js/v11/library/media.js?v=20261206-1",
   "./assets/js/v11/library/ui.js?v=20261231-lib3",
+  "./assets/js/v11/library/data/yellowumbrella.js?v=20261231-2",
   "./assets/js/v11/library/data/redribbon.js?v=20261231-1",
   "./assets/js/v11/library/data/classic.js?v=20261216-2",
+  "./assets/images/lib/cover/cr-yellow-umbrella.jpg",
+  "./assets/images/lib/book/cr-yellow-umbrella/p1.webp",
+  "./assets/images/lib/book/cr-yellow-umbrella/p2.webp",
+  "./assets/images/lib/book/cr-yellow-umbrella/p3.webp",
+  "./assets/images/lib/book/cr-yellow-umbrella/p4.webp",
+  "./assets/images/lib/book/cr-yellow-umbrella/p5.webp",
+  "./assets/images/lib/book/cr-yellow-umbrella/p6.webp",
   "./assets/images/lib/cover/cr-red-ribbon.jpg",
   "./assets/images/lib/book/cr-red-ribbon/p1.webp",
   "./assets/images/lib/book/cr-red-ribbon/p2.webp",
