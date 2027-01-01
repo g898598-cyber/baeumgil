@@ -103,6 +103,7 @@
         if (detached.S.appN) { try { if (window.OLLIB && window.OLLIB.nativeCmd) window.OLLIB.nativeCmd("stopQueue"); } catch (e) { } clearInterval(APP_NAT.timer); APP_NAT.timer = 0; }
         detached.S.nar = false; detached.S.playing = false; detached.S.ended = false; detached.S.curCh = -1;
         try { narr.pause(); } catch (e) { }
+        try { narr.currentTime = 0; } catch (e) { }
         try { narr.removeAttribute("data-ch"); narr.removeAttribute("src"); narr.load(); } catch (e) { }
         try { bgm.pause(); } catch (e) { }
         if (window.OLAudioBg) window.OLAudioBg.end();
@@ -646,6 +647,7 @@
       if (S.bgmAuto) { S.bgmAuto = false; setBgm(false, false); }
       else if (S.bgm) { bgm.volume = BGM_VOL; }
       try { narr.pause(); } catch (e) { }
+      try { narr.currentTime = 0; } catch (e) { }   /* 2027-01-01 #104121 — 완전 종료: 재생 위치·src 를 비움 */
       narr.removeAttribute("data-ch");
       narr.removeAttribute("src");
       try { narr.load(); } catch (e) { }
@@ -955,7 +957,8 @@
         }
         clearInterval(APP_NAT.timer); APP_NAT.timer = 0;
         try { narr.onended = null; narr.onerror = null; narr.ontimeupdate = null; } catch (e) { }
-        try { narr.pause(); } catch (e) { }
+        try { narr.pause(); narr.currentTime = 0; } catch (e) { }
+        try { narr.removeAttribute("data-ch"); narr.removeAttribute("src"); narr.load(); } catch (e) { }
         try { bgm.pause(); } catch (e) { }
         ebSessionEnd();
       }

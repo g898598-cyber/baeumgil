@@ -75,6 +75,13 @@
       try { m.setActionHandler(k, h[k]); } catch (e) { }
     });
   }
+  /* 2027-01-01 #104121 — 상단 미디어 카드에 남는 조작 버튼(play·pause·stop·seek·prev·next)을 모두 해제 */
+  var MEDIA_ACTIONS = ["play", "pause", "stop", "seekbackward", "seekforward", "seekto", "previoustrack", "nexttrack"];
+  function clearHandlers() {
+    var m = ms(); if (!m) return;
+    MEDIA_ACTIONS.forEach(function (k) { try { m.setActionHandler(k, null); } catch (e) { } });
+    bound = null;
+  }
   function syncNative(st, title, subtitle, external) {
     var n = native(); if (!n) return;
     try {
@@ -124,12 +131,31 @@
       }
     } catch (e) { }
   }
-  /* 재생을 완전히 끝냈을 때 — 잠금화면 정보와 포그라운드 서비스를 함께 정리 */
+  /* 재생을 완전히 끝냈을 때 — 잠금화면 정보·조작 핸들러와 포그라운드 서비스를 함께 정리.
+     2027-01-01 #104121 — playbackState none + metadata null + setActionHandler(null) 까지 해야
+     삼성 상단 미디어 카드가 완전히 사라집니다. (핸들러만 남으면 카드가 계속 붙어 있습니다) */
   function end() {
     var m = ms();
-    if (m) { try { m.metadata = null; m.playbackState = "none"; } catch (e) { } }
+    if (m) {
+      try { m.playbackState = "none"; } catch (e) { }
+      try { m.metadata = null; } catch (e) { }
+      try { if (typeof m.setPositionState === "function") m.setPositionState(); } catch (e) { }
+    }
+    clearHandlers();
     focusLost = false;
     syncNative("none");
+  }
+  /* 오디오 요소까지 완전히 비우는 종료: pause → currentTime 0 → src 제거 → load → MediaSession 정리 */
+  function teardown(el) {
+    try {
+      if (el) {
+        el.pause();
+        el.currentTime = 0;
+        el.removeAttribute("src");
+        el.load();
+      }
+    } catch (e) { }
+    end();
   }
   window.__olMediaAction = function (act) {
     /* 2026-12-25 · [#89969] ② — Android 오디오 포커스 변화 */
@@ -155,6 +181,8 @@
     app: app,
     session: session,
     end: end,
+    teardown: teardown,
+    clearHandlers: clearHandlers,
     position: function (d, p, r) { position(d, p, r); },
     state: state,
     hardwareActive: function () { return nativeOn; }

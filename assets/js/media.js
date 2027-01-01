@@ -194,8 +194,45 @@
     a.loop = false;
     a.volume = VOLUME;
     a.addEventListener("ended", () => next(true));
+    /* 2027-01-01 #104121 — 상단 미디어 카드: 재생 중엔 playing, 멈추면 paused(오른쪽으로 밀어 지우기 가능) */
+    a.addEventListener("play", () => { mediaSessionOn(); mediaSessionState("playing"); });
+    a.addEventListener("pause", () => { if (a.getAttribute("src")) mediaSessionState("paused"); });
     state.audio = a;
     return a;
+  }
+
+  /* 2027-01-01 #104121 — 상단 미디어 카드 완전 종료(teardown):
+     상태 none · 메타데이터 없음 · 조작 핸들러 해제로 카드를 즉시 내립니다. */
+  const MS_ACTIONS = ["play", "pause", "stop", "seekbackward", "seekforward", "seekto", "previoustrack", "nexttrack"];
+  function mediaSessionState(st) {
+    try { if (navigator.mediaSession) navigator.mediaSession.playbackState = st; } catch (e) { }
+  }
+  function mediaSessionClear() {
+    try {
+      const m = navigator.mediaSession; if (!m) return;
+      try { m.playbackState = "none"; } catch (e) { }
+      try { m.metadata = null; } catch (e) { }
+      try { if (typeof m.setPositionState === "function") m.setPositionState(); } catch (e) { }
+      for (let i = 0; i < MS_ACTIONS.length; i++) { try { m.setActionHandler(MS_ACTIONS[i], null); } catch (e) { } }
+    } catch (e) { }
+  }
+  function mediaSessionOn() {
+    try {
+      const m = navigator.mediaSession; if (!m) return;
+      const t = TRACKS[state.i];
+      try { if (typeof MediaMetadata !== "undefined") m.metadata = new MediaMetadata({ title: t.t, artist: "뮤직티 (Music Tea)", album: t.a }); } catch (e) { }
+      try { m.setActionHandler("play", function () { state.on = true; play(); }); } catch (e) { }
+      try { m.setActionHandler("pause", function () { pause(); }); } catch (e) { }
+      try { m.setActionHandler("stop", function () { stopAll(); }); } catch (e) { }
+      try { m.setActionHandler("nexttrack", function () { if (state.on) next(true); }); } catch (e) { }
+    } catch (e) { }
+  }
+  /* 완전 정지 — 소리·src·미디어 카드를 모두 내립니다 */
+  function stopAll() {
+    try { const a = state.audio; if (a) { a.pause(); a.currentTime = 0; a.removeAttribute("src"); a.load(); } } catch (e) { }
+    state.on = false;
+    mediaSessionClear();
+    paint();
   }
 
   function load(autoplay) {

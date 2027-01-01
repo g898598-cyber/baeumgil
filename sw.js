@@ -1,5 +1,5 @@
 /* 삼둥올백: 최신 화면을 우선하고, 오프라인에서는 저장된 자료를 엽니다. */
-const CACHE = "samdung-olbaek-v254";
+const CACHE = "samdung-olbaek-v255";
 const PREFIX = "samdung-olbaek-";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
@@ -9,10 +9,10 @@ const ASSETS = [
   "./assets/js/v11/curriculum.js?v=20261221-1", "./assets/js/v11/mathgen.js?v=20261202-2",
   "./assets/js/v11/content.js?v=20261202-2", "./assets/js/v11/characters.js?v=20261202-5",
   "./assets/js/v11/news-data.js?v=20261231-2", "./assets/js/v11/books-data.js?v=20261202-2",
-  "./assets/js/v11/app.js?v=20261229-de3", "./assets/js/v11/speech.js?v=20261226-3", "./assets/js/v11/audio-continuity.js?v=20261229-lib2",
+  "./assets/js/v11/app.js?v=20261229-de3", "./assets/js/v11/speech.js?v=20261226-3", "./assets/js/v11/audio-continuity.js?v=20270101-media1",
   "./assets/images/v11/icon-math.svg", "./assets/images/v11/icon-flag.svg", "./assets/images/v11/icon-soc.svg", "./assets/images/v11/icon-blog.svg",
   "./assets/js/data.js?v=20261202-1", "./assets/js/quiz.js?v=20261202-1", "./assets/js/tutor.js?v=20261202-1", "./assets/js/share.js?v=5", "./assets/js/app.js?v=20261227-back1",
-  "./assets/js/media.js?v=20261222-1", "./assets/js/prints2.js?v=20261202-1",
+  "./assets/js/media.js?v=20270101-media1", "./assets/js/prints2.js?v=20261202-1",
   "./assets/js/home.js?v=20261203-1", "./assets/js/english.js?v=20261221-1",
   "./assets/js/learn.js?v=20261202-1", "./assets/js/roadmap.js?v=20261224-1", "./assets/js/exam.js?v=20261202-1", "./assets/og-share.png?v=4",
   "./assets/images/study-mascots-v1.png", "./assets/images/study-icon-v1.png?v=4", "./assets/images/study-icon-maskable-512.png?v=4",
@@ -46,7 +46,7 @@ const ASSETS = [
   "./assets/js/v11/enlib/enbook_more12_data.js?v=20261222-1",
   "./assets/js/v11/enlib/enbook_more13_data.js?v=20261222-1",
   "./assets/js/v11/enlib/enbook_more14_data.js?v=20261222-2",
-  "./assets/js/v11/enlib/enbook.js?v=20261229-lib2",
+  "./assets/js/v11/enlib/enbook.js?v=20270101-media1",
   "./assets/js/v11/enlib/enlib.js?v=20261229-lib2",
   "./assets/js/v11/enlib/enlevel.js?v=20261226-3",
   "./assets/audio/enlevel/q04.mp3",
@@ -240,7 +240,7 @@ const ASSETS = [
   "./assets/js/v11/library/cover-manifest.js?v=20261231-2",
   "./assets/js/v11/library/covers.js?v=20261216-3",
   "./assets/js/v11/library/media.js?v=20261206-1",
-  "./assets/js/v11/library/ui.js?v=20261231-lib3",
+  "./assets/js/v11/library/ui.js?v=20270101-media1",
   "./assets/js/v11/library/data/yellowumbrella.js?v=20261231-2",
   "./assets/js/v11/library/data/redribbon.js?v=20261231-1",
   "./assets/js/v11/library/data/classic.js?v=20261216-2",
