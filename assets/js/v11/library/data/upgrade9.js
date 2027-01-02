@@ -507,8 +507,18 @@
   ],
   "eraNote": "사라진 작은 별을 등불로 찾아주는 루미 이야기입니다. 작아도 함께하면 밝아진다는 마음을 담은 창작 동화입니다.",
   "img": "assets/images/lib/art/media-generation-donghwa-cover2-0-b5f60a9c-9cb6-4223-adb5-7ff8156def75.webp",
-  "audio": "assets/audio/작은-등불과-잃어버린-별-타입캐스트.mp3",
+  "audio": "https://bitdeun-audio-proxy.g898598.workers.dev/assets/audio/olbaek/fr-little-lantern-star-charon.mp3",
   "audiobook": true,
+  "audioHasBgm": true,
+  "audioDur": 398.91,
+  "audioChapters": [
+   { "t": "별이 사라졌어", "s": 0 },
+   { "t": "돌길에서 들린 소리", "s": 72.93 },
+   { "t": "연못가의 작은 별", "s": 135.63 },
+   { "t": "작은 빛도 길을 찾을 수 있어", "s": 196.26 },
+   { "t": "등불을 들고 와 줘", "s": 257.36 },
+   { "t": "빛의 길", "s": 314.01 }
+  ],
   "cover": {
    "p": "night",
    "m": "star",
